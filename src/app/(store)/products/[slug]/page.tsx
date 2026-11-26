@@ -1,0 +1,199 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { MessageCircle, ShieldCheck, Wrench } from "lucide-react";
+import { FitBanner } from "@/components/bike/fit-banner";
+import { EnquiryForm } from "@/components/contact/enquiry-form";
+import { BuyBox } from "@/components/product-detail/buy-box";
+import { ProductGallery } from "@/components/product-detail/product-gallery";
+import { ProductSections } from "@/components/product-detail/product-sections";
+import { RelatedProducts, RelatedSkeleton } from "@/components/product-detail/related-products";
+import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { DemoBadge } from "@/components/shared/demo-badge";
+import { Price } from "@/components/shared/price";
+import { RatingStars } from "@/components/shared/rating-stars";
+import { Reveal } from "@/components/shared/reveal";
+import { StockBadge } from "@/components/shared/stock-badge";
+import { discountPercent, imageUrl, stockState } from "@/lib/format";
+import { getStoreSettings } from "@/lib/settings";
+import { absoluteUrl } from "@/lib/site";
+import { productEnquiryMessage } from "@/lib/whatsapp";
+import { getBikeBrands, getProductBySlug } from "@/services/catalog";
+import type { ProductCardDTO } from "@/types";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) return { title: "Product not found" };
+  const image = product.images[0] ? imageUrl(product.images[0].url, 1200) : undefined;
+  return {
+    title: product.name,
+    description: product.shortDescription,
+    openGraph: {
+      title: product.name,
+      description: product.shortDescription,
+      url: absoluteUrl(`/products/${product.slug}`),
+      images: image ? [{ url: image, alt: product.images[0].alt || product.name }] : undefined,
+    },
+    twitter: { card: "summary_large_image", title: product.name, description: product.shortDescription, images: image ? [image] : undefined },
+  };
+}
+
+export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) notFound();
+
+  const [settings, bikeBrands] = await Promise.all([
+    getStoreSettings(),
+    getBikeBrands(),
+  ]);
+
+  const url = absoluteUrl(`/products/${product.slug}`);
+  const pct = discountPercent(product.price, product.compareAtPrice);
+  const state = stockState(product.stock, product.lowStockThreshold);
+
+  const card: ProductCardDTO = {
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    sku: product.sku,
+    price: product.price,
+    compareAtPrice: product.compareAtPrice,
+    stock: product.stock,
+    lowStockThreshold: product.lowStockThreshold,
+    isFeatured: product.isFeatured,
+    isSample: product.isSample,
+    image: product.image,
+    hoverImage: product.hoverImage,
+    category: product.category,
+    brand: product.brand,
+    rating: product.rating,
+  };
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.shortDescription,
+    sku: product.sku,
+    image: product.images.map((i) => imageUrl(i.url, 1200)),
+    brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
+    category: product.category.name,
+    offers: {
+      "@type": "Offer",
+      url,
+      priceCurrency: "INR",
+      price: product.price,
+      availability: state === "out-of-stock" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+  };
+
+  return (
+    <div className="pt-16 sm:pt-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+      <div className="container-x pb-20 pt-8 sm:pb-28">
+        <Breadcrumbs
+          items={[
+            { label: "Shop", href: "/shop" },
+            { label: product.category.name, href: `/categories/${product.category.slug}` },
+            { label: product.name },
+          ]}
+          className="mb-8"
+        />
+
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+            <ProductGallery images={product.images} name={product.name} discount={pct} />
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="font-heading text-[11px] font-medium uppercase tracking-[0.18em] text-brand">
+                {product.brand ? `${product.brand.name}` : product.category.name}
+              </p>
+              {product.isSample && <DemoBadge label="Sample product" />}
+            </div>
+            <h1 className="display mt-4 text-4xl sm:text-5xl">{product.name}</h1>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+              {product.rating && product.rating.count > 0 ? (
+                <RatingStars value={product.rating.average} count={product.rating.count} size={15} />
+              ) : (
+                <span className="text-xs text-text-muted">No reviews yet</span>
+              )}
+              <span className="text-xs text-text-muted">SKU {product.sku}</span>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-6">
+              <Price price={product.price} compareAtPrice={product.compareAtPrice} size="lg" showDiscount />
+              <StockBadge stock={product.stock} lowStockThreshold={product.lowStockThreshold} className="sm:ml-auto" />
+            </div>
+
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted">{product.shortDescription}</p>
+
+            <FitBanner fitment={product.fitment} />
+
+            <div className="mt-8">
+              <BuyBox
+                product={card}
+                whatsappNumber={settings.whatsappNumber}
+                whatsappMessage={productEnquiryMessage({ name: product.name, price: product.price, url, sku: product.sku })}
+              />
+            </div>
+
+            <ul className="mt-8 grid gap-4 border-t border-line pt-6 text-xs text-text-muted sm:grid-cols-3">
+              <li className="flex items-start gap-2.5">
+                <Wrench className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                Installation available on request
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MessageCircle className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                Fitment check via WhatsApp
+              </li>
+              <li className="flex items-start gap-2.5">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                Demo checkout — no payment taken
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-20 sm:mt-28">
+          <ProductSections product={product} brands={bikeBrands} whatsappNumber={settings.whatsappNumber} />
+        </div>
+      </div>
+
+      <section aria-label="Product enquiry" className="border-t border-line bg-surface/40 py-20 sm:py-24">
+        <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.2fr]">
+          <Reveal>
+            <p className="eyebrow mb-4">Product enquiry</p>
+            <h2 className="display text-4xl sm:text-5xl">Ask about this part</h2>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-text-muted">
+              Unsure about fitment, installation or availability? Send us your bike details and we will get back to you.
+            </p>
+          </Reveal>
+          <EnquiryForm
+            type="PRODUCT"
+            idPrefix="pe"
+            productId={product.id}
+            defaultSubject={`Enquiry: ${product.name}`}
+            defaultMessage={`Hi, I'd like to know more about ${product.name} (${product.sku}).`}
+            submitLabel="Send enquiry"
+            successTitle="Enquiry sent"
+            messageLabel="Your question"
+          />
+        </div>
+      </section>
+
+      <Suspense fallback={<RelatedSkeleton />}>
+        <RelatedProducts product={product} />
+      </Suspense>
+    </div>
+  );
+}

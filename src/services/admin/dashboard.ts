@@ -1,0 +1,100 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { daysAgo } from "./util";
+
+const dayKey = (d: Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+
+export async function getOverview() {
+  const lowWhere = { stock: { lte: db.product.fields.lowStockThreshold } };
+  const since = daysAgo(89);
+
+  const [
+    productCount,
+    orderCount,
+    customerCount,
+    enquiryCount,
+    newEnquiryCount,
+    revenueAgg,
+    lowStockCount,
+    recentOrders,
+    best,
+    recentEnquiries,
+    lowStock,
+    seriesOrders,
+  ] = await Promise.all([
+    db.product.count(),
+    db.order.count(),
+    db.customer.count(),
+    db.enquiry.count(),
+    db.enquiry.count({ where: { status: "NEW" } }),
+    db.order.aggregate({ _sum: { total: true }, where: { status: { not: "CANCELLED" } } }),
+    db.product.count({ where: { isActive: true, ...lowWhere } }),
+    db.order.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      select: { id: true, orderNumber: true, status: true, total: true, createdAt: true, shipName: true },
+    }),
+    db.orderItem.groupBy({
+      by: ["productId"],
+      where: { productId: { not: null }, order: { status: { not: "CANCELLED" } } },
+      _sum: { quantity: true },
+      orderBy: { _sum: { quantity: "desc" } },
+      take: 5,
+    }),
+    db.enquiry.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: { id: true, name: true, type: true, status: true, subject: true, message: true, createdAt: true },
+    }),
+    db.product.findMany({
+      where: { isActive: true, ...lowWhere },
+      orderBy: { stock: "asc" },
+      take: 6,
+      select: { id: true, name: true, sku: true, stock: true, lowStockThreshold: true },
+    }),
+    db.order.findMany({
+      where: { createdAt: { gte: since }, status: { not: "CANCELLED" } },
+      select: { createdAt: true, total: true },
+    }),
+  ]);
+
+  const productIds = best.map((b) => b.productId).filter((x): x is string => !!x);
+  const products = await db.product.findMany({
+    where: { id: { in: productIds } },
+    select: { id: true, name: true, sku: true, price: true, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
+  });
+  const bestSellers = best.flatMap((b) => {
+    const p = products.find((x) => x.id === b.productId);
+    return p ? [{ id: p.id, name: p.name, sku: p.sku, price: p.price, image: p.images[0]?.url ?? null, sold: b._sum.quantity ?? 0 }] : [];
+  });
+
+  // daily series for the last 90 days (IST buckets)
+  const buckets = new Map<string, { revenue: number; orders: number }>();
+  for (let i = 89; i >= 0; i--) buckets.set(dayKey(daysAgo(i)), { revenue: 0, orders: 0 });
+  for (const o of seriesOrders) {
+    const b = buckets.get(dayKey(o.createdAt));
+    if (b) {
+      b.revenue += o.total;
+      b.orders += 1;
+    }
+  }
+  const series = [...buckets.entries()].map(([date, v]) => ({ date, ...v }));
+
+  return {
+    counts: {
+      products: productCount,
+      orders: orderCount,
+      customers: customerCount,
+      enquiries: enquiryCount,
+      newEnquiries: newEnquiryCount,
+      revenue: revenueAgg._sum.total ?? 0,
+      lowStock: lowStockCount,
+    },
+    recentOrders,
+    bestSellers,
+    recentEnquiries,
+    lowStock,
+    series,
+  };
+}

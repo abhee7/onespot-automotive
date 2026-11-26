@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components is intentionally OFF: the storefront and admin read live
+  // data from PostgreSQL on each request (pages export `dynamic = "force-dynamic"`).
   turbopack: {
     rules: {
       "*.css": {
@@ -12,6 +11,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "res.cloudinary.com" },
+    ],
+  },
+  poweredByHeader: false,
 };
 
 export default nextConfig;

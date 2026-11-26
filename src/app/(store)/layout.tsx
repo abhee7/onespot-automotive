@@ -1,0 +1,29 @@
+import { CartDrawer } from "@/components/cart/cart-drawer";
+import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { getStoreSettings } from "@/lib/settings";
+import { getBikeBrands, getCategories } from "@/services/catalog";
+
+export const dynamic = "force-dynamic";
+
+export default async function StoreLayout({ children }: LayoutProps<"/">) {
+  const [settings, categories, bikeBrands] = await Promise.all([getStoreSettings(), getCategories(), getBikeBrands()]);
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:bg-brand focus:px-4 focus:py-2 focus:font-heading focus:text-sm focus:font-semibold focus:text-ink"
+      >
+        Skip to content
+      </a>
+      {settings.announcementEnabled && <AnnouncementBar text={settings.announcement} />}
+      <SiteHeader bikeBrands={bikeBrands} />
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+      <SiteFooter settings={settings} categories={categories} />
+      <CartDrawer freeShippingThreshold={settings.freeShippingThreshold} shippingFlatFee={settings.shippingFlatFee} />
+    </>
+  );
+}

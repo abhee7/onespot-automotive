@@ -1,0 +1,51 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { first, type SearchParams } from "./util";
+
+export async function listInventory(sp: SearchParams) {
+  const q = first(sp.q);
+  const lowOnly = first(sp.low) === "1";
+  const rows = await db.product.findMany({
+    where: q
+      ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] }
+      : undefined,
+    orderBy: [{ stock: "asc" }, { name: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      sku: true,
+      stock: true,
+      lowStockThreshold: true,
+      isActive: true,
+      images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
+    },
+  });
+  const items = rows
+    .map((r) => ({ id: r.id, name: r.name, sku: r.sku, stock: r.stock, lowStockThreshold: r.lowStockThreshold, isActive: r.isActive, image: r.images[0]?.url ?? null }))
+    .filter((r) => !lowOnly || r.stock <= r.lowStockThreshold);
+  return items;
+}
+
+export async function listInventoryLogs() {
+  const logs = await db.inventoryLog.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    include: {
+      product: { select: { id: true, name: true, sku: true } },
+      user: { select: { name: true } },
+      order: { select: { id: true, orderNumber: true } },
+    },
+  });
+  return logs.map((l) => ({
+    id: l.id,
+    change: l.change,
+    previousStock: l.previousStock,
+    newStock: l.newStock,
+    reason: l.reason,
+    note: l.note,
+    createdAt: l.createdAt,
+    product: l.product,
+    userName: l.user?.name ?? null,
+    order: l.order,
+  }));
+}

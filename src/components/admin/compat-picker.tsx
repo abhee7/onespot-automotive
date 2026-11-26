@@ -1,0 +1,118 @@
+﻿"use client";
+
+import { useMemo, useState } from "react";
+import { Plus, Search, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+
+export type BikeOption = { id: string; brandId: string; brandName: string; model: string; yearFrom: number; yearTo: number | null };
+export type CompatRow = { motorcycleId: string; yearFrom: number | null; yearTo: number | null; notes: string; verified: boolean };
+
+const range = (from: number, to: number | null) => `${from}–${to ?? "present"}`;
+const newRow = (id: string): CompatRow => ({ motorcycleId: id, yearFrom: null, yearTo: null, notes: "", verified: false });
+
+export function CompatibilityPicker({ value, onChange, bikes }: { value: CompatRow[]; onChange: (v: CompatRow[]) => void; bikes: BikeOption[] }) {
+  const [q, setQ] = useState("");
+  const selected = useMemo(() => new Set(value.map((v) => v.motorcycleId)), [value]);
+  const byId = useMemo(() => new Map(bikes.map((b) => [b.id, b])), [bikes]);
+
+  const groups = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const map = new Map<string, { name: string; items: BikeOption[] }>();
+    for (const b of bikes) {
+      if (needle && !`${b.brandName} ${b.model}`.toLowerCase().includes(needle)) continue;
+      const g = map.get(b.brandId) ?? { name: b.brandName, items: [] };
+      g.items.push(b);
+      map.set(b.brandId, g);
+    }
+    return [...map.entries()];
+  }, [bikes, q]);
+
+  function toggle(id: string) {
+    onChange(selected.has(id) ? value.filter((v) => v.motorcycleId !== id) : [...value, newRow(id)]);
+  }
+  function addAll(items: BikeOption[]) {
+    const add = items.filter((b) => !selected.has(b.id)).map((b) => newRow(b.id));
+    if (add.length) onChange([...value, ...add]);
+  }
+  function patch(id: string, p: Partial<CompatRow>) {
+    onChange(value.map((v) => (v.motorcycleId === id ? { ...v, ...p } : v)));
+  }
+  const yearVal = (s: string) => (s === "" ? null : Number(s));
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-sm border border-line">
+        <div className="relative border-b border-line">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search motorcycles by brand or model…" aria-label="Search motorcycles" className="rounded-none border-0 pl-9 focus-visible:ring-0" />
+        </div>
+        <div className="max-h-64 overflow-y-auto">
+          {groups.length === 0 && <p className="p-4 text-center text-sm text-text-muted">No motorcycles match.</p>}
+          {groups.map(([brandId, g]) => {
+            const remaining = g.items.filter((b) => !selected.has(b.id)).length;
+            return (
+              <div key={brandId}>
+                <div className="sticky top-0 flex items-center justify-between bg-surface-2 px-3 py-1.5">
+                  <span className="font-heading text-xs font-semibold uppercase tracking-wider">{g.name}</span>
+                  <Button type="button" variant="ghost" size="xs" disabled={remaining === 0} onClick={() => addAll(g.items)}>
+                    <Plus /> Add all {g.name} models{remaining > 0 && remaining < g.items.length ? ` (${remaining})` : ""}
+                  </Button>
+                </div>
+                <ul>
+                  {g.items.map((b) => (
+                    <li key={b.id}>
+                      <label className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 text-sm hover:bg-surface-2/60">
+                        <Checkbox checked={selected.has(b.id)} onCheckedChange={() => toggle(b.id)} />
+                        <span className="flex-1">{b.model}</span>
+                        <span className="text-xs text-text-muted">{range(b.yearFrom, b.yearTo)}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-medium text-text-muted">{value.length} compatible model{value.length === 1 ? "" : "s"} selected</p>
+        {value.map((row) => {
+          const m = byId.get(row.motorcycleId);
+          if (!m) return null;
+          const end = m.yearTo ?? new Date().getFullYear();
+          const effFrom = row.yearFrom ?? m.yearFrom;
+          const effTo = row.yearTo ?? m.yearTo;
+          const all = row.yearFrom == null && row.yearTo == null;
+          const bad = (row.yearFrom != null && (row.yearFrom < m.yearFrom || row.yearFrom > end)) || (row.yearTo != null && (row.yearTo < m.yearFrom || row.yearTo > end)) || (row.yearFrom != null && row.yearTo != null && row.yearFrom > row.yearTo);
+          return (
+            <div key={row.motorcycleId} className="space-y-2 rounded-sm border border-line bg-surface-2/40 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium">
+                    {m.brandName} {m.model}
+                  </p>
+                  <p className={cn("text-xs", bad ? "text-danger" : "text-text-muted")}>{bad ? `Years must be within ${range(m.yearFrom, m.yearTo)}` : all ? `All years (${range(m.yearFrom, m.yearTo)})` : range(effFrom, effTo)}</p>
+                </div>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${m.model}`} onClick={() => toggle(row.motorcycleId)}>
+                  <Trash2 />
+                </Button>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-[110px_110px_1fr_auto]">
+                <Input type="number" min={m.yearFrom} max={end} placeholder={`From (${m.yearFrom})`} aria-label={`${m.model} year from`} value={row.yearFrom ?? ""} onChange={(e) => patch(row.motorcycleId, { yearFrom: yearVal(e.target.value) })} />
+                <Input type="number" min={m.yearFrom} max={end} placeholder={`To (${m.yearTo ?? "present"})`} aria-label={`${m.model} year to`} value={row.yearTo ?? ""} onChange={(e) => patch(row.motorcycleId, { yearTo: yearVal(e.target.value) })} />
+                <Input placeholder="Notes (optional)" aria-label={`${m.model} notes`} value={row.notes} onChange={(e) => patch(row.motorcycleId, { notes: e.target.value })} />
+                <label className="flex items-center gap-2 text-xs text-text-muted">
+                  <Checkbox checked={row.verified} onCheckedChange={(v) => patch(row.motorcycleId, { verified: v === true })} /> Verified fit
+                </label>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

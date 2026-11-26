@@ -1,0 +1,199 @@
+"use client";
+
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { changePasswordAction } from "@/actions/admin/auth";
+import { saveSettingsAction } from "@/actions/admin/settings";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { passwordChangeSchema, settingsSchema, type PasswordChangeInput, type SettingsInput } from "@/validations/admin";
+import { Field, Section, applyServerErrors, numberField } from "./form-bits";
+import { ImageUrlField } from "./image-tools";
+
+export function SettingsForm({ initial }: { initial: SettingsInput }) {
+  const [saving, setSaving] = useState(false);
+  const {
+    register,
+    control,
+    handleSubmit,
+    setError,
+    reset,
+    formState: { errors, isDirty },
+  } = useForm<SettingsInput>({ resolver: zodResolver(settingsSchema), defaultValues: initial });
+
+  const onSubmit = handleSubmit(
+    async (values) => {
+      setSaving(true);
+      try {
+        const res = await saveSettingsAction(values);
+        if (res.ok) {
+          toast.success("Settings saved — storefront updated");
+          reset(values);
+        } else {
+          toast.error(res.error);
+          applyServerErrors(setError, res.fieldErrors);
+        }
+      } catch {
+        toast.error("Something went wrong. Please try again.");
+      } finally {
+        setSaving(false);
+      }
+    },
+    () => toast.error("Please fix the highlighted fields."),
+  );
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-5 pb-20">
+      <Section title="Business profile">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Business name" htmlFor="businessName" required error={errors.businessName?.message}>
+            <Input id="businessName" {...register("businessName")} aria-invalid={!!errors.businessName} />
+          </Field>
+          <Field label="Tagline" htmlFor="tagline" error={errors.tagline?.message}>
+            <Input id="tagline" {...register("tagline")} />
+          </Field>
+        </div>
+        <Field label="Description" htmlFor="description" error={errors.description?.message}>
+          <Textarea id="description" rows={3} {...register("description")} />
+        </Field>
+        <Field label="Logo">
+          <Controller control={control} name="logoUrl" render={({ field }) => <ImageUrlField value={field.value} onChange={field.onChange} folder="brand" error={errors.logoUrl?.message} />} />
+        </Field>
+      </Section>
+
+      <Section title="Contact" description="Leave blank until the business confirms its details; the storefront shows “To be confirmed”.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Phone" htmlFor="phone" error={errors.phone?.message}>
+            <Input id="phone" inputMode="tel" {...register("phone")} aria-invalid={!!errors.phone} />
+          </Field>
+          <Field
+            label="WhatsApp number"
+            htmlFor="whatsappNumber"
+            error={errors.whatsappNumber?.message}
+            hint="Digits only with country code and no “+” or spaces, e.g. 91XXXXXXXXXX for India. Leave empty to disable WhatsApp buttons."
+          >
+            <Input id="whatsappNumber" inputMode="numeric" placeholder="91XXXXXXXXXX" {...register("whatsappNumber")} aria-invalid={!!errors.whatsappNumber} />
+          </Field>
+          <Field label="Email" htmlFor="email" error={errors.email?.message}>
+            <Input id="email" type="email" {...register("email")} aria-invalid={!!errors.email} />
+          </Field>
+          <Field label="Business hours" htmlFor="businessHours" error={errors.businessHours?.message}>
+            <Input id="businessHours" placeholder="Mon–Sat, 10:00–19:00" {...register("businessHours")} />
+          </Field>
+        </div>
+        <Field label="Address" htmlFor="addressLine" error={errors.addressLine?.message}>
+          <Input id="addressLine" {...register("addressLine")} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="City" htmlFor="city" required error={errors.city?.message}>
+            <Input id="city" {...register("city")} aria-invalid={!!errors.city} />
+          </Field>
+          <Field label="State" htmlFor="state" required error={errors.state?.message}>
+            <Input id="state" {...register("state")} aria-invalid={!!errors.state} />
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Social links" description="Full https:// URLs. Leave empty to hide an icon.">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Instagram" htmlFor="instagramUrl" error={errors.instagramUrl?.message}>
+            <Input id="instagramUrl" type="url" placeholder="https://instagram.com/…" {...register("instagramUrl")} aria-invalid={!!errors.instagramUrl} />
+          </Field>
+          <Field label="Facebook" htmlFor="facebookUrl" error={errors.facebookUrl?.message}>
+            <Input id="facebookUrl" type="url" placeholder="https://facebook.com/…" {...register("facebookUrl")} aria-invalid={!!errors.facebookUrl} />
+          </Field>
+          <Field label="YouTube" htmlFor="youtubeUrl" error={errors.youtubeUrl?.message}>
+            <Input id="youtubeUrl" type="url" placeholder="https://youtube.com/…" {...register("youtubeUrl")} aria-invalid={!!errors.youtubeUrl} />
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Announcement bar">
+        <Controller
+          control={control}
+          name="announcementEnabled"
+          render={({ field }) => (
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                Show announcement bar <span className="block text-xs text-text-muted">Appears above the storefront header</span>
+              </span>
+              <Switch checked={field.value} onCheckedChange={field.onChange} />
+            </label>
+          )}
+        />
+        <Field label="Announcement text" htmlFor="announcement" error={errors.announcement?.message}>
+          <Input id="announcement" {...register("announcement")} />
+        </Field>
+      </Section>
+
+      <Section title="Shipping (₹)">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Flat shipping fee" htmlFor="shippingFlatFee" required error={errors.shippingFlatFee?.message}>
+            <Input id="shippingFlatFee" type="number" min={0} {...register("shippingFlatFee", numberField)} aria-invalid={!!errors.shippingFlatFee} />
+          </Field>
+          <Field label="Free shipping threshold" htmlFor="freeShippingThreshold" required error={errors.freeShippingThreshold?.message} hint="Orders at or above this subtotal ship free.">
+            <Input id="freeShippingThreshold" type="number" min={0} {...register("freeShippingThreshold", numberField)} aria-invalid={!!errors.freeShippingThreshold} />
+          </Field>
+        </div>
+      </Section>
+
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-end gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur lg:left-60">
+        {isDirty && <span className="text-xs text-text-muted">Unsaved changes</span>}
+        <Button type="submit" variant="brand" disabled={saving}>
+          {saving && <Loader2 className="animate-spin" />} Save settings
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function PasswordForm() {
+  const [saving, setSaving] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<PasswordChangeInput>({ resolver: zodResolver(passwordChangeSchema), defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" } });
+
+  const onSubmit = handleSubmit(async (values) => {
+    setSaving(true);
+    try {
+      const res = await changePasswordAction(values);
+      if (res.ok) {
+        toast.success("Password changed");
+        reset();
+      } else {
+        toast.error(res.error);
+        applyServerErrors(setError, res.fieldErrors);
+      }
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  });
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <Field label="Current password" htmlFor="currentPassword" error={errors.currentPassword?.message}>
+        <Input id="currentPassword" type="password" autoComplete="current-password" {...register("currentPassword")} aria-invalid={!!errors.currentPassword} />
+      </Field>
+      <Field label="New password" htmlFor="newPassword" error={errors.newPassword?.message} hint="At least 10 characters.">
+        <Input id="newPassword" type="password" autoComplete="new-password" {...register("newPassword")} aria-invalid={!!errors.newPassword} />
+      </Field>
+      <Field label="Confirm new password" htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
+        <Input id="confirmPassword" type="password" autoComplete="new-password" {...register("confirmPassword")} aria-invalid={!!errors.confirmPassword} />
+      </Field>
+      <Button type="submit" variant="secondary" disabled={saving}>
+        {saving && <Loader2 className="animate-spin" />} Change password
+      </Button>
+    </form>
+  );
+}

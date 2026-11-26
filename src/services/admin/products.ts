@@ -1,0 +1,125 @@
+﻿import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
+import { db } from "@/lib/db";
+import type { ProductInput } from "@/validations/admin";
+import { first, pageMeta, pageParam, type SearchParams } from "./util";
+
+export async function listProducts(sp: SearchParams) {
+  const q = first(sp.q);
+  const category = first(sp.category);
+  const brand = first(sp.brand);
+  const status = first(sp.status);
+  const stock = first(sp.stock);
+  const bike = first(sp.bike);
+  const yearRaw = Number.parseInt(first(sp.year) ?? "", 10);
+
+  const where: Prisma.ProductWhereInput = {};
+  if (q) {
+    where.OR = [
+      { name: { contains: q, mode: "insensitive" } },
+      { sku: { contains: q, mode: "insensitive" } },
+      { slug: { contains: q, mode: "insensitive" } },
+    ];
+  }
+  if (category) where.categoryId = category;
+  if (brand) where.brandId = brand === "none" ? null : brand;
+  if (status === "active") where.isActive = true;
+  if (status === "inactive") where.isActive = false;
+  if (stock === "out") where.stock = { lte: 0 };
+  if (stock === "low") where.stock = { gt: 0, lte: db.product.fields.lowStockThreshold };
+  if (stock === "in") where.stock = { gt: db.product.fields.lowStockThreshold };
+
+  if (bike) {
+    // same semantics as the storefront fitmentWhere: null year bounds inherit the model range
+    const fit: Prisma.CompatibilityWhereInput = { motorcycle: { slug: bike } };
+    if (Number.isFinite(yearRaw)) {
+      fit.AND = [
+        { OR: [{ yearFrom: null }, { yearFrom: { lte: yearRaw } }] },
+        { OR: [{ yearTo: null }, { yearTo: { gte: yearRaw } }] },
+      ];
+    }
+    where.compatibility = { some: fit };
+  }
+
+  const total = await db.product.count({ where });
+  const meta = pageMeta(total, pageParam(sp.page));
+  const rows = await db.product.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    skip: meta.skip,
+    take: meta.take,
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      sku: true,
+      price: true,
+      compareAtPrice: true,
+      stock: true,
+      lowStockThreshold: true,
+      isActive: true,
+      isFeatured: true,
+      _count: { select: { compatibility: true } },
+      category: { select: { name: true } },
+      brand: { select: { name: true } },
+      images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true } },
+    },
+  });
+  return { items: rows, ...meta };
+}
+
+export async function getProductOptions() {
+  const [categories, brands, bikes] = await Promise.all([
+    db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
+    db.brand.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.motorcycle.findMany({
+      orderBy: [{ brand: { sortOrder: "asc" } }, { brand: { name: "asc" } }, { model: "asc" }],
+      select: { id: true, model: true, slug: true, yearFrom: true, yearTo: true, brandId: true, brand: { select: { name: true } } },
+    }),
+  ]);
+  const motorcycles = bikes.map((m) => ({ id: m.id, slug: m.slug, brandId: m.brandId, brandName: m.brand.name, model: m.model, yearFrom: m.yearFrom, yearTo: m.yearTo }));
+  return { categories, brands, motorcycles };
+}
+export async function getProductForEdit(id: string): Promise<(ProductInput & { id: string }) | null> {
+  const p = await db.product.findUnique({
+    where: { id },
+    include: {
+      images: { orderBy: { sortOrder: "asc" } },
+      compatibility: { orderBy: { createdAt: "asc" } },
+    },
+  });
+  if (!p) return null;
+  const specsRaw = Array.isArray(p.specs) ? (p.specs as unknown[]) : [];
+  const specs = specsRaw.flatMap((s) => {
+    const r = s as { label?: unknown; value?: unknown };
+    return typeof r?.label === "string" && typeof r?.value === "string" ? [{ label: r.label, value: r.value }] : [];
+  });
+  return {
+    id: p.id,
+    name: p.name,
+    slug: p.slug,
+    sku: p.sku,
+    categoryId: p.categoryId,
+    brandId: p.brandId ?? "",
+    price: p.price,
+    compareAtPrice: p.compareAtPrice,
+    stock: p.stock,
+    lowStockThreshold: p.lowStockThreshold,
+    shortDescription: p.shortDescription,
+    description: p.description,
+    specs,
+    features: p.features,
+    tags: p.tags,
+    isFeatured: p.isFeatured,
+    isActive: p.isActive,
+    images: p.images.map((i) => ({ url: i.url, alt: i.alt })),
+    compatibility: p.compatibility.map((c) => ({
+      motorcycleId: c.motorcycleId,
+      yearFrom: c.yearFrom,
+      yearTo: c.yearTo,
+      notes: c.notes ?? "",
+      verified: c.verified,
+    })),
+  };
+}
+

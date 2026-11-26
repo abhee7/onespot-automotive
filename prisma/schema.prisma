@@ -1,0 +1,506 @@
+// Onespot Automotive — database schema
+// PostgreSQL + Prisma 7. Prices are stored as whole Indian Rupees (Int).
+// Every catalogue/marketing record carries an `isSample` flag so demo content
+// can be clearly distinguished from verified business data.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────── Enums
+
+enum Role {
+  ADMIN
+  STAFF
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  DEMO_UNPAID
+  PAID
+  REFUNDED
+}
+
+enum EnquiryType {
+  PRODUCT
+  CONTACT
+  MODIFICATION
+  WHATSAPP
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum InventoryReason {
+  INITIAL
+  RESTOCK
+  SALE
+  ADJUSTMENT
+  RETURN
+  CANCELLATION
+}
+
+// ─────────────────────────────────────────────── Auth
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  customer      Customer?
+  inventoryLogs InventoryLog[]
+}
+
+// ─────────────────────────────────────────────── Catalogue
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  tagline     String?
+  description String?
+  imageUrl    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Brand {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  logoUrl     String?
+  country     String?
+  // true = fictional/sample brand used for the demo, NOT a verified partnership
+  isSample    Boolean  @default(true)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id                String   @id @default(cuid())
+  name              String
+  slug              String   @unique
+  sku               String   @unique
+  shortDescription  String
+  description       String
+  price             Int // selling price in INR
+  compareAtPrice    Int? // original price in INR (for discount display)
+  stock             Int      @default(0)
+  lowStockThreshold Int      @default(5)
+  // [{ "label": "Material", "value": "ABS" }, ...]
+  specs             Json     @default("[]")
+  features          String[] @default([])
+  tags              String[] @default([])
+  isFeatured        Boolean  @default(false)
+  isActive          Boolean  @default(true)
+  isSample          Boolean  @default(true)
+  salesCount        Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId    String?
+  brand      Brand?   @relation(fields: [brandId], references: [id], onDelete: SetNull)
+
+  images        ProductImage[]
+  compatibility Compatibility[]
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+  enquiries     Enquiry[]
+  reviews       Review[]
+  inventoryLogs InventoryLog[]
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([isActive, isFeatured])
+  @@index([price])
+  @@index([createdAt])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  url       String
+  alt       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+// Motorcycle manufacturer (Royal Enfield, KTM …). Describes fitment only —
+// it is NOT a partnership claim and is unrelated to the accessory `Brand` model.
+model MotorcycleBrand {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique // URL segment: /shop-by-bike/[brand]
+  country   String?
+  logoUrl   String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  motorcycles Motorcycle[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Motorcycle {
+  id        String   @id @default(cuid())
+  model     String // e.g. Continental GT 650
+  slug      String   @unique // global: "royal-enfield-continental-gt-650"
+  modelSlug String // URL segment within the brand: "continental-gt-650"
+  // Manufacturing / model years offered in the selector: yearFrom..(yearTo ?? current year)
+  yearFrom  Int
+  yearTo    Int? // null = still in production
+  segment   String? // e.g. Cafe Racer, Adventure, Naked
+  engineCc  Int?
+  imageUrl  String? // representative photo for the Shop by Bike page
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  brandId String
+  brand   MotorcycleBrand @relation(fields: [brandId], references: [id], onDelete: Restrict)
+
+  compatibility Compatibility[]
+
+  @@unique([brandId, model])
+  @@unique([brandId, modelSlug])
+  @@index([brandId, isActive])
+}
+
+model Compatibility {
+  id        String   @id @default(cuid())
+  yearFrom  Int?
+  yearTo    Int?
+  notes     String?
+  // false until the fitment is physically verified by the business
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  productId    String
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  motorcycleId String
+  motorcycle   Motorcycle @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, motorcycleId])
+  @@index([motorcycleId])
+}
+
+// ─────────────────────────────────────────────── Cart
+
+model Cart {
+  id        String   @id @default(cuid())
+  // anonymous browser token (cookie/localStorage) for guest carts
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  items CartItem[]
+
+  @@index([updatedAt])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cartId    String
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+}
+
+// ─────────────────────────────────────────────── Customers & orders
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  phone     String?
+  notes     String?
+  isSample  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  addresses Address[]
+  orders    Order[]
+  enquiries Enquiry[]
+  carts     Cart[]
+
+  @@index([createdAt])
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  label      String? // Home / Work
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  postalCode String
+  country    String   @default("India")
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  orderNumber   String        @unique
+  status        OrderStatus   @default(PENDING)
+  paymentStatus PaymentStatus @default(DEMO_UNPAID)
+  paymentMethod String        @default("DEMO")
+  subtotal      Int
+  shippingFee   Int
+  discount      Int           @default(0)
+  total         Int
+  notes         String?
+  isDemo        Boolean       @default(true)
+
+  // shipping snapshot (kept even if the customer's address changes later)
+  shipName       String
+  shipPhone      String
+  shipEmail      String
+  shipLine1      String
+  shipLine2      String?
+  shipCity       String
+  shipState      String
+  shipPostalCode String
+  shipCountry    String @default("India")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  items         OrderItem[]
+  inventoryLogs InventoryLog[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([customerId])
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  productName String
+  productSku  String
+  imageUrl    String?
+  unitPrice   Int
+  quantity    Int
+  lineTotal   Int
+
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+// ─────────────────────────────────────────────── Enquiries
+
+model Enquiry {
+  id        String        @id @default(cuid())
+  type      EnquiryType   @default(CONTACT)
+  status    EnquiryStatus @default(NEW)
+  name      String
+  email     String?
+  phone     String?
+  subject   String?
+  message   String
+  bikeModel String?
+  adminNote String?
+  isSample  Boolean       @default(false)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  productId  String?
+  product    Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────── Showcase
+
+model Modification {
+  id           String   @id @default(cuid())
+  title        String
+  slug         String   @unique
+  bikeMake     String
+  bikeModel    String
+  buildType    String // e.g. Touring Build, Cafe Racer, Protection Package
+  summary      String
+  description  String
+  coverImage   String
+  partsUsed    String[] @default([])
+  durationDays Int?
+  isFeatured   Boolean  @default(false)
+  isPublished  Boolean  @default(true)
+  isSample     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  images ModificationImage[]
+
+  @@index([isPublished, sortOrder])
+}
+
+model ModificationImage {
+  id        String   @id @default(cuid())
+  url       String
+  alt       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  modificationId String
+  modification   Modification @relation(fields: [modificationId], references: [id], onDelete: Cascade)
+
+  @@index([modificationId, sortOrder])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  authorName String
+  authorCity String?
+  rating     Int // 1–5, validated in application layer
+  title      String?
+  body       String
+  // true = illustrative sample review, not a real customer
+  isSample   Boolean  @default(true)
+  isApproved Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([isApproved])
+}
+
+// ─────────────────────────────────────────────── Inventory
+
+model InventoryLog {
+  id            String          @id @default(cuid())
+  change        Int
+  previousStock Int
+  newStock      Int
+  reason        InventoryReason
+  note          String?
+  createdAt     DateTime        @default(now())
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  orderId   String?
+  order     Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([productId, createdAt])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────── Media & settings
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  url       String
+  publicId  String? // Cloudinary public_id when provider = cloudinary
+  provider  String   @default("external") // cloudinary | local | external
+  alt       String?
+  folder    String   @default("general") // products | modifications | gallery | brand | general
+  width     Int?
+  height    Int?
+  bytes     Int?
+  createdAt DateTime @default(now())
+
+  @@index([folder, createdAt])
+}
+
+// Singleton row (id = "default") editable from /admin/settings
+model StoreSetting {
+  id                    String   @id @default("default")
+  businessName          String   @default("Onespot Automotive")
+  tagline               String   @default("Built for riders. Made for the road.")
+  description           String   @default("Motorcycle accessories and modifications in Pune, Maharashtra.")
+  logoUrl               String?
+  phone                 String? // left empty until supplied by the business
+  whatsappNumber        String? // E.164 digits without '+', e.g. 9198XXXXXXXX
+  email                 String?
+  addressLine           String?
+  city                  String   @default("Pune")
+  state                 String   @default("Maharashtra")
+  businessHours         String?
+  instagramUrl          String?
+  facebookUrl           String?
+  youtubeUrl            String?
+  announcement          String   @default("Demo store — sample products and prices for presentation only.")
+  announcementEnabled   Boolean  @default(true)
+  shippingFlatFee       Int      @default(149)
+  freeShippingThreshold Int      @default(4999)
+  demoMode              Boolean  @default(true)
+  updatedAt             DateTime @updatedAt
+}

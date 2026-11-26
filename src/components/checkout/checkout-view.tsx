@@ -1,0 +1,325 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CheckCircle2, Info, Loader2, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
+import type { z } from "zod";
+import { placeDemoOrder, type PlacedOrder } from "@/actions/storefront";
+import { Field, describedBy, inputClass, selectTriggerClass, textareaClass } from "@/components/contact/field";
+import { useCartValidation } from "@/components/cart/use-cart-validation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { formatINR, imageUrl } from "@/lib/format";
+import { cartCount, cartSubtotal, useCart } from "@/lib/stores/cart";
+import { checkoutSchema, INDIAN_STATES } from "@/validations/storefront";
+import { shippingFor } from "@/lib/shipping";
+
+type In = z.input<typeof checkoutSchema>;
+type Out = z.output<typeof checkoutSchema>;
+
+type Props = { freeShippingThreshold: number; shippingFlatFee: number };
+
+function DemoBanner() {
+  return (
+    <div role="note" className="flex items-start gap-3 rounded-md border border-brand/50 bg-brand/10 p-4 sm:items-center sm:p-5">
+      <Info className="mt-0.5 size-5 shrink-0 text-brand sm:mt-0" aria-hidden="true" />
+      <p className="text-sm">
+        <span className="font-heading font-bold uppercase tracking-[0.14em] text-brand">Demo mode</span>
+        <span className="mx-2 text-text-muted" aria-hidden="true">
+          /
+        </span>
+        No payment is taken. Orders are saved for demonstration only.
+      </p>
+    </div>
+  );
+}
+
+export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) {
+  const hydrated = useHydrated();
+  const lines = useCart((s) => s.lines);
+  const clear = useCart((s) => s.clear);
+  const [pending, startTransition] = useTransition();
+  const [placed, setPlaced] = useState<PlacedOrder | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  useCartValidation(hydrated && !placed);
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<In, unknown, Out>({
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: { name: "", email: "", phone: "", line1: "", line2: "", city: "", state: "Maharashtra", postalCode: "", notes: "" },
+  });
+
+  if (placed) {
+    return (
+      <div className="mx-auto max-w-2xl py-6 text-center" role="status">
+        <CheckCircle2 className="mx-auto size-12 text-brand" strokeWidth={1.25} aria-hidden="true" />
+        <p className="eyebrow mt-6">Demo order placed</p>
+        <h2 className="display mt-4 text-4xl sm:text-5xl">Thank you</h2>
+        <p className="mt-5 text-text-muted">
+          Your demo order number is <span className="font-heading font-bold tabular-nums text-white">{placed.orderNumber}</span>.
+        </p>
+        <dl className="mx-auto mt-8 grid max-w-md gap-3 rounded-md border border-line bg-surface p-6 text-left text-sm">
+          <div className="flex justify-between">
+            <dt className="text-text-muted">Items</dt>
+            <dd className="tabular-nums">{placed.itemCount}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-text-muted">Subtotal</dt>
+            <dd className="tabular-nums">{formatINR(placed.subtotal)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-text-muted">Shipping</dt>
+            <dd className="tabular-nums">{placed.shippingFee === 0 ? "Free" : formatINR(placed.shippingFee)}</dd>
+          </div>
+          <div className="flex justify-between border-t border-line pt-3 font-heading text-lg font-bold">
+            <dt>Total</dt>
+            <dd className="tabular-nums">{formatINR(placed.total)}</dd>
+          </div>
+          <div className="flex justify-between border-t border-line pt-3">
+            <dt className="text-text-muted">Email</dt>
+            <dd className="break-all">{placed.email}</dd>
+          </div>
+        </dl>
+        <div className="mx-auto mt-8 max-w-md rounded-md border border-dashed border-line p-5 text-left">
+          <h3 className="font-heading text-sm font-semibold uppercase tracking-[0.18em]">What happens next</h3>
+          <ul className="mt-3 space-y-2 text-sm text-text-muted">
+            <li>This was a demonstration order. No payment was taken and nothing will be shipped.</li>
+            <li>The order has been saved so the store team can see it in the admin dashboard.</li>
+            <li>In a live store you would receive a confirmation email and payment instructions.</li>
+          </ul>
+        </div>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button asChild variant="brand" size="xl">
+            <Link href="/shop">Continue shopping</Link>
+          </Button>
+          <Button asChild variant="outline-light" size="xl">
+            <Link href="/">Back to home</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!hydrated) {
+    return (
+      <div className="grid gap-10 lg:grid-cols-[1fr_26rem]">
+        <Skeleton className="h-[40rem] w-full" />
+        <Skeleton className="h-80 w-full" />
+      </div>
+    );
+  }
+
+  if (lines.length === 0) {
+    return (
+      <div className="space-y-6">
+        <DemoBanner />
+        <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-line px-6 py-20 text-center">
+          <ShoppingBag className="mb-5 size-10 text-text-muted" strokeWidth={1.25} aria-hidden="true" />
+          <h2 className="font-heading text-2xl font-semibold uppercase tracking-tight">Your cart is empty</h2>
+          <p className="mt-2 max-w-sm text-sm text-text-muted">Add something to your cart before checking out.</p>
+          <Button asChild variant="brand" size="xl" className="mt-8">
+            <Link href="/shop">Shop the collection</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const subtotal = cartSubtotal(lines);
+  const shipping = shippingFor(subtotal, { shippingFlatFee, freeShippingThreshold });
+  const total = subtotal + shipping;
+
+  function onSubmit(values: Out) {
+    setFormError(null);
+    startTransition(async () => {
+      try {
+        const res = await placeDemoOrder(
+          values,
+          lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
+        );
+        if (res.ok) {
+          clear();
+          setPlaced(res.data);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        setFormError(res.error);
+        if (res.fieldErrors) {
+          for (const [k, v] of Object.entries(res.fieldErrors)) {
+            if (v?.[0]) setError(k as keyof In, { message: v[0] });
+          }
+        }
+        toast.error(res.error);
+      } catch {
+        setFormError("We couldn't place your order. Please try again.");
+        toast.error("We couldn't place your order. Please try again.");
+      }
+    });
+  }
+
+  const err = (k: keyof In) => errors[k]?.message as string | undefined;
+  const reg = (k: keyof In) => ({
+    "aria-invalid": !!errors[k],
+    "aria-describedby": describedBy(`co-${k}`, err(k)),
+  });
+
+  return (
+    <div className="space-y-8">
+      <DemoBanner />
+      <div className="grid gap-10 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_26rem] xl:gap-16">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={pending} className="space-y-12">
+          <fieldset className="space-y-5">
+            <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">1. Contact</legend>
+            <Field id="co-name" label="Full name" required error={err("name")}>
+              <Input id="co-name" autoComplete="name" className={inputClass} {...reg("name")} {...register("name")} />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="co-email" label="Email" required error={err("email")}>
+                <Input id="co-email" type="email" autoComplete="email" className={inputClass} {...reg("email")} {...register("email")} />
+              </Field>
+              <Field id="co-phone" label="Phone" required error={err("phone")} hint="10-digit mobile number">
+                <Input
+                  id="co-phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  className={inputClass}
+                  aria-invalid={!!errors.phone}
+                  aria-describedby={describedBy("co-phone", err("phone"), "x")}
+                  {...register("phone")}
+                />
+              </Field>
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-5">
+            <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">2. Delivery address</legend>
+            <Field id="co-line1" label="Address line 1" required error={err("line1")}>
+              <Input id="co-line1" autoComplete="address-line1" className={inputClass} {...reg("line1")} {...register("line1")} />
+            </Field>
+            <Field id="co-line2" label="Address line 2 (optional)" error={err("line2")}>
+              <Input id="co-line2" autoComplete="address-line2" className={inputClass} {...reg("line2")} {...register("line2")} />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="co-city" label="City" required error={err("city")}>
+                <Input id="co-city" autoComplete="address-level2" className={inputClass} {...reg("city")} {...register("city")} />
+              </Field>
+              <Field id="co-postalCode" label="PIN code" required error={err("postalCode")}>
+                <Input
+                  id="co-postalCode"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={6}
+                  className={inputClass}
+                  {...reg("postalCode")}
+                  {...register("postalCode")}
+                />
+              </Field>
+            </div>
+            <Field id="co-state" label="State" required error={err("state")}>
+              <Controller
+                control={control}
+                name="state"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="co-state" className={selectTriggerClass} aria-invalid={!!errors.state}>
+                      <SelectValue placeholder="Select state" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      {INDIAN_STATES.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </Field>
+            <Field id="co-notes" label="Order notes (optional)" error={err("notes")}>
+              <Textarea id="co-notes" rows={3} className={textareaClass} {...reg("notes")} {...register("notes")} />
+            </Field>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">3. Payment</legend>
+            <RadioGroup disabled value="" aria-label="Payment method" className="rounded-md border border-line p-4">
+              <div className="flex items-center gap-3 opacity-60">
+                <RadioGroupItem value="later" id="co-pay" disabled />
+                <Label htmlFor="co-pay" className="text-sm font-normal">
+                  Pay on delivery / online payment <span className="text-text-muted">· available after launch</span>
+                </Label>
+              </div>
+            </RadioGroup>
+            <p className="mt-3 text-xs text-text-muted">No payment is collected in this demo. Placing the order only saves it for demonstration.</p>
+          </fieldset>
+
+          <div aria-live="polite">
+            {formError && (
+              <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 p-4 text-sm text-danger">
+                {formError}
+              </p>
+            )}
+          </div>
+
+          <Button type="submit" variant="brand" size="xl" disabled={pending} className="w-full sm:w-auto">
+            {pending && <Loader2 className="animate-spin" data-icon="inline-start" />}
+            {pending ? "Placing demo order" : `Place demo order · ${formatINR(total)}`}
+          </Button>
+        </form>
+
+        <aside aria-label="Order summary" className="h-fit rounded-md border border-line bg-surface p-6 lg:sticky lg:top-28">
+          <h2 className="font-heading text-sm font-semibold uppercase tracking-[0.18em]">
+            Order summary <span className="text-text-muted">({cartCount(lines)})</span>
+          </h2>
+          <ul className="mt-5 divide-y divide-line">
+            {lines.map((l) => (
+              <li key={l.productId} className="flex gap-4 py-4 first:pt-0">
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-sm border border-line bg-ink">
+                  {l.image && <Image src={imageUrl(l.image, 160)} alt="" fill sizes="64px" className="object-cover" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-sm font-medium leading-snug">{l.name}</p>
+                  <p className="mt-1 text-xs text-text-muted">Qty {l.quantity}</p>
+                </div>
+                <p className="text-sm tabular-nums">{formatINR(l.price * l.quantity)}</p>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-2 space-y-3 border-t border-line pt-5 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-text-muted">Subtotal</dt>
+              <dd className="tabular-nums">{formatINR(subtotal)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-text-muted">Shipping</dt>
+              <dd className="tabular-nums">{shipping === 0 ? "Free" : formatINR(shipping)}</dd>
+            </div>
+            <div className="flex justify-between border-t border-line pt-4 font-heading text-lg font-bold">
+              <dt>Total</dt>
+              <dd className="tabular-nums">{formatINR(total)}</dd>
+            </div>
+          </dl>
+          <Link href="/cart" className="mt-5 inline-block text-xs text-text-muted underline-offset-4 hover:text-brand hover:underline">
+            Edit cart
+          </Link>
+        </aside>
+      </div>
+    </div>
+  );
+}
