@@ -8,6 +8,8 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // CLI (migrate/seed) prefers a direct connection when the host provides one (e.g. Neon's
+    // DATABASE_URL_UNPOOLED); the app runtime uses the pooled DATABASE_URL via the pg adapter.
+    url: process.env["DATABASE_URL_UNPOOLED"] || process.env["DATABASE_URL"],
   },
 });

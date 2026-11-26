@@ -24,7 +24,8 @@ export function GarageMenu({ brands }: { brands: BikeBrandDTO[] }) {
           className="hidden h-10 items-center gap-2 rounded-md px-2.5 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-white/85 transition-colors hover:bg-white/10 hover:text-white lg:inline-flex"
         >
           <Bike className="size-5" aria-hidden="true" />
-          <span className="max-w-[9rem] truncate">{bike ? bike.model : "Garage"}</span>
+          {/* label collapses to icon-only where the 9-link desktop nav needs the room */}
+          <span className="max-w-[9rem] truncate lg:inline xl:hidden 2xl:inline">{bike ? bike.model : "Garage"}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[22rem] rounded-md border border-line bg-ink p-5">

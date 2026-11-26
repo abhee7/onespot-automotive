@@ -64,8 +64,9 @@ export function SiteHeader({ bikeBrands }: { bikeBrands: BikeBrandDTO[] }) {
           <Logo size="md" />
         </div>
 
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
+        {/* 9 links: full menu from xl (1280px); below that the menu button opens the drawer */}
+        <nav aria-label="Primary" className="hidden xl:block">
+          <ul className="flex items-center gap-5 2xl:gap-8">
             {NAV_LINKS.filter((l) => l.href !== "/").map((l) => {
               const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
               return (
@@ -74,7 +75,7 @@ export function SiteHeader({ bikeBrands }: { bikeBrands: BikeBrandDTO[] }) {
                     href={l.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative py-2 font-heading text-xs font-semibold uppercase tracking-[0.18em] transition-colors",
+                      "relative whitespace-nowrap py-2 font-heading text-xs font-semibold uppercase tracking-[0.14em] transition-colors 2xl:tracking-[0.18em]",
                       "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-brand after:transition-transform after:duration-300",
                       active ? "text-white after:scale-x-100" : "text-white/75 after:scale-x-0 hover:text-white hover:after:scale-x-100",
                     )}

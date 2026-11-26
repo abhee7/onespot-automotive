@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getUserForApi } from "@/lib/auth/guards";
-import { ALLOWED_MIME, MAX_UPLOAD_BYTES, MEDIA_FOLDERS, sniffMatches, storeImage } from "@/services/admin/storage";
+import { ALLOWED_MIME, MAX_UPLOAD_BYTES, MEDIA_FOLDERS, cloudinaryConfigured, sniffMatches, storeImage } from "@/services/admin/storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,6 +9,14 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const { user, status } = await getUserForApi(["ADMIN", "STAFF"]);
   if (!user) return NextResponse.json({ error: status === 401 ? "Unauthorized" : "Forbidden" }, { status });
+
+  // Serverless hosts (Vercel) have a read-only filesystem: local uploads can't persist there.
+  if (process.env.VERCEL && !cloudinaryConfigured()) {
+    return NextResponse.json(
+      { error: "Image uploads need Cloudinary on this host. Add the CLOUDINARY_* settings, or paste an image URL instead." },
+      { status: 503 },
+    );
+  }
 
   let form: FormData;
   try {

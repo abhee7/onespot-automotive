@@ -104,6 +104,19 @@ src/validations/   Zod schemas
 docs/              ARCHITECTURE.md, DESIGN.md, image-pool.md, TESTING.md, DEMO-WALKTHROUGH.md
 ```
 
+## Live demo
+
+**https://onespot-automotive.vercel.app** — Vercel project `abhee7s-projects/onespot-automotive`, functions in `lhr1`
+(London, next to the Neon database in `eu-west-2`). Production admin passwords are random and stored only in the
+git-ignored local file `.env.vercel-admin`; the login page's demo-credentials box is hidden in production
+(`SHOW_DEMO_CREDENTIALS=true` re-enables it). Redeploy with `npx vercel deploy --prod`.
+
+Notes from the first deploy:
+- When connecting the Neon store, leave the **environment variable prefix empty** and include Development, so the app
+  gets `DATABASE_URL` / `DATABASE_URL_UNPOOLED` (Prisma CLI uses the unpooled URL automatically).
+- Image uploads in admin need the `CLOUDINARY_*` variables on Vercel (read-only filesystem); without them the upload
+  button explains this and pasting an image URL still works.
+
 ## Deployment (Vercel)
 
 1. Create a hosted PostgreSQL database (Neon, Supabase or Prisma Postgres) and copy its connection string.

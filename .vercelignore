@@ -1,0 +1,12 @@
+# Never upload local secrets, caches or tooling folders with `vercel deploy`
+.env*
+!.env.example
+node_modules
+.next
+src/generated
+.agents
+.windsurf
+.claude
+skills-lock.json
+public/uploads/*
+!public/uploads/.gitkeep

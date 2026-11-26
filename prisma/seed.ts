@@ -92,7 +92,7 @@ async function main() {
       email: "staff@onespot.demo",
       name: "Demo Staff",
       role: "STAFF",
-      passwordHash: await bcrypt.hash("OnespotStaff@2026", 12),
+      passwordHash: await bcrypt.hash(process.env.SEED_STAFF_PASSWORD || "OnespotStaff@2026", 12),
     },
   });
 

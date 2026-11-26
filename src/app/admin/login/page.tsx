@@ -7,6 +7,17 @@ import { getCurrentUser } from "@/lib/auth/guards";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sign in" };
 
+/**
+ * The demo-credentials box is for local demos only. Hidden in production builds unless
+ * SHOW_DEMO_CREDENTIALS=true is set explicitly (it can also be forced off locally with "false").
+ */
+function showDemoCredentials(): boolean {
+  const flag = process.env.SHOW_DEMO_CREDENTIALS;
+  if (flag === "true") return true;
+  if (flag === "false") return false;
+  return process.env.NODE_ENV !== "production";
+}
+
 export default async function LoginPage({ searchParams }: PageProps<"/admin/login">) {
   const sp = await searchParams;
   const nextRaw = Array.isArray(sp.next) ? sp.next[0] : sp.next;
@@ -27,6 +38,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
         <div className="rounded-xl bg-card shadow-[var(--admin-shadow)] p-6">
           <LoginForm next={next} />
         </div>
+        {showDemoCredentials() && (
         <div className="mt-4 rounded-md border border-brand/30 bg-brand/5 p-4 text-sm">
           <p className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-brand">Demo access</p>
           <p className="mt-1 text-xs text-text-muted">This is a demo build. Use these sample accounts to explore the dashboard.</p>
@@ -41,6 +53,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
             </div>
           </dl>
         </div>
+        )}
         <p className="mt-5 text-center text-xs text-text-muted">
           <Link href="/" className="hover:text-foreground">
             ← Back to store

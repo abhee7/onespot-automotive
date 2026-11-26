@@ -1,7 +1,11 @@
 // Client-safe site helpers (no server imports here).
 
 export function siteUrl(): string {
-  const url = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  // Explicit setting → Vercel's production domain (auto-exposed system env) → this deployment's URL → local dev
+  const prod = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
+  const url =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (prod ? `https://${prod}` : process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
   return url.replace(/\/$/, "");
 }
 
