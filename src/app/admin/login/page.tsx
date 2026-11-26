@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/login-form";
+import { LogoBadge } from "@/components/brand/logo";
 import { getCurrentUser } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-md">
-        <div className="mb-6 text-center">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <LogoBadge size={96} priority className="mb-4 shadow-[var(--admin-shadow)] ring-1 ring-line" />
           <p className="font-heading text-2xl font-bold uppercase tracking-tight">
             Onespot<span className="text-brand">.</span> Admin
           </p>

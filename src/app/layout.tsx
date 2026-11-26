@@ -34,7 +34,9 @@ export const metadata: Metadata = {
     siteName: "Onespot Automotive",
     title: "Onespot Automotive — Built for riders. Made for the road.",
     description: "Premium motorcycle accessories and precision modifications in Pune, Maharashtra.",
+    images: [{ url: "/images/brand/onespot-logo.png", width: 862, height: 862, alt: "Onespot Automotive logo" }],
   },
+  twitter: { card: "summary", images: ["/images/brand/onespot-logo.png"] },
   robots: { index: false, follow: false }, // demo build — do not index
 };
 

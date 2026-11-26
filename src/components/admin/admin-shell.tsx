@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ChevronDown, ExternalLink, LogOut, Menu, Moon, Sun } from "lucide-react";
 import { logoutAction } from "@/actions/admin/auth";
+import { LogoBadge } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,7 +34,7 @@ const initialsOf = (name: string) =>
 function Brand() {
   return (
     <Link href="/admin" className="flex h-[70px] shrink-0 items-center gap-2.5 px-6" aria-label="Onespot admin — overview">
-      <span className="flex size-9 items-center justify-center rounded-md bg-brand text-sm font-extrabold text-white">O</span>
+      <LogoBadge size={40} className="shadow-[var(--admin-shadow)] ring-1 ring-line" />
       <span className="leading-tight">
         <span className="block text-lg font-extrabold tracking-tight text-text">Onespot</span>
         <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-text-muted">Admin panel</span>

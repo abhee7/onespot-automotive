@@ -61,7 +61,7 @@ export function SiteHeader({ bikeBrands }: { bikeBrands: BikeBrandDTO[] }) {
       <div className="container-x flex h-16 items-center justify-between gap-4 md:h-20">
         <div className="flex items-center gap-1">
           <MobileNav bikeBrands={bikeBrands} />
-          <Logo size="md" />
+          <Logo size="md" priority />
         </div>
 
         {/* 9 links: full menu from xl (1280px); below that the menu button opens the drawer */}
