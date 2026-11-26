@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader, Pagination } from "@/components/admin/common";
+import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { EnquiryList } from "@/components/admin/enquiry-list";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { requireUser } from "@/lib/auth/guards";
@@ -30,7 +31,11 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
   }));
   return (
     <>
-      <PageHeader title="Enquiries" description="Messages and product enquiries from the storefront. Click a row to view and respond." />
+      <PageHeader
+        title="Enquiries"
+        description="Messages and product enquiries from the storefront. Click a row to view and respond."
+        actions={<AutoRefresh signals={[{ value: total, message: "New enquiry received — {n} new" }]} />}
+      />
       <FilterBar
         searchPlaceholder="Search name, email, message…"
         filters={[

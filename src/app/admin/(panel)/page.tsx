@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, Boxes, IndianRupee, MessageSquare, Package, ShoppingCart, Users } from "lucide-react";
 import { OrderStatusBadge, PageHeader, Pill, TableCard, Thumb, EnquiryStatusBadge, EnquiryTypeBadge } from "@/components/admin/common";
+import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { SalesChart } from "@/components/admin/sales-chart";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/guards";
@@ -61,7 +62,18 @@ export default async function OverviewPage({ searchParams }: PageProps<"/admin">
           <AlertTriangle className="size-4" /> You do not have permission to open that page. Settings are available to Admin users only.
         </p>
       )}
-      <PageHeader title="Overview" description="A snapshot of the demo store. All figures are sample data." />
+      <PageHeader
+        title="Overview"
+        description="A snapshot of the demo store. All figures are sample data."
+        actions={
+          <AutoRefresh
+            signals={[
+              { value: c.orders, message: "New order received — {n} new" },
+              { value: c.enquiries, message: "New enquiry received — {n} new" },
+            ]}
+          />
+        }
+      />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         <Kpi label="Products" value={c.products} icon={Package} href="/admin/products" />

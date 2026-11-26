@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Eye } from "lucide-react";
 import { EmptyRow, OrderStatusBadge, PageHeader, Pagination, PaymentBadge, Pill, TableCard } from "@/components/admin/common";
+import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -18,7 +19,11 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
   const { items, page, pageCount, total } = await listOrders(sp);
   return (
     <>
-      <PageHeader title="Orders" description="Demo orders placed through the storefront checkout. No payments are taken." />
+      <PageHeader
+        title="Orders"
+        description="Demo orders placed through the storefront checkout. No payments are taken."
+        actions={<AutoRefresh signals={[{ value: total, message: "New order received — {n} new" }]} />}
+      />
       <FilterBar
         searchPlaceholder="Order no., customer name or email…"
         filters={[

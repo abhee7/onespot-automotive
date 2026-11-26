@@ -27,6 +27,11 @@
 | 10 | `/modifications` → a build | Gallery, parts used (each links to the shop), "Plan a similar build" | "Your workshop work becomes a sales tool." |
 | 11 | `/contact` | Submit an enquiry | "Goes straight into the admin inbox." |
 
+> **Side-by-side tip:** keep the admin **Overview** (or **Orders / Enquiries**) open next to the storefront. Those pages
+> show a green **Live** pill and refresh every 10 s, so an order or contact message placed on the storefront appears on
+> its own with a "New order received" / "New enquiry received" toast — no need to press F5. Use the pill's pause button
+> if you want the screen to stay still while you talk.
+
 ## Part 2 — Running the business (5 min)
 
 Sign in at `/admin/login` with the demo admin account (see README).
