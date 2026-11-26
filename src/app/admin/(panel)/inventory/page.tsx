@@ -26,7 +26,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
   const tabLink = (t: string, label: string) => (
     <Link
       href={t === "log" ? "/admin/inventory?tab=log" : "/admin/inventory"}
-      className={cn("border-b-2 px-3 py-2 text-sm font-medium", tab === t ? "border-brand text-white" : "border-transparent text-text-muted hover:text-white")}
+      className={cn("border-b-2 px-3 py-2 text-sm font-medium", tab === t ? "border-brand text-foreground" : "border-transparent text-text-muted hover:text-foreground")}
     >
       {label}
     </Link>

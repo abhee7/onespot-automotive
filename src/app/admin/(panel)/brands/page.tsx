@@ -12,7 +12,7 @@ export default async function BrandsPage() {
   const items = await listBrands();
   return (
     <>
-      <PageHeader title="Brands" description="Sample brands are fictional and are not verified partnerships." />
+      <PageHeader title="Brands" description="“Brands we deal in” with a logo appear on the homepage and /brands (by display order). Sample brands are fictional and only used by demo products." />
       <BrandsManager items={items} />
     </>
   );

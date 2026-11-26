@@ -100,7 +100,9 @@ model Brand {
   slug        String   @unique
   description String?
   logoUrl     String?
+  website     String? // official brand website (shown on /brands/[slug])
   country     String?
+  sortOrder   Int      @default(0) // display order in "Brands we deal in" and /brands
   // true = fictional/sample brand used for the demo, NOT a verified partnership
   isSample    Boolean  @default(true)
   isActive    Boolean  @default(true)
@@ -108,6 +110,8 @@ model Brand {
   updatedAt   DateTime @updatedAt
 
   products Product[]
+
+  @@index([isActive, sortOrder])
 }
 
 model Product {

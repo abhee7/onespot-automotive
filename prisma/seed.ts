@@ -1,6 +1,8 @@
 // Seeds the Onespot Automotive DEMO database. Destructive: wipes existing rows first.
 // Run: npm run db:seed
 import "dotenv/config";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -9,6 +11,7 @@ import {
   brands,
   categories,
   customers,
+  dealtBrands,
   enquiries,
   modifications,
   motorcycleBrands,
@@ -100,10 +103,28 @@ async function main() {
     categoryId.set(c.slug, row.id);
   }
   const brandId = new Map<string, string>();
-  for (const b of brands) {
-    const row = await db.brand.create({ data: { ...b, isSample: true } });
+  for (const [i, b] of brands.entries()) {
+    const row = await db.brand.create({ data: { ...b, isSample: true, sortOrder: 1000 + i * 10 } });
     brandId.set(b.slug, row.id);
   }
+  // Real "brands we deal in" — logo attached only when the asset file is present.
+  const missingLogos: string[] = [];
+  for (const b of dealtBrands) {
+    const hasLogo = existsSync(join(process.cwd(), "public", "images", "brands", b.logo));
+    if (!hasLogo) missingLogos.push(b.name);
+    await db.brand.create({
+      data: {
+        name: b.name,
+        slug: b.slug,
+        website: b.website,
+        sortOrder: b.sortOrder,
+        logoUrl: hasLogo ? `/images/brands/${b.logo}` : null,
+        isSample: false,
+        isActive: true,
+      },
+    });
+  }
+  if (missingLogos.length) console.log(`  ! Brands without logo files (hidden from logo wall): ${missingLogos.join(", ")}`);
   const motoBrandId = new Map<string, string>();
   for (const b of motorcycleBrands) {
     const row = await db.motorcycleBrand.create({ data: b });

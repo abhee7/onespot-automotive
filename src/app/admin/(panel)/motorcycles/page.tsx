@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { MotorcycleBrandsManager } from "@/components/admin/motorcycle-brands-manager";
 import { MotorcyclesManager } from "@/components/admin/motorcycles-manager";
@@ -17,7 +17,7 @@ export default async function MotorcyclesPage({ searchParams }: PageProps<"/admi
   const tab = first(sp.tab) === "brands" ? "brands" : "models";
   const brands = await listMotorcycleBrands();
   const tabLink = (t: string, label: string, href: string) => (
-    <Link href={href} className={cn("border-b-2 px-3 py-2 text-sm font-medium", tab === t ? "border-brand text-white" : "border-transparent text-text-muted hover:text-white")}>
+    <Link href={href} className={cn("border-b-2 px-3 py-2 text-sm font-medium", tab === t ? "border-brand text-foreground" : "border-transparent text-text-muted hover:text-foreground")}>
       {label}
     </Link>
   );

@@ -55,7 +55,7 @@ export function applyServerErrors<T extends FieldValues>(setError: UseFormSetErr
 
 export function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-md border border-border bg-card", className)}>
+    <section className={cn("rounded-xl bg-card shadow-[var(--admin-shadow)]", className)}>
       <div className="border-b border-border px-4 py-3">
         <h3 className="font-heading text-sm font-semibold tracking-tight">{title}</h3>
         {description && <p className="mt-0.5 text-xs text-text-muted">{description}</p>}
@@ -113,7 +113,7 @@ export function ChipInput({ value, onChange, placeholder }: { value: string[]; o
         {value.map((t) => (
           <span key={t} className="inline-flex items-center gap-1 rounded-sm border border-line bg-surface-2 px-2 py-0.5 text-xs">
             {t}
-            <button type="button" aria-label={`Remove ${t}`} className="text-text-muted hover:text-white" onClick={() => onChange(value.filter((v) => v !== t))}>
+            <button type="button" aria-label={`Remove ${t}`} className="text-text-muted hover:text-foreground" onClick={() => onChange(value.filter((v) => v !== t))}>
               <X className="size-3" />
             </button>
           </span>

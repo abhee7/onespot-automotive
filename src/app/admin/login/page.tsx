@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
           </p>
           <p className="mt-1 text-sm text-text-muted">Sign in to manage the store</p>
         </div>
-        <div className="rounded-md border border-border bg-card p-6">
+        <div className="rounded-xl bg-card shadow-[var(--admin-shadow)] p-6">
           <LoginForm next={next} />
         </div>
         <div className="mt-4 rounded-md border border-brand/30 bg-brand/5 p-4 text-sm">
@@ -42,7 +42,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/admin/logi
           </dl>
         </div>
         <p className="mt-5 text-center text-xs text-text-muted">
-          <Link href="/" className="hover:text-white">
+          <Link href="/" className="hover:text-foreground">
             ← Back to store
           </Link>
         </p>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BrandsStrip } from "@/components/home/brands-strip";
+import { BrandsWeDealIn } from "@/components/home/brands-we-deal-in";
 import { CategoryGrid } from "@/components/home/category-grid";
 import { CtaBand } from "@/components/home/cta-band";
 import { FeaturedProducts } from "@/components/home/featured-products";
@@ -12,7 +12,7 @@ import { WhyChoose } from "@/components/home/why-choose";
 import { getStoreSettings } from "@/lib/settings";
 import {
   getBikeBrands,
-  getBrands,
+  getBrandWall,
   getCategories,
   getFeaturedProducts,
   getGalleryImages,
@@ -35,7 +35,7 @@ export default async function HomePage() {
     getCategories(),
     getFeaturedProducts(8),
     getModifications({ featuredOnly: true }),
-    getBrands(),
+    getBrandWall(),
     getGalleryImages(9),
     getReviews({ limit: 6 }),
     getProducts({ perPage: 1 }),
@@ -50,7 +50,7 @@ export default async function HomePage() {
       <FeaturedProducts products={featured} />
       <ModificationShowcase mods={mods} />
       <WhyChoose />
-      <BrandsStrip brands={brands} />
+      <BrandsWeDealIn brands={brands} />
       <Gallery images={gallery} />
       <Reviews reviews={reviews} />
       <CtaBand whatsappNumber={settings.whatsappNumber} />

@@ -83,7 +83,7 @@ export function AdjustStockButton({ product }: { product: { id: string; name: st
           htmlFor="adj-qty"
           required
           error={errors.quantity?.message}
-          hint={preview != null ? <>Resulting stock: <strong className={preview < 0 ? "text-danger" : "text-white"}>{preview}</strong></> : undefined}
+          hint={preview != null ? <>Resulting stock: <strong className={preview < 0 ? "text-danger" : "text-foreground"}>{preview}</strong></> : undefined}
         >
           <Input id="adj-qty" type="number" inputMode="numeric" {...register("quantity", numberField)} aria-invalid={!!errors.quantity} autoFocus />
         </Field>

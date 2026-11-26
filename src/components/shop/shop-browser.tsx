@@ -51,7 +51,10 @@ export async function ShopBrowser({ basePath, searchParams, lockCategory, fixedB
   }
 
   const catOptions = categories.map((c) => ({ slug: c.slug, name: c.name, productCount: c.productCount }));
-  const brandOptions = brands.map((b) => ({ slug: b.slug, name: b.name, productCount: b.productCount }));
+  // only brands that currently have products are useful as filters
+  const brandOptions = brands
+    .filter((b) => b.productCount > 0 || state.brand.includes(b.slug))
+    .map((b) => ({ slug: b.slug, name: b.name, productCount: b.productCount }));
   const panel = {
     categories: catOptions,
     brands: brandOptions,

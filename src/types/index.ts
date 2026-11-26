@@ -19,7 +19,9 @@ export type BrandDTO = {
   slug: string;
   description: string | null;
   logoUrl: string | null;
+  website: string | null;
   country: string | null;
+  sortOrder: number;
   isSample: boolean;
   productCount: number;
 };

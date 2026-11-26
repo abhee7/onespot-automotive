@@ -10,7 +10,9 @@
    Headings: Space Grotesk (--font-heading) · Body: Inter (--font-sans)
    ────────────────────────────────────────────────────────────── */
 
-@custom-variant dark (&:is(.dark *));
+/* `dark:` variants apply inside .dark unless an element sits in a `.light` scope
+   (the admin dashboard can switch to the light NextKit theme). */
+@custom-variant dark (&:is(.dark *):not(:is(.light, .light *)));
 
 @theme inline {
   /* shadcn semantic tokens */
@@ -46,19 +48,21 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* brand tokens — use these in custom UI: bg-ink, bg-surface, text-brand … */
-  --color-ink: #111111;
-  --color-surface: #1b1b1b;
-  --color-surface-2: #222222;
-  --color-line: #303030;
-  --color-brand: #ff6b24;
-  --color-brand-hover: #ff8547;
-  --color-brand-deep: #e5551a;
-  --color-text: #ffffff;
-  --color-text-muted: #a1a1aa;
-  --color-success: #22c55e;
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
+  /* brand tokens — use these in custom UI: bg-ink, bg-surface, text-brand …
+     Variable-backed so a scope (e.g. the admin theme) can re-map them. */
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
 
   /* typography */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -79,6 +83,20 @@
 }
 
 :root {
+  /* storefront brand palette (unchanged values) */
+  --ink: #111111;
+  --surface: #1b1b1b;
+  --surface-2: #222222;
+  --line: #303030;
+  --brand: #ff6b24;
+  --brand-hover: #ff8547;
+  --brand-deep: #e5551a;
+  --brand-soft: rgb(255 107 36 / 0.12);
+  --text: #ffffff;
+  --text-muted: #a1a1aa;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
   --radius: 6px;
   --background: #111111;
   --foreground: #ffffff;
@@ -114,6 +132,118 @@
   color-scheme: dark;
 }
 
+/* ──────────────────────────────────────────────────────────────
+   ADMIN THEME — NextKit (WrapPixel, Material-style) look.
+   Applied to the admin root as `.admin-theme.light` or `.admin-theme.admin-dark`.
+   Primary #1750EB · light body #F4F7FB · cards #FFFFFF · border #EBF1F6
+   ────────────────────────────────────────────────────────────── */
+.admin-theme {
+  font-family: var(--font-admin), ui-sans-serif, system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  --font-inter: var(--font-admin);
+  --font-space-grotesk: var(--font-admin);
+  --font-heading: var(--font-admin), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-admin), ui-sans-serif, system-ui, sans-serif;
+  --radius: 7px;
+  --brand: #1750eb;
+  --brand-hover: #123fbb;
+  --brand-deep: #0f35a0;
+  --brand-soft: rgb(23 80 235 / 0.1);
+  --success: #13deb9;
+  --warning: #ffae1f;
+  --danger: #fa896b;
+  --primary: #1750eb;
+  --primary-foreground: #ffffff;
+  --ring: #1750eb;
+  --chart-1: #1750eb;
+  --chart-2: #3dd9eb;
+  --chart-3: #ffae1f;
+  --chart-4: #13deb9;
+  --chart-5: #fa896b;
+  --sidebar-primary: #1750eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #1750eb;
+  --admin-shadow: 0px 1px 4px 0px rgb(133 146 173 / 0.2);
+}
+.admin-theme.light {
+  color-scheme: light;
+  --ink: #f4f7fb; /* page background */
+  --surface: #ffffff; /* cards */
+  --surface-2: #f6f9fc;
+  --line: #ebf1f6;
+  --text: #2a3547;
+  --text-muted: #5a6a85;
+  --background: #f4f7fb;
+  --foreground: #2a3547;
+  --card: #ffffff;
+  --card-foreground: #2a3547;
+  --popover: #ffffff;
+  --popover-foreground: #2a3547;
+  --secondary: #f2f6fa;
+  --secondary-foreground: #2a3547;
+  --muted: #f6f9fc;
+  --muted-foreground: #5a6a85;
+  --accent: #ecf2ff;
+  --accent-foreground: #1750eb;
+  --border: #ebf1f6;
+  --input: #dfe5ef;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #2a3547;
+  --sidebar-accent: #ecf2ff;
+  --sidebar-accent-foreground: #1750eb;
+  --sidebar-border: #ebf1f6;
+}
+.admin-theme.admin-dark {
+  color-scheme: dark;
+  --ink: #1a2537;
+  --surface: #202936;
+  --surface-2: #263142;
+  --line: #333f55;
+  --text: #eaeff4;
+  --text-muted: #7c8fac;
+  --background: #1a2537;
+  --foreground: #eaeff4;
+  --card: #202936;
+  --card-foreground: #eaeff4;
+  --popover: #202936;
+  --popover-foreground: #eaeff4;
+  --secondary: #263142;
+  --secondary-foreground: #eaeff4;
+  --muted: #263142;
+  --muted-foreground: #7c8fac;
+  --accent: #223662;
+  --accent-foreground: #ffffff;
+  --border: #333f55;
+  --input: #333f55;
+  --admin-shadow: rgb(145 158 171 / 0.3) 0px 0px 2px 0px, rgb(145 158 171 / 0.02) 0px 12px 24px -4px;
+  --sidebar: #202936;
+  --sidebar-foreground: #eaeff4;
+  --sidebar-accent: #223662;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #333f55;
+}
+
+/* NextKit component treatments, scoped to the admin */
+.admin-theme [data-slot="card"] {
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: var(--admin-shadow);
+}
+.admin-theme [data-slot="button"][data-variant="brand"] {
+  color: #ffffff;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+  font-family: var(--font-admin), ui-sans-serif, system-ui, sans-serif;
+}
+.admin-theme [data-slot="button"][data-variant="brand"]:hover {
+  box-shadow: 0 6px 14px -6px rgb(23 80 235 / 0.55);
+}
+.admin-theme .eyebrow {
+  letter-spacing: 0.08em;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -141,11 +271,11 @@
     cursor: pointer;
   }
   ::selection {
-    background: #ff6b24;
-    color: #111111;
+    background: var(--brand);
+    color: #ffffff;
   }
   :focus-visible {
-    outline: 2px solid #ff6b24;
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {

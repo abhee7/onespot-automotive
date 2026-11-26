@@ -7,7 +7,7 @@ import { imageUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CategoryDTO } from "@/types";
 
-// Editorial 12-col rhythm, repeating every 5 tiles â†’ 10 categories = 2 rows of the pattern.
+// Editorial 12-col rhythm, repeating every 5 tiles → 10 categories = 2 rows of the pattern.
 const SPANS = [
   "lg:col-span-6 lg:row-span-2 aspect-[4/5] lg:aspect-auto",
   "lg:col-span-3 aspect-[4/3] lg:aspect-auto",

@@ -17,6 +17,9 @@ quantity, add to cart, buy now, WhatsApp enquiry, related products) · modificat
 Our Work · About · Contact (enquiry form) · persistent cart & wishlist · demo checkout with server-side price
 validation · header search (Ctrl/⌘ K).
 
+**Brands we deal in**: white logo wall on the homepage (2 / 4 / 6 per row), `/brands` and `/brands/[slug]` (brand
+products or a "coming soon" WhatsApp prompt); logos, names, display order and visibility managed in Admin → Brands.
+
 **Shop by Bike**: homepage selector (Brand → Model → Year → *Find accessories*) · listing per bike at
 `/shop-by-bike/[brand]/[model]/[year]` showing only products with a recorded fitment covering that model year (search,
 category facets, price, sort, availability, empty state with WhatsApp enquiry) · **My Garage** (saved bikes in
@@ -84,6 +87,7 @@ See `.env.example`.
 | `npm run db:migrate` | Create/apply a migration in development |
 | `npm run db:deploy` | Apply migrations (production) |
 | `npm run db:seed` | Reset and load demo data (**destructive**) |
+| `npm run db:sync-brands` | Upsert "Brands we deal in" + attach logos found in `public/images/brands/` (non-destructive) — see `docs/BRAND-LOGOS.md` |
 
 ## Project structure
 

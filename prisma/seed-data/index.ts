@@ -1,5 +1,6 @@
 export * from "./categories";
 export * from "./brands";
+export * from "./dealt-brands";
 export * from "./motorcycle-brands";
 export * from "./motorcycles";
 export * from "./products";

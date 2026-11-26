@@ -70,7 +70,9 @@ export async function saveBrandAction(id: string | null, input: BrandInput): Pro
     slug: d.slug,
     description: nn(d.description),
     logoUrl: nn(d.logoUrl),
+    website: nn(d.website),
     country: nn(d.country),
+    sortOrder: d.sortOrder,
     isSample: d.isSample,
     isActive: d.isActive,
   };

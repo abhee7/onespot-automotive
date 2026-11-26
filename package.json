@@ -13,7 +13,8 @@
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
     "postinstall": "prisma generate",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build"
+    "vercel-build": "prisma generate && prisma migrate deploy && next build",
+    "db:sync-brands": "tsx prisma/sync-brands.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",

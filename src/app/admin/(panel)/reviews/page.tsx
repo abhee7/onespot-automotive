@@ -17,7 +17,7 @@ export default async function ReviewsPage({ searchParams }: PageProps<"/admin/re
       <PageHeader title="Reviews" description="Sample reviews are illustrative, not real customers. Hidden reviews do not appear on the storefront." />
       <FilterBar searchPlaceholder="Search author, text or product…" filters={[{ name: "state", label: "Visibility", options: [{ value: "approved", label: "Approved" }, { value: "hidden", label: "Hidden" }] }]} />
       <ReviewsManager items={items} products={products} />
-      <div className="mt-3 overflow-hidden rounded-md border border-border bg-card">
+      <div className="mt-3 overflow-hidden rounded-xl bg-card shadow-[var(--admin-shadow)]">
         <Pagination basePath="/admin/reviews" params={sp} page={page} pageCount={pageCount} total={total} />
       </div>
     </>

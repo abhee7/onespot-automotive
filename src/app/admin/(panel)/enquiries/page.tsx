@@ -38,7 +38,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
           { name: "status", label: "Status", options: [{ value: "NEW", label: "New" }, { value: "IN_PROGRESS", label: "In progress" }, { value: "RESOLVED", label: "Resolved" }, { value: "CLOSED", label: "Closed" }] },
         ]}
       />
-      <div className="overflow-hidden rounded-md border border-border bg-card">
+      <div className="overflow-hidden rounded-xl bg-card shadow-[var(--admin-shadow)]">
         <EnquiryList items={rows} />
         <Pagination basePath="/admin/enquiries" params={sp} page={page} pageCount={pageCount} total={total} />
       </div>

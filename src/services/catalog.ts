@@ -111,7 +111,7 @@ export const getCategoryBySlug = cache(async (slug: string): Promise<CategoryDTO
 export const getBrands = cache(async (): Promise<BrandDTO[]> => {
   const rows = await db.brand.findMany({
     where: { isActive: true },
-    orderBy: { name: "asc" },
+    orderBy: [{ isSample: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
     include: { _count: { select: { products: { where: { isActive: true } } } } },
   });
   return rows.map((b) => ({
@@ -120,11 +120,24 @@ export const getBrands = cache(async (): Promise<BrandDTO[]> => {
     slug: b.slug,
     description: b.description,
     logoUrl: b.logoUrl,
+    website: b.website,
     country: b.country,
+    sortOrder: b.sortOrder,
     isSample: b.isSample,
     productCount: b._count.products,
   }));
 });
+
+/** "Brands we deal in": real (non-sample), active brands that have a logo, in admin display order. */
+export async function getBrandWall(): Promise<BrandDTO[]> {
+  const all = await getBrands();
+  return all.filter((b) => !b.isSample && !!b.logoUrl);
+}
+
+export async function getBrandBySlug(slug: string): Promise<BrandDTO | null> {
+  const all = await getBrands();
+  return all.find((b) => b.slug === slug) ?? null;
+}
 
 export const getMotorcycleOptions = cache(async (): Promise<MotorcycleOption[]> => {
   const rows = await db.motorcycle.findMany({

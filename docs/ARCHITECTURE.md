@@ -51,6 +51,17 @@ Every product, brand, review, modification and compatibility record is **sample 
 - Never invent the business's phone, email, address, partnerships, certifications or real reviews. Contact placeholders read "To be confirmed".
 - Checkout shows a clear **DEMO MODE — no payment is taken** notice.
 
+## Admin theme (NextKit look)
+The admin UI follows WrapPixel's free **NextKit** admin template visually (Material-style light layout, white 270px
+sidebar with section captions, filled-primary active item, soft-shadow 12px cards, title card per page, Plus Jakarta Sans,
+primary `#1750EB`, light + dark modes). Only the look was ported — no template code or dependencies (Flowbite, ApexCharts,
+Redux, Supabase) were added; everything uses the existing shadcn/Recharts components.
+- Brand colour tokens are **variable-backed** (`--ink`, `--surface`, `--line`, `--brand`, `--text`, …) in `globals.css`;
+  the storefront keeps the original values, `.admin-theme.light` / `.admin-theme.admin-dark` re-map them for the admin.
+- `src/components/admin/admin-theme.tsx` SSRs the mode from the `admin-theme` cookie (no flash), mirrors the classes onto
+  `<body>` so portalled dialogs/dropdowns/selects are themed, and provides the header toggle.
+- The `dark:` variant is disabled inside `.light` scopes (`@custom-variant dark` in `globals.css`).
+
 ## Shop by Bike (fitment system)
 - **Data model** (single source of truth, no frontend hard-coding):
   `MotorcycleBrand` (manufacturer: name, slug, sortOrder) 1─* `Motorcycle` (model, global `slug`, URL `modelSlug`,

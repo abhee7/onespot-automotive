@@ -6,7 +6,8 @@ export const ALLOWED_IMAGE_HOSTS = ["images.unsplash.com", "res.cloudinary.com"]
 
 export function isAllowedImageUrl(value: string): boolean {
   const v = value.trim();
-  if (v.startsWith("/uploads/")) return !v.includes("..") && !v.includes("\\") && !v.includes("//");
+  // local files: admin uploads and bundled brand/site assets under /public/images
+  if (v.startsWith("/uploads/") || v.startsWith("/images/")) return !v.includes("..") && !v.includes("\\") && !v.includes("//");
   try {
     const u = new URL(v);
     return u.protocol === "https:" && ALLOWED_IMAGE_HOSTS.includes(u.hostname);
@@ -118,7 +119,9 @@ export const brandSchema = z.object({
   slug,
   description: text(1000),
   logoUrl: optionalImage,
+  website: optionalHttps,
   country: text(80),
+  sortOrder: z.number({ error: "Enter a number" }).int().min(0, "0 or more").max(9999),
   isSample: z.boolean(),
   isActive: z.boolean(),
 });

@@ -13,13 +13,21 @@ export const metadata: Metadata = { title: "Overview" };
 
 function Kpi({ label, value, sub, icon: Icon, href, tone }: { label: string; value: string | number; sub?: string; icon: typeof Package; href: string; tone?: "warn" }) {
   return (
-    <Link href={href} className="group rounded-md border border-border bg-card p-4 transition-colors hover:border-brand/50">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wider text-text-muted">{label}</p>
-        <Icon className={`size-4 ${tone === "warn" ? "text-warning" : "text-text-muted group-hover:text-brand"}`} />
-      </div>
-      <p className="mt-2 font-heading text-3xl font-semibold tracking-tight">{value}</p>
-      {sub && <p className="mt-1 text-xs text-text-muted">{sub}</p>}
+    // NextKit "top card": tinted icon disc, label, bold figure
+    <Link
+      href={href}
+      className="group flex items-center gap-4 rounded-xl bg-card p-5 shadow-[var(--admin-shadow)] transition-shadow hover:shadow-[0_10px_30px_-12px_rgb(23_80_235_/_0.35)]"
+    >
+      <span
+        className={`flex size-12 shrink-0 items-center justify-center rounded-full ${tone === "warn" ? "bg-warning/15 text-warning" : "bg-brand-soft text-brand"}`}
+      >
+        <Icon className="size-5" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm font-medium text-text-muted">{label}</span>
+        <span className="mt-0.5 block text-2xl font-bold leading-tight text-text">{value}</span>
+        {sub && <span className="block truncate text-xs text-text-muted">{sub}</span>}
+      </span>
     </Link>
   );
 }

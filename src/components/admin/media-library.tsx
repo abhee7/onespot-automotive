@@ -149,7 +149,7 @@ export function MediaLibrary({
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {items.map((m) => (
-            <li key={m.id} className="overflow-hidden rounded-md border border-border bg-card">
+            <li key={m.id} className="overflow-hidden rounded-xl bg-card shadow-[var(--admin-shadow)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={m.url} alt={m.alt} loading="lazy" className="aspect-square w-full bg-surface-2 object-cover" />
               <div className="space-y-1.5 p-2">

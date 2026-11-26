@@ -14,6 +14,7 @@ export const NAV_LINKS = [
   { href: "/shop", label: "Shop" },
   { href: "/shop-by-bike", label: "Shop by Bike" },
   { href: "/categories", label: "Categories" },
+  { href: "/brands", label: "Brands" },
   { href: "/modifications", label: "Modifications" },
   { href: "/our-work", label: "Our Work" },
   { href: "/about", label: "About" },

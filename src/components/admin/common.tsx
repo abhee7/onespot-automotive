@@ -15,10 +15,11 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    // NextKit breadcrumb/title card: soft primary panel with title + subtitle and actions
+    <div className="mb-[30px] flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-soft px-6 py-5">
       <div className="min-w-0">
-        <h2 className="font-heading text-2xl font-semibold tracking-tight">{title}</h2>
-        {description && <p className="mt-0.5 text-sm text-text-muted">{description}</p>}
+        <h2 className="text-xl font-semibold text-text">{title}</h2>
+        {description && <p className="mt-1 text-sm text-text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -42,9 +43,9 @@ const TONES = {
   green: "border-success/30 bg-success/10 text-success",
   amber: "border-warning/30 bg-warning/10 text-warning",
   red: "border-danger/30 bg-danger/10 text-danger",
-  blue: "border-sky-400/30 bg-sky-400/10 text-sky-400",
-  orange: "border-brand/30 bg-brand/10 text-brand",
-  violet: "border-violet-400/30 bg-violet-400/10 text-violet-400",
+  blue: "border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400",
+  orange: "border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400",
+  violet: "border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400",
   gray: "border-line bg-surface-2 text-text-muted",
 } as const;
 type Tone = keyof typeof TONES;
@@ -152,5 +153,5 @@ export function Pagination({
 }
 
 export function TableCard({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("overflow-hidden rounded-md border border-border bg-card", className)}>{children}</div>;
+  return <div className={cn("overflow-hidden rounded-xl bg-card shadow-[var(--admin-shadow)]", className)}>{children}</div>;
 }

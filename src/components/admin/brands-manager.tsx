@@ -14,14 +14,23 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { slugify } from "@/lib/format";
 import { brandSchema, type BrandInput } from "@/validations/admin";
-import { ActiveBadge, EmptyRow, Pill, TableCard, Thumb } from "./common";
+import { ActiveBadge, EmptyRow, Pill, TableCard } from "./common";
 import { ConfirmDelete } from "./confirm-delete";
 import { Field, applyServerErrors } from "./form-bits";
 import { FormDialog } from "./form-dialog";
 import { ImageUrlField } from "./image-tools";
 
 type Item = BrandInput & { id: string; products: number };
-const EMPTY: BrandInput = { name: "", slug: "", description: "", logoUrl: "", country: "", isSample: true, isActive: true };
+const EMPTY: BrandInput = { name: "", slug: "", description: "", logoUrl: "", website: "", country: "", sortOrder: 0, isSample: false, isActive: true };
+
+/** Logo preview on white (most brand logos are dark artwork). */
+function LogoTile({ src, name }: { src: string; name: string }) {
+  if (!src) return <span className="flex h-10 w-20 items-center justify-center rounded-sm border border-dashed border-line text-[10px] uppercase text-text-muted">No logo</span>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={`${name} logo`} className="h-10 w-20 rounded-sm bg-white object-contain p-1" loading="lazy" />
+  );
+}
 
 export function BrandsManager({ items }: { items: Item[] }) {
   const router = useRouter();
@@ -43,7 +52,11 @@ export function BrandsManager({ items }: { items: Item[] }) {
   function openFor(item: Item | null) {
     setEditing(item);
     setSlugTouched(!!item);
-    reset(item ? { name: item.name, slug: item.slug, description: item.description, logoUrl: item.logoUrl, country: item.country, isSample: item.isSample, isActive: item.isActive } : EMPTY);
+    reset(
+      item
+        ? { name: item.name, slug: item.slug, description: item.description, logoUrl: item.logoUrl, website: item.website, country: item.country, sortOrder: item.sortOrder, isSample: item.isSample, isActive: item.isActive }
+        : { ...EMPTY, sortOrder: items.reduce((m, b) => Math.max(m, b.sortOrder), 0) + 10 },
+    );
     setOpen(true);
   }
 
@@ -77,8 +90,9 @@ export function BrandsManager({ items }: { items: Item[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-14" />
+              <TableHead className="w-24">Logo</TableHead>
               <TableHead>Name</TableHead>
+              <TableHead className="text-right">Order</TableHead>
               <TableHead>Country</TableHead>
               <TableHead className="text-right">Products</TableHead>
               <TableHead>Type</TableHead>
@@ -87,19 +101,20 @@ export function BrandsManager({ items }: { items: Item[] }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {items.length === 0 && <EmptyRow colSpan={7} message="No brands yet." />}
+            {items.length === 0 && <EmptyRow colSpan={8} message="No brands yet." />}
             {items.map((b) => (
               <TableRow key={b.id}>
                 <TableCell>
-                  <Thumb src={b.logoUrl || null} />
+                  <LogoTile src={b.logoUrl} name={b.name} />
                 </TableCell>
                 <TableCell>
                   <p className="font-medium">{b.name}</p>
                   <p className="font-mono text-xs text-text-muted">{b.slug}</p>
                 </TableCell>
+                <TableCell className="text-right font-mono text-xs">{b.sortOrder}</TableCell>
                 <TableCell className="text-text-muted">{b.country || "—"}</TableCell>
                 <TableCell className="text-right">{b.products}</TableCell>
-                <TableCell>{b.isSample ? <Pill tone="amber">Sample brand</Pill> : <Pill tone="green">Verified</Pill>}</TableCell>
+                <TableCell>{b.isSample ? <Pill tone="amber">Sample brand</Pill> : <Pill tone="green">Brand we deal in</Pill>}</TableCell>
                 <TableCell>
                   <ActiveBadge active={b.isActive} />
                 </TableCell>
@@ -141,7 +156,14 @@ export function BrandsManager({ items }: { items: Item[] }) {
           <Field label="Country" htmlFor="b-country" error={errors.country?.message}>
             <Input id="b-country" {...register("country")} />
           </Field>
+          <Field label="Display order" htmlFor="b-order" error={errors.sortOrder?.message}>
+            <Input id="b-order" type="number" min={0} step={1} {...register("sortOrder", { valueAsNumber: true })} aria-invalid={!!errors.sortOrder} />
+          </Field>
+          <Field label="Official website" htmlFor="b-web" error={errors.website?.message}>
+            <Input id="b-web" type="url" placeholder="https://" {...register("website")} aria-invalid={!!errors.website} />
+          </Field>
         </div>
+        <p className="text-xs text-text-muted">Lower numbers appear first in “Brands we deal in” and on /brands. Brands without a logo are hidden from the public logo wall.</p>
         <Field label="Description" htmlFor="b-desc" error={errors.description?.message}>
           <Textarea id="b-desc" rows={3} {...register("description")} />
         </Field>
