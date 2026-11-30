@@ -8,7 +8,16 @@ import { ArrowRight, Loader2, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatINR, imageUrl } from "@/lib/format";
 
-type Hit = { id: string; name: string; slug: string; price: number; image: string | null; category: string };
+type Hit = {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  priceFrom?: number;
+  variantCount?: number;
+  image: string | null;
+  category: string;
+};
 
 type SearchDialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -122,7 +131,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                       <span className="block truncate font-heading text-sm font-semibold">{it.name}</span>
                       <span className="block text-xs uppercase tracking-wider text-text-muted">{it.category}</span>
                     </span>
-                    <span className="font-heading text-sm font-semibold tabular-nums">{formatINR(it.price)}</span>
+                    <span className="font-heading text-sm font-semibold tabular-nums">{(it.variantCount ?? 0) > 1 ? `From ${formatINR(it.priceFrom ?? it.price)}` : formatINR(it.price)}</span>
                   </Link>
                 </li>
               ))}

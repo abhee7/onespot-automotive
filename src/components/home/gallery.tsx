@@ -15,7 +15,6 @@ export function Gallery({ images }: { images: ImageDTO[] }) {
           <SectionHeading
             eyebrow="Gallery"
             title="From the garage"
-            description="Instagram handle to be confirmed. Demonstration photography shown until Onespot's own shots are added."
             action={{ href: "/our-work", label: "More work" }}
           />
         </Reveal>

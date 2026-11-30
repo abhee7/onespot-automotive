@@ -14,7 +14,9 @@ export const metadata: Metadata = {
 export default async function BrandsPage() {
   const brands = await getBrands();
   const wall = brands.filter((b) => !b.isSample && !!b.logoUrl);
-  const sample = brands.filter((b) => b.isSample && b.productCount > 0);
+  // brands that have public products but no logo yet (so they are not on the wall)
+  const onWall = new Set(wall.map((b) => b.id));
+  const others = brands.filter((b) => !onWall.has(b.id) && b.productCount > 0);
 
   return (
     <>
@@ -35,18 +37,17 @@ export default async function BrandsPage() {
         </div>
       </section>
 
-      {sample.length > 0 ? (
-        <section aria-label="Demo catalogue brands" className="border-t border-line py-10">
+      {others.length > 0 ? (
+        <section aria-label="More brands in the catalogue" className="border-t border-line py-10">
           <div className="container-x text-sm text-text-muted">
             <p>
-              <span className="font-heading text-xs font-semibold uppercase tracking-[0.16em] text-white/70">Demo catalogue · </span>
-              Products in this demo store use fictional sample brands:{" "}
-              {sample.map((b, i) => (
+              <span className="font-heading text-xs font-semibold uppercase tracking-[0.16em] text-white/70">Also in the catalogue · </span>
+              {others.map((b, i) => (
                 <span key={b.id}>
                   <Link href={`/brands/${b.slug}`} className="underline-offset-4 hover:text-white hover:underline">
                     {b.name}
                   </Link>
-                  {i < sample.length - 1 ? ", " : "."}
+                  {i < others.length - 1 ? ", " : "."}
                 </span>
               ))}
             </p>

@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, Boxes, IndianRupee, MessageSquare, Package, ShoppingCart, Users } from "lucide-react";
+import { AlertTriangle, Boxes, ClipboardCheck, IndianRupee, MessageSquare, Package, PackageSearch, ShoppingCart, Store, Users } from "lucide-react";
 import { OrderStatusBadge, PageHeader, Pill, TableCard, Thumb, EnquiryStatusBadge, EnquiryTypeBadge } from "@/components/admin/common";
 import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { SalesChart } from "@/components/admin/sales-chart";
@@ -84,6 +84,12 @@ export default async function OverviewPage({ searchParams }: PageProps<"/admin">
         <Kpi label="Low stock" value={c.lowStock} sub="At or below threshold" icon={Boxes} href="/admin/inventory?low=1" tone={c.lowStock > 0 ? "warn" : undefined} />
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Kpi label="Awaiting review" value={c.awaitingReview} sub="Draft + needs review" icon={ClipboardCheck} href="/admin/products?status=NEEDS_REVIEW" tone={c.awaitingReview > 0 ? "warn" : undefined} />
+        <Kpi label="Published products" value={c.publishedProducts} sub="Live on the storefront" icon={Store} href="/admin/products?status=PUBLISHED" />
+        <Kpi label="Ready to import" value={c.readyToImport} sub="Staged, passed checks" icon={PackageSearch} href="/admin/catalogue?tab=READY_TO_IMPORT" />
+      </div>
+
       <Panel title="Sales · last 30 / 90 days">
         <div className="p-4">
           <SalesChart series={data.series} />
@@ -154,6 +160,23 @@ export default async function OverviewPage({ searchParams }: PageProps<"/admin">
           </ul>
         </Panel>
 
+        <Panel title="Recent catalogue activity" action={{ href: "/admin/catalogue?view=log", label: "Open log" }}>
+          <ul className="divide-y divide-border">
+            {data.recentActivity.length === 0 && <li className="p-6 text-center text-sm text-text-muted">No import activity yet.</li>}
+            {data.recentActivity.map((a) => (
+              <li key={a.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{a.message}</p>
+                  <p className="text-xs text-text-muted">
+                    {a.action} · {formatDateTime(a.createdAt)}
+                  </p>
+                </div>
+                <Pill tone={a.level === "ERROR" ? "red" : a.level === "WARN" ? "amber" : "gray"}>{a.level}</Pill>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
         <Panel title="Low-stock products" action={{ href: "/admin/inventory?low=1", label: "Open inventory" }}>
           <ul className="divide-y divide-border">
             {data.lowStock.length === 0 && <li className="p-6 text-center text-sm text-text-muted">All products are well stocked.</li>}
@@ -179,4 +202,5 @@ export default async function OverviewPage({ searchParams }: PageProps<"/admin">
     </div>
   );
 }
+
 

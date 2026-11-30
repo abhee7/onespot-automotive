@@ -15,14 +15,14 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { slugify } from "@/lib/format";
 import { motorcycleSchema, type MotorcycleInput } from "@/validations/admin";
-import { ActiveBadge, EmptyRow, TableCard } from "./common";
+import { ActiveBadge, EmptyRow, Pill, TableCard } from "./common";
 import { ConfirmDelete } from "./confirm-delete";
 import { FilterBar } from "./filter-bar";
 import { Field, applyServerErrors, nullableNumberField, numberField } from "./form-bits";
 import { FormDialog } from "./form-dialog";
 import { ImageUrlField } from "./image-tools";
 
-type Item = MotorcycleInput & { id: string; brandName: string; slug: string; products: number };
+type Item = MotorcycleInput & { id: string; brandName: string; slug: string; products: number; needsReview?: boolean };
 const blank = undefined as unknown as number;
 const EMPTY: MotorcycleInput = { brandId: "", model: "", modelSlug: "", yearFrom: blank, yearTo: null, segment: "", engineCc: null, imageUrl: "", isActive: true };
 
@@ -96,7 +96,7 @@ export function MotorcyclesManager({ items, brands, segments }: { items: Item[];
             filters={[
               { name: "brand", label: "Brand", options: brands.map((b) => ({ value: b.id, label: b.name })) },
               { name: "segment", label: "Segment", options: segments.map((s) => ({ value: s, label: s })) },
-              { name: "status", label: "Status", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }] },
+              { name: "status", label: "Status", options: [{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }, { value: "review", label: "Needs review (imported)" }] },
             ]}
           />
         </div>
@@ -128,7 +128,10 @@ export function MotorcyclesManager({ items, brands, segments }: { items: Item[];
                 <TableCell className="text-text-muted">{m.segment || "—"}</TableCell>
                 <TableCell className="text-right">{m.engineCc ?? "—"}</TableCell>
                 <TableCell>
-                  <ActiveBadge active={m.isActive} />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <ActiveBadge active={m.isActive} />
+                    {m.needsReview && <Pill tone="amber">Needs review — confirm production years</Pill>}
+                  </div>
                 </TableCell>
                 <TableCell className="text-right">
                   <Link href={`/admin/products?bike=${encodeURIComponent(m.slug)}`} className="text-brand hover:underline">
@@ -224,3 +227,4 @@ export function MotorcyclesManager({ items, brands, segments }: { items: Item[];
     </>
   );
 }
+

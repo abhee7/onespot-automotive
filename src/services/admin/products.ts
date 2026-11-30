@@ -1,6 +1,8 @@
 ﻿import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { canPublishProduct } from "./catalogue/publish";
+import { cloudinaryConfigured } from "./storage";
 import type { ProductInput } from "@/validations/admin";
 import { first, pageMeta, pageParam, type SearchParams } from "./util";
 
@@ -25,6 +27,10 @@ export async function listProducts(sp: SearchParams) {
   if (brand) where.brandId = brand === "none" ? null : brand;
   if (status === "active") where.isActive = true;
   if (status === "inactive") where.isActive = false;
+  if (status === "DRAFT" || status === "NEEDS_REVIEW" || status === "PUBLISHED" || status === "ARCHIVED") where.status = status;
+  const source = first(sp.source);
+  if (source === "imported") where.sourceUrl = { not: null };
+  if (source === "manual") where.sourceUrl = null;
   if (stock === "out") where.stock = { lte: 0 };
   if (stock === "low") where.stock = { gt: 0, lte: db.product.fields.lowStockThreshold };
   if (stock === "in") where.stock = { gt: db.product.fields.lowStockThreshold };
@@ -59,7 +65,11 @@ export async function listProducts(sp: SearchParams) {
       lowStockThreshold: true,
       isActive: true,
       isFeatured: true,
-      _count: { select: { compatibility: true } },
+      status: true,
+      priceApproved: true,
+      sourceName: true,
+      _count: { select: { compatibility: true, variants: true } },
+
       category: { select: { name: true } },
       brand: { select: { name: true } },
       images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true } },
@@ -112,8 +122,11 @@ export async function getProductForEdit(id: string): Promise<(ProductInput & { i
     tags: p.tags,
     isFeatured: p.isFeatured,
     isActive: p.isActive,
-    images: p.images.map((i) => ({ url: i.url, alt: i.alt })),
+    images: p.images.map((i) => ({ id: i.id, url: i.url, alt: i.alt, permission: i.permission as string })),
     compatibility: p.compatibility.map((c) => ({
+      id: c.id,
+      source: c.source,
+      evidence: c.evidence,
       motorcycleId: c.motorcycleId,
       yearFrom: c.yearFrom,
       yearTo: c.yearTo,
@@ -123,3 +136,63 @@ export async function getProductForEdit(id: string): Promise<(ProductInput & { i
   };
 }
 
+/** Extra, serialisable data for the edit page panels (status/publish, pricing, variants, provenance). */
+export async function getProductPanels(id: string) {
+  const p = await db.product.findUnique({
+    where: { id },
+    include: {
+      variants: { orderBy: { position: "asc" } },
+      images: { select: { permission: true } },
+      priceChanges: { orderBy: { createdAt: "desc" }, take: 30, include: { user: { select: { name: true } }, variant: { select: { title: true } } } },
+      sourceRecord: { select: { id: true, status: true } },
+    },
+  });
+  if (!p) return null;
+  const check = await canPublishProduct(db, id);
+  const opts = (v: unknown): Record<string, string> => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, String(x)])) : {});
+  return {
+    status: p.status as "DRAFT" | "NEEDS_REVIEW" | "PUBLISHED" | "ARCHIVED",
+    price: p.price,
+    compareAtPrice: p.compareAtPrice,
+    purchaseCost: p.purchaseCost,
+    gstRatePercent: p.gstRatePercent,
+    priceApproved: p.priceApproved,
+    check,
+    cloudinary: cloudinaryConfigured(),
+    authorizedImages: p.images.filter((i) => i.permission === "AUTHORIZED").length,
+    variants: p.variants.map((v) => ({
+      id: v.id,
+      title: v.title,
+      options: opts(v.options),
+      sku: v.sku ?? "",
+      price: v.price,
+      compareAtPrice: v.compareAtPrice,
+      stock: v.stock,
+      isActive: v.isActive,
+      sourcePrice: v.sourcePrice,
+      isSource: !!v.sourceVariantId,
+    })),
+    source: p.sourceUrl
+      ? {
+          name: p.sourceName ?? "Source",
+          url: p.sourceUrl,
+          productId: p.sourceProductId,
+          extractedAt: p.sourceExtractedAt ? p.sourceExtractedAt.toISOString() : null,
+          descriptionHtml: p.sourceDescriptionHtml,
+          price: p.sourcePrice,
+          compareAtPrice: p.sourceCompareAtPrice,
+          stagedId: p.sourceRecord?.id ?? null,
+        }
+      : null,
+    priceHistory: p.priceChanges.map((c) => ({
+      id: c.id,
+      at: c.createdAt.toISOString(),
+      field: c.field,
+      oldValue: c.oldValue,
+      newValue: c.newValue,
+      note: c.note,
+      by: c.user?.name ?? null,
+      variant: c.variant?.title ?? null,
+    })),
+  };
+}

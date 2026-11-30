@@ -58,6 +58,48 @@ enum InventoryReason {
   CANCELLATION
 }
 
+/// Product lifecycle. Only PUBLISHED products appear on the storefront.
+enum ProductStatus {
+  DRAFT
+  NEEDS_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Rights state of a product image. Only UPLOADED images (Onespot-hosted, e.g. Cloudinary or an
+/// admin upload) are shown publicly; source references are never hotlinked on the storefront.
+enum ImagePermission {
+  SOURCE_REFERENCE // third-party URL kept as metadata only
+  AWAITING_PERMISSION // rights not established
+  AUTHORIZED // rights established, not yet copied to Onespot storage
+  UPLOADED // stored in Onespot media storage — publishable
+  MISSING // source had no image
+}
+
+/// Catalogue import pipeline state of a staged source product.
+enum CatalogueImportStatus {
+  DISCOVERED
+  EXTRACTED
+  NEEDS_REVIEW
+  IMAGE_PERMISSION_PENDING
+  READY_TO_IMPORT
+  IMPORTED
+  PUBLISHED
+  FAILED
+  ARCHIVED
+}
+
+enum FitmentSource {
+  MANUAL
+  IMPORTED
+}
+
+enum ImportLogLevel {
+  INFO
+  WARN
+  ERROR
+}
+
 // ─────────────────────────────────────────────── Auth
 
 model User {
@@ -73,6 +115,9 @@ model User {
 
   customer      Customer?
   inventoryLogs InventoryLog[]
+  importBatches ImportBatch[]
+  priceChanges  PriceChangeLog[]
+  authorizedSources CatalogueSource[]
 }
 
 // ─────────────────────────────────────────────── Catalogue
@@ -103,8 +148,8 @@ model Brand {
   website     String? // official brand website (shown on /brands/[slug])
   country     String?
   sortOrder   Int      @default(0) // display order in "Brands we deal in" and /brands
-  // true = fictional/sample brand used for the demo, NOT a verified partnership
-  isSample    Boolean  @default(true)
+  // true = fictional/sample brand (legacy demo flag); real brands are false
+  isSample    Boolean  @default(false)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -121,8 +166,12 @@ model Product {
   sku               String   @unique
   shortDescription  String
   description       String
-  price             Int // selling price in INR
-  compareAtPrice    Int? // original price in INR (for discount display)
+  // ── Onespot pricing (the ONLY prices shown on the storefront; whole INR) ──
+  price             Int // Onespot selling price. 0 until an admin sets and approves it.
+  compareAtPrice    Int? // Onespot MRP (shown struck-through only when > price)
+  priceApproved     Boolean  @default(false) // storefront requires an approved price
+  purchaseCost      Int? // only if independently supplied — never inferred from retail prices
+  gstRatePercent    Int? // only if verified
   stock             Int      @default(0)
   lowStockThreshold Int      @default(5)
   // [{ "label": "Material", "value": "ABS" }, ...]
@@ -131,10 +180,24 @@ model Product {
   tags              String[] @default([])
   isFeatured        Boolean  @default(false)
   isActive          Boolean  @default(true)
-  isSample          Boolean  @default(true)
+  isSample          Boolean  @default(false)
+  status            ProductStatus @default(DRAFT)
+  publishedAt       DateTime?
   salesCount        Int      @default(0)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+
+  // ── Source provenance (imported products). Source data is kept separate from Onespot data. ──
+  sourceName            String? // e.g. "Red Rooster Performance"
+  sourceUrl             String?   @unique
+  sourceProductId       String?
+  sourceDescriptionHtml String? // original description, kept as source data
+  sourcePrice           Int? // source's published price (INR) — never shown as the Onespot price
+  sourceCompareAtPrice  Int?
+  sourceCurrency        String?
+  sourceExtractedAt     DateTime?
+  /// Set whenever an admin edits Onespot fields; re-imports never overwrite those fields.
+  onespotEditedAt       DateTime?
 
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
@@ -142,26 +205,65 @@ model Product {
   brand      Brand?   @relation(fields: [brandId], references: [id], onDelete: SetNull)
 
   images        ProductImage[]
+  variants      ProductVariant[]
   compatibility Compatibility[]
   cartItems     CartItem[]
   orderItems    OrderItem[]
   enquiries     Enquiry[]
   reviews       Review[]
   inventoryLogs InventoryLog[]
+  priceChanges  PriceChangeLog[]
+  sourceRecord  SourceProduct?
 
   @@index([categoryId])
   @@index([brandId])
   @@index([isActive, isFeatured])
+  @@index([status])
   @@index([price])
   @@index([createdAt])
 }
 
+/// Purchasable option of a product (finish / colour / fitment variant). Products without variants
+/// are sold at the product level as before.
+model ProductVariant {
+  id             String   @id @default(cuid())
+  title          String // e.g. "Classic / Black"
+  sku            String?  @unique
+  options        Json     @default("{}") // { "Color": "Black", "Compatibility": "Classic" }
+  position       Int      @default(0)
+  price          Int      @default(0) // Onespot selling price (INR); 0 = not set
+  compareAtPrice Int?
+  stock          Int      @default(0)
+  isActive       Boolean  @default(true)
+  weightGrams    Int?
+  // source provenance
+  sourceVariantId      String?  @unique
+  sourcePrice          Int?
+  sourceCompareAtPrice Int?
+  sourceAvailable      Boolean? // the source's own flag — NOT Onespot stock
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  orderItems   OrderItem[]
+  priceChanges PriceChangeLog[]
+
+  @@index([productId, position])
+}
+
 model ProductImage {
-  id        String   @id @default(cuid())
-  url       String
-  alt       String
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
+  id         String          @id @default(cuid())
+  url        String // public URL when UPLOADED; otherwise the source reference
+  alt        String
+  sortOrder  Int             @default(0)
+  permission ImagePermission @default(UPLOADED)
+  sourceUrl  String? // original third-party location (provenance)
+  publicId   String? // Cloudinary public_id when uploaded there
+  width      Int?
+  height     Int?
+  createdAt  DateTime        @default(now())
 
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -217,8 +319,11 @@ model Compatibility {
   yearFrom  Int?
   yearTo    Int?
   notes     String?
-  // false until the fitment is physically verified by the business
+  // false until the fitment is physically verified by the business — imports never set it
   verified  Boolean  @default(false)
+  source    FitmentSource @default(MANUAL)
+  evidence  String? // source text the fitment was derived from
+  sourceUrl String?
   createdAt DateTime @default(now())
 
   productId    String
@@ -354,6 +459,9 @@ model OrderItem {
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId String?
   product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId    String?
+  variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  variantTitle String? // snapshot, e.g. "Classic / Black"
 
   @@index([orderId])
   @@index([productId])
@@ -402,7 +510,7 @@ model Modification {
   durationDays Int?
   isFeatured   Boolean  @default(false)
   isPublished  Boolean  @default(true)
-  isSample     Boolean  @default(true)
+  isSample     Boolean  @default(false)
   sortOrder    Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -432,8 +540,8 @@ model Review {
   rating     Int // 1–5, validated in application layer
   title      String?
   body       String
-  // true = illustrative sample review, not a real customer
-  isSample   Boolean  @default(true)
+  // true = illustrative sample review (legacy demo flag); real reviews are false
+  isSample   Boolean  @default(false)
   isApproved Boolean  @default(true)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -501,10 +609,130 @@ model StoreSetting {
   instagramUrl          String?
   facebookUrl           String?
   youtubeUrl            String?
-  announcement          String   @default("Demo store — sample products and prices for presentation only.")
+  announcement          String   @default("Catalogue being updated — message us on WhatsApp for availability and fitment.")
   announcementEnabled   Boolean  @default(true)
   shippingFlatFee       Int      @default(149)
   freeShippingThreshold Int      @default(4999)
   demoMode              Boolean  @default(true)
   updatedAt             DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────── Catalogue import (source → review → Onespot product)
+
+/// A third-party catalogue Onespot imports from, with the recorded content-rights decision.
+model CatalogueSource {
+  id                     String   @id @default(cuid())
+  key                    String   @unique // e.g. "red-rooster-performance"
+  name                   String
+  baseUrl                String
+  brandSlug              String? // Onespot Brand imported products are assigned to
+  imagesAuthorized       Boolean  @default(false)
+  descriptionsAuthorized Boolean  @default(false)
+  authorizationNote      String? // how/when permission was given (no secrets)
+  authorizedAt           DateTime?
+  authorizedById         String?
+  authorizedBy           User?    @relation(fields: [authorizedById], references: [id], onDelete: SetNull)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  products SourceProduct[]
+  batches  ImportBatch[]
+}
+
+/// Staged source product (one per source product). `data` holds the full extracted record.
+model SourceProduct {
+  id              String                @id @default(cuid())
+  sourceProductId String
+  handle          String
+  sourceUrl       String                @unique
+  title           String
+  vendor          String?
+  productType     String?
+  status          CatalogueImportStatus @default(DISCOVERED)
+  reviewFlags     String[]              @default([])
+  data            Json
+  variantCount    Int                   @default(0)
+  imageCount      Int                   @default(0)
+  sourcePriceMin  Int?
+  sourcePriceMax  Int?
+  /// Existing Onespot product that looks like the same item (SKU / URL / title match) — admin decides.
+  duplicateOfId   String?
+  conflict        Json? // field-level differences found on re-sync of an already-imported product
+  error           String?
+  extractedAt     DateTime
+  importedAt      DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  sourceId  String
+  source    CatalogueSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  productId String?         @unique
+  product   Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  logs ImportLog[]
+
+  @@unique([sourceId, sourceProductId])
+  @@index([status])
+  @@index([title])
+}
+
+model ImportBatch {
+  id         String    @id @default(cuid())
+  kind       String // SYNC | IMPORT | IMAGE_UPLOAD | PUBLISH
+  status     String    @default("RUNNING") // RUNNING | COMPLETED | PARTIAL | FAILED
+  total      Int       @default(0)
+  processed  Int       @default(0)
+  succeeded  Int       @default(0)
+  failed     Int       @default(0)
+  notes      String?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  sourceId String?
+  source   CatalogueSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  userId   String?
+  user     User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  logs ImportLog[]
+
+  @@index([startedAt])
+}
+
+/// Activity log for the catalogue import pipeline.
+model ImportLog {
+  id        String         @id @default(cuid())
+  level     ImportLogLevel @default(INFO)
+  action    String // e.g. SYNC, MATCH, IMPORT, IMAGE_UPLOAD, PUBLISH, CONFLICT
+  message   String
+  data      Json?
+  productId String? // Onespot product id (no FK so logs survive deletions)
+  userId    String?
+  createdAt DateTime       @default(now())
+
+  batchId         String?
+  batch           ImportBatch?   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  sourceProductId String?
+  sourceProduct   SourceProduct? @relation(fields: [sourceProductId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([batchId])
+}
+
+/// Audit trail of Onespot price changes (product or variant).
+model PriceChangeLog {
+  id        String   @id @default(cuid())
+  field     String // price | compareAtPrice | purchaseCost | priceApproved
+  oldValue  Int?
+  newValue  Int?
+  note      String?
+  createdAt DateTime @default(now())
+
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  userId    String?
+  user      User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([productId, createdAt])
 }

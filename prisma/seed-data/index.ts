@@ -1,12 +1,5 @@
+// Structural reference data only. Demo catalogue/customer/order data was removed (see docs/DEMO_DATA_CLEANUP.md).
 export * from "./categories";
-export * from "./brands";
 export * from "./dealt-brands";
 export * from "./motorcycle-brands";
 export * from "./motorcycles";
-export * from "./products";
-export * from "./products-bike-specific";
-export * from "./modifications";
-export * from "./reviews";
-export * from "./customers";
-export * from "./orders";
-export * from "./enquiries";

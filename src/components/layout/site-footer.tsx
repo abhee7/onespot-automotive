@@ -96,7 +96,7 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
           <p>
             &copy; {new Date().getFullYear()} {settings.businessName}. All rights reserved.
           </p>
-          <p className="font-heading uppercase tracking-[0.14em]">Demo build — sample content</p>
+          <p className="font-heading uppercase tracking-[0.14em]">Demo checkout — payments not live</p>
         </div>
       </div>
     </footer>

@@ -18,7 +18,7 @@ const DEFAULTS: StoreSettings = {
   instagramUrl: null,
   facebookUrl: null,
   youtubeUrl: null,
-  announcement: "Demo store — sample products and prices for presentation only.",
+  announcement: "Catalogue being updated — message us on WhatsApp for availability and fitment.",
   announcementEnabled: true,
   shippingFlatFee: 149,
   freeShippingThreshold: 4999,

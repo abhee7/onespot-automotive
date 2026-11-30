@@ -1,11 +1,17 @@
-# Onespot Automotive — Demo Storefront & Admin
+# Onespot Automotive — Storefront & Admin
 
 > **BUILT FOR RIDERS. MADE FOR THE ROAD.**
 > Premium motorcycle accessories & modifications · Pune, Maharashtra
 
-A working demonstration of a premium e-commerce website and admin dashboard for **Onespot Automotive**.
-All products, brands, prices, reviews, compatibility data, customers and orders are **sample data** created
-for presentation. No real payments are processed.
+E-commerce storefront and admin dashboard for **Onespot Automotive**. Demo data has been removed
+(`docs/DEMO_DATA_CLEANUP.md`); the real catalogue is imported from the supplier's public catalogue as **drafts** and
+only goes live after an admin approves the Onespot price, uploads authorised images and publishes it
+(`docs/ADMIN_GUIDE.md`). Checkout is still **demo mode** (no payments) until Razorpay is integrated.
+
+**Catalogue import**: robots-compliant extractor (`scripts/red-rooster/extract.ts`) → staging with validation,
+duplicate detection, category & fitment mapping (`scripts/catalogue-sync.ts`, Admin → Catalogue import) → draft
+products with variants, source provenance (source vs Onespot pricing kept separate), image-permission states,
+unverified imported fitment, price-change audit log, publish checklist, CSV/JSON exports and an activity log.
 
 ---
 
@@ -49,7 +55,8 @@ Requirements: Node.js 20+ (tested on 22), PostgreSQL 14+.
 npm install                     # also runs `prisma generate`
 cp .env.example .env            # then edit DATABASE_URL and AUTH_SECRET
 npm run db:deploy               # apply migrations (or `npm run db:migrate` while developing)
-npm run db:seed                 # load demo data + demo admin accounts
+npm run db:seed                 # non-destructive bootstrap: settings, first users, categories, motorcycles, brands
+npx tsx scripts/catalogue-sync.ts --import-ready   # stage the supplier catalogue and import it as drafts
 npm run dev                     # http://localhost:3000
 ```
 
@@ -86,13 +93,19 @@ See `.env.example`.
 | `npm run typecheck` | Route type generation + `tsc --noEmit` |
 | `npm run db:migrate` | Create/apply a migration in development |
 | `npm run db:deploy` | Apply migrations (production) |
-| `npm run db:seed` | Reset and load demo data (**destructive**) |
+| `npm run db:seed` | Non-destructive bootstrap (never deletes; creates first users only if missing) |
+| `npm test` | Unit tests (vitest) — import pipeline, fitment normaliser, pricing/publish rules |
+| `npx tsx scripts/red-rooster/extract.ts` | Re-extract the supplier's public catalogue → `data/red-rooster-products.{json,csv}` |
+| `npx tsx scripts/catalogue-sync.ts [--import-ready]` | Sync the extract into staging; optionally import READY rows as drafts |
+| `npx tsx scripts/cleanup-demo.ts [--apply]` | Flag-based demo-data removal (dry run by default; back up first) |
 | `npm run db:sync-brands` | Upsert "Brands we deal in" + attach logos found in `public/images/brands/` (non-destructive) — see `docs/BRAND-LOGOS.md` |
 
 ## Project structure
 
 ```
-prisma/            schema.prisma, migrations, seed.ts, seed-data/ (demo datasets)
+prisma/            schema.prisma, migrations, seed.ts (bootstrap), seed-data/ (categories, motorcycles, brands)
+data/              supplier catalogue extract (red-rooster-products.json / .csv)
+scripts/           extractor, catalogue sync/import CLI, demo cleanup
 src/app/(store)/   storefront routes
 src/app/admin/     admin dashboard (protected)
 src/app/api/       route handlers (search, uploads, …)
@@ -101,7 +114,9 @@ src/components/    ui/ (shadcn), layout/, home/, products/, cart/, admin/, share
 src/services/      data access (catalogue + admin queries)
 src/lib/           db client, auth, formatting, WhatsApp, settings, client stores
 src/validations/   Zod schemas
-docs/              ARCHITECTURE.md, DESIGN.md, image-pool.md, TESTING.md, DEMO-WALKTHROUGH.md
+docs/              PROJECT_AUDIT, ARCHITECTURE, DATABASE_MIGRATION, ADMIN_GUIDE, ENVIRONMENT_SETUP,
+                   PRODUCTION_DEPLOYMENT, IMAGE_PERMISSION_WORKFLOW, DEMO_DATA_CLEANUP, RED_ROOSTER_CATALOGUE_AUDIT,
+                   RED_ROOSTER-IMPORT-REPORT, QA_REPORT, TESTING (earlier QA), DESIGN, BRAND-LOGOS, DEMO-WALKTHROUGH
 ```
 
 ## Live demo
@@ -131,7 +146,8 @@ Notes from the first deploy:
 ## Before going live (replace demo content)
 
 - Business phone, WhatsApp, email, address and social links → **Admin → Settings**.
-- Replace sample brands, products, prices, images and reviews with real data (or remove `isSample` records).
+- ~~Replace sample brands, products, prices, images and reviews~~ — done: demo data removed; publish reviewed real
+  products from Admin → Catalogue import / Products.
 - Verify each motorcycle fitment and tick **Verified** in the product's compatibility editor.
 - Integrate a real payment gateway (Razorpay/Stripe) — the checkout currently creates demo orders only.
 - Replace Unsplash demo photography with Onespot's own images.

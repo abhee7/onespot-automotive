@@ -1,9 +1,11 @@
-﻿"use server";
+"use server";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
-import { productSchema, type ProductInput } from "@/validations/admin";
+import { logPriceChanges } from "@/services/admin/pricing";
+import { isAllowedImageUrl, productSchema, saveVariantsSchema, type ProductInput } from "@/validations/admin";
+import type { z } from "zod";
 import { fail, invalidId, validId, isUniqueError, nn, zodFail, type AdminResult } from "./result";
 import { revalidateAdmin, revalidateStore } from "./revalidate";
 
@@ -52,7 +54,7 @@ export async function checkProductUniqueAction(field: "slug" | "sku", value: str
 
 function buildRelations(d: ProductInput) {
   return {
-    images: d.images.map((i, idx) => ({ url: i.url, alt: i.alt || d.name, sortOrder: idx })),
+    images: d.images.map((i, idx) => ({ id: i.id, url: i.url, alt: i.alt || d.name, sortOrder: idx })),
     compatibility: d.compatibility.map((c) => ({
       motorcycleId: c.motorcycleId,
       yearFrom: c.yearFrom,
@@ -63,6 +65,7 @@ function buildRelations(d: ProductInput) {
   };
 }
 
+/** Fields written by BOTH create and update. Prices are create-only: edits go through setPriceAction (logged + approval). */
 function scalar(d: ProductInput) {
   return {
     name: d.name,
@@ -70,8 +73,6 @@ function scalar(d: ProductInput) {
     sku: d.sku,
     categoryId: d.categoryId,
     brandId: nn(d.brandId),
-    price: d.price,
-    compareAtPrice: d.compareAtPrice,
     stock: d.stock,
     lowStockThreshold: d.lowStockThreshold,
     shortDescription: d.shortDescription,
@@ -94,12 +95,25 @@ export async function createProductAction(input: ProductInput): Promise<AdminRes
   const cErr = await compatError(d.compatibility);
   if (cErr) return fail(cErr, { compatibility: [cErr] });
   const rel = buildRelations(d);
+  // a new product has no existing image rows: every URL must pass the host allow-list (an arbitrary `id` must not bypass it)
+  if (rel.images.some((i) => !isAllowedImageUrl(i.url))) return fail("Use an uploaded image (/uploads/\u2026), or an images.unsplash.com / res.cloudinary.com URL", { images: ["Image URL is not allowed"] });
   try {
     const created = await db.$transaction(async (tx) => {
       const p = await tx.product.create({
-        data: { ...scalar(d), isSample: false, images: { create: rel.images }, compatibility: { create: rel.compatibility } },
+        data: {
+          ...scalar(d),
+          price: d.price,
+          compareAtPrice: d.compareAtPrice,
+          status: "DRAFT",
+          priceApproved: false,
+          onespotEditedAt: new Date(),
+          isSample: false,
+          images: { create: rel.images.map((i) => ({ url: i.url, alt: i.alt, sortOrder: i.sortOrder, permission: "UPLOADED" as const })) },
+          compatibility: { create: rel.compatibility.map((c) => ({ ...c, source: "MANUAL" as const })) },
+        },
         select: { id: true },
       });
+      await logPriceChanges(tx, { productId: p.id, before: {}, after: { price: d.price, compareAtPrice: d.compareAtPrice }, userId: me.id, note: "Product created" });
       if (d.stock > 0) {
         await tx.inventoryLog.create({
           data: { productId: p.id, change: d.stock, previousStock: 0, newStock: d.stock, reason: "INITIAL", note: "Product created", userId: me.id },
@@ -131,17 +145,26 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
   const rel = buildRelations(d);
   try {
     await db.$transaction(async (tx) => {
-      await tx.product.update({ where: { id }, data: scalar(d) });
-      await tx.productImage.deleteMany({ where: { productId: id } });
-      await tx.productImage.createMany({ data: rel.images.map((i) => ({ ...i, productId: id })) });
+      await tx.product.update({ where: { id }, data: { ...scalar(d), onespotEditedAt: new Date() } });
+      // images: keep existing rows (permission / source / Cloudinary data intact), only alt + order change
+      const keepIds = rel.images.flatMap((i) => (i.id ? [i.id] : []));
+      await tx.productImage.deleteMany({ where: { productId: id, id: { notIn: keepIds } } });
+      const owned = new Set((await tx.productImage.findMany({ where: { productId: id }, select: { id: true } })).map((r) => r.id));
+      // rows that are not existing images of THIS product are new: their URL must pass the allow-list
+      if (rel.images.some((i) => !(i.id && owned.has(i.id)) && !isAllowedImageUrl(i.url))) throw new Error("IMAGE_URL");
+      for (const i of rel.images) {
+        if (i.id && owned.has(i.id)) await tx.productImage.update({ where: { id: i.id }, data: { alt: i.alt, sortOrder: i.sortOrder } });
+        else await tx.productImage.create({ data: { productId: id, url: i.url, alt: i.alt, sortOrder: i.sortOrder, permission: "UPLOADED" } });
+      }
       // atomic replace: drop removed rows, upsert the rest by [productId, motorcycleId]
       await tx.compatibility.deleteMany({ where: { productId: id, motorcycleId: { notIn: rel.compatibility.map((c) => c.motorcycleId) } } });
       for (const c of rel.compatibility) {
-        const { motorcycleId, ...rest } = c;
+        const { motorcycleId, verified, ...rest } = c;
+        // existing rows keep their verified flag (changed via the per-row switch); new rows are MANUAL
         await tx.compatibility.upsert({
           where: { productId_motorcycleId: { productId: id, motorcycleId } },
           update: rest,
-          create: { ...rest, productId: id, motorcycleId },
+          create: { ...rest, verified, productId: id, motorcycleId, source: "MANUAL" },
         });
       }
       if (existing.stock !== d.stock) {
@@ -163,6 +186,7 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
     return { ok: true };
   } catch (e) {
     if (isUniqueError(e)) return fail("Slug or SKU already exists.");
+    if (e instanceof Error && e.message === "IMAGE_URL") return fail("An image URL is not allowed. Use an uploaded image or an images.unsplash.com / res.cloudinary.com URL.", { images: ["Image URL is not allowed"] });
     return fail("Could not save the product. Check the category, brand and motorcycle selections.");
   }
 }
@@ -193,4 +217,49 @@ export async function deleteProductAction(id: string): Promise<AdminResult> {
   return { ok: true };
 }
 
+type VariantsInput = z.infer<typeof saveVariantsSchema>;
 
+/**
+ * Saves variant title / SKU / options / stock / active (NOT prices — the client follows up with setPriceAction so every price
+ * change is logged). Returns the variant ids in the order submitted (new rows get their new id).
+ */
+export async function saveVariantsAction(input: VariantsInput): Promise<AdminResult<{ ids: string[] }>> {
+  await requireRole([...ROLES]);
+  const parsed = saveVariantsSchema.safeParse(input);
+  if (!parsed.success) return zodFail(parsed.error);
+  const { productId, variants } = parsed.data;
+  const product = await db.product.findUnique({ where: { id: productId }, select: { id: true, variants: { select: { id: true, sourceVariantId: true } } } });
+  if (!product) return fail("Product not found.");
+  const existing = new Map(product.variants.map((v) => [v.id, v]));
+  for (const v of variants) if (v.id && !existing.has(v.id)) return fail("A variant does not belong to this product.");
+  const keep = new Set(variants.flatMap((v) => (v.id ? [v.id] : [])));
+  const removed = product.variants.filter((v) => !keep.has(v.id));
+  if (removed.some((v) => v.sourceVariantId)) return fail("Imported (source) variants cannot be removed — set them inactive instead.");
+  const skus = variants.map((v) => v.sku.toLowerCase()).filter(Boolean);
+  if (new Set(skus).size !== skus.length) return fail("Variant SKUs must be unique.");
+  try {
+    const ids = await db.$transaction(async (tx) => {
+      if (removed.length) await tx.productVariant.deleteMany({ where: { id: { in: removed.map((v) => v.id) } } });
+      const out: string[] = [];
+      let position = 0;
+      for (const v of variants) {
+        const data = { title: v.title, sku: nn(v.sku), options: v.options as Prisma.InputJsonValue, stock: v.stock, isActive: v.isActive, position: position++ };
+        if (v.id) {
+          await tx.productVariant.update({ where: { id: v.id }, data });
+          out.push(v.id);
+        } else {
+          const c = await tx.productVariant.create({ data: { ...data, productId }, select: { id: true } });
+          out.push(c.id);
+        }
+      }
+      await tx.product.update({ where: { id: productId }, data: { onespotEditedAt: new Date() } });
+      return out;
+    });
+    revalidateAdmin("/admin/products", `/admin/products/${productId}`);
+    revalidateStore();
+    return { ok: true, data: { ids } };
+  } catch (e) {
+    if (isUniqueError(e)) return fail("A variant SKU is already used by another variant.");
+    return fail("Could not save the variants.");
+  }
+}

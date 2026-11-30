@@ -15,7 +15,6 @@ export function Reviews({ reviews }: { reviews: ReviewDTO[] }) {
           <SectionHeading
             eyebrow="Reviews"
             title="Words from the road"
-            description="Sample reviews shown until verified customer reviews are supplied."
           />
         </Reveal>
         <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -25,7 +24,7 @@ export function Reviews({ reviews }: { reviews: ReviewDTO[] }) {
                 <article className="flex h-full flex-col rounded-md border border-line bg-ink p-6 sm:p-7">
                   <div className="flex items-center justify-between gap-3">
                     <RatingStars value={r.rating} />
-                    <DemoBadge label="Sample review" />
+                    {r.isSample && <DemoBadge label="Sample review" />}
                   </div>
                   <Quote className="mt-6 size-5 text-brand" aria-hidden="true" />
                   {r.title && <h3 className="mt-3 font-heading text-lg font-semibold leading-snug">{r.title}</h3>}

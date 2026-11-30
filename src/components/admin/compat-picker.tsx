@@ -1,14 +1,29 @@
 ﻿"use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Search, Trash2 } from "lucide-react";
+import { Info, Plus, Search, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { setFitmentVerifiedAction } from "@/actions/admin/catalogue";
+import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Pill } from "./common";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export type BikeOption = { id: string; brandId: string; brandName: string; model: string; yearFrom: number; yearTo: number | null };
-export type CompatRow = { motorcycleId: string; yearFrom: number | null; yearTo: number | null; notes: string; verified: boolean };
+export type CompatRow = {
+  /** present for rows already saved in the database */
+  id?: string;
+  source?: "MANUAL" | "IMPORTED";
+  evidence?: string | null;
+  motorcycleId: string;
+  yearFrom: number | null;
+  yearTo: number | null;
+  notes: string;
+  verified: boolean;
+};
 
 const range = (from: number, to: number | null) => `${from}–${to ?? "present"}`;
 const newRow = (id: string): CompatRow => ({ motorcycleId: id, yearFrom: null, yearTo: null, notes: "", verified: false });
@@ -41,6 +56,21 @@ export function CompatibilityPicker({ value, onChange, bikes }: { value: CompatR
     onChange(value.map((v) => (v.motorcycleId === id ? { ...v, ...p } : v)));
   }
   const yearVal = (s: string) => (s === "" ? null : Number(s));
+  async function setVerified(row: CompatRow, next: boolean) {
+    if (!row.id) return;
+    patch(row.motorcycleId, { verified: next });
+    try {
+      const r = await setFitmentVerifiedAction(row.id, next);
+      if (r.ok) toast.success(next ? "Fitment verified" : "Fitment marked unverified");
+      else {
+        toast.error(r.error);
+        patch(row.motorcycleId, { verified: !next });
+      }
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+      patch(row.motorcycleId, { verified: !next });
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -92,8 +122,19 @@ export function CompatibilityPicker({ value, onChange, bikes }: { value: CompatR
             <div key={row.motorcycleId} className="space-y-2 rounded-sm border border-line bg-surface-2/40 p-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-sm font-medium">
+                  <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
                     {m.brandName} {m.model}
+                    {row.id && <Pill tone={row.source === "IMPORTED" ? "blue" : "gray"}>{row.source === "IMPORTED" ? "Imported" : "Manual"}</Pill>}
+                    {row.evidence && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button type="button" aria-label="Show source evidence" className="text-text-muted hover:text-brand">
+                            <Info className="size-3.5" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Evidence: “{row.evidence}”</TooltipContent>
+                      </Tooltip>
+                    )}
                   </p>
                   <p className={cn("text-xs", bad ? "text-danger" : "text-text-muted")}>{bad ? `Years must be within ${range(m.yearFrom, m.yearTo)}` : all ? `All years (${range(m.yearFrom, m.yearTo)})` : range(effFrom, effTo)}</p>
                 </div>
@@ -105,9 +146,15 @@ export function CompatibilityPicker({ value, onChange, bikes }: { value: CompatR
                 <Input type="number" min={m.yearFrom} max={end} placeholder={`From (${m.yearFrom})`} aria-label={`${m.model} year from`} value={row.yearFrom ?? ""} onChange={(e) => patch(row.motorcycleId, { yearFrom: yearVal(e.target.value) })} />
                 <Input type="number" min={m.yearFrom} max={end} placeholder={`To (${m.yearTo ?? "present"})`} aria-label={`${m.model} year to`} value={row.yearTo ?? ""} onChange={(e) => patch(row.motorcycleId, { yearTo: yearVal(e.target.value) })} />
                 <Input placeholder="Notes (optional)" aria-label={`${m.model} notes`} value={row.notes} onChange={(e) => patch(row.motorcycleId, { notes: e.target.value })} />
-                <label className="flex items-center gap-2 text-xs text-text-muted">
-                  <Checkbox checked={row.verified} onCheckedChange={(v) => patch(row.motorcycleId, { verified: v === true })} /> Verified fit
-                </label>
+                {row.id ? (
+                  <label className="flex items-center gap-2 text-xs text-text-muted">
+                    <Switch size="sm" checked={row.verified} aria-label={`${m.model} verified`} onCheckedChange={(v) => void setVerified(row, v)} /> Verified
+                  </label>
+                ) : (
+                  <label className="flex items-center gap-2 text-xs text-text-muted">
+                    <Checkbox checked={row.verified} onCheckedChange={(v) => patch(row.motorcycleId, { verified: v === true })} /> Verified fit
+                  </label>
+                )}
               </div>
             </div>
           );
@@ -116,3 +163,4 @@ export function CompatibilityPicker({ value, onChange, bikes }: { value: CompatR
     </div>
   );
 }
+

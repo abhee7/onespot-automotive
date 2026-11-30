@@ -12,7 +12,8 @@ export function FitBanner({ fitment }: { fitment: FitmentDTO[] }) {
   const hydrated = useHydrated();
   const bike = useGarage(selectActiveBike);
   if (!hydrated || !bike || fitment.length === 0) return null;
-  const fits = !!findFit(fitment, bike.motorcycleSlug, bike.year);
+  const match = findFit(fitment, bike.motorcycleSlug, bike.year);
+  const fits = !!match;
   return (
     <p
       role="status"
@@ -22,7 +23,14 @@ export function FitBanner({ fitment }: { fitment: FitmentDTO[] }) {
       )}
     >
       {fits ? <Check className="size-4" aria-hidden="true" /> : <Minus className="size-4" aria-hidden="true" />}
-      {fits ? `Fits your ${bike.model} ${bike.year}` : `Not listed for your ${bike.model} ${bike.year}`}
+      <span>
+        {fits ? (match.verified ? `Fits your ${bike.model} ${bike.year}` : `Listed for your ${bike.model} ${bike.year}`) : `Not listed for your ${bike.model} ${bike.year}`}
+        {fits && !match.verified && (
+          <span className="mt-0.5 block text-[10px] font-medium normal-case tracking-normal text-text-muted">
+            Unverified fitment — confirm with Onespot
+          </span>
+        )}
+      </span>
     </p>
   );
 }

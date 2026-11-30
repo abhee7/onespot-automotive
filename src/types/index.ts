@@ -43,7 +43,16 @@ export type ProductCardDTO = {
   category: { name: string; slug: string };
   brand: { name: string; slug: string } | null;
   rating: { average: number; count: number } | null;
+  /** Number of purchasable (active, priced) variants. 0 = sold at product level. */
+  variantCount: number;
+  /** Lowest purchasable price: the lowest variant price, or the product price. */
+  priceFrom: number;
+  /** Set only when the product has exactly one variant (so a quick add can carry it). */
+  variantId: string | null;
+  variantTitle: string | null;
 };
+
+export type FitmentSourceDTO = "MANUAL" | "IMPORTED";
 
 export type CompatibilityDTO = {
   make: string;
@@ -52,6 +61,7 @@ export type CompatibilityDTO = {
   yearTo: number | null;
   notes: string | null;
   verified: boolean;
+  source: FitmentSourceDTO;
 };
 
 export type ReviewDTO = {
@@ -66,7 +76,24 @@ export type ReviewDTO = {
   product: { name: string; slug: string } | null;
 };
 
+/** Purchasable variant (active, price > 0) shown on the product page. */
+export type ProductVariantDTO = {
+  id: string;
+  title: string;
+  sku: string | null;
+  options: Record<string, string>;
+  price: number;
+  compareAtPrice: number | null;
+  inStock: boolean;
+  /** Units available for this variant (the client caps a single line at 10). */
+  maxQuantity: number;
+};
+
+export type ProductOptionDTO = { name: string; values: string[] };
+
 export type ProductDetailDTO = ProductCardDTO & {
+  variants: ProductVariantDTO[];
+  options: ProductOptionDTO[];
   shortDescription: string;
   description: string;
   specs: { label: string; value: string }[];
@@ -140,6 +167,7 @@ export type FitmentDTO = {
   yearTo: number | null; // null = current
   notes: string | null;
   verified: boolean;
+  source: FitmentSourceDTO;
 };
 
 export type MotorcycleOption ={ make: string; models: { slug: string; model: string; yearFrom: number; yearTo: number | null }[] };
@@ -194,6 +222,9 @@ export type StoreSettings = {
 /** Cart line as persisted on the client (prices are re-validated on the server at checkout). */
 export type CartLine = {
   productId: string;
+  /** Selected variant (null/absent for products sold at product level). */
+  variantId?: string | null;
+  variantTitle?: string | null;
   slug: string;
   name: string;
   sku: string;

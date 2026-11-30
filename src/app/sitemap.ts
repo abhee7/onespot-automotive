@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { absoluteUrl } from "@/lib/site";
+import { getSitemapProducts } from "@/services/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = ["/", "/shop", "/categories", "/modifications", "/our-work", "/about", "/contact"];
   try {
     const [products, categories, mods] = await Promise.all([
-      db.product.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
+      getSitemapProducts(), // public products only (published, approved, priced)
       db.category.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
       db.modification.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
     ]);

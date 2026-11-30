@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatINR, imageUrl } from "@/lib/format";
-import { cartCount, cartSubtotal, useCart } from "@/lib/stores/cart";
+import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
 import { useCartValidation } from "./use-cart-validation";
 import { shippingFor } from "@/lib/shipping";
 
@@ -78,7 +78,7 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
         </div>
         <ul className="divide-y divide-line">
           {lines.map((l) => (
-            <li key={l.productId} className="grid grid-cols-2 items-center gap-x-4 gap-y-4 py-6 md:grid-cols-[1fr_7rem_8rem_7rem]">
+            <li key={lineKey(l)} className="grid grid-cols-2 items-center gap-x-4 gap-y-4 py-6 md:grid-cols-[1fr_7rem_8rem_7rem]">
               <div className="col-span-2 flex gap-4 md:col-span-1">
                 <Link
                   href={`/products/${l.slug}`}
@@ -92,12 +92,13 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
                   <Link href={`/products/${l.slug}`} className="font-heading text-base font-semibold leading-snug transition-colors hover:text-brand">
                     {l.name}
                   </Link>
+                  {variantLabel(l.variantTitle) && <p className="mt-1 text-sm text-white/80">{variantLabel(l.variantTitle)}</p>}
                   <p className="mt-1 text-xs text-text-muted">SKU {l.sku}</p>
                   <p className="mt-1 text-sm tabular-nums md:hidden">{formatINR(l.price)}</p>
                   <button
                     type="button"
                     onClick={() => {
-                      remove(l.productId);
+                      remove(lineKey(l));
                       toast("Removed from cart", { description: l.name });
                     }}
                     className="mt-3 inline-flex items-center gap-1.5 text-xs text-text-muted underline-offset-4 transition-colors hover:text-danger hover:underline"
@@ -111,7 +112,7 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
               <div role="group" aria-label={`Quantity for ${l.name}`} className="inline-flex h-10 w-fit items-center rounded-md border border-line">
                 <button
                   type="button"
-                  onClick={() => setQuantity(l.productId, l.quantity - 1)}
+                  onClick={() => setQuantity(lineKey(l), l.quantity - 1)}
                   aria-label={`Decrease quantity of ${l.name}`}
                   className="flex size-10 items-center justify-center transition-colors hover:text-brand"
                 >
@@ -122,7 +123,7 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
                 </output>
                 <button
                   type="button"
-                  onClick={() => setQuantity(l.productId, l.quantity + 1)}
+                  onClick={() => setQuantity(lineKey(l), l.quantity + 1)}
                   disabled={l.quantity >= l.maxQuantity}
                   aria-label={`Increase quantity of ${l.name}`}
                   className="flex size-10 items-center justify-center transition-colors hover:text-brand disabled:opacity-40"

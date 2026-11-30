@@ -121,7 +121,7 @@ export function FilterPanel({ categories, brands, bikes, priceBounds, hideCatego
         </Group>
       )}
 
-      <Group title="Sample brands" note="Brands shown are sample data, not verified partnerships.">
+      <Group title="Brands">
         {brands.map((b) => (
           <CheckRow
             key={b.slug}
@@ -209,7 +209,7 @@ export function FilterPanel({ categories, brands, bikes, priceBounds, hideCatego
         </RadioGroup>
       </Group>
 
-      {!hideBike && <Group title="Fits my bike" note="Sample fitment data. Always confirm fitment with Onespot before ordering.">
+      {!hideBike && <Group title="Fits my bike" note="Always confirm fitment with Onespot before ordering.">
         <div className="space-y-3">
           <div>
             <Label htmlFor={`${idPrefix}-make`} className="sr-only">

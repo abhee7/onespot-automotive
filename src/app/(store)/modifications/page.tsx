@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Compass, Gauge, Lightbulb, Palette, Shield } from "lucide-react";
+import { PortfolioEmpty } from "@/components/modifications/portfolio-empty";
 import { BuildCard } from "@/components/modifications/build-card";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
@@ -141,26 +142,21 @@ export default async function ModificationsPage() {
 
       <section aria-label="Builds" className="border-t border-line py-20 sm:py-28">
         <div className="container-x">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Showcase"
-              title="Sample builds"
-              description="Sample builds shown for presentation. Real project galleries will replace them."
-              action={{ href: "/our-work", label: "See our work" }}
-            />
-          </Reveal>
           {mods.length === 0 ? (
-            <p className="mt-12 rounded-md border border-dashed border-line p-10 text-center text-sm text-text-muted">
-              Builds will appear here soon.
-            </p>
+            <PortfolioEmpty whatsappNumber={settings.whatsappNumber} />
           ) : (
-            <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <>
+              <Reveal>
+                <SectionHeading eyebrow="Showcase" title="Our builds" action={{ href: "/our-work", label: "See our work" }} />
+              </Reveal>
+              <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {mods.map((m) => (
                 <li key={m.id}>
                   <BuildCard mod={m} />
                 </li>
               ))}
             </ul>
+            </>
           )}
         </div>
       </section>

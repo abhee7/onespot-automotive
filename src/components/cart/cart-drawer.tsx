@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatINR, imageUrl } from "@/lib/format";
-import { cartCount, cartSubtotal, useCart } from "@/lib/stores/cart";
+import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
 
 type CartDrawerProps = { freeShippingThreshold: number; shippingFlatFee: number };
 
@@ -71,7 +71,7 @@ export function CartDrawer({ freeShippingThreshold, shippingFlatFee }: CartDrawe
 
             <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
               {lines.map((l) => (
-                <li key={l.productId} className="flex gap-4 py-5">
+                <li key={lineKey(l)} className="flex gap-4 py-5">
                   <Link
                     href={`/products/${l.slug}`}
                     onClick={() => setOpen(false)}
@@ -90,19 +90,20 @@ export function CartDrawer({ freeShippingThreshold, shippingFlatFee }: CartDrawe
                       </Link>
                       <button
                         type="button"
-                        onClick={() => remove(l.productId)}
+                        onClick={() => remove(lineKey(l))}
                         aria-label={`Remove ${l.name} from cart`}
                         className="-mr-1 p-1 text-text-muted transition-colors hover:text-danger"
                       >
                         <Trash2 className="size-4" />
                       </button>
                     </div>
+                    {variantLabel(l.variantTitle) && <p className="mt-0.5 text-xs text-white/80">{variantLabel(l.variantTitle)}</p>}
                     <p className="mt-0.5 text-xs text-text-muted">{formatINR(l.price)}</p>
                     <div className="mt-auto flex items-center justify-between pt-3">
                       <div className="inline-flex items-center rounded-sm border border-line" role="group" aria-label={`Quantity for ${l.name}`}>
                         <button
                           type="button"
-                          onClick={() => setQuantity(l.productId, l.quantity - 1)}
+                          onClick={() => setQuantity(lineKey(l), l.quantity - 1)}
                           aria-label="Decrease quantity"
                           className="flex size-8 items-center justify-center text-text-muted hover:text-white"
                         >
@@ -113,7 +114,7 @@ export function CartDrawer({ freeShippingThreshold, shippingFlatFee }: CartDrawe
                         </span>
                         <button
                           type="button"
-                          onClick={() => setQuantity(l.productId, l.quantity + 1)}
+                          onClick={() => setQuantity(lineKey(l), l.quantity + 1)}
                           disabled={l.quantity >= l.maxQuantity}
                           aria-label="Increase quantity"
                           className="flex size-8 items-center justify-center text-text-muted hover:text-white disabled:cursor-not-allowed disabled:opacity-40"

@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { v2 as cloudinary } from "cloudinary";
+import { assertSafeRemoteUrl } from "./catalogue/url-safety";
 
 export const MEDIA_FOLDERS = ["products", "modifications", "gallery", "brand", "general"] as const;
 export const ALLOWED_MIME: Record<string, string> = {
@@ -69,6 +70,59 @@ export async function storeImage(buf: Buffer, mime: string, folder: string): Pro
   return { url: `/uploads/${name}`, publicId: null, provider: "local", width: null, height: null, bytes: buf.length };
 }
 
+export const MAX_REMOTE_IMAGE_BYTES = 10 * 1024 * 1024;
+
+/** Detects the real image type from magic bytes (never trusts the Content-Type header). */
+export function detectImageMime(buf: Buffer): string | null {
+  for (const mime of Object.keys(ALLOWED_MIME)) if (sniffMatches(buf, mime)) return mime;
+  return null;
+}
+
+const MAX_REDIRECTS = 3;
+
+/**
+ * Downloads a remote image (https only, max 3 redirects, each hop re-validated), enforces the 10 MB limit while
+ * streaming, validates type by magic bytes and uploads it to Cloudinary under `onespot/<folder>`.
+ * Cloudinary ONLY: throws when it is not configured (no local fallback).
+ */
+export async function uploadFromUrl(url: string, folder: string): Promise<StoredFile> {
+  if (!cloudinaryConfigured()) throw new Error("Cloudinary is not configured (CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET).");
+  let u = new URL(url);
+  let res: Response | null = null;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    assertSafeRemoteUrl(u);
+    res = await fetch(u, { headers: { "User-Agent": "OnespotCatalogueImport/1.0 (+authorised catalogue import)" }, signal: AbortSignal.timeout(30_000), redirect: "manual" });
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
+      if (hop === MAX_REDIRECTS) throw new Error("Too many redirects.");
+      u = new URL(res.headers.get("location")!, u);
+      continue;
+    }
+    break;
+  }
+  if (!res || !res.ok) throw new Error(`Image download failed: HTTP ${res?.status ?? "?"}`);
+  const declared = Number(res.headers.get("content-length") ?? 0);
+  if (declared > MAX_REMOTE_IMAGE_BYTES) throw new Error("Image is larger than 10 MB.");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  const reader = res.body?.getReader();
+  if (!reader) throw new Error("Empty response.");
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > MAX_REMOTE_IMAGE_BYTES) {
+      await reader.cancel();
+      throw new Error("Image is larger than 10 MB.");
+    }
+    chunks.push(value);
+  }
+  const buf = Buffer.concat(chunks);
+  const mime = detectImageMime(buf);
+  if (!mime) throw new Error("File is not a supported image (jpeg/png/webp/avif).");
+  const stored = await storeImage(buf, mime, folder);
+  if (stored.provider !== "cloudinary") throw new Error("Image was not stored in Cloudinary.");
+  return stored;
+}
 /** Removes the stored file for an asset. Never throws for missing files. */
 export async function destroyStoredFile(asset: { provider: string; url: string; publicId: string | null }): Promise<void> {
   try {

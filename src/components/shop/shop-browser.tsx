@@ -1,6 +1,8 @@
 import { SearchX } from "lucide-react";
 import { ProductGrid } from "@/components/products/product-grid";
-import { getBrands, getCategories, getMotorcycleOptions, getProducts } from "@/services/catalog";
+import { CatalogueEmpty } from "@/components/shared/catalogue-empty";
+import { getStoreSettings } from "@/lib/settings";
+import { getBrands, getCategories, getMotorcycleOptions, getProducts, getPublicProductCount } from "@/services/catalog";
 import { FilterPanel, MobileFilters } from "./shop-filters";
 import { PendingBar, PendingFade, ShopNavProvider } from "./shop-nav";
 import { Pagination } from "./pagination";
@@ -31,11 +33,13 @@ export async function ShopBrowser({ basePath, searchParams, lockCategory, fixedB
     filters.year = fixedBike.year;
   }
 
-  const [result, categories, brands, bikes] = await Promise.all([
+  const [result, categories, brands, bikes, overall, settings] = await Promise.all([
     getProducts(filters),
     getCategories(),
     getBrands(),
     getMotorcycleOptions(),
+    getPublicProductCount(),
+    getStoreSettings(),
   ]);
 
   const hasFilters = !!(
@@ -46,8 +50,17 @@ export async function ShopBrowser({ basePath, searchParams, lockCategory, fixedB
     state.max != null ||
     state.availability
   );
-  if (fixedBike && emptyFallback && result.total === 0 && !hasFilters) {
-    return <div className="container-x py-14 sm:py-20">{emptyFallback}</div>;
+  if (result.total === 0 && !hasFilters) {
+    // nothing to filter: either the whole catalogue is empty (premium "being updated" state) or,
+    // on a bike listing, that bike simply has no public accessories yet
+    if (fixedBike && emptyFallback && overall > 0) {
+      return <div className="container-x py-14 sm:py-20">{emptyFallback}</div>;
+    }
+    return (
+      <div className="container-x py-14 sm:py-20">
+        <CatalogueEmpty whatsappNumber={settings.whatsappNumber} />
+      </div>
+    );
   }
 
   const catOptions = categories.map((c) => ({ slug: c.slug, name: c.name, productCount: c.productCount }));

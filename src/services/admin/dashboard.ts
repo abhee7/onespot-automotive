@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 import { db } from "@/lib/db";
 import { daysAgo } from "./util";
 
@@ -6,7 +6,8 @@ const dayKey = (d: Date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 
 export async function getOverview() {
-  const lowWhere = { stock: { lte: db.product.fields.lowStockThreshold } };
+  // only live (published) products: imported drafts have no Onespot stock yet
+  const lowWhere = { status: "PUBLISHED" as const, stock: { lte: db.product.fields.lowStockThreshold } };
   const since = daysAgo(89);
 
   const [
@@ -22,6 +23,10 @@ export async function getOverview() {
     recentEnquiries,
     lowStock,
     seriesOrders,
+    awaitingReview,
+    publishedProducts,
+    readyToImport,
+    recentActivity,
   ] = await Promise.all([
     db.product.count(),
     db.order.count(),
@@ -57,6 +62,10 @@ export async function getOverview() {
       where: { createdAt: { gte: since }, status: { not: "CANCELLED" } },
       select: { createdAt: true, total: true },
     }),
+    db.product.count({ where: { status: { in: ["NEEDS_REVIEW", "DRAFT"] } } }),
+    db.product.count({ where: { status: "PUBLISHED" } }),
+    db.sourceProduct.count({ where: { status: "READY_TO_IMPORT" } }),
+    db.importLog.findMany({ orderBy: { createdAt: "desc" }, take: 6, select: { id: true, level: true, action: true, message: true, createdAt: true } }),
   ]);
 
   const productIds = best.map((b) => b.productId).filter((x): x is string => !!x);
@@ -90,7 +99,11 @@ export async function getOverview() {
       newEnquiries: newEnquiryCount,
       revenue: revenueAgg._sum.total ?? 0,
       lowStock: lowStockCount,
+      awaitingReview,
+      publishedProducts,
+      readyToImport,
     },
+    recentActivity,
     recentOrders,
     bestSellers,
     recentEnquiries,
@@ -98,3 +111,4 @@ export async function getOverview() {
     series,
   };
 }
+

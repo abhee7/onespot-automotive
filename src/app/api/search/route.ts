@@ -14,6 +14,8 @@ export async function GET(req: NextRequest) {
       name: p.name,
       slug: p.slug,
       price: p.price,
+      priceFrom: p.priceFrom,
+      variantCount: p.variantCount,
       image: p.image?.url ?? null,
       category: p.category.name,
     })),

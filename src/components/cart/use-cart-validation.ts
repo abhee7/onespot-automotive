@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { validateCart } from "@/actions/storefront";
 import { formatINR } from "@/lib/format";
-import { useCart } from "@/lib/stores/cart";
+import { lineKey, useCart } from "@/lib/stores/cart";
 
 /** Re-prices the persisted cart against the database once after hydration and reports differences. */
 export function useCartValidation(enabled: boolean) {
@@ -15,15 +15,16 @@ export function useCartValidation(enabled: boolean) {
     if (lines.length === 0) return;
     ran.current = true;
 
-    validateCart(lines.map((l) => ({ productId: l.productId, quantity: l.quantity })))
+    validateCart(lines.map((l) => ({ productId: l.productId, variantId: l.variantId ?? null, quantity: l.quantity })))
       .then((res) => {
         if (!res.ok) return;
-        const server = new Map(res.data.lines.map((l) => [l.productId, l]));
+        const server = new Map(res.data.lines.map((l) => [lineKey(l), l]));
         const { remove, add } = useCart.getState();
         for (const line of useCart.getState().lines) {
-          const s = server.get(line.productId);
+          const key = lineKey(line);
+          const s = server.get(key);
           if (!s || !s.available) {
-            remove(line.productId);
+            remove(key);
             toast.warning(`${line.name} is no longer available and was removed from your cart.`);
             continue;
           }
@@ -31,10 +32,12 @@ export function useCartValidation(enabled: boolean) {
           const stockShort = s.stock < line.quantity || s.stock < line.maxQuantity;
           if (priceChanged || stockShort) {
             const quantity = Math.min(line.quantity, s.stock, 10);
-            remove(line.productId);
+            remove(key);
             add(
               {
                 id: line.productId,
+                variantId: line.variantId ?? null,
+                variantTitle: line.variantTitle ?? null,
                 slug: line.slug,
                 name: line.name,
                 sku: line.sku,

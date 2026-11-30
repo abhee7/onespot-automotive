@@ -4,20 +4,16 @@ import { Suspense } from "react";
 import { MessageCircle, ShieldCheck, Wrench } from "lucide-react";
 import { FitBanner } from "@/components/bike/fit-banner";
 import { EnquiryForm } from "@/components/contact/enquiry-form";
-import { BuyBox } from "@/components/product-detail/buy-box";
 import { ProductGallery } from "@/components/product-detail/product-gallery";
+import { ProductPurchase } from "@/components/product-detail/product-purchase";
 import { ProductSections } from "@/components/product-detail/product-sections";
 import { RelatedProducts, RelatedSkeleton } from "@/components/product-detail/related-products";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { DemoBadge } from "@/components/shared/demo-badge";
-import { Price } from "@/components/shared/price";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { Reveal } from "@/components/shared/reveal";
-import { StockBadge } from "@/components/shared/stock-badge";
 import { discountPercent, imageUrl, stockState } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { absoluteUrl } from "@/lib/site";
-import { productEnquiryMessage } from "@/lib/whatsapp";
 import { getBikeBrands, getProductBySlug } from "@/services/catalog";
 import type { ProductCardDTO } from "@/types";
 
@@ -41,8 +37,8 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   };
 }
 
-export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
-  const { slug } = await params;
+export default async function ProductPage({ params, searchParams }: PageProps<"/products/[slug]">) {
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
@@ -54,6 +50,9 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const url = absoluteUrl(`/products/${product.slug}`);
   const pct = discountPercent(product.price, product.compareAtPrice);
   const state = stockState(product.stock, product.lowStockThreshold);
+  const variantParam = typeof sp.variant === "string" ? sp.variant : null;
+  const initialVariantId = product.variants.some((v) => v.id === variantParam) ? variantParam : null;
+  const prices = product.variants.map((v) => v.price);
 
   const card: ProductCardDTO = {
     id: product.id,
@@ -71,6 +70,10 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
     category: product.category,
     brand: product.brand,
     rating: product.rating,
+    variantCount: product.variantCount,
+    priceFrom: product.priceFrom,
+    variantId: product.variantId,
+    variantTitle: product.variantTitle,
   };
 
   const jsonLd = {
@@ -82,14 +85,25 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
     image: product.images.map((i) => imageUrl(i.url, 1200)),
     brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
     category: product.category.name,
-    offers: {
-      "@type": "Offer",
-      url,
-      priceCurrency: "INR",
-      price: product.price,
-      availability: state === "out-of-stock" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition",
-    },
+    offers:
+      product.variants.length > 1
+        ? {
+            "@type": "AggregateOffer",
+            url,
+            priceCurrency: "INR",
+            lowPrice: Math.min(...prices),
+            highPrice: Math.max(...prices),
+            offerCount: product.variants.length,
+            availability: state === "out-of-stock" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+          }
+        : {
+            "@type": "Offer",
+            url,
+            priceCurrency: "INR",
+            price: product.price,
+            availability: state === "out-of-stock" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+            itemCondition: "https://schema.org/NewCondition",
+          },
   };
 
   return (
@@ -118,7 +132,6 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               <p className="font-heading text-[11px] font-medium uppercase tracking-[0.18em] text-brand">
                 {product.brand ? `${product.brand.name}` : product.category.name}
               </p>
-              {product.isSample && <DemoBadge label="Sample product" />}
             </div>
             <h1 className="display mt-4 text-4xl sm:text-5xl">{product.name}</h1>
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -127,25 +140,19 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               ) : (
                 <span className="text-xs text-text-muted">No reviews yet</span>
               )}
-              <span className="text-xs text-text-muted">SKU {product.sku}</span>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-6">
-              <Price price={product.price} compareAtPrice={product.compareAtPrice} size="lg" showDiscount />
-              <StockBadge stock={product.stock} lowStockThreshold={product.lowStockThreshold} className="sm:ml-auto" />
-            </div>
-
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted">{product.shortDescription}</p>
-
-            <FitBanner fitment={product.fitment} />
-
-            <div className="mt-8">
-              <BuyBox
-                product={card}
-                whatsappNumber={settings.whatsappNumber}
-                whatsappMessage={productEnquiryMessage({ name: product.name, price: product.price, url, sku: product.sku })}
-              />
-            </div>
+            <ProductPurchase
+              product={card}
+              variants={product.variants}
+              options={product.options}
+              initialVariantId={initialVariantId}
+              url={url}
+              whatsappNumber={settings.whatsappNumber}
+            >
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted">{product.shortDescription}</p>
+              <FitBanner fitment={product.fitment} />
+            </ProductPurchase>
 
             <ul className="mt-8 grid gap-4 border-t border-line pt-6 text-xs text-text-muted sm:grid-cols-3">
               <li className="flex items-start gap-2.5">

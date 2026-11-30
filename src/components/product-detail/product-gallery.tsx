@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
+import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { LightboxDialog } from "@/components/modifications/lightbox-dialog";
 import { imageUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -16,8 +17,11 @@ export function ProductGallery({ images, name, discount }: { images: ImageDTO[];
 
   if (count === 0) {
     return (
-      <div className="flex aspect-square items-center justify-center rounded-md border border-line bg-surface font-heading text-xs uppercase tracking-widest text-text-muted">
-        No image available
+      <div className="space-y-3">
+        <div className="relative aspect-square overflow-hidden rounded-md border border-line bg-surface">
+          <ImagePlaceholder />
+        </div>
+        <p className="text-xs text-text-muted">Photos coming soon. Ask us on WhatsApp if you would like pictures before you order.</p>
       </div>
     );
   }

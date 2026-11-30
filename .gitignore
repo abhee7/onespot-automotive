@@ -45,3 +45,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# database backups (contain customer data)
+/backups/

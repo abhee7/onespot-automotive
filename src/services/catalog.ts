@@ -16,18 +16,50 @@ import type {
   ProductDetailDTO,
   ProductFilters,
   ProductListResult,
+  ProductOptionDTO,
+  ProductVariantDTO,
   ReviewDTO,
 } from "@/types";
+import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from "./visibility";
+
+// Visibility rules live in ./visibility (shared with checkout). Every public query below goes
+// through `publicProductWhere`.
+export { publicProductWhere, purchasableVariantWhere };
 
 // ───────────────────────────────────────────────────────────── helpers
 
 const cardInclude = {
-  images: { orderBy: { sortOrder: "asc" }, take: 2 },
+  images: { where: publicImageWhere, orderBy: { sortOrder: "asc" }, take: 2, select: { url: true, alt: true } },
+  variants: {
+    where: purchasableVariantWhere,
+    orderBy: [{ position: "asc" }, { price: "asc" }],
+    select: { id: true, title: true, sku: true, price: true, compareAtPrice: true, stock: true },
+  },
   category: { select: { name: true, slug: true } },
   brand: { select: { name: true, slug: true } },
 } satisfies Prisma.ProductInclude;
 
+/** Structural shape toCard needs (satisfied by both list rows and the detail query). */
+type CardSource = {
+  id: string;
+  name: string;
+  slug: string;
+  sku: string;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+  lowStockThreshold: number;
+  isFeatured: boolean;
+  isSample: boolean;
+  images: { url: string; alt: string }[];
+  variants: { id: string; title: string; sku: string | null; price: number; compareAtPrice: number | null; stock: number }[];
+  category: { name: string; slug: string };
+  brand: { name: string; slug: string } | null;
+};
+
 type CardRow = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
+
+const isDefaultTitle = (t: string) => /^default title$/i.test(t.trim());
 
 async function ratingsFor(productIds: string[]) {
   if (productIds.length === 0) return new Map<string, { average: number; count: number }>();
@@ -44,16 +76,19 @@ async function ratingsFor(productIds: string[]) {
   );
 }
 
-function toCard(p: CardRow, ratings: Map<string, { average: number; count: number }>): ProductCardDTO {
+function toCard(p: CardSource, ratings: Map<string, { average: number; count: number }>): ProductCardDTO {
   const [first, second] = p.images;
+  const vs = p.variants;
+  const single = vs.length === 1 ? vs[0] : null;
+  const priceFrom = vs.length ? Math.min(...vs.map((v) => v.price)) : p.price;
   return {
     id: p.id,
     name: p.name,
     slug: p.slug,
-    sku: p.sku,
-    price: p.price,
-    compareAtPrice: p.compareAtPrice,
-    stock: p.stock,
+    sku: single?.sku ?? p.sku,
+    price: priceFrom,
+    compareAtPrice: vs.length ? (single?.compareAtPrice ?? null) : p.compareAtPrice,
+    stock: vs.length ? vs.reduce((n, v) => n + Math.max(0, v.stock), 0) : p.stock,
     lowStockThreshold: p.lowStockThreshold,
     isFeatured: p.isFeatured,
     isSample: p.isSample,
@@ -62,6 +97,10 @@ function toCard(p: CardRow, ratings: Map<string, { average: number; count: numbe
     category: p.category,
     brand: p.brand,
     rating: ratings.get(p.id) ?? null,
+    variantCount: vs.length,
+    priceFrom,
+    variantId: single?.id ?? null,
+    variantTitle: single && !isDefaultTitle(single.title) ? single.title : null,
   };
 }
 
@@ -84,13 +123,82 @@ function toReview(r: Prisma.ReviewGetPayload<{ include: { product: { select: { n
   };
 }
 
+/** Imported text must never reach the page as markup: drop tags, decode the common entities. */
+function toPlain(input: string): string {
+  if (!/[<&]/.test(input)) return input;
+  return input
+    .replace(/<\s*(br|\/p|\/div|\/li|\/h[1-6])\s*\/?>/gi, "\n")
+    .replace(/<\s*li[^>]*>/gi, "• ")
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function readOptions(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === "string" || typeof v === "number") {
+      const value = String(v).trim();
+      if (k.trim() && value) out[k.trim()] = value;
+    }
+  }
+  return out;
+}
+
+type DetailVariantRow = {
+  id: string;
+  title: string;
+  sku: string | null;
+  options: unknown;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+};
+
+/** Variants (already filtered to purchasable + ordered by position) → DTOs + option groups. */
+function buildVariants(rows: DetailVariantRow[]): { variants: ProductVariantDTO[]; options: ProductOptionDTO[] } {
+  const parsed = rows.map((r) => ({ row: r, options: readOptions(r.options) }));
+  const anyOptions = parsed.some((p) => Object.keys(p.options).length > 0);
+  const variants: ProductVariantDTO[] = parsed.map(({ row, options }) => ({
+    id: row.id,
+    title: row.title,
+    sku: row.sku,
+    // variants without option data fall back to a single synthetic "Option" group keyed by their title
+    options: anyOptions || rows.length < 2 ? options : { Option: row.title },
+    price: row.price,
+    compareAtPrice: row.compareAtPrice && row.compareAtPrice > row.price ? row.compareAtPrice : null,
+    inStock: row.stock > 0,
+    maxQuantity: Math.max(0, row.stock),
+  }));
+  if (variants.length < 2) return { variants, options: [] };
+
+  const groups = new Map<string, string[]>();
+  for (const v of variants) {
+    for (const [name, value] of Object.entries(v.options)) {
+      const list = groups.get(name) ?? [];
+      if (!list.includes(value)) list.push(value);
+      groups.set(name, list);
+    }
+  }
+  return { variants, options: [...groups.entries()].map(([name, values]) => ({ name, values })) };
+}
+
 // ───────────────────────────────────────────────────────────── categories & brands
 
 export const getCategories = cache(async (): Promise<CategoryDTO[]> => {
   const rows = await db.category.findMany({
     where: { isActive: true },
     orderBy: { sortOrder: "asc" },
-    include: { _count: { select: { products: { where: { isActive: true } } } } },
+    include: { _count: { select: { products: { where: publicProductWhere } } } },
   });
   return rows.map((c) => ({
     id: c.id,
@@ -112,7 +220,7 @@ export const getBrands = cache(async (): Promise<BrandDTO[]> => {
   const rows = await db.brand.findMany({
     where: { isActive: true },
     orderBy: [{ isSample: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
-    include: { _count: { select: { products: { where: { isActive: true } } } } },
+    include: { _count: { select: { products: { where: publicProductWhere } } } },
   });
   return rows.map((b) => ({
     id: b.id,
@@ -164,12 +272,14 @@ export function modelYears(yearFrom: number, yearTo: number | null): number[] {
 }
 
 /**
- * Compatibility predicate: the product lists this motorcycle AND (when a year is given)
+ * Compatibility predicate: the product lists this ACTIVE motorcycle AND (when a year is given)
  * its fitment year range covers that year. Null bounds inherit the motorcycle's own range,
  * which the caller has already validated the year against.
  */
 export function fitmentWhere(motorcycleSlug: string, year?: number): Prisma.CompatibilityWhereInput {
-  const where: Prisma.CompatibilityWhereInput = { motorcycle: { slug: motorcycleSlug } };
+  const where: Prisma.CompatibilityWhereInput = {
+    motorcycle: { slug: motorcycleSlug, isActive: true, brand: { isActive: true } },
+  };
   if (year != null) {
     where.AND = [
       { OR: [{ yearFrom: null }, { yearFrom: { lte: year } }] },
@@ -180,7 +290,7 @@ export function fitmentWhere(motorcycleSlug: string, year?: number): Prisma.Comp
 }
 
 const bikeModelInclude = {
-  _count: { select: { compatibility: { where: { product: { isActive: true } } } } },
+  _count: { select: { compatibility: { where: { product: publicProductWhere } } } },
 } satisfies Prisma.MotorcycleInclude;
 
 function toBikeModel(m: Prisma.MotorcycleGetPayload<{ include: typeof bikeModelInclude }>): BikeModelDTO {
@@ -228,13 +338,13 @@ export const getBikeSelection = cache(
   },
 );
 
-/** Category facets for a bike + year (only categories that have fitting products). */
+/** Category facets for a bike + year (only categories that have fitting PUBLIC products). */
 export async function getBikeCategoryFacets(
   motorcycleSlug: string,
   year: number,
 ): Promise<{ slug: string; name: string; count: number }[]> {
   const rows = await db.product.findMany({
-    where: { isActive: true, compatibility: { some: fitmentWhere(motorcycleSlug, year) } },
+    where: { ...publicProductWhere, compatibility: { some: fitmentWhere(motorcycleSlug, year) } },
     select: { category: { select: { slug: true, name: true, sortOrder: true } } },
   });
   const map = new Map<string, { slug: string; name: string; count: number; sortOrder: number }>();
@@ -248,11 +358,22 @@ export async function getBikeCategoryFacets(
 
 // ───────────────────────────────────────────────────────────── products
 
+/** Number of public products (cached per request). Drives empty states and the hero stat. */
+export const getPublicProductCount = cache(async (): Promise<number> => db.product.count({ where: publicProductWhere }));
+
+type PriceRow = { id: string; price: number; variants: { price: number }[] };
+const effectivePrice = (r: PriceRow) => (r.variants.length ? Math.min(...r.variants.map((v) => v.price)) : r.price);
+
+const priceSelect = {
+  id: true,
+  price: true,
+  variants: { where: purchasableVariantWhere, select: { price: true } },
+} satisfies Prisma.ProductSelect;
+
 export async function getProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
   const perPage = Math.min(Math.max(filters.perPage ?? 12, 1), 48);
   const page = Math.max(filters.page ?? 1, 1);
 
-  const where: Prisma.ProductWhereInput = { isActive: true };
   const and: Prisma.ProductWhereInput[] = [];
 
   if (filters.q?.trim()) {
@@ -265,26 +386,32 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
         { tags: { has: q.toLowerCase() } },
         { brand: { name: { contains: q, mode: "insensitive" } } },
         { category: { name: { contains: q, mode: "insensitive" } } },
+        { variants: { some: { ...purchasableVariantWhere, sku: { contains: q, mode: "insensitive" } } } },
       ],
     });
   }
   if (filters.category?.length) and.push({ category: { slug: { in: filters.category } } });
   if (filters.brand?.length) and.push({ brand: { slug: { in: filters.brand } } });
-  if (filters.minPrice != null) and.push({ price: { gte: filters.minPrice } });
-  if (filters.maxPrice != null) and.push({ price: { lte: filters.maxPrice } });
-  if (filters.availability === "in-stock") and.push({ stock: { gt: 0 } });
-  if (filters.availability === "out-of-stock") and.push({ stock: { lte: 0 } });
-  if (filters.bike) and.push({ compatibility: { some: fitmentWhere(filters.bike, filters.year) } });
-  if (and.length) where.AND = and;
 
-  const orderBy: Prisma.ProductOrderByWithRelationInput[] = (() => {
+  // availability: variant products are judged by their purchasable variants, others by product stock
+  const inStock: Prisma.ProductWhereInput = {
+    OR: [
+      { variants: { none: purchasableVariantWhere }, stock: { gt: 0 } },
+      { variants: { some: { ...purchasableVariantWhere, stock: { gt: 0 } } } },
+    ],
+  };
+  if (filters.availability === "in-stock") and.push(inStock);
+  if (filters.availability === "out-of-stock") and.push({ NOT: inStock });
+  if (filters.bike) and.push({ compatibility: { some: fitmentWhere(filters.bike, filters.year) } });
+
+  const where: Prisma.ProductWhereInput = { ...publicProductWhere, ...(and.length ? { AND: and } : {}) };
+
+  const priced = filters.minPrice != null || filters.maxPrice != null || filters.sort === "price-asc" || filters.sort === "price-desc";
+
+  const dbOrder: Prisma.ProductOrderByWithRelationInput[] = (() => {
     switch (filters.sort) {
       case "newest":
         return [{ createdAt: "desc" }];
-      case "price-asc":
-        return [{ price: "asc" }];
-      case "price-desc":
-        return [{ price: "desc" }];
       case "popular":
         return [{ salesCount: "desc" }];
       case "name":
@@ -294,11 +421,32 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
     }
   })();
 
-  const [total, rows, bounds] = await Promise.all([
-    db.product.count({ where }),
-    db.product.findMany({ where, orderBy, include: cardInclude, skip: (page - 1) * perPage, take: perPage }),
-    db.product.aggregate({ where: { isActive: true }, _min: { price: true }, _max: { price: true } }),
-  ]);
+  let total: number;
+  let rows: CardRow[];
+
+  if (priced) {
+    // The effective price (lowest purchasable variant, else product price) can't be expressed in a
+    // single Prisma filter, so price filtering/sorting resolves ids in memory, then loads the page.
+    const candidates = await db.product.findMany({ where, select: priceSelect });
+    let list = candidates.map((r) => ({ id: r.id, price: effectivePrice(r) }));
+    if (filters.minPrice != null) list = list.filter((r) => r.price >= filters.minPrice!);
+    if (filters.maxPrice != null) list = list.filter((r) => r.price <= filters.maxPrice!);
+    if (filters.sort === "price-asc") list.sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
+    else if (filters.sort === "price-desc") list.sort((a, b) => b.price - a.price || a.id.localeCompare(b.id));
+    total = list.length;
+    const ids = list.slice((page - 1) * perPage, page * perPage).map((r) => r.id);
+    const found = ids.length ? await db.product.findMany({ where: { id: { in: ids } }, include: cardInclude }) : [];
+    const byId = new Map(found.map((r) => [r.id, r]));
+    rows = ids.map((id) => byId.get(id)).filter((r): r is CardRow => !!r);
+  } else {
+    [total, rows] = await Promise.all([
+      db.product.count({ where }),
+      db.product.findMany({ where, orderBy: dbOrder, include: cardInclude, skip: (page - 1) * perPage, take: perPage }),
+    ]);
+  }
+
+  const boundRows = await db.product.findMany({ where: publicProductWhere, select: priceSelect });
+  const prices = boundRows.map(effectivePrice);
 
   return {
     items: await toCards(rows),
@@ -306,13 +454,13 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
     page,
     perPage,
     pageCount: Math.max(1, Math.ceil(total / perPage)),
-    priceBounds: { min: bounds._min.price ?? 0, max: bounds._max.price ?? 0 },
+    priceBounds: { min: prices.length ? Math.min(...prices) : 0, max: prices.length ? Math.max(...prices) : 0 },
   };
 }
 
 export async function getFeaturedProducts(limit = 8): Promise<ProductCardDTO[]> {
   const rows = await db.product.findMany({
-    where: { isActive: true, isFeatured: true },
+    where: { ...publicProductWhere, isFeatured: true },
     orderBy: { salesCount: "desc" },
     include: cardInclude,
     take: limit,
@@ -322,7 +470,7 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductCardDTO[]> 
 
 export async function getBestSellers(limit = 8): Promise<ProductCardDTO[]> {
   const rows = await db.product.findMany({
-    where: { isActive: true },
+    where: publicProductWhere,
     orderBy: { salesCount: "desc" },
     include: cardInclude,
     take: limit,
@@ -338,13 +486,20 @@ export async function searchProducts(q: string, limit = 6): Promise<ProductCardD
 
 export const getProductBySlug = cache(async (slug: string): Promise<ProductDetailDTO | null> => {
   const p = await db.product.findFirst({
-    where: { slug, isActive: true },
+    where: { ...publicProductWhere, slug },
     include: {
-      images: { orderBy: { sortOrder: "asc" } },
+      images: { where: publicImageWhere, orderBy: { sortOrder: "asc" }, select: { url: true, alt: true } },
+      variants: {
+        where: purchasableVariantWhere,
+        orderBy: [{ position: "asc" }, { price: "asc" }],
+        select: { id: true, title: true, sku: true, options: true, price: true, compareAtPrice: true, stock: true },
+      },
       category: { select: { name: true, slug: true } },
       brand: { select: { name: true, slug: true } },
       compatibility: {
-        include: { motorcycle: { include: { brand: { select: { name: true, slug: true, sortOrder: true } } } } },
+        include: {
+          motorcycle: { include: { brand: { select: { name: true, slug: true, sortOrder: true, isActive: true } } } },
+        },
       },
       reviews: {
         where: { isApproved: true },
@@ -357,8 +512,9 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
 
   const ratings = await ratingsFor([p.id]);
   const card = toCard({ ...p, images: p.images.slice(0, 2) }, ratings);
+  const { variants, options } = buildVariants(p.variants);
   const fitment: FitmentDTO[] = p.compatibility
-    .filter((c) => c.motorcycle.isActive)
+    .filter((c) => c.motorcycle.isActive && c.motorcycle.brand.isActive)
     .sort(
       (a, b) =>
         a.motorcycle.brand.sortOrder - b.motorcycle.brand.sortOrder || a.motorcycle.model.localeCompare(b.motorcycle.model),
@@ -371,22 +527,28 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
       modelSlug: c.motorcycle.modelSlug,
       yearFrom: c.yearFrom ?? c.motorcycle.yearFrom,
       yearTo: c.yearTo ?? c.motorcycle.yearTo,
-      notes: c.notes,
-      verified: c.verified,
+      notes: c.notes ? toPlain(c.notes) : null,
+      verified: c.verified === true,
+      source: c.source,
     }));
   const specs = Array.isArray(p.specs)
-    ? (p.specs as unknown[]).filter(
-        (s): s is { label: string; value: string } =>
-          typeof s === "object" && s !== null && "label" in s && "value" in s,
-      )
+    ? (p.specs as unknown[])
+        .filter(
+          (s): s is { label: unknown; value: unknown } =>
+            typeof s === "object" && s !== null && "label" in s && "value" in s,
+        )
+        .map((s) => ({ label: toPlain(String(s.label ?? "")).trim(), value: toPlain(String(s.value ?? "")).trim() }))
+        .filter((s) => s.label && s.value)
     : [];
 
   return {
     ...card,
-    shortDescription: p.shortDescription,
-    description: p.description,
+    variants,
+    options,
+    shortDescription: toPlain(p.shortDescription),
+    description: toPlain(p.description),
     specs,
-    features: p.features,
+    features: p.features.map(toPlain).filter(Boolean),
     tags: p.tags,
     images: p.images.map((i): ImageDTO => ({ url: i.url, alt: i.alt })),
     compatibility: fitment.map((f) => ({
@@ -396,6 +558,7 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
       yearTo: f.yearTo,
       notes: f.notes,
       verified: f.verified,
+      source: f.source,
     })),
     fitment,
     reviews: p.reviews.map(toReview),
@@ -404,14 +567,14 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
 
 export async function getRelatedProducts(product: { id: string; category: { slug: string } }, limit = 4): Promise<ProductCardDTO[]> {
   const rows = await db.product.findMany({
-    where: { isActive: true, id: { not: product.id }, category: { slug: product.category.slug } },
+    where: { ...publicProductWhere, id: { not: product.id }, category: { slug: product.category.slug } },
     orderBy: { salesCount: "desc" },
     include: cardInclude,
     take: limit,
   });
   if (rows.length < limit) {
     const extra = await db.product.findMany({
-      where: { isActive: true, id: { notIn: [product.id, ...rows.map((r) => r.id)] } },
+      where: { ...publicProductWhere, id: { notIn: [product.id, ...rows.map((r) => r.id)] } },
       orderBy: { isFeatured: "desc" },
       include: cardInclude,
       take: limit - rows.length,
@@ -422,8 +585,13 @@ export async function getRelatedProducts(product: { id: string; category: { slug
 }
 
 export async function getProductSlugs(): Promise<string[]> {
-  const rows = await db.product.findMany({ where: { isActive: true }, select: { slug: true } });
+  const rows = await db.product.findMany({ where: publicProductWhere, select: { slug: true } });
   return rows.map((r) => r.slug);
+}
+
+/** Public products for the sitemap. */
+export async function getSitemapProducts(): Promise<{ slug: string; updatedAt: Date }[]> {
+  return db.product.findMany({ where: publicProductWhere, select: { slug: true, updatedAt: true } });
 }
 
 // ───────────────────────────────────────────────────────────── showcase
@@ -458,9 +626,13 @@ export const getModificationBySlug = cache(async (slug: string): Promise<Modific
   return all.find((m) => m.slug === slug) ?? null;
 });
 
+/** Approved reviews only; product reviews also require the product itself to be public. */
 export async function getReviews(opts: { limit?: number; storeOnly?: boolean } = {}): Promise<ReviewDTO[]> {
   const rows = await db.review.findMany({
-    where: { isApproved: true, ...(opts.storeOnly ? { productId: null } : {}) },
+    where: {
+      isApproved: true,
+      ...(opts.storeOnly ? { productId: null } : { OR: [{ productId: null }, { product: publicProductWhere }] }),
+    },
     orderBy: [{ rating: "desc" }, { createdAt: "desc" }],
     include: { product: { select: { name: true, slug: true } } },
     take: opts.limit,
@@ -468,10 +640,14 @@ export async function getReviews(opts: { limit?: number; storeOnly?: boolean } =
   return rows.map(toReview);
 }
 
-/** Instagram-style gallery: modification + gallery media images, de-duplicated. */
+/** Gallery: published-build images plus admin "gallery" media, de-duplicated. */
 export async function getGalleryImages(limit = 9): Promise<ImageDTO[]> {
   const [mods, media] = await Promise.all([
-    db.modificationImage.findMany({ orderBy: { createdAt: "desc" }, take: limit * 2 }),
+    db.modificationImage.findMany({
+      where: { modification: { isPublished: true } },
+      orderBy: { createdAt: "desc" },
+      take: limit * 2,
+    }),
     db.mediaAsset.findMany({ where: { folder: "gallery" }, orderBy: { createdAt: "desc" }, take: limit }),
   ]);
   const seen = new Set<string>();

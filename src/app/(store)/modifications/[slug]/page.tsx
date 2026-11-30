@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { EnquiryForm } from "@/components/contact/enquiry-form";
 import { ImageGrid } from "@/components/modifications/image-grid";
-import { DemoBadge } from "@/components/shared/demo-badge";
 import { PageHeader } from "@/components/shared/page-header";
 import { Reveal } from "@/components/shared/reveal";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
@@ -73,7 +72,6 @@ export default async function ModificationPage({ params }: PageProps<"/modificat
               </dd>
             </div>
           )}
-          {mod.isSample && <DemoBadge label="Sample build" />}
         </dl>
       </PageHeader>
 
@@ -107,7 +105,7 @@ export default async function ModificationPage({ params }: PageProps<"/modificat
                   ))}
                 </ul>
               )}
-              <p className="mt-5 text-[11px] leading-relaxed text-text-muted">Links search the shop. Sample parts may not match exactly.</p>
+              <p className="mt-5 text-[11px] leading-relaxed text-text-muted">Links search the shop and may not match every part exactly.</p>
             </div>
           </Reveal>
         </div>

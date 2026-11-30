@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Quote } from "lucide-react";
+import { PortfolioEmpty } from "@/components/modifications/portfolio-empty";
 import { PortfolioGallery, type PortfolioItem } from "@/components/modifications/portfolio-gallery";
 import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/shared/demo-badge";
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Our work",
-  description: "A gallery of sample modification builds and workshop imagery from Onespot Automotive, Pune.",
+  description: "Completed modification builds and workshop imagery from Onespot Automotive, Pune.",
 };
 
 const key = (u: string) => u.split("?")[0];
@@ -48,16 +49,14 @@ export default async function OurWorkPage() {
       <PageHeader
         eyebrow="Portfolio"
         title="Our work"
-        description="A look at sample builds and workshop moments. Imagery shown here is sample content for presentation."
+        description="A look at our completed builds and workshop moments."
         breadcrumbs={[{ label: "Our work" }]}
       />
 
       <section aria-label="Gallery" className="py-16 sm:py-24">
         <div className="container-x">
           {items.length === 0 ? (
-            <p className="rounded-md border border-dashed border-line p-12 text-center text-sm text-text-muted">
-              Our gallery will appear here soon.
-            </p>
+            <PortfolioEmpty whatsappNumber={settings.whatsappNumber} />
           ) : (
             <PortfolioGallery items={items} />
           )}
@@ -71,8 +70,7 @@ export default async function OurWorkPage() {
               <SectionHeading
                 eyebrow="Testimonials"
                 title="Words from the road"
-                description="Sample testimonials shown until verified customer reviews are supplied."
-              />
+                              />
             </Reveal>
             <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {reviews.map((r, i) => (
@@ -81,7 +79,7 @@ export default async function OurWorkPage() {
                     <article className="flex h-full flex-col rounded-md border border-line bg-ink p-6 sm:p-7">
                       <div className="flex items-center justify-between gap-3">
                         <RatingStars value={r.rating} />
-                        <DemoBadge label="Sample review" />
+                        {r.isSample && <DemoBadge label="Sample review" />}
                       </div>
                       <Quote className="mt-6 size-5 text-brand" aria-hidden="true" />
                       {r.title && <h3 className="mt-3 font-heading text-lg font-semibold leading-snug">{r.title}</h3>}

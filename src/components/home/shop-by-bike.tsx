@@ -42,7 +42,7 @@ export function ShopByBike({ brands }: { brands: BikeBrandDTO[] }) {
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-xs text-text-muted">Fitment shown is sample data — confirm with Onespot before purchase.</p>
+          <p className="mt-6 text-xs text-text-muted">Always confirm fitment with Onespot before purchase.</p>
         </Reveal>
       </div>
     </section>

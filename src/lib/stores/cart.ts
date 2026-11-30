@@ -6,15 +6,18 @@ import type { CartLine, ProductCardDTO } from "@/types";
 
 type AddInput = Pick<ProductCardDTO, "id" | "slug" | "name" | "sku" | "price" | "compareAtPrice" | "stock"> & {
   image: string | null;
+  variantId?: string | null;
+  variantTitle?: string | null;
 };
 
 type CartState = {
   lines: CartLine[];
   isOpen: boolean;
-  /** Adds (or increments) a product. Returns the resulting quantity (capped at stock). */
+  /** Adds (or increments) a product line, keyed by product + variant. Returns the resulting quantity (capped at stock). */
   add: (p: AddInput, quantity?: number) => number;
-  setQuantity: (productId: string, quantity: number) => void;
-  remove: (productId: string) => void;
+  /** `key` is `lineKey(line)`. */
+  setQuantity: (key: string, quantity: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
   open: () => void;
   close: () => void;
@@ -22,6 +25,17 @@ type CartState = {
 };
 
 const MAX_PER_LINE = 10;
+
+/** Cart lines are unique per product + variant. */
+export function lineKey(l: { productId: string; variantId?: string | null }): string {
+  return l.variantId ? `${l.productId}::${l.variantId}` : l.productId;
+}
+
+/** Hides Shopify-style placeholder titles ("Default Title"). */
+export function variantLabel(title: string | null | undefined): string | null {
+  const t = title?.trim();
+  return t && !/^default title$/i.test(t) ? t : null;
+}
 
 export const useCart = create<CartState>()(
   persist(
@@ -31,17 +45,23 @@ export const useCart = create<CartState>()(
       add: (p, quantity = 1) => {
         const max = Math.max(0, Math.min(p.stock, MAX_PER_LINE));
         if (max === 0) return 0;
-        const existing = get().lines.find((l) => l.productId === p.id);
+        const variantId = p.variantId ?? null;
+        const key = lineKey({ productId: p.id, variantId });
+        const existing = get().lines.find((l) => lineKey(l) === key);
         const nextQty = Math.min((existing?.quantity ?? 0) + quantity, max);
         set((s) => ({
           lines: existing
             ? s.lines.map((l) =>
-                l.productId === p.id ? { ...l, quantity: nextQty, price: p.price, maxQuantity: max } : l,
+                lineKey(l) === key
+                  ? { ...l, quantity: nextQty, price: p.price, compareAtPrice: p.compareAtPrice, maxQuantity: max }
+                  : l,
               )
             : [
                 ...s.lines,
                 {
                   productId: p.id,
+                  variantId,
+                  variantTitle: variantLabel(p.variantTitle),
                   slug: p.slug,
                   name: p.name,
                   sku: p.sku,
@@ -55,15 +75,13 @@ export const useCart = create<CartState>()(
         }));
         return nextQty;
       },
-      setQuantity: (productId, quantity) =>
+      setQuantity: (key, quantity) =>
         set((s) => ({
           lines: s.lines
-            .map((l) =>
-              l.productId === productId ? { ...l, quantity: Math.max(0, Math.min(quantity, l.maxQuantity)) } : l,
-            )
+            .map((l) => (lineKey(l) === key ? { ...l, quantity: Math.max(0, Math.min(quantity, l.maxQuantity)) } : l))
             .filter((l) => l.quantity > 0),
         })),
-      remove: (productId) => set((s) => ({ lines: s.lines.filter((l) => l.productId !== productId) })),
+      remove: (key) => set((s) => ({ lines: s.lines.filter((l) => lineKey(l) !== key) })),
       clear: () => set({ lines: [] }),
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
@@ -71,9 +89,18 @@ export const useCart = create<CartState>()(
     }),
     {
       name: "onespot-cart",
-      version: 1,
+      // v2: lines carry variantId / variantTitle. Older lines are kept as product-level lines.
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ lines: s.lines }),
+      migrate: (persisted) => {
+        const lines = (persisted as { lines?: CartLine[] } | null)?.lines;
+        return {
+          lines: Array.isArray(lines)
+            ? lines.map((l) => ({ ...l, variantId: l.variantId ?? null, variantTitle: l.variantTitle ?? null }))
+            : [],
+        };
+      },
     },
   ),
 );

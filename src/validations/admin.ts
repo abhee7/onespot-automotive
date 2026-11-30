@@ -64,7 +64,15 @@ export type PasswordChangeInput = z.infer<typeof passwordChangeSchema>;
 
 // ───────────────────────── catalogue
 export const specRowSchema = z.object({ label: reqText(80, "Label"), value: reqText(200, "Value") });
+/** Product image row. Existing rows carry their id (only alt text and order are editable); new rows need an allowed URL. */
+export const productImageSchema = z
+  .object({ id: z.string().optional(), url: z.string().trim().min(1, "Image is required"), alt: text(160), permission: z.string().optional() })
+  .refine((v) => !!v.id || isAllowedImageUrl(v.url), { path: ["url"], message: IMG_MSG });
+
 export const compatRowSchema = z.object({
+  id: z.string().optional(),
+  source: z.enum(["MANUAL", "IMPORTED"]).optional(),
+  evidence: z.string().nullable().optional(),
   motorcycleId: z.string().min(1, "Choose a motorcycle"),
   yearFrom: nullableInt,
   yearTo: nullableInt,
@@ -90,8 +98,8 @@ export const productSchema = z
     tags: z.array(z.string().trim().min(1).max(40)).max(20),
     isFeatured: z.boolean(),
     isActive: z.boolean(),
-    images: z.array(imageItemSchema).max(12),
-    compatibility: z.array(compatRowSchema).max(60),
+    images: z.array(productImageSchema).max(40),
+    compatibility: z.array(compatRowSchema).max(100),
   })
   .refine((v) => v.compareAtPrice == null || v.compareAtPrice > v.price, {
     path: ["compareAtPrice"],
@@ -102,6 +110,21 @@ export const productSchema = z
     message: "Each motorcycle can only be added once",
   });
 export type ProductInput = z.infer<typeof productSchema>;
+
+/** Variant fields that are NOT prices (prices go through setPriceAction so they are logged). */
+export const variantRowSchema = z.object({
+  id: z.string().optional(), // absent = new variant
+  title: reqText(160, "Variant title"),
+  sku: z.string().trim().max(60).regex(/^[A-Za-z0-9._-]*$/, "Letters, numbers, . _ - only"),
+  options: z.record(z.string().trim().min(1).max(60), z.string().trim().min(1).max(120)),
+  stock: intMin0("stock quantity"),
+  isActive: z.boolean(),
+});
+export const saveVariantsSchema = z.object({
+  productId: z.string().trim().min(1).max(64),
+  variants: z.array(variantRowSchema).max(200),
+});
+export type VariantRowInput = z.infer<typeof variantRowSchema>;
 
 export const categorySchema = z.object({
   name: reqText(80, "Name"),

@@ -61,14 +61,23 @@ export function ProductSections({
 
       {hasSpecs && (
         <TabsContent value="specs" className="pt-10">
-          <dl className="max-w-3xl divide-y divide-line border-y border-line">
-            {product.specs.map((s) => (
-              <div key={s.label} className="grid grid-cols-[1fr_1.4fr] gap-4 py-3.5 text-sm">
-                <dt className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">{s.label}</dt>
-                <dd>{s.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="max-w-3xl overflow-x-auto rounded-md border border-line">
+            <Table>
+              <TableBody>
+                {product.specs.map((s, i) => (
+                  <TableRow key={`${s.label}-${i}`} className="border-line hover:bg-surface/60">
+                    <TableHead
+                      scope="row"
+                      className="w-2/5 whitespace-normal py-3.5 align-top font-heading text-xs font-semibold uppercase tracking-[0.14em] text-text-muted"
+                    >
+                      {s.label}
+                    </TableHead>
+                    <TableCell className="whitespace-normal py-3.5 text-sm">{s.value}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </TabsContent>
       )}
 
@@ -89,7 +98,6 @@ export function ProductSections({
         <div>
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <h3 className="font-heading text-sm font-semibold uppercase tracking-[0.18em]">Compatible with</h3>
-            <DemoBadge label="Sample data" />
           </div>
           {product.fitment.length === 0 ? (
             <div className="rounded-md border border-dashed border-line p-6">
@@ -132,11 +140,16 @@ export function ProductSections({
                             <TableCell className="tabular-nums">{yearsLabel(f.yearFrom, f.yearTo)}</TableCell>
                             <TableCell className="whitespace-normal text-text-muted">{f.notes ?? "—"}</TableCell>
                             <TableCell>
-                              {f.verified ? (
+                              {f.verified === true ? (
                                 <span className="font-heading text-[10px] font-semibold uppercase tracking-[0.14em] text-success">Verified</span>
                               ) : (
-                                <DemoBadge label="Sample · unverified" />
+                                <span className="font-heading text-[10px] font-semibold uppercase leading-snug tracking-[0.1em] text-warning">
+                                  Unverified fitment — confirm with Onespot
+                                </span>
                               )}
+                              <span className="mt-1 block text-[10px] uppercase tracking-[0.14em] text-text-muted">
+                                {f.source === "IMPORTED" ? "Imported" : "Manual"}
+                              </span>
                             </TableCell>
                           </TableRow>
                         ))}
@@ -170,7 +183,7 @@ export function ProductSections({
                 <article className="h-full rounded-md border border-line bg-surface p-6">
                   <div className="flex items-center justify-between gap-3">
                     <RatingStars value={r.rating} />
-                    <DemoBadge label="Sample review" />
+                    {r.isSample && <DemoBadge label="Sample review" />}
                   </div>
                   {r.title && <h3 className="mt-4 font-heading text-lg font-semibold leading-snug">{r.title}</h3>}
                   <p className="mt-2 text-sm leading-relaxed text-text-muted">{r.body}</p>

@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatINR, imageUrl } from "@/lib/format";
-import { cartCount, cartSubtotal, useCart } from "@/lib/stores/cart";
+import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
 import { checkoutSchema, INDIAN_STATES } from "@/validations/storefront";
 import { shippingFor } from "@/lib/shipping";
 
@@ -150,7 +150,7 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
       try {
         const res = await placeDemoOrder(
           values,
-          lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
+          lines.map((l) => ({ productId: l.productId, variantId: l.variantId ?? null, quantity: l.quantity })),
         );
         if (res.ok) {
           clear();
@@ -289,12 +289,13 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
           </h2>
           <ul className="mt-5 divide-y divide-line">
             {lines.map((l) => (
-              <li key={l.productId} className="flex gap-4 py-4 first:pt-0">
+              <li key={lineKey(l)} className="flex gap-4 py-4 first:pt-0">
                 <div className="relative size-16 shrink-0 overflow-hidden rounded-sm border border-line bg-ink">
                   {l.image && <Image src={imageUrl(l.image, 160)} alt="" fill sizes="64px" className="object-cover" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-sm font-medium leading-snug">{l.name}</p>
+                  {variantLabel(l.variantTitle) && <p className="mt-0.5 text-xs text-white/80">{variantLabel(l.variantTitle)}</p>}
                   <p className="mt-1 text-xs text-text-muted">Qty {l.quantity}</p>
                 </div>
                 <p className="text-sm tabular-nums">{formatINR(l.price * l.quantity)}</p>

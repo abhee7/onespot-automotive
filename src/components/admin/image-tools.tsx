@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ImageIcon, Library, Loader2, Plus, Trash2, Upload } from "lucide-react";
@@ -9,9 +9,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { isAllowedImageUrl } from "@/validations/admin";
 import { cn } from "@/lib/utils";
+import { ImagePermissionPill } from "./catalogue-ui";
 import { Thumb } from "./common";
 
-export type ImageItem = { url: string; alt: string };
+export type ImageItem = { url: string; alt: string; id?: string; permission?: string };
 type MediaItem = Awaited<ReturnType<typeof listMediaAction>>[number];
 
 export async function uploadImage(file: File, folder: string, alt?: string): Promise<{ id: string; url: string }> {
@@ -259,6 +260,11 @@ export function ImageListEditor({
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="truncate text-xs text-text-muted">
                   {i === 0 && <span className="mr-1.5 rounded-sm bg-brand/15 px-1.5 py-0.5 font-medium text-brand">Primary</span>}
+                  {img.permission && (
+                    <span className="mr-1.5 inline-block align-middle">
+                      <ImagePermissionPill permission={img.permission} />
+                    </span>
+                  )}
                   {img.url}
                 </p>
                 <Input
@@ -297,3 +303,4 @@ export function ImageListEditor({
     </div>
   );
 }
+

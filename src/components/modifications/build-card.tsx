@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
-import { DemoBadge } from "@/components/shared/demo-badge";
 import { imageUrl } from "@/lib/format";
 import type { ModificationDTO } from "@/types";
 
@@ -17,8 +16,7 @@ export function BuildCard({ mod }: { mod: ModificationDTO }) {
           className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
         />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
-        {mod.isSample && <DemoBadge label="Sample build" className="absolute left-3 top-3" />}
-      </div>
+              </div>
       <div className="flex flex-1 flex-col gap-2 pt-5">
         <p className="font-heading text-[11px] font-medium uppercase tracking-[0.18em] text-brand">{mod.buildType}</p>
         <h3 className="font-heading text-xl font-bold uppercase leading-tight tracking-tight">

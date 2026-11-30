@@ -95,7 +95,7 @@ export function GaragePanel({ brands, onNavigate }: { brands: BikeBrandDTO[]; on
       </div>
       <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-text-muted">
         <Bike className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-        Fitment shown is sample data. Confirm with Onespot before purchase.
+        Always confirm fitment with Onespot before purchase.
       </p>
     </div>
   );

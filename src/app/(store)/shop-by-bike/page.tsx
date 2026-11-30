@@ -20,7 +20,7 @@ export default async function ShopByBikePage() {
       <PageHeader
         eyebrow="Shop by bike"
         title="Your bike. Your style."
-        description="Find accessories made specifically for your machine. Fitment shown is sample data; confirm with Onespot before purchase."
+        description="Find accessories made specifically for your machine. Always confirm fitment with Onespot before purchase."
         breadcrumbs={[{ label: "Shop by bike" }]}
       >
         <BikeSelector brands={brands} variant="hero" className="max-w-5xl" />

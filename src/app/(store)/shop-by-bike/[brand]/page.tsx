@@ -28,7 +28,7 @@ export default async function BikeBrandPage({ params }: PageProps<"/shop-by-bike
       <PageHeader
         eyebrow={b.country ?? "Shop by bike"}
         title={`${b.name} accessories`}
-        description={`${b.models.length} ${b.models.length === 1 ? "model" : "models"} · ${total} sample fitment ${total === 1 ? "listing" : "listings"}. Choose your model to see accessories that fit.`}
+        description={`${b.models.length} ${b.models.length === 1 ? "model" : "models"} · ${total} ${total === 1 ? "fitment listing" : "fitment listings"}. Choose your model to see accessories that fit.`}
         breadcrumbs={[{ label: "Shop by bike", href: "/shop-by-bike" }, { label: b.name }]}
       />
       <section aria-label={`${b.name} models`} className="container-x py-14 sm:py-20">
@@ -39,7 +39,7 @@ export default async function BikeBrandPage({ params }: PageProps<"/shop-by-bike
             </li>
           ))}
         </ul>
-        <p className="mt-10 text-xs text-text-muted">Fitment shown is sample data. Confirm with Onespot before purchase.</p>
+        <p className="mt-10 text-xs text-text-muted">Always confirm fitment with Onespot before purchase.</p>
       </section>
     </>
   );

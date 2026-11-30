@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/shop-by-bike/[bra
   const sel = await getBikeSelection(brand, model, Number(year));
   if (!sel) return { title: "Bike not found" };
   const title = `Accessories for ${sel.brand.name} ${sel.model.model} (${sel.year})`;
-  const description = `Motorcycle accessories selected for the ${sel.year} ${sel.brand.name} ${sel.model.model}. Fitment shown is sample data.`;
+  const description = `Motorcycle accessories selected for the ${sel.year} ${sel.brand.name} ${sel.model.model}. Confirm fitment with Onespot before purchase.`;
   return {
     title,
     description,
@@ -137,7 +137,7 @@ export default async function BikeListingPage({
       />
 
       <p className="container-x pb-16 text-xs text-text-muted">
-        Compatibility is sample data and has not been verified. Please confirm fitment with Onespot before purchase.
+        Fitment is marked verified only once Onespot has confirmed it. Please confirm fitment with Onespot before purchase.
       </p>
     </>
   );

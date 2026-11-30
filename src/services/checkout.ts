@@ -1,0 +1,247 @@
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { shippingFor, type ShippingRule } from "@/lib/shipping";
+import type { CheckoutInput } from "@/validations/storefront";
+import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from "./visibility";
+
+// Checkout core. Deliberately free of Next.js / `server-only` imports so the server action and
+// scripts/tests share one implementation. Never takes payment: orders are DEMO orders.
+
+export class CheckoutError extends Error {}
+
+export type CartInputItem = { productId: string; variantId?: string | null; quantity: number };
+
+export type PlacedOrder = {
+  orderNumber: string;
+  total: number;
+  subtotal: number;
+  shippingFee: number;
+  itemCount: number;
+  email: string;
+};
+
+export const MAX_PER_LINE = 10;
+
+export function lineKey(productId: string, variantId?: string | null): string {
+  return variantId ? `${productId}::${variantId}` : productId;
+}
+
+/** Time-based order number (OSA-2026-4821937-52): monotonic per ms + random suffix, so no count() race. */
+export function nextOrderNumber(): string {
+  const year = new Date().getFullYear();
+  const stamp = String(Date.now()).slice(-7);
+  const rand = String(Math.floor(Math.random() * 100)).padStart(2, "0");
+  return `OSA-${year}-${stamp}${rand}`;
+}
+
+/** Merges duplicate lines (same product + variant) and caps each line at MAX_PER_LINE. */
+export function mergeItems(items: CartInputItem[]): CartInputItem[] {
+  const merged = new Map<string, CartInputItem>();
+  for (const i of items) {
+    const variantId = i.variantId || null;
+    const key = lineKey(i.productId, variantId);
+    const prev = merged.get(key);
+    merged.set(key, {
+      productId: i.productId,
+      variantId,
+      quantity: Math.min(MAX_PER_LINE, (prev?.quantity ?? 0) + i.quantity),
+    });
+  }
+  return [...merged.values()];
+}
+
+export type ResolvedLine = {
+  productId: string;
+  variantId: string | null;
+  variantTitle: string | null;
+  name: string;
+  sku: string;
+  imageUrl: string | null;
+  /** Authoritative Onespot price from the database (variant price if a variant is used). */
+  unitPrice: number;
+  /** Stock of the variant when a variant is used, else of the product. */
+  stock: number;
+  quantity: number;
+  /** false when the product/variant is not public, not purchasable or needs an option choice. */
+  available: boolean;
+  reason?: string;
+};
+
+const isDefaultTitle = (t: string) => /^default title$/i.test(t.trim());
+
+/**
+ * Re-prices cart lines from the database. Non-public products and unknown / inactive / unpriced
+ * variants come back `available: false`. Client-supplied prices are never read.
+ */
+export async function resolveCart(client: Pick<Prisma.TransactionClient, "product">, items: CartInputItem[]): Promise<ResolvedLine[]> {
+  const products = await client.product.findMany({
+    where: { ...publicProductWhere, id: { in: [...new Set(items.map((i) => i.productId))] } },
+    include: {
+      images: { where: publicImageWhere, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
+      variants: { where: purchasableVariantWhere, orderBy: [{ position: "asc" }, { price: "asc" }] },
+    },
+  });
+  const byId = new Map(products.map((p) => [p.id, p]));
+
+  return items.map((i): ResolvedLine => {
+    const gone = (name: string): ResolvedLine => ({
+      productId: i.productId,
+      variantId: i.variantId ?? null,
+      variantTitle: null,
+      name,
+      sku: "",
+      imageUrl: null,
+      unitPrice: 0,
+      stock: 0,
+      quantity: i.quantity,
+      available: false,
+      reason: "Some items in your cart are no longer available. Please review your cart.",
+    });
+    const p = byId.get(i.productId);
+    if (!p) return gone("Unavailable item");
+    const base = { productId: p.id, name: p.name, imageUrl: p.images[0]?.url ?? null, quantity: i.quantity };
+
+    if (i.variantId) {
+      const v = p.variants.find((x) => x.id === i.variantId);
+      if (!v) return { ...gone(p.name), reason: `${p.name} is no longer available in that option. Please choose again.` };
+      return {
+        ...base,
+        variantId: v.id,
+        variantTitle: isDefaultTitle(v.title) ? null : v.title,
+        sku: v.sku ?? p.sku,
+        unitPrice: v.price,
+        stock: v.stock,
+        available: true,
+      };
+    }
+    // no variant chosen: only valid for products sold at product level
+    if (p.variants.length > 0 || p.price <= 0) {
+      return { ...gone(p.name), reason: `Please choose an option for ${p.name}.` };
+    }
+    return { ...base, variantId: null, variantTitle: null, sku: p.sku, unitPrice: p.price, stock: p.stock, available: true };
+  });
+}
+
+/**
+ * Places a DEMO order in one transaction: re-prices from the DB, rejects non-public items, checks stock at
+ * variant (or product) level and decrements it atomically, snapshotting variantId / variantTitle on each line.
+ */
+export async function placeOrder(
+  client: Pick<PrismaClient, "$transaction">,
+  customer: CheckoutInput,
+  rawItems: CartInputItem[],
+  shipping: ShippingRule,
+): Promise<PlacedOrder> {
+  const items = mergeItems(rawItems);
+  const c = customer;
+
+  return client.$transaction(async (tx) => {
+    const resolved = await resolveCart(tx, items);
+    for (const r of resolved) {
+      if (!r.available) throw new CheckoutError(r.reason ?? "Some items in your cart are no longer available.");
+      const label = r.variantTitle ? `${r.name} (${r.variantTitle})` : r.name;
+      if (r.stock < r.quantity) {
+        throw new CheckoutError(r.stock <= 0 ? `${label} is out of stock.` : `Only ${r.stock} × ${label} left in stock.`);
+      }
+    }
+
+    const lines = resolved.map((r) => ({
+      productId: r.productId,
+      variantId: r.variantId,
+      variantTitle: r.variantTitle,
+      productName: r.name,
+      productSku: r.sku,
+      imageUrl: r.imageUrl,
+      unitPrice: r.unitPrice,
+      quantity: r.quantity,
+      lineTotal: r.unitPrice * r.quantity,
+    }));
+    const subtotal = lines.reduce((n, l) => n + l.lineTotal, 0);
+    const shippingFee = shippingFor(subtotal, shipping);
+    const total = subtotal + shippingFee;
+
+    const cust = await tx.customer.upsert({
+      where: { email: c.email },
+      update: { name: c.name, phone: c.phone },
+      create: { name: c.name, email: c.email, phone: c.phone },
+    });
+    const hasAddress = await tx.address.findFirst({
+      where: { customerId: cust.id, line1: c.line1, postalCode: c.postalCode },
+    });
+    if (!hasAddress) {
+      await tx.address.create({
+        data: {
+          customerId: cust.id,
+          line1: c.line1,
+          line2: c.line2 || null,
+          city: c.city,
+          state: c.state,
+          postalCode: c.postalCode,
+          isDefault: !(await tx.address.count({ where: { customerId: cust.id } })),
+        },
+      });
+    }
+
+    const created = await tx.order.create({
+      data: {
+        orderNumber: nextOrderNumber(),
+        customerId: cust.id,
+        subtotal,
+        shippingFee,
+        total,
+        notes: c.notes || null,
+        isDemo: true,
+        shipName: c.name,
+        shipPhone: c.phone,
+        shipEmail: c.email,
+        shipLine1: c.line1,
+        shipLine2: c.line2 || null,
+        shipCity: c.city,
+        shipState: c.state,
+        shipPostalCode: c.postalCode,
+        items: { create: lines },
+      },
+    });
+
+    // decrement stock atomically (variant when used, else product) + inventory log
+    for (const l of lines) {
+      const label = l.variantTitle ? `${l.productName} (${l.variantTitle})` : l.productName;
+      let after: number;
+      if (l.variantId) {
+        const updated = await tx.productVariant.updateMany({
+          where: { id: l.variantId, stock: { gte: l.quantity } },
+          data: { stock: { decrement: l.quantity } },
+        });
+        if (updated.count !== 1) throw new CheckoutError(`${label} just sold out. Please update your cart.`);
+        after = (await tx.productVariant.findUniqueOrThrow({ where: { id: l.variantId }, select: { stock: true } })).stock;
+        await tx.product.update({ where: { id: l.productId }, data: { salesCount: { increment: l.quantity } } });
+      } else {
+        const updated = await tx.product.updateMany({
+          where: { id: l.productId, stock: { gte: l.quantity } },
+          data: { stock: { decrement: l.quantity }, salesCount: { increment: l.quantity } },
+        });
+        if (updated.count !== 1) throw new CheckoutError(`${label} just sold out. Please update your cart.`);
+        after = (await tx.product.findUniqueOrThrow({ where: { id: l.productId }, select: { stock: true } })).stock;
+      }
+      await tx.inventoryLog.create({
+        data: {
+          productId: l.productId,
+          orderId: created.id,
+          change: -l.quantity,
+          previousStock: after + l.quantity,
+          newStock: after,
+          reason: "SALE",
+          note: `Demo order ${created.orderNumber}${l.variantTitle ? ` · ${l.variantTitle}` : ""}`,
+        },
+      });
+    }
+
+    return {
+      orderNumber: created.orderNumber,
+      total,
+      subtotal,
+      shippingFee,
+      itemCount: lines.reduce((n, l) => n + l.quantity, 0),
+      email: c.email,
+    };
+  });
+}

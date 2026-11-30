@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ShoppingBag } from "lucide-react";
+import { Heart, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
+import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { Price } from "@/components/shared/price";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { StockBadge } from "@/components/shared/stock-badge";
@@ -23,6 +24,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   const addToCart = useCart((s) => s.add);
   const openCart = useCart((s) => s.open);
 
+  const multi = (product.variantCount ?? 0) > 1;
   const out = product.stock <= 0;
   const pct = discountPercent(product.price, product.compareAtPrice);
   const isWished = hydrated && wishlisted;
@@ -42,6 +44,8 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
       compareAtPrice: product.compareAtPrice,
       stock: product.stock,
       image: product.image?.url ?? null,
+      variantId: product.variantId ?? null,
+      variantTitle: product.variantTitle ?? null,
     });
     if (qty === 0) {
       toast.error("This item is out of stock");
@@ -68,9 +72,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
             )}
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center font-heading text-xs uppercase tracking-widest text-text-muted">
-            No image
-          </div>
+          <ImagePlaceholder compact />
         )}
         {product.hoverImage && (
           <Image
@@ -92,11 +94,6 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
               -{pct}%
             </span>
           )}
-          {product.isSample && (
-            <span className="rounded-sm border border-line bg-ink/70 px-1.5 py-0.5 font-heading text-[9px] font-semibold uppercase tracking-[0.14em] text-text-muted backdrop-blur-sm">
-              Sample
-            </span>
-          )}
         </div>
 
         <button
@@ -110,15 +107,25 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         </button>
 
         <div className="absolute inset-x-0 bottom-0 z-10 p-3 md:translate-y-full md:opacity-0 md:transition md:duration-300 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:group-hover:translate-y-0 md:group-hover:opacity-100">
-          <button
-            type="button"
-            onClick={onAdd}
-            disabled={out}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-white font-heading text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-brand disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-text-muted"
-          >
-            <ShoppingBag className="size-4" />
-            {out ? "Out of stock" : "Add to cart"}
-          </button>
+          {multi && !out ? (
+            <Link
+              href={`/products/${product.slug}`}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-white font-heading text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-brand"
+            >
+              <SlidersHorizontal className="size-4" />
+              Choose options
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={onAdd}
+              disabled={out}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-white font-heading text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-brand disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-text-muted"
+            >
+              <ShoppingBag className="size-4" />
+              {out ? "Out of stock" : "Add to cart"}
+            </button>
+          )}
         </div>
       </div>
 
@@ -139,7 +146,14 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           <RatingStars value={product.rating.average} count={product.rating.count} size={12} />
         )}
         <div className="mt-auto flex items-center justify-between gap-3 pt-1">
-          <Price price={product.price} compareAtPrice={product.compareAtPrice} />
+          {multi ? (
+            <span className="inline-flex items-baseline gap-1.5">
+              <span className="font-heading text-[10px] font-medium uppercase tracking-[0.16em] text-text-muted">From</span>
+              <Price price={product.priceFrom ?? product.price} />
+            </span>
+          ) : (
+            <Price price={product.price} compareAtPrice={product.compareAtPrice} />
+          )}
           <StockBadge stock={product.stock} lowStockThreshold={product.lowStockThreshold} hideInStock />
         </div>
       </div>

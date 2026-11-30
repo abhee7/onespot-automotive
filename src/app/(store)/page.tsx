@@ -17,7 +17,7 @@ import {
   getFeaturedProducts,
   getGalleryImages,
   getModifications,
-  getProducts,
+  getPublicProductCount,
   getReviews,
 } from "@/services/catalog";
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [settings, categories, featured, mods, brands, gallery, reviews, all, bikeBrands] = await Promise.all([
+  const [settings, categories, featured, mods, brands, gallery, reviews, productCount, bikeBrands] = await Promise.all([
     getStoreSettings(),
     getCategories(),
     getFeaturedProducts(8),
@@ -38,13 +38,13 @@ export default async function HomePage() {
     getBrandWall(),
     getGalleryImages(9),
     getReviews({ limit: 6 }),
-    getProducts({ perPage: 1 }),
+    getPublicProductCount(),
     getBikeBrands(),
   ]);
 
   return (
     <>
-      <Hero categoryCount={categories.length} productCount={all.total} city={settings.city} state={settings.state} />
+      <Hero categoryCount={categories.length} productCount={productCount} city={settings.city} state={settings.state} />
       <ShopByBike brands={bikeBrands} />
       <CategoryGrid categories={categories} />
       <FeaturedProducts products={featured} />

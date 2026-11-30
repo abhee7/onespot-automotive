@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DemoBadge } from "@/components/shared/demo-badge";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { imageUrl } from "@/lib/format";
@@ -18,7 +17,7 @@ export function ModificationShowcase({ mods }: { mods: ModificationDTO[] }) {
           <SectionHeading
             eyebrow="Modifications"
             title="Built, not bought"
-            description="Precision builds and custom work, installed with care. Sample builds are shown for presentation."
+            description="Precision builds and custom work, installed with care."
             action={{ href: "/our-work", label: "See our work" }}
           />
         </Reveal>
@@ -37,8 +36,7 @@ export function ModificationShowcase({ mods }: { mods: ModificationDTO[] }) {
                 className="object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
               />
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/50 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-surface/40" />
-              {lead.isSample && <DemoBadge label="Sample build" className="absolute left-4 top-4" />}
-            </div>
+                          </div>
             <div className="flex flex-col justify-between gap-10 p-6 sm:p-10">
               <div>
                 <p className="eyebrow">{lead.buildType}</p>

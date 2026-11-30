@@ -12,23 +12,35 @@ import { useWishlist } from "@/lib/stores/wishlist";
 import { cn } from "@/lib/utils";
 import type { ProductCardDTO } from "@/types";
 
+/** What is actually being bought: the selected variant's data, or the product's own for plain products. */
+export type Purchase = {
+  variantId: string | null;
+  variantTitle: string | null;
+  sku: string;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+};
+
 type Props = {
   product: ProductCardDTO;
+  purchase: Purchase;
   whatsappMessage: string;
   whatsappNumber: string | null;
 };
 
-export function BuyBox({ product, whatsappMessage, whatsappNumber }: Props) {
+export function BuyBox({ product, purchase, whatsappMessage, whatsappNumber }: Props) {
   const router = useRouter();
   const hydrated = useHydrated();
   const add = useCart((s) => s.add);
   const openCart = useCart((s) => s.open);
   const wished = useWishlist((s) => s.items.some((i) => i.id === product.id));
   const toggleWishlist = useWishlist((s) => s.toggle);
-  const max = Math.max(0, Math.min(product.stock, 10));
+  const max = Math.max(0, Math.min(purchase.stock, 10));
   const out = max === 0;
   const [qty, setQty] = useState(1);
   const isWished = hydrated && wished;
+  const quantity = Math.min(qty, Math.max(1, max));
 
   function addToCart(): number {
     const result = add(
@@ -36,13 +48,15 @@ export function BuyBox({ product, whatsappMessage, whatsappNumber }: Props) {
         id: product.id,
         slug: product.slug,
         name: product.name,
-        sku: product.sku,
-        price: product.price,
-        compareAtPrice: product.compareAtPrice,
-        stock: product.stock,
+        sku: purchase.sku,
+        price: purchase.price,
+        compareAtPrice: purchase.compareAtPrice,
+        stock: purchase.stock,
         image: product.image?.url ?? null,
+        variantId: purchase.variantId,
+        variantTitle: purchase.variantTitle,
       },
-      qty,
+      quantity,
     );
     if (result === 0) toast.error("This item is out of stock");
     return result;
@@ -59,26 +73,26 @@ export function BuyBox({ product, whatsappMessage, whatsappNumber }: Props) {
             <button
               type="button"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
-              disabled={qty <= 1}
+              disabled={quantity <= 1}
               aria-label="Decrease quantity"
               className="flex size-11 items-center justify-center transition-colors hover:text-brand disabled:opacity-40"
             >
               <Minus className="size-4" />
             </button>
             <output aria-live="polite" className="w-10 text-center text-sm font-semibold tabular-nums">
-              {qty}
+              {quantity}
             </output>
             <button
               type="button"
               onClick={() => setQty((q) => Math.min(max, q + 1))}
-              disabled={qty >= max}
+              disabled={quantity >= max}
               aria-label="Increase quantity"
               className="flex size-11 items-center justify-center transition-colors hover:text-brand disabled:opacity-40"
             >
               <Plus className="size-4" />
             </button>
           </div>
-          {max < product.stock || product.stock > 10 ? <span className="text-xs text-text-muted">Max 10 per order</span> : null}
+          {max < purchase.stock || purchase.stock > 10 ? <span className="text-xs text-text-muted">Max 10 per order</span> : null}
         </div>
       )}
 
@@ -90,7 +104,9 @@ export function BuyBox({ product, whatsappMessage, whatsappNumber }: Props) {
           disabled={out}
           onClick={() => {
             if (addToCart() > 0) {
-              toast.success("Added to cart", { description: product.name });
+              toast.success("Added to cart", {
+                description: purchase.variantTitle ? `${product.name} · ${purchase.variantTitle}` : product.name,
+              });
               openCart();
             }
           }}

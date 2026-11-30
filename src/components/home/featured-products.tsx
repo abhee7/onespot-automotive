@@ -12,7 +12,7 @@ export function FeaturedProducts({ products }: { products: ProductCardDTO[] }) {
           <SectionHeading
             eyebrow="Featured"
             title="Rider favourites"
-            description="A hand-picked selection from the collection. All products shown are sample listings for demonstration."
+            description="A hand-picked selection from the collection."
             action={{ href: "/shop", label: "View all" }}
           />
         </Reveal>

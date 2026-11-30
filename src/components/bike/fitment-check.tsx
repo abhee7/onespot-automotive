@@ -31,7 +31,7 @@ export function FitmentCheck({ fitment, brands, productId, productName, whatsapp
   return (
     <div className="rounded-md border border-line bg-surface p-5 sm:p-6">
       <h3 className="font-heading text-base font-semibold uppercase tracking-tight">Check fitment</h3>
-      <p className="mt-1 text-xs text-text-muted">Fitment data is sample data. Always confirm fitment with Onespot before ordering.</p>
+      <p className="mt-1 text-xs text-text-muted">Always confirm fitment with Onespot before ordering.</p>
 
       {bike && !changing ? (
         <div className="mt-5 space-y-4">
@@ -51,7 +51,11 @@ export function FitmentCheck({ fitment, brands, productId, productName, whatsapp
                 <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>
                   Listed as compatible with your {bike.model} {bike.year}
-                  {match.verified ? "" : <span className="text-text-muted"> (sample fitment — confirm before purchase)</span>}
+                  {match.verified ? (
+                    " (verified fitment)"
+                  ) : (
+                    <span className="block text-xs text-text-muted">Unverified fitment — confirm with Onespot</span>
+                  )}
                 </span>
               </p>
             ) : (

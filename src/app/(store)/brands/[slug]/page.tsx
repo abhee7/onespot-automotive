@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, PackageSearch } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { ProductGrid } from "@/components/products/product-grid";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
-import { DemoBadge } from "@/components/shared/demo-badge";
-import { WhatsAppButton } from "@/components/shared/whatsapp-button";
-import { Button } from "@/components/ui/button";
+import { CatalogueEmpty } from "@/components/shared/catalogue-empty";
 import { getStoreSettings } from "@/lib/settings";
 import { getBrandBySlug, getProducts } from "@/services/catalog";
 
@@ -47,7 +45,7 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
               </div>
             ) : null}
             <div>
-              <p className="eyebrow">{brand.isSample ? "Demo brand" : "Brand we deal in"}</p>
+              <p className="eyebrow">Brand we deal in</p>
               <h1 className="display mt-4 text-4xl sm:text-6xl">{brand.name}</h1>
               <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-text-muted">
                 {brand.country ? <span>{brand.country}</span> : null}
@@ -64,7 +62,6 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
                     Official website <ExternalLink className="size-3.5" aria-hidden="true" />
                   </a>
                 ) : null}
-                {brand.isSample ? <DemoBadge label="Fictional sample brand" /> : null}
               </div>
               {brand.description ? <p className="mt-5 max-w-2xl leading-relaxed text-text-muted">{brand.description}</p> : null}
             </div>
@@ -76,26 +73,10 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
         {result.total > 0 ? (
           <ProductGrid products={result.items} />
         ) : (
-          <div className="mx-auto flex max-w-xl flex-col items-center py-10 text-center">
-            <PackageSearch className="size-10 text-brand" aria-hidden="true" />
-            <h2 className="display mt-6 text-3xl sm:text-4xl">{brand.name} products coming soon</h2>
-            <p className="mt-4 text-text-muted">
-              We&apos;re adding {brand.name} to the online catalogue. Ask us on WhatsApp for current availability, sizes and
-              prices — or browse the rest of the shop.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <WhatsAppButton
-                message={`Hi Onespot Automotive, I'm looking for ${brand.name} products. What do you have available?`}
-                label={`Ask about ${brand.name}`}
-                whatsappNumber={settings.whatsappNumber}
-                variant="brand"
-                size="lg"
-              />
-              <Button asChild variant="outline-light" size="lg">
-                <Link href="/shop">Browse the shop</Link>
-              </Button>
-            </div>
-          </div>
+          <CatalogueEmpty
+            whatsappNumber={settings.whatsappNumber}
+            message={`Hi Onespot Automotive, I'm looking for ${brand.name} products. What do you have available?`}
+          />
         )}
         <div className="mt-14">
           <Link

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,6 +18,7 @@ import { productSchema, type ProductInput } from "@/validations/admin";
 import { ChipInput, Field, Section, StringListEditor, applyServerErrors, nullableNumberField, numberField } from "./form-bits";
 import { CompatibilityPicker, type BikeOption } from "./compat-picker";
 import { ImageListEditor } from "./image-tools";
+import { UploadImagesButton } from "./product-panels";
 
 type Options = {
   categories: { id: string; name: string }[];
@@ -48,7 +49,30 @@ const EMPTY: ProductInput = {
   compatibility: [],
 };
 
-export function ProductForm({ initial, options }: { initial?: ProductInput & { id: string }; options: Options }) {
+export type ProductFormPanels = {
+  /** Rendered above the form columns (status & publish). */
+  top?: React.ReactNode;
+  /** Rendered under Basic information (variants editor). */
+  afterBasic?: React.ReactNode;
+  /** Replaces the inline Pricing section on existing products. */
+  pricing?: React.ReactNode;
+  /** Rendered at the bottom of the right column (provenance). */
+  side?: React.ReactNode;
+  /** Rendered full-width under the columns (price history). */
+  bottom?: React.ReactNode;
+};
+
+export function ProductForm({
+  initial,
+  options,
+  panels,
+  imageUpload,
+}: {
+  initial?: ProductInput & { id: string };
+  options: Options;
+  panels?: ProductFormPanels;
+  imageUpload?: { authorized: number; cloudinary: boolean };
+}) {
   const router = useRouter();
   const id = initial?.id;
   const [saving, setSaving] = useState(false);
@@ -93,8 +117,12 @@ export function ProductForm({ initial, options }: { initial?: ProductInput & { i
       try {
         const res = id ? await updateProductAction(id, values) : await createProductAction(values);
         if (res.ok) {
-          toast.success(id ? "Product saved" : "Product created");
-          router.push("/admin/products");
+          toast.success(id ? "Product saved" : "Product created as a Draft — set pricing and publish from the product page");
+          if (id) {
+            router.push("/admin/products");
+          } else if ("data" in res) {
+            router.push(`/admin/products/${(res.data as { id: string }).id}`);
+          }
           router.refresh();
         } else {
           toast.error(res.error);
@@ -111,7 +139,9 @@ export function ProductForm({ initial, options }: { initial?: ProductInput & { i
 
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5 pb-20">
+    // not a <form>: the pricing / variants / publish panels live inside this layout and have their own save buttons
+    <div className="space-y-5 pb-20">
+      {panels?.top}
       <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
         <div className="space-y-5">
           <Section title="Basic information">
@@ -149,8 +179,11 @@ export function ProductForm({ initial, options }: { initial?: ProductInput & { i
             </Field>
           </Section>
 
-          <Section title="Images" description="The first image is the primary image shown in listings.">
-            <Controller control={control} name="images" render={({ field }) => <ImageListEditor value={field.value} onChange={field.onChange} folder="products" />} />
+          {panels?.afterBasic}
+
+          <Section title="Images" description="The first image is the primary image shown in listings. Only images uploaded to Onespot storage are shown on the storefront.">
+            <Controller control={control} name="images" render={({ field }) => <ImageListEditor value={field.value} onChange={field.onChange} folder="products" max={40} />} />
+            {id && imageUpload && <UploadImagesButton productId={id} authorized={imageUpload.authorized} cloudinary={imageUpload.cloudinary} />}
             {errors.images && <p className="text-xs text-danger">Check the image URLs — {(errors.images as { message?: string }).message ?? "one or more images are invalid"}.</p>}
           </Section>
 
@@ -181,7 +214,7 @@ export function ProductForm({ initial, options }: { initial?: ProductInput & { i
             </Field>
           </Section>
 
-          <Section title="Compatible motorcycles" description="Fitment is saved as UNVERIFIED unless you tick �Verified fit�. Leave years blank for all years of a model.">
+          <Section title="Compatible motorcycles" description="Imported rows show their source evidence and must be verified by an admin. New manual rows are saved unverified unless you tick Verified fit. Leave years blank for all years of a model.">
             <Controller control={control} name="compatibility" render={({ field }) => <CompatibilityPicker value={field.value} onChange={field.onChange} bikes={options.motorcycles} />} />
             {errors.compatibility?.message && <p className="text-xs text-danger">{errors.compatibility.message}</p>}
             {options.motorcycles.length === 0 && (
@@ -264,7 +297,10 @@ export function ProductForm({ initial, options }: { initial?: ProductInput & { i
             </Field>
           </Section>
 
-          <Section title="Pricing (₹)">
+          {id ? (
+            panels?.pricing
+          ) : (
+          <Section title="Pricing (₹)" description="New products start as a Draft. Approve the price and publish from the product page.">
             <Field label="Price" htmlFor="price" required error={errors.price?.message}>
               <Input id="price" type="number" min={0} inputMode="numeric" {...register("price", numberField)} aria-invalid={!!errors.price} />
             </Field>
@@ -277,6 +313,7 @@ export function ProductForm({ initial, options }: { initial?: ProductInput & { i
               <Input id="compareAtPrice" type="number" min={0} inputMode="numeric" {...register("compareAtPrice", nullableNumberField)} aria-invalid={!!errors.compareAtPrice} />
             </Field>
           </Section>
+          )}
 
           <Section title="Inventory">
             <Field label="Stock quantity" htmlFor="stock" required error={errors.stock?.message} hint={id ? "Changing this writes an inventory log entry." : undefined}>
@@ -286,20 +323,25 @@ export function ProductForm({ initial, options }: { initial?: ProductInput & { i
               <Input id="lowStockThreshold" type="number" min={0} inputMode="numeric" {...register("lowStockThreshold", numberField)} aria-invalid={!!errors.lowStockThreshold} />
             </Field>
           </Section>
+          {panels?.side}
         </div>
       </div>
+
+      {panels?.bottom}
 
       <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-end gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:left-0 lg:left-60">
         <Button asChild variant="ghost">
           <Link href="/admin/products">Cancel</Link>
         </Button>
-        <Button type="submit" variant="brand" disabled={saving}>
+        <Button type="button" variant="brand" disabled={saving} onClick={() => void onSubmit()}>
           {saving && <Loader2 className="animate-spin" />} {id ? "Save changes" : "Create product"}
         </Button>
       </div>
-    </form>
+    </div>
   );
 }
+
+
 
 
 

@@ -8,10 +8,13 @@ const HERO = "https://images.unsplash.com/photo-1552306062-29a5560e1c31";
 
 type HeroProps = { categoryCount: number; productCount: number; city: string; state: string };
 
+type Stat = { value: string; label: string };
+
 export function Hero({ categoryCount, productCount, city, state }: HeroProps) {
-  const stats = [
-    { value: String(categoryCount), label: "Categories" },
-    { value: `${productCount}+`, label: "Demo products" },
+  // every figure is live data (or a plain statement of service); the product stat hides itself at 0
+  const stats: Stat[] = [
+    ...(categoryCount > 0 ? [{ value: String(categoryCount), label: "Categories" }] : []),
+    ...(productCount > 0 ? [{ value: String(productCount), label: "Products" }] : []),
     { value: "On request", label: "Installation" },
   ];
   return (

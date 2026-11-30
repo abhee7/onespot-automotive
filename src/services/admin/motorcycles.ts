@@ -30,10 +30,15 @@ export async function listMotorcycleModels(sp: SearchParams) {
   if (segment) where.segment = segment;
   if (status === "active") where.isActive = true;
   if (status === "inactive") where.isActive = false;
+  // rows the importer created inactive: confirm production years, then activate
+  if (status === "review") {
+    where.isActive = false;
+    where.compatibility = { some: { source: "IMPORTED" } };
+  }
   const rows = await db.motorcycle.findMany({
     where,
     orderBy: [{ brand: { sortOrder: "asc" } }, { brand: { name: "asc" } }, { model: "asc" }],
-    include: { brand: { select: { name: true } }, _count: { select: { compatibility: true } } },
+    include: { brand: { select: { name: true } }, _count: { select: { compatibility: true } }, compatibility: { where: { source: "IMPORTED" }, take: 1, select: { id: true } } },
   });
   return rows.map((m) => ({
     id: m.id,
@@ -49,6 +54,7 @@ export async function listMotorcycleModels(sp: SearchParams) {
     imageUrl: m.imageUrl ?? "",
     isActive: m.isActive,
     products: m._count.compatibility,
+    needsReview: !m.isActive && m.compatibility.length > 0,
   }));
 }
 
@@ -64,3 +70,4 @@ export async function listBikeFilterOptions() {
   });
   return brands;
 }
+
