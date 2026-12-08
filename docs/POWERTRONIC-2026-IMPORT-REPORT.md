@@ -81,7 +81,7 @@ Every step supports `--dry-run`, is idempotent and skips records an admin has ed
 Data integrity, 15 prices against the PDF renders, 8 generation spot-checks against official pages, storefront (desktop and 375px, filters, redirect, checker, no third-party image requests), a publish → product page → cart → checkout review flow (restored afterwards; no order placed), admin, idempotent re-runs, and typecheck / lint / 189 tests / production build.
 
 Open decisions before go-live:
-1. **Stock:** listings are created with stock 0, so a published listing shows "Out of stock" and no Add to cart. Set stock (or decide on enquiry-first) before publishing.
+1. **Stock — decided 2026-12-08: enquiry-first, stock 0.** Listings stay at stock 0. A published listing with no stock shows the approved Onespot price, "Supplied to order…" and an "Enquire on WhatsApp" button instead of an "Out of stock" buy box. Setting stock on a listing turns Add to cart on for that listing. Generic product cards elsewhere in the shop still say "Out of stock" for 0-stock items.
 2. **V4 evidence quality:** some V4_VERIFIED rows rest only on the official store's kit page, whose description text is identical on every kit; maps/manuals are stronger evidence.
 3. **Both-generation bikes (95):** they show no photo and cannot be published until the generation is confirmed for the exact bike, or a photo is added to the listing.
 4. **Image permission evidence:** add the written Race Dynamics permission details to each image's permission note.

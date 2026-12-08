@@ -32,6 +32,9 @@ export function PowertronicListingDetailView({ product, card, detail, url, initi
   const { record: r, manufacturer, model } = detail;
   // the page is only reached for public listings, but never offer a purchase without an approved price
   const purchasable = r.listing.price !== null;
+  // Enquiry-first (owner's choice, 2026-12-08): listings carry stock 0, so with no stock we show the approved price
+  // with an enquiry instead of an "Out of stock" buy box. Setting stock on a listing turns on Add to cart.
+  const buyable = purchasable && card.stock > 0;
   const motorcycle = `${manufacturer.name} ${model.name}`;
   const generation = r.generation ? generationLabel(r.generation) : GENERATION_TBC;
   const bike = bikeLabel({ maker: manufacturer.name, model: model.name, yearLabel: r.yearLabel, yearsSpecified: r.yearsSpecified, year: null });
@@ -97,7 +100,7 @@ export function PowertronicListingDetailView({ product, card, detail, url, initi
               )}
             </dl>
 
-            {purchasable ? (
+            {buyable ? (
               <ProductPurchase
                 product={card}
                 variants={product.variants}
@@ -111,7 +114,14 @@ export function PowertronicListingDetailView({ product, card, detail, url, initi
             ) : (
               <div className="mt-7 border-y border-line py-6">
                 <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">Onespot price</p>
-                <p className="mt-2 font-heading text-2xl font-bold uppercase tracking-tight">{PRICE_ON_REQUEST}</p>
+                <p className="mt-2 font-heading text-2xl font-bold uppercase tracking-tight">
+                  {purchasable && r.listing.price !== null ? formatINR(r.listing.price) : PRICE_ON_REQUEST}
+                </p>
+                {purchasable && (
+                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-muted">
+                    Supplied to order. Message us to confirm the right kit for your motorcycle, availability and installation before you pay.
+                  </p>
+                )}
                 <div className="mt-6">
                   <WhatsAppButton
                     whatsappNumber={whatsappNumber}
