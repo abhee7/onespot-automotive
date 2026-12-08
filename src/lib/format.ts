@@ -50,11 +50,20 @@ export function stockState(stock: number, lowStockThreshold: number): StockState
   return "in-stock";
 }
 
-/** Unsplash/Cloudinary-friendly resize helper. Leaves other URLs untouched. */
+// A plain Cloudinary delivery URL: no transformation yet, version segment straight after /upload/.
+const CLOUDINARY_PLAIN = /^(https:\/\/res\.cloudinary\.com\/[^/?#]+\/image\/upload\/)(v\d+\/[^?#]+)$/;
+
+/**
+ * Unsplash/Cloudinary-friendly resize helper. Leaves other URLs untouched.
+ * Cloudinary: only plain `/upload/v123/...` URLs get a width limit (`c_limit` never crops or upscales);
+ * URLs that already carry a transformation are returned as they are.
+ */
 export function imageUrl(url: string, width = 1200): string {
   if (url.startsWith("https://images.unsplash.com/")) {
     const base = url.split("?")[0];
     return `${base}?auto=format&fit=crop&w=${width}&q=80`;
   }
+  const cld = CLOUDINARY_PLAIN.exec(url);
+  if (cld) return `${cld[1]}c_limit,w_${Math.round(width)}/${cld[2]}`;
   return url;
 }

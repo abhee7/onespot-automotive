@@ -77,6 +77,16 @@ enum ImagePermission {
   MISSING // source had no image
 }
 
+/// What an image shows. Optional; set for curated manufacturer galleries (e.g. PowerTRONIC).
+enum ProductImageType {
+  PRODUCT // main hardware shot
+  CONNECTOR_HARNESS // connectors / wiring harness
+  INSTALLATION // fitted on a motorcycle
+  KIT // motorcycle-specific kit
+  PACKAGING
+  GALLERY // other official gallery photograph
+}
+
 /// Catalogue import pipeline state of a staged source product.
 enum CatalogueImportStatus {
   DISCOVERED
@@ -267,7 +277,13 @@ model ProductImage {
   publicId   String? // Cloudinary public_id when uploaded there
   width      Int?
   height     Int?
-  createdAt  DateTime        @default(now())
+  createdAt  DateTime        @default(now()) // import date
+
+  imageType           ProductImageType?
+  sourcePageUrl       String? // page the original image was found on
+  /// Evidence for the current permission state (e.g. "Written permission from Race Dynamics, email 2026-12-10").
+  permissionNote      String?
+  permissionUpdatedAt DateTime?
 
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)

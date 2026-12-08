@@ -75,6 +75,7 @@ export const IMAGE_PERMISSION_LABEL: Record<string, string> = {
   MISSING: "Missing",
 };
 const IMAGE_TONE: Record<string, "gray" | "amber" | "blue" | "green" | "red"> = { SOURCE_REFERENCE: "gray", AWAITING_PERMISSION: "amber", AUTHORIZED: "blue", UPLOADED: "green", MISSING: "red" };
-export function ImagePermissionPill({ permission }: { permission: string }) {
-  return <Pill tone={IMAGE_TONE[permission] ?? "gray"}>{IMAGE_PERMISSION_LABEL[permission] ?? permission}</Pill>;
+/** `labels` overrides the wording for a single screen (e.g. "Image permission pending" on PowerTRONIC images). */
+export function ImagePermissionPill({ permission, labels }: { permission: string; labels?: Partial<Record<string, string>> }) {
+  return <Pill tone={IMAGE_TONE[permission] ?? "gray"}>{labels?.[permission] ?? IMAGE_PERMISSION_LABEL[permission] ?? permission}</Pill>;
 }

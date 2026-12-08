@@ -3,8 +3,10 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ExternalLink } from "lucide-react";
 import { CompatibilitySelector } from "@/components/powertronic/compatibility-selector";
 import { InstallationEnquiryForm } from "@/components/powertronic/installation-enquiry-form";
+import { AccessoryMedia, HeroProductImage } from "@/components/powertronic/product-media";
 import { ENQUIRY_ID, SELECTOR_ID } from "@/components/powertronic/shared";
 import { MapMesh, TechGrid } from "@/components/powertronic/tech-art";
+import { ProductGallery } from "@/components/product-detail/product-gallery";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { Reveal } from "@/components/shared/reveal";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
@@ -15,7 +17,7 @@ import { POWERTRONIC } from "@/lib/powertronic/constants";
 import { formatDate, formatINR } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
-import { getPowertronicAccessories, getPowertronicCatalog } from "@/services/powertronic";
+import { getPowertronicAccessories, getPowertronicCatalog, getPowertronicImages } from "@/services/powertronic";
 
 export const dynamic = "force-dynamic";
 
@@ -75,13 +77,17 @@ function PendingPanel({ text }: { text: string }) {
 }
 
 export default async function PowertronicPage({ searchParams }: PageProps<"/powertronic">) {
-  const [sp, catalog, accessories, settings] = await Promise.all([
+  const [sp, catalog, accessories, settings, images] = await Promise.all([
     searchParams,
     getPowertronicCatalog(),
     getPowertronicAccessories(),
     getStoreSettings(),
+    getPowertronicImages(),
   ]);
   const productName = POWERTRONIC.productName;
+  // Onespot-hosted (UPLOADED) photos only; with none, every section renders exactly as before.
+  const ecuImages = images[POWERTRONIC.productSku] ?? [];
+  const galleryName = `${POWERTRONIC.brandName} ${productName}`;
   const makers = catalog.manufacturers;
   const modelCount = makers.reduce((n, m) => n + m.models.length, 0);
   const features = C.features;
@@ -126,7 +132,7 @@ export default async function PowertronicPage({ searchParams }: PageProps<"/powe
             </div>
           </div>
           <div className="relative">
-            <MapMesh className="mx-auto max-w-xl" />
+            {ecuImages[0] ? <HeroProductImage image={ecuImages[0]} name={galleryName} /> : <MapMesh className="mx-auto max-w-xl" />}
             {makers.length > 0 && (
               <dl className="mt-8 grid grid-cols-2 border-t border-line">
                 <div className="border-r border-line pr-4 pt-5">
@@ -155,6 +161,26 @@ export default async function PowertronicPage({ searchParams }: PageProps<"/powe
             ))}
           </Reveal>
         </div>
+        {ecuImages.length > 0 && (
+          <div className="container-x mt-16 grid gap-8 sm:mt-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
+            <Reveal>
+              <p className="eyebrow mb-4">Product gallery</p>
+              <h3 className="font-heading text-2xl font-bold uppercase tracking-tight sm:text-3xl">{galleryName}</h3>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-text-muted">
+                Official Race Dynamics product photos. Select an image to view it full screen.
+              </p>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <ProductGallery
+                images={ecuImages}
+                name={galleryName}
+                fit="contain"
+                preload={false}
+                sizes="(min-width: 1440px) 690px, (min-width: 1024px) 48vw, 100vw"
+              />
+            </Reveal>
+          </div>
+        )}
       </section>
 
       {/* 3 + 4 — ECU FEATURES · TECHNICAL SPECIFICATIONS */}
@@ -320,6 +346,11 @@ export default async function PowertronicPage({ searchParams }: PageProps<"/powe
                     <span aria-hidden="true" className="absolute right-6 top-4 font-heading text-[7rem] font-bold leading-none text-white/[0.04] sm:text-[9rem]">
                       {pad(i + 1)}
                     </span>
+                    {(images[a.sku]?.length ?? 0) > 0 && (
+                      <div className="relative -mb-4">
+                        <AccessoryMedia images={images[a.sku]} name={`${POWERTRONIC.brandName} ${a.name}`} />
+                      </div>
+                    )}
                     <div className="relative">
                       <p className="font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Race Dynamics</p>
                       <h3 className="mt-3 font-heading text-2xl font-bold uppercase tracking-tight sm:text-3xl">{a.name}</h3>

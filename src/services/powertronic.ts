@@ -4,7 +4,9 @@ import { db } from "@/lib/db";
 import { POWERTRONIC, customerFitmentView, customerMrp, customerPrice, type CustomerFitmentView } from "@/lib/powertronic/constants";
 import { coversYear } from "@/lib/powertronic/years";
 import { slugify } from "@/lib/format";
-import { publicProductWhere } from "./visibility";
+import { isAllowedImageUrl } from "@/validations/admin";
+import type { ImageDTO } from "@/types";
+import { publicImageWhere, publicProductWhere } from "./visibility";
 
 // Storefront queries for Race Dynamics PowerTRONIC. Every record passes through the customer display rules in
 // src/lib/powertronic/constants.ts. Admin notes, source details, reference MRP (unless confirmed) and
@@ -165,6 +167,30 @@ export const getFitmentsForMotorcycle = cache(async (motorcycleSlug: string, yea
         out.push({ manufacturer: { name: m.name, slug: m.slug }, model: { name: model.name, key: model.key }, covering, unspecified });
       }
     }
+  }
+  return out;
+});
+
+/** Publishable images per Race Dynamics SKU (ECU first, then the accessories), each list in `sortOrder`. */
+export type PowertronicImages = Record<string, ImageDTO[]>;
+
+/**
+ * Onespot-hosted (UPLOADED) images of the PowerTRONIC ECU and its accessories, grouped by SKU. Deliberately
+ * independent of the products' publish state: /powertronic is a product-information page. Every SKU key is
+ * present; a SKU without publishable images maps to []. Only `publicImageWhere` rows on an allowed image host
+ * are returned, so a mis-flagged third-party URL can never reach the storefront.
+ */
+export const getPowertronicImages = cache(async (): Promise<PowertronicImages> => {
+  const skus = [POWERTRONIC.productSku, ...POWERTRONIC.accessories.map((a) => a.sku)];
+  const rows = await db.productImage.findMany({
+    where: { ...publicImageWhere, product: { sku: { in: skus } } },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+    select: { url: true, alt: true, product: { select: { sku: true } } },
+  });
+  const out: PowertronicImages = Object.fromEntries(skus.map((s) => [s, [] as ImageDTO[]]));
+  for (const r of rows) {
+    if (!isAllowedImageUrl(r.url)) continue;
+    out[r.product.sku]?.push({ url: r.url, alt: r.alt });
   }
   return out;
 });

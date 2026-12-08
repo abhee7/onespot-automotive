@@ -74,9 +74,11 @@ export function Money({ value, empty = "—" }: { value: number | null | undefin
   return value && value > 0 ? <span className="font-heading tabular-nums">{formatINR(value)}</span> : <span className="text-text-muted">{empty}</span>;
 }
 
+// Sub-navigation shared by every PowerTRONIC admin screen.
 const NAV = [
   { key: "records", href: "/admin/powertronic", label: "Records" },
   { key: "manufacturers", href: "/admin/powertronic/manufacturers", label: "Manufacturers" },
+  { key: "images", href: "/admin/powertronic/images", label: "Images" },
   { key: "import", href: "/admin/powertronic/import", label: "Import CSV" },
   { key: "history", href: "/admin/powertronic/history", label: "Import & change history" },
 ] as const;
