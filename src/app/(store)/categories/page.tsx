@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Reveal } from "@/components/shared/reveal";
+import { categoryImagePosition } from "@/lib/category-image";
 import { imageUrl } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { getCategories } from "@/services/catalog";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +42,10 @@ export default async function CategoriesPage() {
                         alt=""
                         fill
                         sizes="(min-width: 768px) 20vw, 40vw"
-                        className="object-cover opacity-80 transition duration-700 ease-out group-hover:scale-[1.04] group-hover:opacity-100"
+                        className={cn(
+                          "object-cover opacity-80 transition duration-700 ease-out group-hover:scale-[1.04] group-hover:opacity-100",
+                          categoryImagePosition(c.slug),
+                        )}
                       />
                     )}
                   </div>

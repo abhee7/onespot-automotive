@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { ProductGrid } from "@/components/products/product-grid";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { PowertronicBrandBlock } from "@/components/powertronic/brand-block";
 import { CatalogueEmpty } from "@/components/shared/catalogue-empty";
+import { POWERTRONIC } from "@/lib/powertronic/constants";
 import { getStoreSettings } from "@/lib/settings";
 import { getBrandBySlug, getProducts } from "@/services/catalog";
 
@@ -68,6 +70,8 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
           </div>
         </div>
       </section>
+
+      {brand.slug === POWERTRONIC.brandSlug && <PowertronicBrandBlock />}
 
       <section aria-label={`${brand.name} products`} className="container-x py-12 sm:py-16">
         {result.total > 0 ? (

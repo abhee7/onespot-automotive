@@ -40,6 +40,7 @@ enum EnquiryType {
   CONTACT
   MODIFICATION
   WHATSAPP
+  INSTALLATION
 }
 
 enum EnquiryStatus {
@@ -103,21 +104,23 @@ enum ImportLogLevel {
 // ─────────────────────────────────────────────── Auth
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String    @id @default(cuid())
+  email        String    @unique
   name         String
   passwordHash String
-  role         Role     @default(CUSTOMER)
-  isActive     Boolean  @default(true)
+  role         Role      @default(CUSTOMER)
+  isActive     Boolean   @default(true)
   lastLoginAt  DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  customer      Customer?
-  inventoryLogs InventoryLog[]
-  importBatches ImportBatch[]
-  priceChanges  PriceChangeLog[]
+  customer          Customer?
+  inventoryLogs     InventoryLog[]
+  importBatches     ImportBatch[]
+  priceChanges      PriceChangeLog[]
   authorizedSources CatalogueSource[]
+  fitmentsVerified  PerformanceFitment[]       @relation("FitmentVerifiedBy")
+  fitmentChanges    PerformanceFitmentChange[]
 }
 
 // ─────────────────────────────────────────────── Catalogue
@@ -160,32 +163,32 @@ model Brand {
 }
 
 model Product {
-  id                String   @id @default(cuid())
+  id                String        @id @default(cuid())
   name              String
-  slug              String   @unique
-  sku               String   @unique
+  slug              String        @unique
+  sku               String        @unique
   shortDescription  String
   description       String
   // ── Onespot pricing (the ONLY prices shown on the storefront; whole INR) ──
   price             Int // Onespot selling price. 0 until an admin sets and approves it.
   compareAtPrice    Int? // Onespot MRP (shown struck-through only when > price)
-  priceApproved     Boolean  @default(false) // storefront requires an approved price
+  priceApproved     Boolean       @default(false) // storefront requires an approved price
   purchaseCost      Int? // only if independently supplied — never inferred from retail prices
   gstRatePercent    Int? // only if verified
-  stock             Int      @default(0)
-  lowStockThreshold Int      @default(5)
+  stock             Int           @default(0)
+  lowStockThreshold Int           @default(5)
   // [{ "label": "Material", "value": "ABS" }, ...]
-  specs             Json     @default("[]")
-  features          String[] @default([])
-  tags              String[] @default([])
-  isFeatured        Boolean  @default(false)
-  isActive          Boolean  @default(true)
-  isSample          Boolean  @default(false)
+  specs             Json          @default("[]")
+  features          String[]      @default([])
+  tags              String[]      @default([])
+  isFeatured        Boolean       @default(false)
+  isActive          Boolean       @default(true)
+  isSample          Boolean       @default(false)
   status            ProductStatus @default(DRAFT)
   publishedAt       DateTime?
-  salesCount        Int      @default(0)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  salesCount        Int           @default(0)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
   // ── Source provenance (imported products). Source data is kept separate from Onespot data. ──
   sourceName            String? // e.g. "Red Rooster Performance"
@@ -204,16 +207,17 @@ model Product {
   brandId    String?
   brand      Brand?   @relation(fields: [brandId], references: [id], onDelete: SetNull)
 
-  images        ProductImage[]
-  variants      ProductVariant[]
-  compatibility Compatibility[]
-  cartItems     CartItem[]
-  orderItems    OrderItem[]
-  enquiries     Enquiry[]
-  reviews       Review[]
-  inventoryLogs InventoryLog[]
-  priceChanges  PriceChangeLog[]
-  sourceRecord  SourceProduct?
+  images              ProductImage[]
+  variants            ProductVariant[]
+  compatibility       Compatibility[]
+  cartItems           CartItem[]
+  orderItems          OrderItem[]
+  enquiries           Enquiry[]
+  reviews             Review[]
+  inventoryLogs       InventoryLog[]
+  priceChanges        PriceChangeLog[]
+  sourceRecord        SourceProduct?
+  performanceFitments PerformanceFitment[]
 
   @@index([categoryId])
   @@index([brandId])
@@ -226,23 +230,23 @@ model Product {
 /// Purchasable option of a product (finish / colour / fitment variant). Products without variants
 /// are sold at the product level as before.
 model ProductVariant {
-  id             String   @id @default(cuid())
-  title          String // e.g. "Classic / Black"
-  sku            String?  @unique
-  options        Json     @default("{}") // { "Color": "Black", "Compatibility": "Classic" }
-  position       Int      @default(0)
-  price          Int      @default(0) // Onespot selling price (INR); 0 = not set
-  compareAtPrice Int?
-  stock          Int      @default(0)
-  isActive       Boolean  @default(true)
-  weightGrams    Int?
+  id                   String   @id @default(cuid())
+  title                String // e.g. "Classic / Black"
+  sku                  String?  @unique
+  options              Json     @default("{}") // { "Color": "Black", "Compatibility": "Classic" }
+  position             Int      @default(0)
+  price                Int      @default(0) // Onespot selling price (INR); 0 = not set
+  compareAtPrice       Int?
+  stock                Int      @default(0)
+  isActive             Boolean  @default(true)
+  weightGrams          Int?
   // source provenance
   sourceVariantId      String?  @unique
   sourcePrice          Int?
   sourceCompareAtPrice Int?
   sourceAvailable      Boolean? // the source's own flag — NOT Onespot stock
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -284,7 +288,8 @@ model MotorcycleBrand {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  motorcycles Motorcycle[]
+  motorcycles         Motorcycle[]
+  performanceFitments PerformanceFitment[]
 
   @@index([isActive, sortOrder])
 }
@@ -307,7 +312,8 @@ model Motorcycle {
   brandId String
   brand   MotorcycleBrand @relation(fields: [brandId], references: [id], onDelete: Restrict)
 
-  compatibility Compatibility[]
+  compatibility       Compatibility[]
+  performanceFitments PerformanceFitment[]
 
   @@unique([brandId, model])
   @@unique([brandId, modelSlug])
@@ -315,16 +321,16 @@ model Motorcycle {
 }
 
 model Compatibility {
-  id        String   @id @default(cuid())
+  id        String        @id @default(cuid())
   yearFrom  Int?
   yearTo    Int?
   notes     String?
   // false until the fitment is physically verified by the business — imports never set it
-  verified  Boolean  @default(false)
+  verified  Boolean       @default(false)
   source    FitmentSource @default(MANUAL)
   evidence  String? // source text the fitment was derived from
   sourceUrl String?
-  createdAt DateTime @default(now())
+  createdAt DateTime      @default(now())
 
   productId    String
   product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -430,7 +436,7 @@ model Order {
   shipCity       String
   shipState      String
   shipPostalCode String
-  shipCountry    String @default("India")
+  shipCountry    String  @default("India")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -447,7 +453,7 @@ model Order {
 }
 
 model OrderItem {
-  id          String @id @default(cuid())
+  id          String  @id @default(cuid())
   productName String
   productSku  String
   imageUrl    String?
@@ -455,10 +461,10 @@ model OrderItem {
   quantity    Int
   lineTotal   Int
 
-  orderId   String
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId String?
-  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  orderId      String
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   variantId    String?
   variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
   variantTitle String? // snapshot, e.g. "Classic / Black"
@@ -621,19 +627,19 @@ model StoreSetting {
 
 /// A third-party catalogue Onespot imports from, with the recorded content-rights decision.
 model CatalogueSource {
-  id                     String   @id @default(cuid())
-  key                    String   @unique // e.g. "red-rooster-performance"
+  id                     String    @id @default(cuid())
+  key                    String    @unique // e.g. "red-rooster-performance"
   name                   String
   baseUrl                String
   brandSlug              String? // Onespot Brand imported products are assigned to
-  imagesAuthorized       Boolean  @default(false)
-  descriptionsAuthorized Boolean  @default(false)
+  imagesAuthorized       Boolean   @default(false)
+  descriptionsAuthorized Boolean   @default(false)
   authorizationNote      String? // how/when permission was given (no secrets)
   authorizedAt           DateTime?
   authorizedById         String?
-  authorizedBy           User?    @relation(fields: [authorizedById], references: [id], onDelete: SetNull)
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  authorizedBy           User?     @relation(fields: [authorizedById], references: [id], onDelete: SetNull)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
   products SourceProduct[]
   batches  ImportBatch[]
@@ -735,4 +741,84 @@ model PriceChangeLog {
   user      User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([productId, createdAt])
+}
+
+// ───────────────────────── Performance fitment (Race Dynamics PowerTRONIC and similar) ─────────────────────────
+
+enum FitmentStatus {
+  SOURCE_DOCUMENT // listed in an owner-supplied document, not yet reviewed
+  NEEDS_VERIFICATION // reviewed, awaiting confirmation against an official source
+  OFFICIALLY_VERIFIED // an official manufacturer source was checked and lists it
+  DISCONTINUED
+  NOT_CURRENTLY_SUPPORTED
+}
+
+enum FitmentSourceType {
+  SOURCE_DOCUMENT // owner-supplied reference document / images
+  OFFICIAL_WEBSITE // manufacturer website page
+  MANUFACTURER_CONFIRMATION // written confirmation from the manufacturer
+  MANUAL // entered by an admin
+}
+
+/// One performance product (e.g. PowerTRONIC ECU) fitment for one motorcycle model + variant + year range,
+/// exactly as the source lists it. Rows are never merged; possible duplicates are flagged, not collapsed.
+model PerformanceFitment {
+  id              String            @id @default(cuid())
+  ref             String? // source row reference, e.g. "PT-042"
+  modelName       String // exactly as listed, e.g. "Himalayan 411 EFI (BS6) (with choke) Type I"
+  variant         String?
+  yearLabel       String // exactly as listed, e.g. "2019–2024 & 2025", "Not specified"
+  yearFrom        Int?
+  yearTo          Int?
+  years           Int[] // every covered model year; empty = not specified
+  ecuVersion      String? // ECU product / version name if known
+  referenceMrp    Int? // INR, manufacturer reference MRP from the source — not a selling price
+  mrpConfirmedAt  DateTime? // set when the MRP is confirmed against an official source
+  onespotPrice    Int? // INR, Onespot selling price set by an admin
+  priceApproved   Boolean           @default(false) // storefront shows onespotPrice only when approved
+  status          FitmentStatus     @default(NEEDS_VERIFICATION)
+  sourceType      FitmentSourceType @default(SOURCE_DOCUMENT)
+  sourceRef       String? // human description of the source
+  sourceUrl       String?
+  lastVerifiedAt  DateTime?
+  adminNotes      String?
+  isActive        Boolean           @default(true) // false = hidden from customers
+  dedupeKey       String // manufacturerSlug|model|variant|yearLabel (normalised)
+  onespotEditedAt DateTime? // set on manual admin edits; imports never overwrite edited rows
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  productId      String
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  manufacturerId String
+  manufacturer   MotorcycleBrand @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
+  motorcycleId   String? // optional link to the Shop by Bike model
+  motorcycle     Motorcycle?     @relation(fields: [motorcycleId], references: [id], onDelete: SetNull)
+  verifiedById   String?
+  verifiedBy     User?           @relation("FitmentVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  history PerformanceFitmentChange[]
+
+  @@unique([productId, dedupeKey])
+  @@index([productId, manufacturerId])
+  @@index([motorcycleId])
+  @@index([status])
+}
+
+/// Audit trail for fitment records: price changes, verification changes, edits and imports.
+model PerformanceFitmentChange {
+  id        String   @id @default(cuid())
+  field     String // status | onespotPrice | referenceMrp | priceApproved | created | edited | ...
+  oldValue  String?
+  newValue  String?
+  note      String?
+  batchId   String? // ImportBatch id when written by an import
+  createdAt DateTime @default(now())
+
+  fitmentId String
+  fitment   PerformanceFitment @relation(fields: [fitmentId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([fitmentId, createdAt])
 }

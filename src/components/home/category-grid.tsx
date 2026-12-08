@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { categoryImagePosition } from "@/lib/category-image";
 import { imageUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CategoryDTO } from "@/types";
@@ -43,7 +44,7 @@ export function CategoryGrid({ categories }: { categories: CategoryDTO[] }) {
                       alt=""
                       fill
                       sizes={big ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-                      className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
+                      className={cn("object-cover transition duration-700 ease-out group-hover:scale-[1.04]", categoryImagePosition(c.slug))}
                     />
                   )}
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-ink/10 transition-colors group-hover:from-ink/80" />

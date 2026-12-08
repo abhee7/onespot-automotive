@@ -6,7 +6,7 @@ import { getSitemapProducts } from "@/services/catalog";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticRoutes = ["/", "/shop", "/categories", "/modifications", "/our-work", "/about", "/contact"];
+  const staticRoutes = ["/", "/shop", "/categories", "/modifications", "/our-work", "/about", "/contact", "/powertronic", "/powertronic/motorcycles"];
   try {
     const [products, categories, mods] = await Promise.all([
       getSitemapProducts(), // public products only (published, approved, priced)

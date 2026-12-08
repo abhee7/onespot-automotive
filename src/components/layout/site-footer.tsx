@@ -40,6 +40,11 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/powertronic" className={linkCls}>
+                PowerTRONIC ECU
+              </Link>
+            </li>
           </ul>
         </nav>
 

@@ -182,7 +182,7 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
     <div className="space-y-8">
       <DemoBanner />
       <div className="grid gap-10 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_26rem] xl:gap-16">
-        <form onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={pending} className="space-y-12">
+        <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={pending} className="space-y-12">
           <fieldset className="space-y-5">
             <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">1. Contact</legend>
             <Field id="co-name" label="Full name" required error={err("name")}>

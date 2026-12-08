@@ -1,0 +1,170 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Copy, ExternalLink } from "lucide-react";
+import { EmptyRow, PageHeader, Pill } from "@/components/admin/common";
+import { FitmentForm } from "@/components/admin/powertronic/fitment-form";
+import { FitmentStatusPill, Panel, PowertronicNav, changeFieldLabel, formatChangeValue, sourceLabel } from "@/components/admin/powertronic/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { requireUser } from "@/lib/auth/guards";
+import { db } from "@/lib/db";
+import { formatDateTime } from "@/lib/format";
+import { POWERTRONIC } from "@/lib/powertronic/constants";
+import { getFitmentDetail, getFitmentFormOptions, toFitmentFormInput } from "@/services/admin/powertronic";
+import { isOfficialSourceUrl } from "@/validations/powertronic";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "PowerTRONIC record" };
+
+export default async function FitmentDetailPage({ params }: PageProps<"/admin/powertronic/[id]">) {
+  const user = await requireUser();
+  const { id } = await params;
+  const [detail, options] = await Promise.all([getFitmentDetail(db, id), getFitmentFormOptions(db)]);
+  if (!detail) notFound();
+  const { fitment: f, duplicates } = detail;
+
+  const side = (
+    <>
+      <Panel
+        title="Possible duplicates"
+        description="Same manufacturer, model and variant with overlapping years. Review them — rows are never merged automatically."
+        action={duplicates.length ? <Pill tone="orange">{duplicates.length}</Pill> : undefined}
+      >
+        {duplicates.length === 0 ? (
+          <p className="px-4 py-3 text-sm text-text-muted">No possible duplicates.</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {duplicates.map((d) => (
+              <li key={d.id} className="space-y-1 px-4 py-3 text-sm">
+                <Link href={`/admin/powertronic/${d.id}`} className="flex items-center gap-1.5 font-medium text-brand hover:underline">
+                  <Copy className="size-3.5" /> {d.modelName}
+                  {d.variant ? ` (${d.variant})` : ""} · {d.yearLabel}
+                </Link>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {d.ref && <span className="font-mono text-xs text-text-muted">{d.ref}</span>}
+                  <FitmentStatusPill status={d.status} />
+                  {!d.isActive && <Pill>Inactive</Pill>}
+                </div>
+                <p className="text-xs text-text-muted">{d.reason}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
+      <Panel title="Source references">
+        <dl className="space-y-2 px-4 py-3 text-sm">
+          <div>
+            <dt className="text-xs text-text-muted">Source type</dt>
+            <dd>{sourceLabel(f.sourceType)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-text-muted">Reference</dt>
+            <dd className="whitespace-pre-line">{f.sourceRef ?? "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-text-muted">URL</dt>
+            <dd className="break-all">
+              {f.sourceUrl ? (
+                <a href={f.sourceUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-brand hover:underline">
+                  {f.sourceUrl} <ExternalLink className="size-3 shrink-0" />
+                </a>
+              ) : (
+                "—"
+              )}
+              {f.sourceUrl && (isOfficialSourceUrl(f.sourceUrl) ? <Pill tone="green" className="ml-1">Official site</Pill> : <Pill tone="amber" className="ml-1">Not an official site</Pill>)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-text-muted">Official sites to check</dt>
+            <dd className="flex flex-col gap-0.5">
+              {POWERTRONIC.officialSites.map((s) => (
+                <a key={s.url} href={s.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-brand hover:underline">
+                  {s.label} <ExternalLink className="size-3" />
+                </a>
+              ))}
+            </dd>
+          </div>
+        </dl>
+      </Panel>
+
+      <Panel title="Record">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 px-4 py-3 text-sm">
+          <dt className="text-text-muted">Ref</dt>
+          <dd className="font-mono text-xs">{f.ref ?? "—"}</dd>
+          <dt className="text-text-muted">Product</dt>
+          <dd>
+            <Link href={`/admin/products/${f.product.id}`} className="text-brand hover:underline">
+              {f.product.name}
+            </Link>
+          </dd>
+          <dt className="text-text-muted">Verified by</dt>
+          <dd>{f.verifiedBy?.name ?? "—"}</dd>
+          <dt className="text-text-muted">Created</dt>
+          <dd>{formatDateTime(f.createdAt)}</dd>
+          <dt className="text-text-muted">Updated</dt>
+          <dd>{formatDateTime(f.updatedAt)}</dd>
+          <dt className="text-text-muted">Admin-edited</dt>
+          <dd>{f.onespotEditedAt ? `${formatDateTime(f.onespotEditedAt)} (imports won't overwrite)` : "Never"}</dd>
+          <dt className="text-text-muted">Key</dt>
+          <dd className="break-all font-mono text-[11px] text-text-muted">{f.dedupeKey}</dd>
+        </dl>
+      </Panel>
+    </>
+  );
+
+  return (
+    <>
+      <PageHeader
+        title={`${f.manufacturer.name} ${f.modelName}`}
+        description={[f.variant, f.yearLabel, f.ref].filter(Boolean).join(" · ")}
+        actions={<FitmentStatusPill status={f.status} />}
+      />
+      <PowertronicNav active="detail" />
+      <FitmentForm
+        key={f.updatedAt.toISOString()}
+        id={f.id}
+        initial={toFitmentFormInput(f)}
+        initialMrpConfirmedAt={f.mrpConfirmedAt?.toISOString() ?? null}
+        options={options}
+        isAdmin={user.role === "ADMIN"}
+        side={side}
+      />
+
+      <Panel title="Change history" description="Every edit, verification, price change and import, newest first." className="mt-5">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>When</TableHead>
+              <TableHead>Field</TableHead>
+              <TableHead>From</TableHead>
+              <TableHead>To</TableHead>
+              <TableHead>By</TableHead>
+              <TableHead>Note</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {f.history.length === 0 && <EmptyRow colSpan={6} message="No changes recorded yet." />}
+            {f.history.map((h) => (
+              <TableRow key={h.id}>
+                <TableCell className="whitespace-nowrap text-text-muted">{formatDateTime(h.createdAt)}</TableCell>
+                <TableCell className="whitespace-nowrap font-medium">{changeFieldLabel(h.field)}</TableCell>
+                <TableCell className="max-w-56 whitespace-normal break-words text-text-muted">{formatChangeValue(h.field, h.oldValue)}</TableCell>
+                <TableCell className="max-w-56 whitespace-normal break-words">{formatChangeValue(h.field, h.newValue)}</TableCell>
+                <TableCell className="whitespace-nowrap">{h.user?.name ?? (h.batchId ? "Import" : "System")}</TableCell>
+                <TableCell className="max-w-64 whitespace-normal break-words text-xs text-text-muted">
+                  {h.note ?? ""}
+                  {h.batchId && (
+                    <Link href={`/admin/powertronic/history?batch=${h.batchId}`} className="ml-1 text-brand hover:underline">
+                      batch
+                    </Link>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Panel>
+    </>
+  );
+}

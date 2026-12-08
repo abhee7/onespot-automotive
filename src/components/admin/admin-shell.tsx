@@ -160,7 +160,7 @@ export function AdminShell({ user, children }: { user: ShellUser; children: Reac
         </header>
         <main className="min-w-0 flex-1 p-4 md:p-[30px]">
           {children}
-          <p className="mt-10 text-center text-xs text-text-muted">Onespot Automotive admin · demo build — all data is sample data for presentation.</p>
+          <p className="mt-10 text-center text-xs text-text-muted">Onespot Automotive admin · online payments are not connected yet.</p>
         </main>
       </div>
     </div>
