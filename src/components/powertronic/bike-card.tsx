@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Cpu } from "lucide-react";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
 import type { MotorcyclePowertronicMatch } from "@/services/powertronic";
+import { collectionHref } from "./collection";
 import { UNKNOWN_YEAR, selectorHref } from "./shared";
 import { StatusBadge } from "./status-badge";
 
@@ -42,12 +43,20 @@ export function PowertronicBikeCard({ matches, year }: { matches: MotorcyclePowe
               const m = matches.find((x) => x.covering.length) ?? matches[0];
               const y = m.covering.length ? year : UNKNOWN_YEAR;
               return (
-                <Link
-                  href={selectorHref(m.manufacturer.slug, m.model.key, y)}
-                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-md bg-brand px-5 font-heading text-sm font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-brand-hover lg:self-auto"
-                >
-                  Check PowerTRONIC <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
+                <div className="flex shrink-0 flex-col gap-2 self-start sm:flex-row lg:self-auto">
+                  <Link
+                    href={collectionHref({ make: m.manufacturer.slug, model: m.model.key, year: m.covering.length ? year : null })}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand px-5 font-heading text-sm font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-brand-hover"
+                  >
+                    View PowerTRONIC listing <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href={selectorHref(m.manufacturer.slug, m.model.key, y)}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line px-5 font-heading text-sm font-semibold uppercase tracking-[0.12em] transition-colors hover:border-white"
+                  >
+                    Check compatibility
+                  </Link>
+                </div>
               );
             })()}
           </div>

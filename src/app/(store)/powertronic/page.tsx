@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, ExternalLink } from "lucide-react";
 import { CompatibilitySelector } from "@/components/powertronic/compatibility-selector";
 import { InstallationEnquiryForm } from "@/components/powertronic/installation-enquiry-form";
 import { AccessoryMedia, HeroProductImage } from "@/components/powertronic/product-media";
+import { collectionHref } from "@/components/powertronic/collection";
 import { ENQUIRY_ID, SELECTOR_ID } from "@/components/powertronic/shared";
 import { MapMesh, TechGrid } from "@/components/powertronic/tech-art";
 import { ProductGallery } from "@/components/product-detail/product-gallery";
@@ -290,7 +291,7 @@ export default async function PowertronicPage({ searchParams }: PageProps<"/powe
             {makers.length > 0 && (
               <Button asChild variant="outline-light" size="lg" className="self-start lg:self-auto">
                 <Link href={POWERTRONIC.listPath}>
-                  Full motorcycle list <ArrowRight data-icon="inline-end" />
+                  All PowerTRONIC listings <ArrowRight data-icon="inline-end" />
                 </Link>
               </Button>
             )}
@@ -302,7 +303,7 @@ export default async function PowertronicPage({ searchParams }: PageProps<"/powe
                 return (
                   <li key={m.slug} className="bg-ink">
                     <Link
-                      href={`${POWERTRONIC.listPath}#${m.slug}`}
+                      href={collectionHref({ make: m.slug })}
                       className="group flex h-full flex-col justify-between gap-6 p-5 transition-colors hover:bg-surface sm:p-6"
                     >
                       <span className="flex items-start justify-between gap-3">
@@ -411,7 +412,7 @@ export default async function PowertronicPage({ searchParams }: PageProps<"/powe
             </Reveal>
           </div>
           <Reveal delay={0.08}>
-            <InstallationEnquiryForm />
+            <InstallationEnquiryForm initialBike={first(sp.bike)} />
           </Reveal>
         </div>
       </section>

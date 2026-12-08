@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { formatINR } from "@/lib/format";
-import { FITMENT_SOURCE_LABEL, FITMENT_SOURCE_TYPES, FITMENT_STATUSES, FITMENT_STATUS_LABEL } from "@/lib/powertronic/constants";
+import { FITMENT_SOURCE_LABEL, FITMENT_SOURCE_TYPES, FITMENT_STATUSES, FITMENT_STATUS_LABEL, type ListingState } from "@/lib/powertronic/constants";
 import { parseYearLabel } from "@/lib/powertronic/years";
 import { fitmentSchema, isOfficialSourceUrl, type FitmentInput } from "@/validations/powertronic";
 import { Field, Section, applyServerErrors, nullableNumberField } from "../form-bits";
@@ -56,19 +56,22 @@ function YearPreview({ label }: { label: string }) {
   );
 }
 
+/** Saved state the customer preview needs that this form does not edit (generation, MRP verification, listing product). */
+export type PreviewContext = { generationStatus: string; mrpVerification: string; listing: ListingState | null };
+
 export function FitmentForm({
   id,
   initial,
-  initialMrpConfirmedAt,
   options,
   isAdmin,
+  preview,
   side,
 }: {
   id: string | null;
   initial: FitmentInput;
-  initialMrpConfirmedAt?: string | null;
   options: Options;
   isAdmin: boolean;
+  preview?: PreviewContext;
   side?: React.ReactNode;
 }) {
   const router = useRouter();
@@ -138,6 +141,7 @@ export function FitmentForm({
         return;
       }
       toast.success(r.data.changes ? `Saved · ${r.data.changes} change${r.data.changes === 1 ? "" : "s"} recorded` : "No changes to save");
+      for (const u of r.data.autoUnpublished) toast.warning(`Listing moved back to draft: ${u.reason}`);
       reset({ ...getValues(), changeNote: "" });
       router.refresh();
     } catch {
@@ -147,7 +151,7 @@ export function FitmentForm({
     }
   });
 
-  const switchRow = (name: "mrpConfirmed" | "priceApproved" | "isActive", label: string, hint: string, disabled?: boolean) => (
+  const switchRow = (name: "mrpConfirmed" | "isActive", label: string, hint: string, disabled?: boolean) => (
     <Controller
       control={control}
       name={name}
@@ -163,8 +167,6 @@ export function FitmentForm({
       )}
     />
   );
-
-  const previewMrpConfirmedAt = w.mrpConfirmed ? (initialMrpConfirmedAt ?? new Date().toISOString()) : null;
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
@@ -229,9 +231,6 @@ export function FitmentForm({
               <Input id="f-years" {...register("yearLabel")} aria-invalid={!!errors.yearLabel} placeholder="e.g. 2019–2024 & 2025" />
               <YearPreview label={w.yearLabel ?? ""} />
             </Field>
-            <Field label="ECU version" htmlFor="f-ecu" error={errors.ecuVersion?.message}>
-              <Input id="f-ecu" {...register("ecuVersion")} placeholder="Optional" />
-            </Field>
             <Field label="Linked Shop by Bike model" error={errors.motorcycleId?.message} hint={manufacturerId && bikes.length === 0 ? "No Shop by Bike models for this manufacturer yet." : "Optional — links this record to the Shop by Bike page."}>
               <Controller
                 control={control}
@@ -256,16 +255,19 @@ export function FitmentForm({
           </div>
         </Section>
 
-        <Section title="Pricing" description={isAdmin ? "The Onespot price is shown to customers only when approved. The reference MRP is shown only once confirmed." : "Pricing is managed by admins. You can update the reference MRP; a changed MRP loses its confirmation."}>
+        <Section
+          title="Manufacturer MRP"
+          description={
+            isAdmin
+              ? "The MRP as printed in the Race Dynamics PDF — never the Onespot selling price (that lives on the listing product). MRP confirmation is admin only."
+              : "You can update the reference MRP; a changed MRP loses its confirmation. Confirmation and the Onespot price are managed by admins."
+          }
+        >
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Reference MRP (₹, from the source)" htmlFor="f-mrp" error={errors.referenceMrp?.message}>
+            <Field label="Reference MRP (₹, as printed in the PDF)" htmlFor="f-mrp" error={errors.referenceMrp?.message} hint={w.referenceMrp ? formatINR(Number(w.referenceMrp)) : undefined}>
               <Input id="f-mrp" type="number" inputMode="numeric" min={0} step={1} {...register("referenceMrp", nullableNumberField)} aria-invalid={!!errors.referenceMrp} />
             </Field>
             {switchRow("mrpConfirmed", "MRP confirmed", isAdmin ? "Confirmed against an official source" : "Admin only", !isAdmin)}
-            <Field label="Onespot selling price (₹)" htmlFor="f-price" error={errors.onespotPrice?.message} hint={!isAdmin ? "Admin only" : w.onespotPrice ? formatINR(Number(w.onespotPrice)) : undefined}>
-              <Input id="f-price" type="number" inputMode="numeric" min={1} step={1} readOnly={!isAdmin} className={!isAdmin ? "opacity-60" : undefined} {...register("onespotPrice", nullableNumberField)} aria-invalid={!!errors.onespotPrice} />
-            </Field>
-            {switchRow("priceApproved", "Price approved", isAdmin ? "Customers see the Onespot price" : "Admin only", !isAdmin)}
           </div>
         </Section>
 
@@ -376,10 +378,10 @@ export function FitmentForm({
                 status,
                 isActive: w.isActive ?? true,
                 lastVerifiedAt: w.lastVerifiedAt || null,
-                onespotPrice: w.onespotPrice ?? null,
-                priceApproved: w.priceApproved ?? false,
                 referenceMrp: w.referenceMrp ?? null,
-                mrpConfirmedAt: previewMrpConfirmedAt,
+                generationStatus: preview?.generationStatus ?? "NEEDS_MANUFACTURER_CONFIRMATION",
+                mrpVerification: preview?.mrpVerification ?? "PDF_ONLY",
+                listing: preview?.listing ?? null,
                 modelLine: [mfrName, w.modelName, w.variant, w.yearLabel].filter(Boolean).join(" · ") || "New record",
               }}
             />

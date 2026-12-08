@@ -17,7 +17,8 @@ import {
 } from "./installation-schema";
 import { ENQUIRY_NAME_FIELD_ID, usePowertronicPrefill } from "./shared";
 
-export function InstallationEnquiryForm() {
+/** `initialBike` pre-fills the motorcycle (e.g. from a listing's "Installation" link or a listing product page). */
+export function InstallationEnquiryForm({ initialBike }: { initialBike?: string | null } = {}) {
   const [pending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
   const prefillBike = usePowertronicPrefill((s) => s.bike);
@@ -36,7 +37,7 @@ export function InstallationEnquiryForm() {
     formState: { errors },
   } = useForm<InstallationEnquiryIn, unknown, InstallationEnquiryOut>({
     resolver: zodResolver(installationEnquirySchema),
-    defaultValues: { name: "", phone: "", email: "", bike: "", message: "", website: "" },
+    defaultValues: { name: "", phone: "", email: "", bike: (initialBike ?? "").trim().slice(0, 160), message: "", website: "" },
   });
 
   // Selector → form: "Installation enquiry" pre-fills the bike.

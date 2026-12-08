@@ -45,6 +45,11 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
                 PowerTRONIC ECU
               </Link>
             </li>
+            <li>
+              <Link href="/brands/race-dynamics/powertronic" className={linkCls}>
+                PowerTRONIC by motorcycle
+              </Link>
+            </li>
           </ul>
         </nav>
 

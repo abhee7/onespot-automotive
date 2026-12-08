@@ -14,7 +14,9 @@ import { Reveal } from "@/components/shared/reveal";
 import { discountPercent, imageUrl, stockState } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { absoluteUrl } from "@/lib/site";
+import { PowertronicListingDetailView } from "@/components/powertronic/listing-detail";
 import { getBikeBrands, getProductBySlug } from "@/services/catalog";
+import { getPowertronicListingDetail } from "@/services/powertronic";
 import type { ProductCardDTO } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +25,9 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Product not found" };
-  const image = product.images[0] ? imageUrl(product.images[0].url, 1200) : undefined;
+  const powertronic = await getPowertronicListingDetail(product.id);
+  const first = (powertronic ? powertronic.gallery : product.images)[0];
+  const image = first ? imageUrl(first.url, 1200) : undefined;
   return {
     title: product.name,
     description: product.shortDescription,
@@ -31,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
       title: product.name,
       description: product.shortDescription,
       url: absoluteUrl(`/products/${product.slug}`),
-      images: image ? [{ url: image, alt: product.images[0].alt || product.name }] : undefined,
+      images: image ? [{ url: image, alt: first?.alt || product.name }] : undefined,
     },
     twitter: { card: "summary_large_image", title: product.name, description: product.shortDescription, images: image ? [image] : undefined },
   };
@@ -42,9 +46,10 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [settings, bikeBrands] = await Promise.all([
+  const [settings, bikeBrands, powertronic] = await Promise.all([
     getStoreSettings(),
     getBikeBrands(),
+    getPowertronicListingDetail(product.id),
   ]);
 
   const url = absoluteUrl(`/products/${product.slug}`);
@@ -53,6 +58,8 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const variantParam = typeof sp.variant === "string" ? sp.variant : null;
   const initialVariantId = product.variants.some((v) => v.id === variantParam) ? variantParam : null;
   const prices = product.variants.map((v) => v.price);
+  // PowerTRONIC listings may show the family's generation photos; the cart/wishlist thumbnail follows the gallery
+  const gallery = powertronic ? powertronic.gallery : product.images;
 
   const card: ProductCardDTO = {
     id: product.id,
@@ -65,8 +72,8 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     lowStockThreshold: product.lowStockThreshold,
     isFeatured: product.isFeatured,
     isSample: product.isSample,
-    image: product.image,
-    hoverImage: product.hoverImage,
+    image: powertronic ? (gallery[0] ?? null) : product.image,
+    hoverImage: powertronic ? (gallery[1] ?? null) : product.hoverImage,
     category: product.category,
     brand: product.brand,
     rating: product.rating,
@@ -82,7 +89,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     name: product.name,
     description: product.shortDescription,
     sku: product.sku,
-    image: product.images.map((i) => imageUrl(i.url, 1200)),
+    image: gallery.map((i) => imageUrl(i.url, 1200)),
     brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
     category: product.category.name,
     offers:
@@ -106,12 +113,32 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           },
   };
 
+  const ldScript = (
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+  );
+
+  if (powertronic) {
+    return (
+      <>
+        {ldScript}
+        <PowertronicListingDetailView
+          product={product}
+          card={card}
+          detail={powertronic}
+          url={url}
+          initialVariantId={initialVariantId}
+          whatsappNumber={settings.whatsappNumber}
+        />
+        <Suspense fallback={<RelatedSkeleton />}>
+          <RelatedProducts product={product} />
+        </Suspense>
+      </>
+    );
+  }
+
   return (
     <div className="pt-16 sm:pt-24">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      {ldScript}
       <div className="container-x pb-20 pt-8 sm:pb-28">
         <Breadcrumbs
           items={[

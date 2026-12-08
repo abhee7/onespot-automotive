@@ -4,11 +4,24 @@ import { notFound } from "next/navigation";
 import { Copy, ExternalLink } from "lucide-react";
 import { EmptyRow, PageHeader, Pill } from "@/components/admin/common";
 import { FitmentForm } from "@/components/admin/powertronic/fitment-form";
-import { FitmentStatusPill, Panel, PowertronicNav, changeFieldLabel, formatChangeValue, sourceLabel } from "@/components/admin/powertronic/ui";
+import { GenerationEditor, ListingPanel } from "@/components/admin/powertronic/record-panels";
+import {
+  FitmentStatusPill,
+  GenerationPill,
+  ImageMatchPill,
+  ListingStatusPill,
+  Money,
+  MrpVerificationPill,
+  Panel,
+  PowertronicNav,
+  changeFieldLabel,
+  formatChangeValue,
+  sourceLabel,
+} from "@/components/admin/powertronic/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireUser } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatINR } from "@/lib/format";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
 import { getFitmentDetail, getFitmentFormOptions, toFitmentFormInput } from "@/services/admin/powertronic";
 import { isOfficialSourceUrl } from "@/validations/powertronic";
@@ -16,15 +29,97 @@ import { isOfficialSourceUrl } from "@/validations/powertronic";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "PowerTRONIC record" };
 
+/** Loose comparison for PDF text vs display text: case, whitespace and dash style are formatting, not content. */
+function normaliseText(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[‐-―−-]/g, "-")
+    .replace(/\s*-\s*/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function PdfText({ label, printed, display }: { label: string; printed: string | null; display: string }) {
+  const same = printed !== null && printed.trim() === display.trim();
+  const formattingOnly = printed !== null && !same && normaliseText(printed) === normaliseText(display);
+  return (
+    <>
+      <dt className="text-text-muted">{label}</dt>
+      <dd className="min-w-0">
+        {printed === null ? (
+          <span className="text-text-muted">—</span>
+        ) : (
+          <span className={same ? undefined : formattingOnly ? "rounded bg-surface-2 px-1" : "rounded bg-warning/15 px-1 text-warning"}>
+            <span className="whitespace-pre-wrap break-words font-mono text-xs">{printed}</span>
+          </span>
+        )}
+        {printed !== null && !same && (
+          <span className="block text-[11px] text-text-muted">
+            {formattingOnly ? "Formatting differs from" : "Differs from"} display: <span className="font-medium">{display}</span>
+          </span>
+        )}
+      </dd>
+    </>
+  );
+}
+
 export default async function FitmentDetailPage({ params }: PageProps<"/admin/powertronic/[id]">) {
   const user = await requireUser();
   const { id } = await params;
   const [detail, options] = await Promise.all([getFitmentDetail(db, id), getFitmentFormOptions(db)]);
   if (!detail) notFound();
-  const { fitment: f, duplicates } = detail;
+  const { fitment: f, duplicates, publish, priceLog } = detail;
+  const isAdmin = user.role === "ADMIN";
+  const l = f.listingProduct;
 
   const side = (
     <>
+      <Panel title="PDF provenance & MRP" description="Read-only: from the Race Dynamics price-list PDF import and the official-site matching.">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 px-4 py-3 text-sm">
+          <dt className="text-text-muted">PDF file</dt>
+          <dd className="break-words">{f.pdfFile ?? "—"}</dd>
+          <dt className="text-text-muted">Page</dt>
+          <dd>{f.pdfPage ?? "—"}</dd>
+          <dt className="text-text-muted">Extracted</dt>
+          <dd>{f.priceExtractedAt ? formatDateTime(f.priceExtractedAt) : "—"}</dd>
+          <dt className="text-text-muted">Currency</dt>
+          <dd>{f.currency}</dd>
+          <dt className="text-text-muted">Reference MRP</dt>
+          <dd>
+            <Money value={f.referenceMrp} /> {f.mrpConfirmedAt && <span className="text-xs text-success">Confirmed {formatDateTime(f.mrpConfirmedAt)}</span>}
+          </dd>
+          <dt className="text-text-muted">MRP check</dt>
+          <dd>
+            <MrpVerificationPill value={f.mrpVerification} />
+          </dd>
+          <dt className="text-text-muted">Official MRP</dt>
+          <dd>
+            <Money value={f.officialMrp} />
+            {f.officialMrp && f.referenceMrp && f.officialMrp !== f.referenceMrp ? (
+              <span className="ml-1 text-xs text-warning">
+                ({f.officialMrp > f.referenceMrp ? "+" : "−"}
+                {formatINR(Math.abs(f.officialMrp - f.referenceMrp))} vs PDF)
+              </span>
+            ) : null}
+          </dd>
+          <dt className="text-text-muted">Discrepancy</dt>
+          <dd className="whitespace-pre-line">{f.discrepancyNotes ?? "—"}</dd>
+          <dt className="text-text-muted">Image match</dt>
+          <dd>
+            <ImageMatchPill value={f.imageMatchStatus} />
+          </dd>
+        </dl>
+        <div className="border-t border-border px-4 py-3">
+          <p className="mb-1.5 text-xs font-semibold">As printed in the PDF</p>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
+            <PdfText label="Manufacturer" printed={f.pdfManufacturerText} display={f.manufacturer.name} />
+            <PdfText label="Model" printed={f.pdfModelText} display={[f.modelName, f.variant].filter(Boolean).join(" ")} />
+            <PdfText label="Years" printed={f.pdfYearText} display={f.yearLabel} />
+          </dl>
+          <p className="mt-2 text-[11px] text-text-muted">Kept exactly as printed (spelling and spacing untouched). Highlighted values differ from the display text above.</p>
+        </div>
+      </Panel>
+
       <Panel
         title="Possible duplicates"
         description="Same manufacturer, model and variant with overlapping years. Review them — rows are never merged automatically."
@@ -118,18 +213,54 @@ export default async function FitmentDetailPage({ params }: PageProps<"/admin/po
       <PageHeader
         title={`${f.manufacturer.name} ${f.modelName}`}
         description={[f.variant, f.yearLabel, f.ref].filter(Boolean).join(" · ")}
-        actions={<FitmentStatusPill status={f.status} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-1.5">
+            <FitmentStatusPill status={f.status} />
+            <GenerationPill status={f.generationStatus} />
+            <ListingStatusPill status={l?.status} />
+          </div>
+        }
       />
       <PowertronicNav active="detail" />
       <FitmentForm
         key={f.updatedAt.toISOString()}
         id={f.id}
         initial={toFitmentFormInput(f)}
-        initialMrpConfirmedAt={f.mrpConfirmedAt?.toISOString() ?? null}
         options={options}
-        isAdmin={user.role === "ADMIN"}
+        isAdmin={isAdmin}
+        preview={{
+          generationStatus: f.generationStatus,
+          mrpVerification: f.mrpVerification,
+          listing: l ? { status: l.status, isActive: l.isActive, priceApproved: l.priceApproved, price: l.price } : null,
+        }}
         side={side}
       />
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+        <GenerationEditor
+          key={`gen-${f.updatedAt.toISOString()}`}
+          fitmentId={f.id}
+          initial={{
+            generationStatus: f.generationStatus,
+            sourceUrls: f.generationSourceUrls,
+            notes: f.generationNotes ?? "",
+            officialProductUrl: f.officialProductUrl ?? "",
+            checkedAt: f.generationCheckedAt?.toISOString() ?? null,
+          }}
+        />
+        <ListingPanel
+          key={`listing-${l?.onespotEditedAt?.toISOString() ?? "none"}-${l?.status ?? ""}`}
+          fitmentId={f.id}
+          isAdmin={isAdmin}
+          listing={
+            l
+              ? { id: l.id, sku: l.sku, name: l.name, slug: l.slug, status: l.status, price: l.price, priceApproved: l.priceApproved, isActive: l.isActive, publishedAt: l.publishedAt?.toISOString() ?? null }
+              : null
+          }
+          publish={publish}
+          priceLog={priceLog.map((p) => ({ id: p.id, field: p.field, oldValue: p.oldValue, newValue: p.newValue, at: p.createdAt.toISOString(), by: p.user?.name ?? null, note: p.note }))}
+        />
+      </div>
 
       <Panel title="Change history" description="Every edit, verification, price change and import, newest first." className="mt-5">
         <Table>

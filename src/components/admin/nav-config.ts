@@ -30,12 +30,16 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/products", label: "Products", icon: Package },
       { href: "/admin/catalogue", label: "Catalogue import", icon: PackageSearch },
-      { href: "/admin/powertronic", label: "PowerTRONIC", icon: Cpu },
       { href: "/admin/categories", label: "Categories", icon: Layers },
       { href: "/admin/brands", label: "Brands", icon: Tag },
       { href: "/admin/motorcycles", label: "Motorcycles", icon: Bike },
       { href: "/admin/inventory", label: "Inventory", icon: Warehouse },
     ],
+  },
+  // Admin → Catalogue → Race Dynamics → PowerTRONIC: a catalogue sub-section per manufacturer brand.
+  {
+    label: "Catalogue › Race Dynamics",
+    items: [{ href: "/admin/powertronic", label: "PowerTRONIC", icon: Cpu }],
   },
   {
     label: "Sales",
@@ -67,6 +71,4 @@ export function matchNav(pathname: string): NavItem | undefined {
     (a, b) => b.href.length - a.href.length,
   )[0];
 }
-
-
 

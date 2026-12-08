@@ -1,22 +1,26 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, Info, MessageCircle, RotateCcw, Wrench } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ChevronDown, Info, MessageCircle, RotateCcw, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { POWERTRONIC } from "@/lib/powertronic/constants";
+import { GENERATION_TBC, MRP_LABEL, POWERTRONIC, PRICE_ON_REQUEST, generationLabel } from "@/lib/powertronic/constants";
 import { coversYear } from "@/lib/powertronic/years";
 import { formatDate, formatINR } from "@/lib/format";
 import { useGarage } from "@/lib/stores/garage";
 import { buildWhatsAppUrl, generalEnquiryMessage, resolveWhatsAppNumber } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import type { CustomerFitment, PowertronicManufacturer, PowertronicModel } from "@/services/powertronic";
+import { collectionHref } from "./collection";
+import { GenerationBadge } from "./generation-badge";
 import { StatusBadge } from "./status-badge";
-import { UNKNOWN_YEAR, bikeLabel, goToEnquiryForm, powertronicWhatsAppMessage, usePowertronicPrefill } from "./shared";
+import { UNKNOWN_YEAR, bikeLabel, goToEnquiryForm, listingWhatsAppMessage, usePowertronicPrefill } from "./shared";
 
 type Props = {
   manufacturers: PowertronicManufacturer[];
-  productName: string;
+  /** kept for callers; result cards now name the motorcycle-specific listing */
+  productName?: string;
   whatsappNumber: string | null;
   initial: { make?: string; model?: string; year?: string };
 };
@@ -49,7 +53,7 @@ function sanitize(manufacturers: PowertronicManufacturer[], s: Partial<Selection
   return { make: maker.slug, model: model.key, year };
 }
 
-export function CompatibilitySelector({ manufacturers, productName, whatsappNumber, initial }: Props) {
+export function CompatibilitySelector({ manufacturers, whatsappNumber, initial }: Props) {
   const [sel, setSel] = useState<Selection>(() => sanitize(manufacturers, initial));
 
   const maker = manufacturers.find((m) => m.slug === sel.make);
@@ -153,6 +157,13 @@ export function CompatibilitySelector({ manufacturers, productName, whatsappNumb
                   <span className="text-text-muted"> · {year ?? "Year not specified"}</span>
                 </h3>
               </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 self-start sm:self-auto">
+              <Link
+                href={collectionHref({ make: maker.slug, model: model.key, year })}
+                className="inline-flex items-center gap-2 font-heading text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted transition-colors hover:text-white"
+              >
+                All listings for this model <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
               <button
                 type="button"
                 onClick={() => update({ make: "", model: "", year: "" })}
@@ -160,6 +171,7 @@ export function CompatibilitySelector({ manufacturers, productName, whatsappNumb
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" /> Start again
               </button>
+              </div>
             </header>
 
             {results.length === 0 ? (
@@ -177,7 +189,7 @@ export function CompatibilitySelector({ manufacturers, productName, whatsappNumb
                 <ul className="divide-y divide-line">
                   {results.map((r) => (
                     <li key={r.id}>
-                      <ResultCard record={r} maker={maker.name} model={model.name} year={year} productName={productName} whatsappNumber={whatsappNumber} />
+                      <ResultCard record={r} maker={maker.name} model={model.name} year={year} whatsappNumber={whatsappNumber} />
                     </li>
                   ))}
                 </ul>
@@ -202,7 +214,12 @@ export function CompatibilitySelector({ manufacturers, productName, whatsappNumb
             className="font-medium text-white underline decoration-brand underline-offset-4 hover:text-brand"
           >
             Ask on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          </a>{" "}
+          or{" "}
+          <Link href={POWERTRONIC.listPath} className="font-medium text-white underline decoration-brand underline-offset-4 hover:text-brand">
+            browse all PowerTRONIC listings
+          </Link>
+          .
         </p>
       )}
     </div>
@@ -279,36 +296,51 @@ function ResultCard({
   maker,
   model,
   year,
-  productName,
   whatsappNumber,
 }: {
   record: CustomerFitment;
   maker: string;
   model: string;
   year: number | null;
-  productName: string;
   whatsappNumber: string | null;
 }) {
   const prefill = usePowertronicPrefill((s) => s.prefill);
-  const generation = r.yearsSpecified ? r.yearLabel : null;
   const wa = buildWhatsAppUrl(
-    powertronicWhatsAppMessage({ productName, maker, model, year, generation }),
+    listingWhatsAppMessage({
+      listingName: r.listing.name,
+      maker,
+      model,
+      yearLabel: r.yearLabel,
+      yearsSpecified: r.yearsSpecified,
+      year,
+      generation: r.generation ? generationLabel(r.generation) : null,
+    }),
     resolveWhatsAppNumber(whatsappNumber),
   );
 
   return (
     <article className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.3fr_1fr] lg:gap-10">
       <div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusBadge view={r.view} />
-          {r.ecuVersion && <span className="font-heading text-[11px] uppercase tracking-[0.16em] text-text-muted">{r.ecuVersion}</span>}
+          <GenerationBadge generation={r.generation} />
         </div>
-        <h4 className="mt-4 font-heading text-xl font-bold uppercase tracking-tight">{productName}</h4>
+        <h4 className="mt-4 font-heading text-xl font-bold tracking-tight">
+          {r.listing.href ? (
+            <Link href={r.listing.href} className="transition-colors hover:text-brand">
+              {r.listing.name}
+            </Link>
+          ) : (
+            r.listing.name
+          )}
+        </h4>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-muted">{r.view.explanation}</p>
 
         <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line text-sm">
-          <Spec label="Supported generation" value={r.yearLabel} />
-          <Spec label="Applicable year" value={year ? String(year) : "Not specified"} />
+          <Spec label="Listed model years" value={r.yearsSpecified ? r.yearLabel : "Not specified"} />
+          <Spec label="Your model year" value={year ? String(year) : "Not specified"} />
+          <Spec label="ECU generation" value={r.generation ? generationLabel(r.generation) : GENERATION_TBC} />
+          <Spec label="Verification" value={r.view.label} />
           {r.view.confirmed && r.lastVerifiedAt && <Spec label="Last verified" value={formatDate(r.lastVerifiedAt)} className="col-span-2" />}
         </dl>
       </div>
@@ -316,21 +348,28 @@ function ResultCard({
       <div className="flex flex-col justify-between gap-6 rounded-sm border border-line bg-ink p-5">
         <div>
           <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">Onespot price</p>
-          {r.price ? (
-            <p className="mt-2 font-heading text-3xl font-bold tabular-nums">{formatINR(r.price)}</p>
+          {r.listing.price ? (
+            <p className="mt-2 font-heading text-3xl font-bold tabular-nums">{formatINR(r.listing.price)}</p>
           ) : (
-            <p className="mt-2 font-heading text-2xl font-bold uppercase tracking-tight">Price on request</p>
+            <p className="mt-2 font-heading text-2xl font-bold uppercase tracking-tight">{PRICE_ON_REQUEST}</p>
           )}
           {r.mrp && (
             <p className="mt-2 text-xs text-text-muted">
-              Manufacturer MRP <span className="tabular-nums text-white">{formatINR(r.mrp)}</span>
+              {MRP_LABEL} <span className="tabular-nums text-white">{formatINR(r.mrp)}</span>
             </p>
           )}
         </div>
         <div className="flex flex-col gap-2.5">
+          {r.listing.href && (
+            <Button asChild variant="brand" size="lg">
+              <Link href={r.listing.href}>
+                View product <ArrowRight data-icon="inline-end" />
+              </Link>
+            </Button>
+          )}
           <Button
             type="button"
-            variant="brand"
+            variant={r.listing.href ? "outline-light" : "brand"}
             size="lg"
             onClick={() => {
               prefill(bikeLabel({ maker, model, yearLabel: r.yearLabel, yearsSpecified: r.yearsSpecified, year }));
@@ -374,7 +413,7 @@ function NotFound({ whatsappNumber, heading }: { whatsappNumber: string | null; 
           size="lg"
           onClick={() => goToEnquiryForm()}
         >
-          <Wrench data-icon="inline-start" /> Contact our team
+          <Wrench data-icon="inline-start" /> Contact Onespot Automotive
         </Button>
         <Button asChild variant="outline-light" size="lg">
           <a

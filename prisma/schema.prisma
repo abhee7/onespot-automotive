@@ -228,6 +228,7 @@ model Product {
   priceChanges        PriceChangeLog[]
   sourceRecord        SourceProduct?
   performanceFitments PerformanceFitment[]
+  powertronicListing  PerformanceFitment? @relation("PowertronicListing")
 
   @@index([categoryId])
   @@index([brandId])
@@ -280,6 +281,7 @@ model ProductImage {
   createdAt  DateTime        @default(now()) // import date
 
   imageType           ProductImageType?
+  ecuGeneration       String? // "V3" | "V4" when the photo shows a specific PowerTRONIC generation
   sourcePageUrl       String? // page the original image was found on
   /// Evidence for the current permission state (e.g. "Written permission from Race Dynamics, email 2026-12-10").
   permissionNote      String?
@@ -769,6 +771,27 @@ enum FitmentStatus {
   NOT_CURRENTLY_SUPPORTED
 }
 
+enum EcuGenerationStatus {
+  V3_VERIFIED
+  V4_VERIFIED
+  MULTIPLE_VERSIONS
+  NEEDS_MANUFACTURER_CONFIRMATION
+  NOT_FOUND_ON_OFFICIAL_SITE
+}
+
+enum MrpVerification {
+  PDF_ONLY // as printed in the owner's PDF; no official price found to compare
+  MATCHES_OFFICIAL
+  DIFFERS_FROM_OFFICIAL // see officialMrp + discrepancyNotes; the PDF value is kept
+}
+
+enum ImageMatchStatus {
+  EXACT_BIKE_PHOTO
+  GALLERY_PHOTO
+  GENERIC_GENERATION_PHOTO
+  IMAGE_NOT_FOUND
+}
+
 enum FitmentSourceType {
   SOURCE_DOCUMENT // owner-supplied reference document / images
   OFFICIAL_WEBSITE // manufacturer website page
@@ -787,11 +810,27 @@ model PerformanceFitment {
   yearFrom        Int?
   yearTo          Int?
   years           Int[] // every covered model year; empty = not specified
-  ecuVersion      String? // ECU product / version name if known
-  referenceMrp    Int? // INR, manufacturer reference MRP from the source — not a selling price
+  referenceMrp    Int? // INR, manufacturer MRP exactly as printed in the PDF — never the Onespot selling price
   mrpConfirmedAt  DateTime? // set when the MRP is confirmed against an official source
-  onespotPrice    Int? // INR, Onespot selling price set by an admin
-  priceApproved   Boolean           @default(false) // storefront shows onespotPrice only when approved
+  // ── PDF provenance of the MRP ──
+  pdfFile          String? // e.g. "POWERTRONIC Pricelist 2026.pdf"
+  pdfPage          Int? // 1-based page the row is printed on
+  pdfModelText     String? // model cell exactly as printed (spelling/spacing untouched, e.g. "Street Tripple RS 765")
+  pdfYearText      String? // year cell exactly as printed (plain hyphens, e.g. "2021- 2025", "-")
+  pdfManufacturerText String? // manufacturer heading as printed, e.g. "Harley Davidson"
+  priceExtractedAt DateTime?
+  currency         String            @default("INR")
+  mrpVerification  MrpVerification   @default(PDF_ONLY)
+  officialMrp      Int? // price shown on the official site, recorded only when it differs (discrepancy)
+  // ── ECU generation (V3 / V4) — never inferred; V4 is never assumed from a V3 listing ──
+  generationStatus    EcuGenerationStatus @default(NEEDS_MANUFACTURER_CONFIRMATION)
+  generationSourceUrls String[]           @default([]) // official pages that prove the generation
+  generationNotes     String?
+  generationCheckedAt DateTime?
+  officialProductUrl  String? // official shop product page for this bike, if one exists
+  imageMatchStatus    ImageMatchStatus?
+  discrepancyNotes    String? // PDF vs official website disagreements (the PDF row is preserved as printed)
+  // Onespot selling price, approval and publishing live on the listing Product (price / priceApproved / status).
   status          FitmentStatus     @default(NEEDS_VERIFICATION)
   sourceType      FitmentSourceType @default(SOURCE_DOCUMENT)
   sourceRef       String? // human description of the source
@@ -804,8 +843,11 @@ model PerformanceFitment {
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
-  productId      String
+  productId      String // the product family (RD-POWERTRONIC-ECU); part of the import identity
   product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// The motorcycle-specific product listing ("PowerTRONIC ECU for KTM Duke 390 (2017–2019)").
+  listingProductId String?  @unique
+  listingProduct   Product? @relation("PowertronicListing", fields: [listingProductId], references: [id], onDelete: SetNull)
   manufacturerId String
   manufacturer   MotorcycleBrand @relation(fields: [manufacturerId], references: [id], onDelete: Restrict)
   motorcycleId   String? // optional link to the Shop by Bike model

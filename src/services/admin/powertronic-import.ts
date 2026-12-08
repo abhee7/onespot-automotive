@@ -10,9 +10,17 @@
 // - Every change writes a PerformanceFitmentChange; every run writes an ImportBatch (kind POWERTRONIC_IMPORT).
 import type { PerformanceFitment, PrismaClient } from "../../generated/prisma/client";
 import { FITMENT_SOURCE_TYPES, FITMENT_STATUSES, POWERTRONIC, type FitmentSourceTypeValue, type FitmentStatusValue } from "../../lib/powertronic/constants";
-import { parseFitmentCsv, type FitmentCsvColumn, type FitmentCsvRow } from "../../lib/powertronic/csv";
+import { FITMENT_CSV_READ_ONLY_COLUMNS, parseFitmentCsv, splitCsvList, type FitmentCsvColumn, type FitmentCsvRow } from "../../lib/powertronic/csv";
 import { findDuplicateCandidates, fitmentKey, parseYearLabel } from "../../lib/powertronic/years";
+import {
+  ECU_GENERATION_STATUSES,
+  MRP_VERIFICATIONS,
+  PROVEN_GENERATION_STATUSES,
+  type EcuGenerationStatusValue,
+  type MrpVerificationValue,
+} from "../../validations/powertronic-matching";
 import { finishBatch, startBatch, writeLogs, type LogInput } from "./catalogue/logs";
+import { logPriceChanges } from "./pricing";
 
 // ───────────────────────────────────────────── types
 
@@ -91,7 +99,7 @@ export type VerificationReport = {
   byResult: Record<string, number>;
 };
 
-type ChangeRow = { field: string; oldValue: string | null; newValue: string | null };
+type ChangeRow = { field: string; oldValue: string | null; newValue: string | null; note?: string };
 
 const OFFICIAL_NOTE = "Official verification (Agent 2 web check)";
 const OFFICIAL_DOMAINS = ["racedynamics.com", "powertronicecu.com"];
@@ -103,6 +111,7 @@ const str = (v: unknown): string | null => (v === null || v === undefined || v =
 const sameArr = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 const sameDate = (a: Date | null, b: Date | null) => (a ? a.getTime() : null) === (b ? b.getTime() : null);
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const yesNoStr = (b: boolean) => (b ? "yes" : "no");
 
 export function slugifyManufacturer(name: string): string {
   return name
@@ -536,7 +545,7 @@ export async function importDataset(
         void _slug;
         const row = await db.$transaction(async (tx) => {
           const f = await tx.performanceFitment.create({
-            data: { ...fields, isActive: true, onespotPrice: null, priceApproved: false, productId, manufacturerId: man.id as string },
+            data: { ...fields, isActive: true, productId, manufacturerId: man.id as string },
             select: { id: true },
           });
           await tx.performanceFitmentChange.create({
@@ -785,11 +794,16 @@ type FitmentDraft = {
   yearFrom: number | null;
   yearTo: number | null;
   years: number[];
-  ecuVersion: string | null;
   referenceMrp: number | null;
   mrpConfirmedAt: Date | null;
-  onespotPrice: number | null;
-  priceApproved: boolean;
+  pdfFile: string | null;
+  pdfPage: number | null;
+  mrpVerification: MrpVerificationValue;
+  officialMrp: number | null;
+  generationStatus: EcuGenerationStatusValue;
+  generationSourceUrls: string[];
+  officialProductUrl: string | null;
+  discrepancyNotes: string | null;
   status: FitmentStatusValue;
   sourceType: FitmentSourceTypeValue;
   sourceRef: string | null;
@@ -811,11 +825,16 @@ const DRAFT_FIELDS = [
   "yearFrom",
   "yearTo",
   "years",
-  "ecuVersion",
   "referenceMrp",
   "mrpConfirmedAt",
-  "onespotPrice",
-  "priceApproved",
+  "pdfFile",
+  "pdfPage",
+  "mrpVerification",
+  "officialMrp",
+  "generationStatus",
+  "generationSourceUrls",
+  "officialProductUrl",
+  "discrepancyNotes",
   "status",
   "sourceType",
   "sourceRef",
@@ -829,15 +848,33 @@ const DRAFT_FIELDS = [
   "dedupeKey",
 ] as const satisfies readonly (keyof FitmentDraft)[];
 
+const sameValue = (a: unknown, b: unknown): boolean => {
+  if (a instanceof Date || b instanceof Date) return sameDate((a as Date | null) ?? null, (b as Date | null) ?? null);
+  if (Array.isArray(a) || Array.isArray(b)) return JSON.stringify(a ?? []) === JSON.stringify(b ?? []);
+  return a === b;
+};
+
+type ListingPriceChange = {
+  listingId: string;
+  sku: string;
+  before: { price: number; priceApproved: boolean };
+  after: { price: number; priceApproved: boolean };
+};
+
 /**
  * Admin CSV import (columns: FITMENT_CSV_COLUMNS). Rows with `id` update that record — a manual admin change, so
  * onespotEditedAt is set and every changed field is written to history. Rows without `id` create new records
  * (source type MANUAL unless given). Columns missing from the file are left unchanged; an empty cell clears the
  * value (booleans: empty = unchanged). Each row is validated completely before anything is written.
+ *
+ * onespot_price_inr / price_approved are written to the fitment's LISTING product (Product.price / priceApproved,
+ * with PriceChangeLog rows) — never to the fitment. A price-only change does not mark the fitment as edited.
+ * listing_sku, listing_status and pdf_*_text are export-only and ignored here.
  */
 export async function importFitmentCsv(db: PrismaClient, csvText: string, userId: string | null, opts: { dryRun?: boolean } = {}): Promise<ImportReport> {
   const dry = !!opts.dryRun;
   const { columns, unknownColumns, rows } = parseFitmentCsv(csvText);
+  const readOnly = columns.filter((c) => (FITMENT_CSV_READ_ONLY_COLUMNS as readonly string[]).includes(c));
   const report: ImportReport = {
     batchId: null,
     dryRun: dry,
@@ -850,7 +887,10 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
     duplicateCandidatePairs: 0,
     linkedToMotorcycles: 0,
     manufacturers: { created: [], reused: [] },
-    warnings: unknownColumns.length ? [`Ignored unknown columns: ${unknownColumns.join(", ")}`] : [],
+    warnings: [
+      ...(unknownColumns.length ? [`Ignored unknown columns: ${unknownColumns.join(", ")}`] : []),
+      ...(readOnly.length ? [`Export-only columns ignored: ${readOnly.join(", ")}`] : []),
+    ],
   };
   if (!columns.length) throw new Error("The CSV file is empty or has no recognised header row");
   const has = (c: FitmentCsvColumn) => columns.includes(c);
@@ -867,8 +907,23 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
   const existing: PerformanceFitment[] = productId ? await db.performanceFitment.findMany({ where: { productId } }) : [];
   const byId = new Map(existing.map((f) => [f.id, f]));
   const keyOwner = new Map(existing.map((f) => [f.dedupeKey, f.id as string]));
+  const listingIds = existing.map((f) => f.listingProductId).filter((x): x is string => !!x);
+  const listings = listingIds.length
+    ? await db.product.findMany({ where: { id: { in: listingIds } }, select: { id: true, sku: true, status: true, price: true, priceApproved: true } })
+    : [];
+  const listingById = new Map(listings.map((l) => [l.id, l]));
+  const wantsPrice = has("onespot_price_inr") || has("price_approved");
 
-  type Op = { line: number; kind: "create" | "update"; id?: string; draft: FitmentDraft; changes: ChangeRow[] };
+  type Op = {
+    line: number;
+    kind: "create" | "update";
+    id?: string;
+    draft: FitmentDraft;
+    changes: ChangeRow[];
+    /** false = only the listing price changed; the fitment row itself is not written */
+    fitmentChanged: boolean;
+    price?: ListingPriceChange;
+  };
   const ops: Op[] = [];
   const now = new Date();
 
@@ -895,11 +950,16 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
             yearFrom: null,
             yearTo: null,
             years: [],
-            ecuVersion: null,
             referenceMrp: null,
             mrpConfirmedAt: null,
-            onespotPrice: null,
-            priceApproved: false,
+            pdfFile: null,
+            pdfPage: null,
+            mrpVerification: "PDF_ONLY",
+            officialMrp: null,
+            generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION",
+            generationSourceUrls: [],
+            officialProductUrl: null,
+            discrepancyNotes: null,
             status: "NEEDS_VERIFICATION",
             sourceType: "MANUAL",
             sourceRef: null,
@@ -912,7 +972,7 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
             verifiedById: null,
             dedupeKey: "",
           };
-      const d: FitmentDraft = { ...base, years: [...base.years] };
+      const d: FitmentDraft = { ...base, years: [...base.years], generationSourceUrls: [...base.generationSourceUrls] };
 
       if (has("ref")) d.ref = text("ref");
       if (has("manufacturer")) {
@@ -934,18 +994,33 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
         d.yearTo = py.yearTo;
         d.years = py.years;
       }
-      if (has("ecu_version")) d.ecuVersion = text("ecu_version");
       if (has("reference_mrp_inr")) d.referenceMrp = parseInr(v("reference_mrp_inr"), "reference_mrp_inr");
       if (has("mrp_confirmed")) {
         const b = parseYesNo(v("mrp_confirmed"), "mrp_confirmed");
         if (b === true && !d.mrpConfirmedAt) d.mrpConfirmedAt = now;
         if (b === false) d.mrpConfirmedAt = null;
       }
-      if (has("onespot_price_inr")) d.onespotPrice = parseInr(v("onespot_price_inr"), "onespot_price_inr");
-      if (has("price_approved")) {
-        const b = parseYesNo(v("price_approved"), "price_approved");
-        if (b !== undefined) d.priceApproved = b;
+      if (has("pdf_file")) d.pdfFile = text("pdf_file");
+      if (has("pdf_page")) {
+        const p = parseInr(v("pdf_page"), "pdf_page");
+        if (p !== null && (p < 1 || p > 500)) throw new Error(`pdf_page: must be between 1 and 500 (got "${v("pdf_page")}")`);
+        d.pdfPage = p;
       }
+      if (has("mrp_verification")) {
+        const s = parseEnum(v("mrp_verification"), MRP_VERIFICATIONS, "mrp_verification");
+        if (s) d.mrpVerification = s;
+      }
+      if (has("official_mrp_inr")) d.officialMrp = parseInr(v("official_mrp_inr"), "official_mrp_inr");
+      if (has("generation_status")) {
+        const s = parseEnum(v("generation_status"), ECU_GENERATION_STATUSES, "generation_status");
+        if (s) d.generationStatus = s;
+      }
+      if (has("generation_source_urls")) d.generationSourceUrls = splitCsvList(v("generation_source_urls")).map((u) => parseHttpUrl(u, "generation_source_urls") as string);
+      if (has("official_product_url")) {
+        d.officialProductUrl = parseHttpUrl(v("official_product_url"), "official_product_url");
+        if (d.officialProductUrl && !isOfficialUrl(d.officialProductUrl)) throw new Error("official_product_url must be an https URL on racedynamics.com or powertronicecu.com");
+      }
+      if (has("discrepancy_notes")) d.discrepancyNotes = text("discrepancy_notes");
       if (has("status")) {
         const s = parseEnum(v("status"), FITMENT_STATUSES, "status");
         if (s) d.status = s;
@@ -991,8 +1066,40 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
           if (!d.lastVerifiedAt) d.lastVerifiedAt = now;
         }
       }
-      if (d.priceApproved && !(d.onespotPrice && d.onespotPrice > 0)) throw new Error("price_approved = yes requires an onespot_price_inr above 0");
       if (d.mrpConfirmedAt && d.referenceMrp === null) throw new Error("mrp_confirmed = yes requires a reference_mrp_inr");
+      if ((PROVEN_GENERATION_STATUSES as readonly string[]).includes(d.generationStatus) && !d.generationSourceUrls.some((u) => isOfficialUrl(u))) {
+        throw new Error(`generation_status ${d.generationStatus} needs at least one https generation_source_urls entry on racedynamics.com or powertronicecu.com`);
+      }
+      if (d.mrpVerification === "DIFFERS_FROM_OFFICIAL" && d.officialMrp === null) throw new Error("mrp_verification DIFFERS_FROM_OFFICIAL requires official_mrp_inr");
+      if (d.mrpVerification === "PDF_ONLY" && d.officialMrp !== null) throw new Error("official_mrp_inr must be empty when mrp_verification is PDF_ONLY");
+
+      // Onespot selling price lives on the listing product
+      let price: ListingPriceChange | undefined;
+      if (wantsPrice) {
+        const priceCell = has("onespot_price_inr") ? v("onespot_price_inr") : "";
+        const approvedCell = has("price_approved") ? v("price_approved") : "";
+        const listing = prev?.listingProductId ? listingById.get(prev.listingProductId) : undefined;
+        if (!listing) {
+          const approved = approvedCell ? parseYesNo(approvedCell, "price_approved") : undefined;
+          const p = priceCell ? parseInr(priceCell, "onespot_price_inr") : null;
+          if ((p !== null && p > 0) || approved === true) {
+            throw new Error("This fitment has no listing product yet — run the listing sync first, then set onespot_price_inr / price_approved");
+          }
+        } else {
+          const before = { price: listing.price, priceApproved: listing.priceApproved };
+          const after = { ...before };
+          if (has("onespot_price_inr")) after.price = parseInr(priceCell, "onespot_price_inr") ?? 0;
+          if (has("price_approved")) {
+            const b = parseYesNo(approvedCell, "price_approved");
+            if (b !== undefined) after.priceApproved = b;
+          }
+          if (after.priceApproved && !(after.price > 0)) throw new Error("price_approved = yes requires an onespot_price_inr above 0");
+          if (listing.status === "PUBLISHED" && !(after.priceApproved && after.price > 0)) {
+            throw new Error(`Listing ${listing.sku} is published — unpublish it before removing its approved price`);
+          }
+          if (before.price !== after.price || before.priceApproved !== after.priceApproved) price = { listingId: listing.id, sku: listing.sku, before, after };
+        }
+      }
 
       const man = manById.get(d.manufacturerId);
       if (!man) throw new Error("manufacturer is required");
@@ -1008,7 +1115,7 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
       }
 
       if (!prev) {
-        ops.push({ line, kind: "create", draft: d, changes: [{ field: "created", oldValue: null, newValue: `${man.name} ${d.modelName} (${d.yearLabel})` }] });
+        ops.push({ line, kind: "create", draft: d, fitmentChanged: true, changes: [{ field: "created", oldValue: null, newValue: `${man.name} ${d.modelName} (${d.yearLabel})` }] });
         keyOwner.set(d.dedupeKey, `new:${line}`);
         continue;
       }
@@ -1017,11 +1124,17 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
         if (f === "dedupeKey" || f === "yearFrom" || f === "yearTo" || f === "years") continue;
         const a = prev[f] as unknown;
         const b = d[f] as unknown;
-        const equal = a instanceof Date || b instanceof Date ? sameDate((a as Date | null) ?? null, (b as Date | null) ?? null) : a === b;
-        if (equal) continue;
+        if (sameValue(a, b)) continue;
         const show = (x: unknown) =>
           f === "motorcycleId" ? (x ? (motoSlugById.get(x as string) ?? (x as string)) : null) : f === "manufacturerId" ? (x ? (manById.get(x as string)?.name ?? (x as string)) : null) : str(x);
         changes.push({ field: f, oldValue: show(a), newValue: show(b) });
+      }
+      const fitmentChanged = changes.length > 0;
+      if (price) {
+        const note = `on listing ${price.sku}`;
+        if (price.before.price !== price.after.price) changes.push({ field: "onespotPrice", oldValue: String(price.before.price), newValue: String(price.after.price), note });
+        if (price.before.priceApproved !== price.after.priceApproved)
+          changes.push({ field: "priceApproved", oldValue: yesNoStr(price.before.priceApproved), newValue: yesNoStr(price.after.priceApproved), note });
       }
       if (!changes.length) {
         report.unchanged++;
@@ -1031,7 +1144,7 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
         keyOwner.delete(prev.dedupeKey);
         keyOwner.set(d.dedupeKey, prev.id);
       }
-      ops.push({ line, kind: "update", id: prev.id, draft: d, changes });
+      ops.push({ line, kind: "update", id: prev.id, draft: d, changes, fitmentChanged, price });
     } catch (e) {
       report.failed.push({ line, ref: values.ref || values.id || undefined, error: errMsg(e) });
     }
@@ -1050,13 +1163,19 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
   for (const op of ops) {
     try {
       const id = await db.$transaction(async (tx) => {
-        const data = { ...op.draft, onespotEditedAt: now };
-        const fid =
-          op.kind === "create"
-            ? (await tx.performanceFitment.create({ data: { ...data, productId: productId as string }, select: { id: true } })).id
-            : (await tx.performanceFitment.update({ where: { id: op.id }, data, select: { id: true } })).id;
+        const generationTouched = op.changes.some((c) => c.field === "generationStatus" || c.field === "generationSourceUrls");
+        const data = { ...op.draft, onespotEditedAt: now, ...(generationTouched ? { generationCheckedAt: now } : {}) };
+        let fid: string;
+        if (op.kind === "create") fid = (await tx.performanceFitment.create({ data: { ...data, productId: productId as string }, select: { id: true } })).id;
+        else if (op.fitmentChanged) fid = (await tx.performanceFitment.update({ where: { id: op.id }, data, select: { id: true } })).id;
+        else fid = op.id as string; // price-only change: the fitment row is not touched
+        if (op.price) {
+          await logPriceChanges(tx, { productId: op.price.listingId, before: op.price.before, after: op.price.after, userId, note: `PowerTRONIC admin CSV import (line ${op.line})` });
+          await tx.product.update({ where: { id: op.price.listingId }, data: { price: op.price.after.price, priceApproved: op.price.after.priceApproved } });
+        }
+        const base = `Admin CSV import (line ${op.line})`;
         await tx.performanceFitmentChange.createMany({
-          data: op.changes.map((c) => ({ ...c, fitmentId: fid, note: `Admin CSV import (line ${op.line})`, batchId: batch.id, userId })),
+          data: op.changes.map((c) => ({ field: c.field, oldValue: c.oldValue, newValue: c.newValue, fitmentId: fid, note: c.note ? `${base} — ${c.note}` : base, batchId: batch.id, userId })),
         });
         return fid;
       });

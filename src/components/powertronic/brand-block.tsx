@@ -16,16 +16,17 @@ export function PowertronicBrandBlock() {
             PowerTRONIC <span className="text-brand">ECU</span>
           </h2>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted sm:text-lg">
-            Race Dynamics&apos; piggyback ECU. Check whether your motorcycle is on the list, then talk to us about installation.
+            Race Dynamics&apos; piggyback ECU, listed motorcycle by motorcycle. Find the listing for your bike, then talk to us about
+            installation.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild variant="brand" size="xl">
-              <Link href={`${POWERTRONIC.pagePath}#selector`}>
-                Check compatibility <ArrowRight data-icon="inline-end" />
+              <Link href={POWERTRONIC.listPath}>
+                Shop PowerTRONIC by motorcycle <ArrowRight data-icon="inline-end" />
               </Link>
             </Button>
             <Button asChild variant="outline-light" size="xl">
-              <Link href={POWERTRONIC.listPath}>Motorcycle list</Link>
+              <Link href={`${POWERTRONIC.pagePath}#selector`}>Check compatibility</Link>
             </Button>
           </div>
         </div>

@@ -7,11 +7,19 @@ import { requireUser } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { listBatchLogs, listPowertronicBatches, listRecentChanges } from "@/services/admin/powertronic";
+import { listBatchLogs, listPowertronicBatchKinds, listPowertronicBatches, listRecentChanges } from "@/services/admin/powertronic";
 import { first } from "@/services/admin/util";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "PowerTRONIC history" };
+
+/** Labels for the PowerTRONIC ImportBatch kinds (unknown POWERTRONIC_* kinds are shown as-is). */
+const KIND_LABEL: Record<string, string> = {
+  POWERTRONIC_IMPORT: "Import / PDF / matching",
+  POWERTRONIC_LISTINGS: "Listing sync",
+  POWERTRONIC_IMAGE_IMPORT: "Images",
+};
+const kindLabel = (k: string) => KIND_LABEL[k] ?? k.replace(/^POWERTRONIC_/, "").replace(/_/g, " ").toLowerCase();
 
 const batchTone = (s: string) => (s === "COMPLETED" ? "green" : s === "FAILED" ? "red" : s === "PARTIAL" ? "amber" : "blue");
 const FEEDS = [
@@ -26,18 +34,48 @@ export default async function PowertronicHistoryPage({ searchParams }: PageProps
   const batchId = first(sp.batch);
   const feedParam = first(sp.feed);
   const feed = feedParam === "verification" || feedParam === "price" ? feedParam : "all";
-  const [batches, selected, changes] = await Promise.all([listPowertronicBatches(db), batchId ? listBatchLogs(db, batchId) : Promise.resolve(null), listRecentChanges(db, feed)]);
+  const kinds = await listPowertronicBatchKinds(db);
+  const kindParam = first(sp.kind);
+  const kind = kindParam && kinds.includes(kindParam) ? kindParam : undefined;
+  const [batches, selected, changes] = await Promise.all([
+    listPowertronicBatches(db, 50, kind),
+    batchId ? listBatchLogs(db, batchId) : Promise.resolve(null),
+    listRecentChanges(db, feed),
+  ]);
+  const qs = (o: Record<string, string | undefined>) => {
+    const p = new URLSearchParams(Object.entries(o).filter((e): e is [string, string] => !!e[1]));
+    const s = p.toString();
+    return `/admin/powertronic/history${s ? `?${s}` : ""}`;
+  };
 
   return (
     <>
       <PageHeader title="PowerTRONIC import & change history" description="Every PowerTRONIC import batch with its log, and a feed of recent verification and price changes." />
       <PowertronicNav active="history" />
       <div className="space-y-5">
-        <Panel title="Import batches" description="Source-document imports, official verification runs and admin CSV imports.">
+        <Panel
+          title="Import batches"
+          description="Dataset and CSV imports, PDF provenance, official matching, listing syncs and image imports."
+          action={
+            <div className="flex flex-wrap gap-1" role="navigation" aria-label="Batch kind filter">
+              {[undefined, ...kinds].map((k) => (
+                <Link
+                  key={k ?? "all"}
+                  href={qs({ kind: k, feed: feed !== "all" ? feed : undefined })}
+                  scroll={false}
+                  className={cn("rounded-full px-2.5 py-1 text-xs font-medium", kind === k ? "bg-brand text-white" : "text-text-muted hover:bg-brand-soft hover:text-brand")}
+                >
+                  {k ? kindLabel(k) : "All"}
+                </Link>
+              ))}
+            </div>
+          }
+        >
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Started</TableHead>
+                <TableHead>Kind</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Rows</TableHead>
                 <TableHead className="text-right">Succeeded</TableHead>
@@ -48,10 +86,13 @@ export default async function PowertronicHistoryPage({ searchParams }: PageProps
               </TableRow>
             </TableHeader>
             <TableBody>
-              {batches.length === 0 && <EmptyRow colSpan={8} message="No PowerTRONIC imports yet." />}
+              {batches.length === 0 && <EmptyRow colSpan={9} message="No PowerTRONIC imports yet." />}
               {batches.map((b) => (
                 <TableRow key={b.id} data-state={b.id === batchId ? "selected" : undefined}>
                   <TableCell className="whitespace-nowrap text-text-muted">{formatDateTime(b.startedAt)}</TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <Pill tone={b.kind === "POWERTRONIC_LISTINGS" ? "violet" : b.kind === "POWERTRONIC_IMAGE_IMPORT" ? "blue" : "gray"}>{kindLabel(b.kind)}</Pill>
+                  </TableCell>
                   <TableCell>
                     <Pill tone={batchTone(b.status)}>{b.status}</Pill>
                   </TableCell>
@@ -61,7 +102,7 @@ export default async function PowertronicHistoryPage({ searchParams }: PageProps
                   <TableCell className="whitespace-nowrap">{b.user?.name ?? "CLI / system"}</TableCell>
                   <TableCell className="max-w-72 whitespace-normal text-text-muted">{b.notes ?? ""}</TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <Link href={`/admin/powertronic/history?batch=${b.id}${feed !== "all" ? `&feed=${feed}` : ""}`} className="text-xs text-brand hover:underline" scroll={false}>
+                    <Link href={qs({ batch: b.id, kind, feed: feed !== "all" ? feed : undefined })} className="text-xs text-brand hover:underline" scroll={false}>
                       View log ({b._count.logs})
                     </Link>
                   </TableCell>
@@ -73,10 +114,10 @@ export default async function PowertronicHistoryPage({ searchParams }: PageProps
 
         {batchId && (
           <Panel
-            title={selected ? `Batch log · ${formatDateTime(selected.batch.startedAt)}` : "Batch log"}
+            title={selected ? `Batch log · ${kindLabel(selected.batch.kind)} · ${formatDateTime(selected.batch.startedAt)}` : "Batch log"}
             description={selected ? `${selected.batch.notes ?? ""} · by ${selected.batch.user?.name ?? "CLI / system"}` : undefined}
             action={
-              <Link href={`/admin/powertronic/history${feed !== "all" ? `?feed=${feed}` : ""}`} className="text-xs text-brand hover:underline">
+              <Link href={qs({ kind, feed: feed !== "all" ? feed : undefined })} className="text-xs text-brand hover:underline">
                 Close
               </Link>
             }
@@ -129,7 +170,7 @@ export default async function PowertronicHistoryPage({ searchParams }: PageProps
               {FEEDS.map((f) => (
                 <Link
                   key={f.key}
-                  href={`/admin/powertronic/history?${new URLSearchParams({ ...(batchId ? { batch: batchId } : {}), ...(f.key !== "all" ? { feed: f.key } : {}) }).toString()}`}
+                  href={qs({ batch: batchId, kind, feed: f.key !== "all" ? f.key : undefined })}
                   scroll={false}
                   className={cn("rounded-full px-2.5 py-1 text-xs font-medium", feed === f.key ? "bg-brand text-white" : "text-text-muted hover:bg-brand-soft hover:text-brand")}
                 >

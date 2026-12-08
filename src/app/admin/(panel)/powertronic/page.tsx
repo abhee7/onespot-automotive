@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, CircleAlert, Copy, Download, EyeOff, Factory, History, IndianRupee, ListChecks, Plus, Upload, XCircle } from "lucide-react";
+import { BadgeCheck, CircleAlert, Copy, Cpu, Download, EyeOff, Factory, Globe, History, IndianRupee, ListChecks, Plus, Upload, XCircle } from "lucide-react";
 import { PageHeader, Pagination, TableCard } from "@/components/admin/common";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { FitmentTable, type FitmentRow } from "@/components/admin/powertronic/fitment-table";
@@ -12,7 +12,14 @@ import { FITMENT_SOURCE_LABEL, FITMENT_SOURCE_TYPES, FITMENT_STATUSES, FITMENT_S
 import { cn } from "@/lib/utils";
 import { getFitmentKpis, listFitmentManufacturerOptions, listFitments } from "@/services/admin/powertronic";
 import { first, pageParam } from "@/services/admin/util";
-import { parseFitmentFilters } from "@/validations/powertronic";
+import {
+  ECU_GENERATION_LABEL,
+  ECU_GENERATION_STATUSES,
+  MRP_VERIFICATIONS,
+  MRP_VERIFICATION_LABEL,
+  filtersToQuery,
+  parseFitmentFilters,
+} from "@/validations/powertronic";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "PowerTRONIC compatibility" };
@@ -51,11 +58,15 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
     modelName: f.modelName,
     variant: f.variant,
     yearLabel: f.yearLabel,
-    ecuVersion: f.ecuVersion,
     referenceMrp: f.referenceMrp,
     mrpConfirmed: !!f.mrpConfirmedAt,
-    onespotPrice: f.onespotPrice,
-    priceApproved: f.priceApproved,
+    mrpVerification: f.mrpVerification,
+    pdfPage: f.pdfPage,
+    generationStatus: f.generationStatus,
+    imageMatchStatus: f.imageMatchStatus,
+    listing: f.listingProduct
+      ? { id: f.listingProduct.id, sku: f.listingProduct.sku, status: f.listingProduct.status, price: f.listingProduct.price, priceApproved: f.listingProduct.priceApproved }
+      : null,
     status: f.status,
     sourceType: f.sourceType,
     lastVerifiedAt: f.lastVerifiedAt?.toISOString() ?? null,
@@ -64,14 +75,14 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
     motorcycle: f.motorcycle?.model ?? null,
   }));
 
-  const exportQs = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => typeof e[1] === "string")).toString();
+  const exportQs = filtersToQuery(filters);
   const exportHref = `/api/admin/powertronic/export${exportQs ? `?${exportQs}` : ""}`;
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="PowerTRONIC compatibility"
-        description="Race Dynamics PowerTRONIC ECU fitment records. Unverified records are shown to customers as “to be confirmed”; only officially verified records are shown as compatible."
+        description="Race Dynamics PowerTRONIC ECU fitment records and their motorcycle-specific listing products. Unverified records are shown to customers as “to be confirmed”; the Onespot price, its approval and publishing live on each listing product."
         actions={
           <>
             <Button asChild variant="brand" size="sm">
@@ -82,7 +93,7 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
             {user.role === "ADMIN" && (
               <Button asChild variant="outline" size="sm">
                 <Link href="/admin/powertronic/import">
-                  <Upload /> Import CSV
+                  <Upload /> Import &amp; sync
                 </Link>
               </Button>
             )}
@@ -108,7 +119,7 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Kpi label="Total records" value={k.total} href="/admin/powertronic" icon={ListChecks} />
         <Kpi label="Manufacturers" value={k.manufacturers} href="/admin/powertronic/manufacturers" icon={Factory} />
         <Kpi label="Officially verified" value={k.verified} href="/admin/powertronic?status=OFFICIALLY_VERIFIED" icon={BadgeCheck} tone="ok" />
@@ -117,6 +128,15 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
         <Kpi label="Possible duplicates" value={k.duplicates} sub={`${k.duplicatePairs} pair${k.duplicatePairs === 1 ? "" : "s"}`} href="/admin/powertronic?dup=only" icon={Copy} tone={k.duplicates ? "warn" : undefined} />
         <Kpi label="Prices awaiting approval" value={k.awaitingApproval} href="/admin/powertronic?price=unapproved" icon={IndianRupee} tone={k.awaitingApproval ? "warn" : undefined} />
         <Kpi label="Inactive" value={k.inactive} sub="Hidden from customers" href="/admin/powertronic?active=no" icon={EyeOff} />
+        <Kpi label="Published listings" value={k.published} href="/admin/powertronic?listing=published" icon={Globe} tone="ok" />
+        <Kpi
+          label="Generation unconfirmed"
+          value={k.generationUnconfirmed}
+          sub="Needs confirmation / not found"
+          href="/admin/powertronic?gen=NEEDS_MANUFACTURER_CONFIRMATION"
+          icon={Cpu}
+          tone={k.generationUnconfirmed ? "warn" : undefined}
+        />
       </div>
 
       <div>
@@ -126,6 +146,16 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
             { name: "mfr", label: "Manufacturer", options: manufacturers.map((m) => ({ value: m.id, label: m.name })) },
             { name: "status", label: "Status", options: FITMENT_STATUSES.map((s) => ({ value: s, label: FITMENT_STATUS_LABEL[s] })) },
             { name: "source", label: "Source", options: FITMENT_SOURCE_TYPES.map((s) => ({ value: s, label: FITMENT_SOURCE_LABEL[s] })) },
+            { name: "gen", label: "Generation", options: ECU_GENERATION_STATUSES.map((s) => ({ value: s, label: ECU_GENERATION_LABEL[s] })) },
+            {
+              name: "listing",
+              label: "Listing",
+              options: [
+                { value: "published", label: "Published" },
+                { value: "draft", label: "Draft (not published)" },
+                { value: "none", label: "No listing product" },
+              ],
+            },
             {
               name: "price",
               label: "Price",
@@ -135,6 +165,7 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
                 { value: "approved", label: "Price approved" },
               ],
             },
+            { name: "mrp", label: "MRP", options: MRP_VERIFICATIONS.map((s) => ({ value: s, label: MRP_VERIFICATION_LABEL[s] })) },
             { name: "dup", label: "Duplicates", options: [{ value: "only", label: "Possible duplicates only" }] },
             {
               name: "active",
@@ -146,8 +177,8 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
             },
           ]}
         />
-        {/* keyed by the query so a filter/page change clears the selection (bulk actions only touch visible rows) */}
-        <FitmentTable key={`${exportQs}|${list.page}`} rows={rows} isAdmin={user.role === "ADMIN"} />
+        {/* keyed by the query so a filter/page change clears the selection */}
+        <FitmentTable key={`${exportQs}|${list.page}`} rows={rows} isAdmin={user.role === "ADMIN"} filters={filters} total={list.total} />
         <TableCard className="mt-3">
           <Pagination basePath="/admin/powertronic" params={sp} page={list.page} pageCount={list.pageCount} total={list.total} />
         </TableCard>

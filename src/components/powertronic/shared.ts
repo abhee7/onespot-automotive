@@ -43,6 +43,42 @@ export function powertronicWhatsAppMessage(opts: { productName: string; maker: s
     .join("\n");
 }
 
+/** WhatsApp enquiry for one motorcycle-specific listing (used where the listing has no public product page). */
+export function listingWhatsAppMessage(opts: {
+  listingName: string;
+  maker: string;
+  model: string;
+  yearLabel: string;
+  yearsSpecified: boolean;
+  year?: number | null;
+  generation: string | null;
+}): string {
+  return [
+    `Hi Onespot Automotive, I'd like to enquire about the Race Dynamics ${opts.listingName}.`,
+    "",
+    `Bike: ${opts.maker} ${opts.model}`,
+    opts.yearsSpecified ? `Listed years: ${opts.yearLabel}` : null,
+    `My model year: ${opts.year ?? "Not sure"}`,
+    opts.generation ? `ECU: ${opts.generation}` : null,
+    "",
+    "Could you confirm compatibility, price and installation?",
+  ]
+    .filter((l) => l !== null)
+    .join("\n");
+}
+
+/** Installation enquiry on /powertronic with the motorcycle pre-filled. */
+export function installationEnquiryHref(bike: string): string {
+  const p = new URLSearchParams({ bike: bike.slice(0, 120) });
+  return `/powertronic?${p.toString()}#${ENQUIRY_ID}`;
+}
+
+/** Generation pill classes: verified generations stand out; "To be confirmed" stays neutral. */
+export const GENERATION_CLASS = {
+  verified: "border-brand/50 bg-brand/10 text-brand",
+  pending: "border-line bg-surface-2 text-text-muted",
+} as const;
+
 /** Hands a selected bike from the selector to the installation enquiry form. */
 type PrefillState = { bike: string; nonce: number; prefill: (bike: string) => void };
 export const usePowertronicPrefill = create<PrefillState>()((set) => ({

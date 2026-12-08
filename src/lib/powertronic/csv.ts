@@ -2,7 +2,13 @@
 // RFC 4180 parsing (BOM, quoted fields, embedded commas / quotes / newlines, CRLF or LF) and an Excel-friendly
 // serializer (UTF-8 BOM, CRLF line endings, formula-injection guard).
 
-/** Admin CSV columns, in order. This is a contract shared by the admin export, the admin import and the CLI. */
+/**
+ * Admin CSV columns, in order. This is a contract shared by the admin export, the admin import and the CLI.
+ * - onespot_price_inr / price_approved are the Onespot selling price and its approval on the fitment's LISTING product
+ *   (Product.price / Product.priceApproved); they are not fitment fields.
+ * - listing_sku / listing_status and the pdf_*_text columns are export-only (ignored on import).
+ * - generation_source_urls holds several URLs separated by " | ".
+ */
 export const FITMENT_CSV_COLUMNS = [
   "id",
   "ref",
@@ -10,11 +16,19 @@ export const FITMENT_CSV_COLUMNS = [
   "model",
   "variant",
   "year_label",
-  "ecu_version",
   "reference_mrp_inr",
   "mrp_confirmed",
-  "onespot_price_inr",
-  "price_approved",
+  "pdf_file",
+  "pdf_page",
+  "pdf_manufacturer_text",
+  "pdf_model_text",
+  "pdf_year_text",
+  "mrp_verification",
+  "official_mrp_inr",
+  "generation_status",
+  "generation_source_urls",
+  "official_product_url",
+  "discrepancy_notes",
   "status",
   "source_type",
   "source_ref",
@@ -23,9 +37,27 @@ export const FITMENT_CSV_COLUMNS = [
   "active",
   "admin_notes",
   "motorcycle_slug",
+  "listing_sku",
+  "listing_status",
+  "onespot_price_inr",
+  "price_approved",
 ] as const;
 
 export type FitmentCsvColumn = (typeof FITMENT_CSV_COLUMNS)[number];
+
+/** Columns that are exported for reference but never written by the import. */
+export const FITMENT_CSV_READ_ONLY_COLUMNS = ["listing_sku", "listing_status", "pdf_manufacturer_text", "pdf_model_text", "pdf_year_text"] as const satisfies readonly FitmentCsvColumn[];
+
+/** Separator used in multi-URL cells (generation_source_urls). */
+export const CSV_LIST_SEPARATOR = " | ";
+
+/** Splits a pipe-separated cell into trimmed, non-empty values. */
+export function splitCsvList(v: string): string[] {
+  return v
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 /** One CSV record: every column as text ("" = empty). Booleans are "yes" / "no"; dates are ISO date-times. */
 export type FitmentCsvRow = Record<FitmentCsvColumn, string>;
@@ -140,18 +172,30 @@ export function serializeFitmentsCsv(rows: FitmentCsvRow[]): string {
   return BOM + lines.join("\r\n") + "\r\n";
 }
 
-/** Structural input for rowToCsvRecord: a PerformanceFitment with manufacturer name and optional motorcycle slug. */
+/**
+ * Structural input for rowToCsvRecord: a PerformanceFitment (all scalar fields) with manufacturer name, optional
+ * motorcycle slug and optional listing product. Include `listingProduct: { select: { sku, status, price, priceApproved } }`
+ * in the query to export the listing columns; without it they are exported empty.
+ */
 export type FitmentForCsv = {
   id: string;
   ref: string | null;
   modelName: string;
   variant: string | null;
   yearLabel: string;
-  ecuVersion: string | null;
   referenceMrp: number | null;
   mrpConfirmedAt: Date | string | null;
-  onespotPrice: number | null;
-  priceApproved: boolean;
+  pdfFile: string | null;
+  pdfPage: number | null;
+  pdfManufacturerText?: string | null;
+  pdfModelText?: string | null;
+  pdfYearText?: string | null;
+  mrpVerification: string;
+  officialMrp: number | null;
+  generationStatus: string;
+  generationSourceUrls: string[];
+  officialProductUrl: string | null;
+  discrepancyNotes: string | null;
   status: string;
   sourceType: string;
   sourceRef: string | null;
@@ -161,13 +205,15 @@ export type FitmentForCsv = {
   adminNotes: string | null;
   manufacturer: { name: string };
   motorcycle?: { slug: string } | null;
+  listingProduct?: { sku: string; status: string; price: number; priceApproved: boolean } | null;
 };
 
 const yesNo = (b: boolean) => (b ? "yes" : "no");
 const iso = (d: Date | string | null) => (d ? new Date(d).toISOString() : "");
-const num = (n: number | null) => (n === null || n === undefined ? "" : String(n));
+const num = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
 
 export function rowToCsvRecord(f: FitmentForCsv): FitmentCsvRow {
+  const l = f.listingProduct ?? null;
   return {
     id: f.id,
     ref: f.ref ?? "",
@@ -175,11 +221,19 @@ export function rowToCsvRecord(f: FitmentForCsv): FitmentCsvRow {
     model: f.modelName,
     variant: f.variant ?? "",
     year_label: f.yearLabel,
-    ecu_version: f.ecuVersion ?? "",
     reference_mrp_inr: num(f.referenceMrp),
     mrp_confirmed: yesNo(!!f.mrpConfirmedAt),
-    onespot_price_inr: num(f.onespotPrice),
-    price_approved: yesNo(f.priceApproved),
+    pdf_file: f.pdfFile ?? "",
+    pdf_page: num(f.pdfPage),
+    pdf_manufacturer_text: f.pdfManufacturerText ?? "",
+    pdf_model_text: f.pdfModelText ?? "",
+    pdf_year_text: f.pdfYearText ?? "",
+    mrp_verification: f.mrpVerification,
+    official_mrp_inr: num(f.officialMrp),
+    generation_status: f.generationStatus,
+    generation_source_urls: (f.generationSourceUrls ?? []).join(CSV_LIST_SEPARATOR),
+    official_product_url: f.officialProductUrl ?? "",
+    discrepancy_notes: f.discrepancyNotes ?? "",
     status: f.status,
     source_type: f.sourceType,
     source_ref: f.sourceRef ?? "",
@@ -188,6 +242,10 @@ export function rowToCsvRecord(f: FitmentForCsv): FitmentCsvRow {
     active: yesNo(f.isActive),
     admin_notes: f.adminNotes ?? "",
     motorcycle_slug: f.motorcycle?.slug ?? "",
+    listing_sku: l?.sku ?? "",
+    listing_status: l?.status ?? "",
+    onespot_price_inr: l ? num(l.price) : "",
+    price_approved: l ? yesNo(l.priceApproved) : "",
   };
 }
 

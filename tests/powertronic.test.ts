@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findDuplicateCandidates, fitmentKey, parseYearLabel } from "@/lib/powertronic/years";
-import { customerFitmentView, customerMrp, customerPrice, FITMENT_STATUSES } from "@/lib/powertronic/constants";
-import { FITMENT_CSV_COLUMNS, parseCsv, parseFitmentCsv, rowToCsvRecord, serializeFitmentsCsv, type FitmentCsvRow } from "@/lib/powertronic/csv";
+import { customerFitmentView, FITMENT_STATUSES } from "@/lib/powertronic/constants";
+import { FITMENT_CSV_COLUMNS, parseCsv, parseFitmentCsv, rowToCsvRecord, serializeFitmentsCsv, splitCsvList, type FitmentCsvRow } from "@/lib/powertronic/csv";
 import { isOfficialUrl, matchManufacturer } from "@/services/admin/powertronic-import";
 
 describe("parseYearLabel", () => {
@@ -113,11 +115,19 @@ describe("PowerTRONIC CSV", () => {
     active: "yes",
     admin_notes: "Official price ₹21,500 differs\nsecond line",
     motorcycle_slug: "royal-enfield-himalayan-411",
+    pdf_file: "POWERTRONIC Pricelist 2026.pdf",
+    pdf_page: "4",
+    pdf_year_text: "2016-2021 & 2023",
+    generation_status: "V3_VERIFIED",
+    generation_source_urls: "https://powertronicecu.com/a | https://racedynamics.com/b",
+    listing_sku: "RD-PT-ECU-112",
+    listing_status: "DRAFT",
+    onespot_price_inr: "0",
   };
 
   it("uses the contract column order", () => {
     expect(FITMENT_CSV_COLUMNS.join(",")).toBe(
-      "id,ref,manufacturer,model,variant,year_label,ecu_version,reference_mrp_inr,mrp_confirmed,onespot_price_inr,price_approved,status,source_type,source_ref,source_url,last_verified_at,active,admin_notes,motorcycle_slug",
+      "id,ref,manufacturer,model,variant,year_label,reference_mrp_inr,mrp_confirmed,pdf_file,pdf_page,pdf_manufacturer_text,pdf_model_text,pdf_year_text,mrp_verification,official_mrp_inr,generation_status,generation_source_urls,official_product_url,discrepancy_notes,status,source_type,source_ref,source_url,last_verified_at,active,admin_notes,motorcycle_slug,listing_sku,listing_status,onespot_price_inr,price_approved",
     );
   });
 
@@ -157,11 +167,19 @@ describe("PowerTRONIC CSV", () => {
       modelName: "RSV4",
       variant: null,
       yearLabel: "2014",
-      ecuVersion: null,
       referenceMrp: 46500,
       mrpConfirmedAt: new Date("2026-12-08T10:00:00Z"),
-      onespotPrice: null,
-      priceApproved: false,
+      pdfFile: "POWERTRONIC Pricelist 2026.pdf",
+      pdfPage: 2,
+      pdfModelText: "RSV4",
+      pdfYearText: "2014",
+      pdfManufacturerText: "Aprilia",
+      mrpVerification: "PDF_ONLY",
+      officialMrp: null,
+      generationStatus: "V4_VERIFIED",
+      generationSourceUrls: ["https://powertronicecu.com/x", "https://racedynamics.com/y"],
+      officialProductUrl: null,
+      discrepancyNotes: null,
       status: "OFFICIALLY_VERIFIED",
       sourceType: "OFFICIAL_WEBSITE",
       sourceRef: null,
@@ -171,19 +189,37 @@ describe("PowerTRONIC CSV", () => {
       adminNotes: null,
       manufacturer: { name: "Aprilia" },
       motorcycle: null,
+      listingProduct: { sku: "RD-PT-ECU-001", status: "DRAFT", price: 24000, priceApproved: true },
     });
     expect(rec).toMatchObject({
       manufacturer: "Aprilia",
       model: "RSV4",
       reference_mrp_inr: "46500",
       mrp_confirmed: "yes",
-      onespot_price_inr: "",
-      price_approved: "no",
+      pdf_page: "2",
+      pdf_model_text: "RSV4",
+      generation_status: "V4_VERIFIED",
+      generation_source_urls: "https://powertronicecu.com/x | https://racedynamics.com/y",
+      listing_sku: "RD-PT-ECU-001",
+      listing_status: "DRAFT",
+      onespot_price_inr: "24000",
+      price_approved: "yes",
       active: "yes",
       last_verified_at: "2026-12-08T10:00:00.000Z",
       motorcycle_slug: "",
     });
     expect(Object.keys(rec)).toEqual([...FITMENT_CSV_COLUMNS]);
+    expect(splitCsvList(rec.generation_source_urls)).toEqual(["https://powertronicecu.com/x", "https://racedynamics.com/y"]);
+  });
+
+  it("exports empty listing columns when the fitment has no listing yet", () => {
+    const rec = rowToCsvRecord({
+      id: "f2", ref: "PT-002", modelName: "RS457", variant: null, yearLabel: "2024", referenceMrp: 25500, mrpConfirmedAt: null,
+      pdfFile: null, pdfPage: null, mrpVerification: "PDF_ONLY", officialMrp: null, generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION",
+      generationSourceUrls: [], officialProductUrl: null, discrepancyNotes: null, status: "NEEDS_VERIFICATION", sourceType: "SOURCE_DOCUMENT",
+      sourceRef: null, sourceUrl: null, lastVerifiedAt: null, isActive: true, adminNotes: null, manufacturer: { name: "Aprilia" }, listingProduct: null,
+    });
+    expect(rec).toMatchObject({ listing_sku: "", listing_status: "", onespot_price_inr: "", price_approved: "", generation_source_urls: "" });
   });
 });
 
@@ -205,17 +241,6 @@ describe("customer display rules", () => {
       expect(v.confirmed).toBe(false);
       expect(v.available).toBe(false);
     }
-  });
-  it("shows the Onespot price only when set and approved", () => {
-    expect(customerPrice({ onespotPrice: 24000, priceApproved: false })).toBeNull();
-    expect(customerPrice({ onespotPrice: null, priceApproved: true })).toBeNull();
-    expect(customerPrice({ onespotPrice: 0, priceApproved: true })).toBeNull();
-    expect(customerPrice({ onespotPrice: 24000, priceApproved: true })).toBe(24000);
-  });
-  it("shows the reference MRP only once confirmed", () => {
-    expect(customerMrp({ referenceMrp: 21500, mrpConfirmedAt: null })).toBeNull();
-    expect(customerMrp({ referenceMrp: 21500, mrpConfirmedAt: new Date() })).toBe(21500);
-    expect(customerMrp({ referenceMrp: null, mrpConfirmedAt: new Date() })).toBeNull();
   });
 });
 
