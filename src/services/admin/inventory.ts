@@ -9,7 +9,8 @@ export async function listInventory(sp: SearchParams) {
     where: q
       ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] }
       : undefined,
-    orderBy: [{ stock: "asc" }, { name: "asc" }],
+    // Alphabetical so a row stays where it is after its stock is adjusted ("Low stock only" covers triage).
+    orderBy: [{ name: "asc" }, { sku: "asc" }],
     select: {
       id: true,
       name: true,

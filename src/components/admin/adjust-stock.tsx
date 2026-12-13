@@ -37,7 +37,7 @@ export function AdjustStockButton({ product }: { product: { id: string; name: st
     try {
       const res = await adjustStockAction(values);
       if (res.ok) {
-        toast.success(`Stock updated to ${res.data.newStock}`);
+        toast.success(`${product.name}: stock updated to ${res.data.newStock}`);
         setOpen(false);
         router.refresh();
       } else {

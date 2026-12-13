@@ -14,7 +14,10 @@ import { first, type SearchParams } from "@/services/admin/util";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Inventory" };
 
-const REASON_TONE = { INITIAL: "gray", RESTOCK: "green", SALE: "blue", ADJUSTMENT: "amber", RETURN: "violet", CANCELLATION: "orange" } as const;
+// Pinned to the right edge so "Adjust stock" stays reachable when the table scrolls sideways on narrow screens.
+const STICKY_ACTIONS = "sticky right-0 z-10 bg-card text-right shadow-[-8px_0_8px_-8px_rgb(0_0_0/0.15)]";
+
+const REASON_TONE ={ INITIAL: "gray", RESTOCK: "green", SALE: "blue", ADJUSTMENT: "amber", RETURN: "violet", CANCELLATION: "orange" } as const;
 
 export default async function InventoryPage({ searchParams }: PageProps<"/admin/inventory">) {
   await requireUser();
@@ -76,7 +79,7 @@ async function StockTab({ low, lowHref, sp }: { q?: string; low: boolean; lowHre
               <TableHead className="text-right">Stock</TableHead>
               <TableHead className="text-right">Threshold</TableHead>
               <TableHead>State</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className={STICKY_ACTIONS}>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -86,20 +89,22 @@ async function StockTab({ low, lowHref, sp }: { q?: string; low: boolean; lowHre
                 <TableCell>
                   <Thumb src={p.image} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="min-w-36 whitespace-normal sm:min-w-48">
                   <Link href={`/admin/products/${p.id}`} className="font-medium hover:text-brand">
                     {p.name}
                   </Link>
                   <p className="text-xs text-text-muted">
                     {p.sku} {!p.isActive && <ActiveBadge active={false} />}
                   </p>
+                  {/* The Stock column scrolls out of view on phones, so repeat the count here. */}
+                  <p className="text-xs font-medium sm:hidden">{p.stock} in stock</p>
                 </TableCell>
                 <TableCell className="text-right font-heading text-base">{p.stock}</TableCell>
                 <TableCell className="text-right text-text-muted">{p.lowStockThreshold}</TableCell>
                 <TableCell>
                   <StockBadge stock={p.stock} threshold={p.lowStockThreshold} />
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className={STICKY_ACTIONS}>
                   <AdjustStockButton product={{ id: p.id, name: p.name, sku: p.sku, stock: p.stock }} />
                 </TableCell>
               </TableRow>
