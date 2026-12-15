@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ShoppingBag, SlidersHorizontal } from "lucide-react";
+import { Heart, MessageCircle, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { Price } from "@/components/shared/price";
@@ -25,7 +25,9 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   const openCart = useCart((s) => s.open);
 
   const multi = (product.variantCount ?? 0) > 1;
-  const out = product.stock <= 0;
+  // ECU / FuelX listings are supplied to order (enquiry-first): the product page carries the enquiry
+  const enquiry = product.enquiryOnly === true;
+  const out = product.stock <= 0 && !enquiry;
   const pct = discountPercent(product.price, product.compareAtPrice);
   const isWished = hydrated && wishlisted;
 
@@ -107,7 +109,15 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         </button>
 
         <div className="absolute inset-x-0 bottom-0 z-10 p-3 md:translate-y-full md:opacity-0 md:transition md:duration-300 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:group-hover:translate-y-0 md:group-hover:opacity-100">
-          {multi && !out ? (
+          {enquiry ? (
+            <Link
+              href={`/products/${product.slug}`}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-white font-heading text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-brand"
+            >
+              <MessageCircle className="size-4" />
+              View and enquire
+            </Link>
+          ) : multi && !out ? (
             <Link
               href={`/products/${product.slug}`}
               className="flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-white font-heading text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-brand"
@@ -154,7 +164,11 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           ) : (
             <Price price={product.price} compareAtPrice={product.compareAtPrice} />
           )}
-          <StockBadge stock={product.stock} lowStockThreshold={product.lowStockThreshold} hideInStock />
+          {enquiry ? (
+            <span className="font-heading text-[11px] font-medium uppercase tracking-[0.14em] text-text-muted">Supplied to order</span>
+          ) : (
+            <StockBadge stock={product.stock} lowStockThreshold={product.lowStockThreshold} hideInStock />
+          )}
         </div>
       </div>
     </article>

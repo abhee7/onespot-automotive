@@ -38,6 +38,7 @@ const cardInclude = {
   },
   category: { select: { name: true, slug: true } },
   brand: { select: { name: true, slug: true } },
+  powertronicListing: { select: { id: true } },
 } satisfies Prisma.ProductInclude;
 
 /** Structural shape toCard needs (satisfied by both list rows and the detail query). */
@@ -56,6 +57,7 @@ type CardSource = {
   variants: { id: string; title: string; sku: string | null; price: number; compareAtPrice: number | null; stock: number }[];
   category: { name: string; slug: string };
   brand: { name: string; slug: string } | null;
+  powertronicListing?: { id: string } | null;
 };
 
 type CardRow = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
@@ -82,6 +84,7 @@ function toCard(p: CardSource, ratings: Map<string, { average: number; count: nu
   const vs = p.variants;
   const single = vs.length === 1 ? vs[0] : null;
   const priceFrom = vs.length ? Math.min(...vs.map((v) => v.price)) : p.price;
+  const stock = vs.length ? vs.reduce((n, v) => n + Math.max(0, v.stock), 0) : p.stock;
   return {
     id: p.id,
     name: p.name,
@@ -89,7 +92,7 @@ function toCard(p: CardSource, ratings: Map<string, { average: number; count: nu
     sku: single?.sku ?? p.sku,
     price: priceFrom,
     compareAtPrice: vs.length ? (single?.compareAtPrice ?? null) : p.compareAtPrice,
-    stock: vs.length ? vs.reduce((n, v) => n + Math.max(0, v.stock), 0) : p.stock,
+    stock,
     lowStockThreshold: p.lowStockThreshold,
     isFeatured: p.isFeatured,
     isSample: p.isSample,
@@ -102,6 +105,7 @@ function toCard(p: CardSource, ratings: Map<string, { average: number; count: nu
     priceFrom,
     variantId: single?.id ?? null,
     variantTitle: single && !isDefaultTitle(single.title) ? single.title : null,
+    enquiryOnly: !!p.powertronicListing && stock <= 0,
   };
 }
 
