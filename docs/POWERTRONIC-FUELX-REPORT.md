@@ -122,7 +122,7 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
 
 ## 13. Waiting for you
 
-1. Approve the prices. On 2026-12-15 the printed MRPs of the 2026 price lists were entered on 479 listings and both accessories; 345 of the listings can be published as soon as the prices are approved.
+1. Publishing. The printed MRPs of the 2026 price lists are entered on 479 listings and both accessories, and the owner approved them on 2026-12-15. 345 of the listings now pass every publish check (152 FuelX Lite, 154 FuelX Pro+, 39 PowerTRONIC).
 2. Prices for the 177 listings that are not in the price lists. Both are listed in [ECU-PRICE-REPORT.md](ECU-PRICE-REPORT.md).
 3. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
 4. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
@@ -145,7 +145,7 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
    3. `npx tsx scripts/catalogue-sync.ts --source race-dynamics --allow-remote`
    4. `npx tsx --conditions=react-server scripts/catalogue-sync.ts --source race-dynamics --import-ready --allow-remote`
    5. `npx tsx scripts/catalogue-sync.ts --fuelx-research data/fuelx-research.json --allow-remote`
-   6. `npx tsx --conditions=react-server scripts/race-dynamics/apply-price-list.ts --allow-remote` (prices stay unapproved)
+   6. `npx tsx --conditions=react-server scripts/race-dynamics/apply-price-list.ts --approve --allow-remote` (enters and approves the owner-approved prices)
 4. In Admin > Categories, switch on "ECU & Fuel Management".
 5. In Admin > FuelX > Official images, record the photo permission, then press Upload for FuelX Lite and FuelX Pro+. The local uploads do not carry over to the live database.
 6. Check the counts against sections 5, 6 and 8, then the store pages.

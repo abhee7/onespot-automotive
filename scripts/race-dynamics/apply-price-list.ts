@@ -1,6 +1,7 @@
 // Enters the MRPs of the owner's 2026 price lists as Onespot prices on the PowerTRONIC and FuelX listings.
 //   npx tsx --conditions=react-server scripts/race-dynamics/apply-price-list.ts --dry-run [--allow-remote]
-// Prices stay UNAPPROVED and nothing is published: an admin still approves them. A listing that already has a different
+// Prices stay unapproved unless --approve is given (owner's approval of these lists: 2026-12-15); only a price equal to the
+// list is approved. Nothing is ever published. A listing that already has a different
 // price is left alone and reported. Safe to run again. Writes docs/ECU-PRICE-REPORT.md on a local run.
 import "dotenv/config";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -9,13 +10,14 @@ import { PrismaClient } from "../../src/generated/prisma/client";
 import { matchPrice, type PriceListRow } from "../../src/lib/ecu/price-list";
 import { setFuelxPrice } from "../../src/services/admin/fuelx";
 import { setListingPrice } from "../../src/services/admin/powertronic";
-import { applySourcePriceAsStart } from "../../src/services/admin/pricing";
+import { applySourcePriceAsStart, approveSourcePrices } from "../../src/services/admin/pricing";
 
 const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
 const local = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(url).hostname);
 if (!local && !process.argv.includes("--allow-remote")) throw new Error("Refusing to run against a remote database without --allow-remote");
 const dryRun = process.argv.includes("--dry-run");
+const approve = process.argv.includes("--approve");
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
 const ACCESSORIES: [sku: string, price: number][] = [["RD-PT-MAP-SWITCH", 1999], ["RD-PT-QUICKSHIFTER", 13000]];
 const inr = (n: number | null) => (n === null ? "none" : `₹${n.toLocaleString("en-IN")}`);
@@ -26,12 +28,12 @@ async function main() {
   if (!admin) throw new Error("No admin user to record the price changes under");
   const rows = await db.performanceFitment.findMany({
     where: { productLine: { in: ["POWERTRONIC", "FUELX_LITE", "FUELX_PRO_PLUS"] }, listingProductId: { not: null } },
-    select: { id: true, ref: true, productLine: true, modelName: true, variant: true, yearLabel: true, years: true, referenceMrp: true, officialMrp: true, manufacturer: { select: { name: true } }, listingProduct: { select: { price: true } } },
+    select: { id: true, ref: true, productLine: true, modelName: true, variant: true, yearLabel: true, years: true, referenceMrp: true, officialMrp: true, manufacturer: { select: { name: true } }, listingProduct: { select: { price: true, priceApproved: true } } },
     orderBy: [{ manufacturer: { name: "asc" } }, { modelName: "asc" }, { yearFrom: "asc" }, { productLine: "asc" }],
   });
   const NAME = { POWERTRONIC: "PowerTRONIC", FUELX_LITE: "FuelX Lite", FUELX_PRO: "FuelX Pro", FUELX_PRO_PLUS: "FuelX Pro+" } as const;
   const label = (r: (typeof rows)[number]) => `${r.ref} | ${NAME[r.productLine]} | ${r.manufacturer.name} ${r.modelName}${r.variant ? `, ${r.variant}` : ""} (${r.yearLabel})`;
-  const count = { priced: 0, unchanged: 0, kept: 0, failed: 0 };
+  const count = { changed: 0, unchanged: 0, kept: 0, failed: 0 };
   const missing: string[] = [], unclear: string[] = [], differs: string[] = [], byStore: string[] = [], perLine: Record<string, number> = {};
   const usedRows = new Set<PriceListRow>();
 
@@ -53,23 +55,26 @@ async function main() {
       if (m.byStorePrice) byStore.push(`| ${label(r)} | ${m.row.model} ${m.row.yearsPrinted} | ${inr(price)} |`);
     }
     perLine[NAME[r.productLine]] = (perLine[NAME[r.productLine]] ?? 0) + 1;
-    const current = r.listingProduct!.price;
-    if (current === price) { count.unchanged++; continue; }
-    if (current > 0) { count.kept++; console.log(`KEPT ${label(r)}: already ${inr(current)}, list says ${inr(price)}`); continue; }
+    const { price: current, priceApproved } = r.listingProduct!;
+    if (current === price && (priceApproved || !approve)) { count.unchanged++; continue; }
+    if (current > 0 && current !== price) { count.kept++; console.log(`KEPT ${label(r)}: already ${inr(current)}, list says ${inr(price)}`); continue; }
     if (!dryRun) {
       const set = r.productLine === "POWERTRONIC" ? setListingPrice : setFuelxPrice;
-      const res = await set(db, r.id, { price, approve: false, note }, admin);
+      const res = await set(db, r.id, { price, approve, note }, admin);
       if (!res.ok) { count.failed++; console.log(`FAILED ${label(r)}: ${res.error}`); continue; }
     }
-    count.priced++;
+    count.changed++;
   }
   for (const [sku, price] of ACCESSORIES) {
-    const p = await db.product.findUnique({ where: { sku }, select: { id: true, price: true, sourcePrice: true } });
+    const p = await db.product.findUnique({ where: { sku }, select: { id: true, price: true, sourcePrice: true, priceApproved: true } });
     if (!p || p.sourcePrice !== price) { count.failed++; console.log(`FAILED ${sku}: not found, or its stored list price is not ${inr(price)}`); continue; }
-    if (p.price === price) { count.unchanged++; continue; }
-    if (p.price > 0) { count.kept++; console.log(`KEPT ${sku}: already ${inr(p.price)}`); continue; }
-    if (!dryRun) await applySourcePriceAsStart(p.id, admin.id, db);
-    count.priced++;
+    if (p.price === price && (p.priceApproved || !approve)) { count.unchanged++; continue; }
+    if (p.price > 0 && p.price !== price) { count.kept++; console.log(`KEPT ${sku}: already ${inr(p.price)}`); continue; }
+    if (!dryRun && approve) {
+      const res = await approveSourcePrices([p.id], admin.id, db);
+      if (res.skipped.length) { count.failed++; console.log(`FAILED ${sku}: ${res.skipped[0].reason}`); continue; }
+    } else if (!dryRun) await applySourcePriceAsStart(p.id, admin.id, db);
+    count.changed++;
   }
 
   const unused = list.rows.filter((r) => !usedRows.has(r)).map((r) => `| ${r.page} | ${r.make} ${r.model} | ${r.yearsPrinted} | ${inr(r.mrpLite)} | ${inr(r.mrpProPlus)} |`);
@@ -77,7 +82,7 @@ async function main() {
   const section = (title: string, text: string, head: string, body: string[]) => `\n## ${title} (${body.length})\n\n${text}\n\n| ${head} |\n|${head.split("|").map(() => "---").join("|")}|\n${body.join("\n")}\n`;
   const md = `# PowerTRONIC and FuelX prices from the 2026 price lists
 
-Generated ${new Date().toISOString().slice(0, 10)} by \`scripts/race-dynamics/apply-price-list.ts\`. Prices are the printed MRPs. They are entered but **not approved**, and nothing is published.
+Generated ${new Date().toISOString().slice(0, 10)} by \`scripts/race-dynamics/apply-price-list.ts\`. Prices are the printed MRPs. ${approve ? "The owner approved them on 2026-12-15." : "They are entered but **not approved**."} This step publishes nothing.
 
 | Product | Listings with a price from the lists |
 |---|---|

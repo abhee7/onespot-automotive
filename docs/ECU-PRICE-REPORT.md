@@ -1,6 +1,6 @@
 # PowerTRONIC and FuelX prices from the 2026 price lists
 
-Generated 2026-12-15 by `scripts/race-dynamics/apply-price-list.ts`. Prices are the printed MRPs. They are entered but **not approved**, and nothing is published.
+Generated 2026-12-15 by `scripts/race-dynamics/apply-price-list.ts`. Prices are the printed MRPs. The owner approved them on 2026-12-15. This step publishes nothing.
 
 | Product | Listings with a price from the lists |
 |---|---|
