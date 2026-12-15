@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 // ───────────────────────── shared helpers
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -118,6 +118,8 @@ export const variantRowSchema = z.object({
   sku: z.string().trim().max(60).regex(/^[A-Za-z0-9._-]*$/, "Letters, numbers, . _ - only"),
   options: z.record(z.string().trim().min(1).max(60), z.string().trim().min(1).max(120)),
   stock: intMin0("stock quantity"),
+  /** Existing variants: the stock the editor was loaded with. It tells an edited stock field from one that is merely old. */
+  openedStock: z.number().int().optional(),
   isActive: z.boolean(),
 });
 export const saveVariantsSchema = z.object({

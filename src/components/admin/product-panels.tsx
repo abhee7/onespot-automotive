@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -217,6 +217,8 @@ export type VariantRow = {
   price: string;
   mrp: string;
   stock: string;
+  /** the stock this row was loaded with (existing variants) */
+  openedStock?: number;
   isActive: boolean;
   sourcePrice: number | null;
   isSource: boolean;
@@ -244,7 +246,7 @@ export function VariantsEditor({
 }) {
   const router = useRouter();
   const toRows = (): VariantRow[] =>
-    variants.map((v) => ({ id: v.id, key: v.id, title: v.title, options: v.options, optionsText: optsToText(v.options), sku: v.sku, price: str(v.price), mrp: str(v.compareAtPrice), stock: String(v.stock), isActive: v.isActive, sourcePrice: v.sourcePrice, isSource: v.isSource }));
+    variants.map((v) => ({ id: v.id, key: v.id, title: v.title, options: v.options, optionsText: optsToText(v.options), sku: v.sku, price: str(v.price), mrp: str(v.compareAtPrice), stock: String(v.stock), openedStock: v.stock, isActive: v.isActive, sourcePrice: v.sourcePrice, isSource: v.isSource }));
   const [rows, setRows] = useState<VariantRow[]>(toRows);
   const sig = JSON.stringify(variants);
   const [prevSig, setPrevSig] = useState(sig);
@@ -266,11 +268,15 @@ export function VariantsEditor({
           sku: v.sku,
           options: v.isSource ? v.options : textToOpts(v.optionsText),
           stock: Number(v.stock || 0),
+          openedStock: v.openedStock,
           isActive: v.isActive,
         })),
       });
       if (!r.ok) {
         toast.error(r.error);
+        // the admin has now been told the current stock, so the next save is compared with that
+        const now = r.stockNow;
+        if (now) setRows((rs) => rs.map((v) => (v.id && now[v.id] !== undefined ? { ...v, openedStock: now[v.id] } : v)));
         return;
       }
       let msg = "Variants saved";

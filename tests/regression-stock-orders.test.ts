@@ -1,6 +1,5 @@
 // Regression net for the admin stock paths (adjust, order cancel, product form, variants editor). The database, session
-// guard and Next cache are mocked. `it.fails` marks a CONFIRMED BUG: the assertion states the correct behaviour, so the
-// test starts failing (and must become a plain `it`) once the bug is fixed.
+// guard and Next cache are mocked.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type V = { id: string; title: string; stock: number; isActive: boolean; sourceVariantId: string | null };
@@ -256,7 +255,7 @@ describe("product form", () => {
 });
 
 describe("variants editor", () => {
-  const row = (x: V, over: object = {}) => ({ id: x.id, title: x.title, sku: "", options: {}, stock: x.stock, isActive: x.isActive, ...over });
+  const row = (x: V, over: object = {}) => ({ id: x.id, title: x.title, sku: "", options: {}, stock: x.stock, openedStock: x.stock, isActive: x.isActive, ...over });
 
   it("saves variant stock, logs each change and re-totals active variants", async () => {
     state.variants = [v("a", 2), v("b", 3)];
@@ -273,12 +272,25 @@ describe("variants editor", () => {
     expect(variantById("a")!.stock).toBe(2);
   });
 
-  // BUG (products.ts:250-253): every variant row writes the stock the form was opened with.
-  it.fails("BUG: renaming a variant from a stale form keeps sales made meanwhile", async () => {
+  it("renaming a variant from a stale form keeps sales made meanwhile", async () => {
     state.variants = [v("a", 5)];
     const opened = row(state.variants[0]);
     state.variants[0].stock = 2; // three units sold since
-    await saveVariantsAction({ productId: "p1", variants: [{ ...opened, title: "Matte black" }] });
-    expect(state.variants[0].stock).toBe(2);
+    await expect(saveVariantsAction({ productId: "p1", variants: [{ ...opened, title: "Matte black" }] })).resolves.toMatchObject({ ok: true });
+    expect(state.variants[0]).toMatchObject({ stock: 2, title: "Matte black" });
+    expect(state.product.stock).toBe(2);
+    expect(state.logs).toEqual([]);
+  });
+
+  it("refuses a variant stock edit from a stale form, names the variant and saves nothing", async () => {
+    state.variants = [v("a", 5), v("b", 3)];
+    const rows = [row(state.variants[0], { stock: 9 }), row(state.variants[1], { stock: 4 })];
+    state.variants[0].stock = 2;
+    await expect(saveVariantsAction({ productId: "p1", variants: rows })).resolves.toEqual({ ok: false, error: expect.stringContaining("(now A: 2)"), fieldErrors: undefined, stockNow: { a: 2 } });
+    expect(state.variants.map((x) => x.stock)).toEqual([2, 3]);
+    expect(state.logs).toEqual([]);
+    await expect(saveVariantsAction({ productId: "p1", variants: [{ ...rows[0], openedStock: 2 }, rows[1]] })).resolves.toMatchObject({ ok: true });
+    expect(state.variants.map((x) => x.stock)).toEqual([9, 4]);
+    expect(state.product.stock).toBe(13);
   });
 });
