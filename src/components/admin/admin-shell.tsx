@@ -75,7 +75,7 @@ function titleFor(pathname: string): string {
   return `${label} · Details`;
 }
 
-export function AdminShell({ user, children }: { user: ShellUser; children: React.ReactNode }) {
+export function AdminShell({ user, demo, children }: { user: ShellUser; demo: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
@@ -111,9 +111,11 @@ export function AdminShell({ user, children }: { user: ShellUser; children: Reac
             <Menu />
           </Button>
           <h1 className="min-w-0 truncate text-lg font-semibold text-text">{titleFor(pathname)}</h1>
-          <Badge className="hidden rounded-full border-0 bg-brand-soft px-2.5 text-[11px] font-semibold tracking-wide text-brand sm:inline-flex">
-            Demo data
-          </Badge>
+          {demo && (
+            <Badge className="hidden rounded-full border-0 bg-brand-soft px-2.5 text-[11px] font-semibold tracking-wide text-brand sm:inline-flex">
+              Demo checkout
+            </Badge>
+          )}
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <Button
               variant="ghost"

@@ -30,6 +30,7 @@ export async function saveSettingsAction(input: SettingsInput): Promise<AdminRes
     announcementEnabled: d.announcementEnabled,
     shippingFlatFee: d.shippingFlatFee,
     freeShippingThreshold: d.freeShippingThreshold,
+    demoMode: d.demoMode,
   };
   await db.storeSetting.upsert({ where: { id: "default" }, update: data, create: { id: "default", ...data } });
   revalidateAdmin("/admin/settings");

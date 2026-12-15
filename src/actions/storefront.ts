@@ -14,14 +14,17 @@ export type PlacedOrder = PlacedOrderDTO;
 const TEN_MIN = 10 * 60 * 1000;
 
 /**
- * DEMO checkout. Never takes payment. Prices, stock and shipping are recomputed
+ * Checkout. Never takes payment: StoreSetting.demoMode decides whether this is a demo or a real order, and `shownAsDemo`
+ * is what the customer's page said, so nobody places a real order on a page that called it a demo (or the reverse).
+ * Prices, stock and shipping are recomputed
  * on the server from the database — client-supplied prices are ignored. Items are
  * `{ productId, variantId?, quantity }`; non-public products/variants are rejected and stock is
  * checked and decremented at variant level when a variant is used (see services/checkout.ts).
  */
-export async function placeDemoOrder(
+export async function placeOrderAction(
   rawCustomer: unknown,
   rawItems: unknown,
+  shownAsDemo: unknown,
 ): Promise<ActionResult<PlacedOrder>> {
   const customer = checkoutSchema.safeParse(rawCustomer);
   if (!customer.success) {
@@ -34,14 +37,17 @@ export async function placeDemoOrder(
   }
 
   const settings = await getStoreSettings();
+  if (shownAsDemo !== settings.demoMode) {
+    return { ok: false, error: "Our checkout has just changed. Please reload this page and place your order again." };
+  }
 
   try {
-    const data = await placeOrder(db, customer.data, items.data, settings);
+    const data = await placeOrder(db, customer.data, items.data, settings, settings.demoMode);
     revalidatePath("/admin", "layout");
     return { ok: true, data };
   } catch (e) {
     if (e instanceof CheckoutError) return { ok: false, error: e.message };
-    console.error("placeDemoOrder failed", e);
+    console.error("placeOrderAction failed", e);
     return { ok: false, error: "We couldn't place your order right now. Please try again." };
   }
 }

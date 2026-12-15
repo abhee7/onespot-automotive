@@ -26,7 +26,7 @@ export function OrderStatusForm({ orderId, current }: { orderId: string; current
 
   function save() {
     run(() => updateOrderStatusAction({ orderId, status: next }), {
-      success: next === "CANCELLED" ? "Order cancelled and stock restored" : `Status updated to ${label(next)}`,
+      success: next === "CANCELLED" ? "Order cancelled" : `Status updated to ${label(next)}`,
       onSuccess: () => setConfirmOpen(false),
       onError: () => setConfirmOpen(false),
     });
@@ -56,12 +56,12 @@ export function OrderStatusForm({ orderId, current }: { orderId: string; current
           {pending ? "Saving…" : "Update status"}
         </Button>
       </div>
-      {locked && <p className="text-xs text-text-muted">Cancelled orders cannot be reopened — the items were already returned to stock.</p>}
+      {locked && <p className="text-xs text-text-muted">Cancelled orders cannot be reopened — items taken from stock were already returned.</p>}
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel this order?</AlertDialogTitle>
-            <AlertDialogDescription>All items will be returned to stock and logged in the inventory log. A cancelled order cannot be reopened.</AlertDialogDescription>
+            <AlertDialogDescription>Items taken from stock are returned and logged in the inventory log; items supplied to order were never taken from it. If the customer has paid, arrange the refund yourself and record it under Payment. A cancelled order cannot be reopened.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep order</AlertDialogCancel>

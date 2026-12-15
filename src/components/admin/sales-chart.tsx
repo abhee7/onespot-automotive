@@ -23,7 +23,7 @@ export function SalesChart({ series }: { series: Point[] }) {
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-text-muted">
-          <span className="font-heading text-base font-semibold text-foreground">{formatINR(totalRev)}</span> demo revenue ·{" "}
+          <span className="font-heading text-base font-semibold text-foreground">{formatINR(totalRev)}</span> order value ·{" "}
           <span className="font-heading text-base font-semibold text-foreground">{totalOrders}</span> orders in the last {range} days
         </p>
         <div className="flex gap-1.5">

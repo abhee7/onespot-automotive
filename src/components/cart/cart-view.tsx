@@ -220,7 +220,7 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
             Proceed to checkout <ArrowRight data-icon="inline-end" />
           </Link>
         </Button>
-        <p className="mt-4 text-center text-[11px] text-text-muted">Demo checkout. No payment is taken.</p>
+        <p className="mt-4 text-center text-[11px] text-text-muted">No online payment is taken.</p>
       </aside>
     </div>
   );

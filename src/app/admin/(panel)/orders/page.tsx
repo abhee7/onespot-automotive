@@ -21,7 +21,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
     <>
       <PageHeader
         title="Orders"
-        description="Demo orders placed through the storefront checkout. No payments are taken."
+        description="Orders placed through the storefront checkout. The site takes no payment: confirm each order with the customer and arrange payment."
         actions={<AutoRefresh signals={[{ value: total, message: "New order received — {n} new" }]} />}
       />
       <FilterBar

@@ -131,6 +131,24 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
         </Field>
       </Section>
 
+      <Section title="Orders">
+        <Controller
+          control={control}
+          name="demoMode"
+          render={({ field }) => (
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                Take real orders
+                <span className="block text-xs text-text-muted">
+                  On: customers place real orders and you arrange payment with them. Off: the checkout is a demo and says nothing will be shipped.
+                </span>
+              </span>
+              <Switch checked={!field.value} onCheckedChange={(on) => field.onChange(!on)} />
+            </label>
+          )}
+        />
+      </Section>
+
       <Section title="Shipping (₹)">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Flat shipping fee" htmlFor="shippingFlatFee" required error={errors.shippingFlatFee?.message}>

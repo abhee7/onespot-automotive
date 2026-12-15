@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/settings";
 import { first, pageMeta, pageParam, type SearchParams } from "./util";
 
 export async function listCustomers(sp: SearchParams) {
@@ -24,9 +25,10 @@ export async function listCustomers(sp: SearchParams) {
     select: { id: true, name: true, email: true, phone: true, createdAt: true, isSample: true },
   });
   const ids = rows.map((r) => r.id);
+  const { demoMode } = await getStoreSettings();
   const agg = await db.order.groupBy({
     by: ["customerId"],
-    where: { customerId: { in: ids }, status: { not: "CANCELLED" } },
+    where: { customerId: { in: ids }, status: { not: "CANCELLED" }, ...(demoMode ? {} : { isDemo: false }) },
     _sum: { total: true },
     _count: { _all: true },
   });

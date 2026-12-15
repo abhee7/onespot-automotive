@@ -31,6 +31,7 @@ enum OrderStatus {
 
 enum PaymentStatus {
   DEMO_UNPAID
+  UNPAID
   PAID
   REFUNDED
 }
@@ -652,7 +653,7 @@ model StoreSetting {
   announcementEnabled   Boolean  @default(true)
   shippingFlatFee       Int      @default(149)
   freeShippingThreshold Int      @default(4999)
-  demoMode              Boolean  @default(true)
+  demoMode              Boolean  @default(true) // true: checkout saves demo orders only; false: real orders, payment arranged by the owner
   updatedAt             DateTime @updatedAt
 }
 

@@ -195,6 +195,9 @@ export type StockAdjustInput = z.infer<typeof stockAdjustSchema>;
 
 // ───────────────────────── orders / customers / enquiries
 export const ORDER_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
+/** Payment is arranged outside the site; staff record the outcome. Demo orders have no payment. */
+export const PAYMENT_STATUSES = ["UNPAID", "PAID", "REFUNDED"] as const;
+export const paymentStatusSchema = z.object({ orderId: z.string().min(1), paymentStatus: z.enum(PAYMENT_STATUSES) });
 export const orderStatusSchema = z.object({ orderId: z.string().min(1), status: z.enum(ORDER_STATUSES) });
 
 export const customerSchema = z.object({
@@ -264,6 +267,7 @@ export const settingsSchema = z.object({
   announcementEnabled: z.boolean(),
   shippingFlatFee: intMin0("a fee"),
   freeShippingThreshold: intMin0("a threshold"),
+  demoMode: z.boolean(),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
 

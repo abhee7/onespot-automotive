@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { OrderStatusBadge, PageHeader, PaymentBadge, Pill, TableCard, Thumb } from "@/components/admin/common";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
+import { PaymentStatusForm } from "@/components/admin/payment-status-form";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/guards";
 import { formatDateTime, formatINR } from "@/lib/format";
@@ -124,8 +125,17 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
           </Card>
           <Card title="Payment">
             <div className="space-y-1.5">
-              <PaymentBadge status={order.paymentStatus} />
-              <p className="text-xs text-text-muted">Method: {order.paymentMethod}. Online payment is not connected yet — no payment was taken.</p>
+              {order.isDemo ? (
+                <>
+                  <PaymentBadge status={order.paymentStatus} />
+                  <p className="text-xs text-text-muted">Demo order: no payment was taken and nothing is owed.</p>
+                </>
+              ) : (
+                <>
+                  <PaymentStatusForm orderId={order.id} current={order.paymentStatus} />
+                  <p className="text-xs text-text-muted">The site takes no payment. Confirm the order with the customer, arrange payment, then record it here.</p>
+                </>
+              )}
             </div>
           </Card>
         </div>

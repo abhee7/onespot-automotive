@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, Boxes, ClipboardCheck, IndianRupee, MessageSquare, Package, PackageSearch, ShoppingCart, Store, Users } from "lucide-react";
 import { OrderStatusBadge, PageHeader, Pill, TableCard, Thumb, EnquiryStatusBadge, EnquiryTypeBadge } from "@/components/admin/common";
@@ -80,7 +80,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/admin">
         <Kpi label="Orders" value={c.orders} icon={ShoppingCart} href="/admin/orders" />
         <Kpi label="Customers" value={c.customers} icon={Users} href="/admin/customers" />
         <Kpi label="Enquiries" value={c.enquiries} sub={`${c.newEnquiries} new`} icon={MessageSquare} href="/admin/enquiries" />
-        <Kpi label="Demo revenue" value={formatINR(c.revenue)} sub="Non-cancelled orders" icon={IndianRupee} href="/admin/orders" />
+        <Kpi label={data.demoMode ? "Demo revenue" : "Order value"} value={formatINR(c.revenue)} sub={data.demoMode ? "Non-cancelled orders" : "Real orders, paid or not, without cancelled"} icon={IndianRupee} href="/admin/orders" />
         <Kpi label="Low stock" value={c.lowStock} sub="At or below threshold" icon={Boxes} href="/admin/inventory?low=1" tone={c.lowStock > 0 ? "warn" : undefined} />
       </div>
 

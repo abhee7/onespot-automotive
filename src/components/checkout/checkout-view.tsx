@@ -8,13 +8,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Info, Loader2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import type { z } from "zod";
-import { placeDemoOrder, type PlacedOrder } from "@/actions/storefront";
+import { placeOrderAction, type PlacedOrder } from "@/actions/storefront";
 import { Field, describedBy, inputClass, selectTriggerClass, textareaClass } from "@/components/contact/field";
 import { useCartValidation } from "@/components/cart/use-cart-validation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,29 +26,31 @@ import { shippingFor } from "@/lib/shipping";
 type In = z.input<typeof checkoutSchema>;
 type Out = z.output<typeof checkoutSchema>;
 
-type Props = { freeShippingThreshold: number; shippingFlatFee: number };
+type Props = { freeShippingThreshold: number; shippingFlatFee: number; demo: boolean };
 
-function DemoBanner() {
+function CheckoutNote({ demo }: { demo: boolean }) {
   return (
     <div role="note" className="flex items-start gap-3 rounded-md border border-brand/50 bg-brand/10 p-4 sm:items-center sm:p-5">
       <Info className="mt-0.5 size-5 shrink-0 text-brand sm:mt-0" aria-hidden="true" />
       <p className="text-sm">
-        <span className="font-heading font-bold uppercase tracking-[0.14em] text-brand">Demo mode</span>
+        <span className="font-heading font-bold uppercase tracking-[0.14em] text-brand">{demo ? "Demo mode" : "No payment now"}</span>
         <span className="mx-2 text-text-muted" aria-hidden="true">
           /
         </span>
-        No payment is taken. Orders are saved for demonstration only.
+        {demo
+          ? "No payment is taken. Orders are saved for demonstration only."
+          : "We contact you to confirm your order first, then agree how you pay. Please do not pay before we have confirmed it."}
       </p>
     </div>
   );
 }
 
-export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) {
+export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: Props) {
   const hydrated = useHydrated();
   const lines = useCart((s) => s.lines);
   const clear = useCart((s) => s.clear);
   const [pending, startTransition] = useTransition();
-  const [placed, setPlaced] = useState<PlacedOrder | null>(null);
+  const [placed, setPlaced] = useState<(PlacedOrder & { phone: string }) | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   useCartValidation(hydrated && !placed);
 
@@ -69,10 +69,10 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
     return (
       <div className="mx-auto max-w-2xl py-6 text-center" role="status">
         <CheckCircle2 className="mx-auto size-12 text-brand" strokeWidth={1.25} aria-hidden="true" />
-        <p className="eyebrow mt-6">Demo order placed</p>
+        <p className="eyebrow mt-6">{placed.isDemo ? "Demo order placed" : "Order received"}</p>
         <h2 className="display mt-4 text-4xl sm:text-5xl">Thank you</h2>
         <p className="mt-5 text-text-muted">
-          Your demo order number is <span className="font-heading font-bold tabular-nums text-white">{placed.orderNumber}</span>.
+          Your {placed.isDemo && "demo "}order number is <span className="font-heading font-bold tabular-nums text-white">{placed.orderNumber}</span>.
         </p>
         <dl className="mx-auto mt-8 grid max-w-md gap-3 rounded-md border border-line bg-surface p-6 text-left text-sm">
           <div className="flex justify-between">
@@ -95,13 +95,26 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
             <dt className="text-text-muted">Email</dt>
             <dd className="break-all">{placed.email}</dd>
           </div>
+          <div className="flex justify-between">
+            <dt className="text-text-muted">Phone</dt>
+            <dd className="tabular-nums">{placed.phone}</dd>
+          </div>
         </dl>
         <div className="mx-auto mt-8 max-w-md rounded-md border border-dashed border-line p-5 text-left">
           <h3 className="font-heading text-sm font-semibold uppercase tracking-[0.18em]">What happens next</h3>
           <ul className="mt-3 space-y-2 text-sm text-text-muted">
-            <li>This was a demonstration order. No payment was taken and nothing will be shipped.</li>
-            <li>The order has been saved so the store team can see it in the admin dashboard.</li>
-            <li>In a live store you would receive a confirmation email and payment instructions.</li>
+            {placed.isDemo ? (
+              <>
+                <li>This was a demonstration order. No payment was taken and nothing will be shipped.</li>
+                <li>The order has been saved so the store team can see it in the admin dashboard.</li>
+              </>
+            ) : (
+              <>
+                <li>We contact you on the phone number or email above to confirm your order, including fitment and availability.</li>
+                <li>No payment has been taken. We agree payment and delivery with you once the order is confirmed.</li>
+                <li>Please note your order number. We do not send an automatic confirmation email.</li>
+              </>
+            )}
           </ul>
         </div>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -128,7 +141,7 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
   if (lines.length === 0) {
     return (
       <div className="space-y-6">
-        <DemoBanner />
+        <CheckoutNote demo={demo} />
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-line px-6 py-20 text-center">
           <ShoppingBag className="mb-5 size-10 text-text-muted" strokeWidth={1.25} aria-hidden="true" />
           <h2 className="font-heading text-2xl font-semibold uppercase tracking-tight">Your cart is empty</h2>
@@ -149,13 +162,14 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
     setFormError(null);
     startTransition(async () => {
       try {
-        const res = await placeDemoOrder(
+        const res = await placeOrderAction(
           values,
           lines.map((l) => ({ productId: l.productId, variantId: l.variantId ?? null, quantity: l.quantity })),
+          demo,
         );
         if (res.ok) {
           clear();
-          setPlaced(res.data);
+          setPlaced({ ...res.data, phone: values.phone });
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
@@ -181,7 +195,7 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
 
   return (
     <div className="space-y-8">
-      <DemoBanner />
+      <CheckoutNote demo={demo} />
       <div className="grid gap-10 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_26rem] xl:gap-16">
         <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={pending} className="space-y-12">
           <fieldset className="space-y-5">
@@ -259,15 +273,11 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
 
           <fieldset>
             <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">3. Payment</legend>
-            <RadioGroup disabled value="" aria-label="Payment method" className="rounded-md border border-line p-4">
-              <div className="flex items-center gap-3 opacity-60">
-                <RadioGroupItem value="later" id="co-pay" disabled />
-                <Label htmlFor="co-pay" className="text-sm font-normal">
-                  Pay on delivery / online payment <span className="text-text-muted">· available after launch</span>
-                </Label>
-              </div>
-            </RadioGroup>
-            <p className="mt-3 text-xs text-text-muted">No payment is collected in this demo. Placing the order only saves it for demonstration.</p>
+            <p className="rounded-md border border-line p-4 text-sm text-text-muted">
+              {demo
+                ? "No payment is collected in this demo. Placing the order only saves it for demonstration."
+                : "Nothing to pay now. After we confirm your order with you, we agree the payment method together."}
+            </p>
           </fieldset>
 
           <div aria-live="polite">
@@ -280,7 +290,7 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
 
           <Button type="submit" variant="brand" size="xl" disabled={pending} className="w-full sm:w-auto">
             {pending && <Loader2 className="animate-spin" data-icon="inline-start" />}
-            {pending ? "Placing demo order" : `Place demo order · ${formatINR(total)}`}
+            {pending ? "Placing order" : `${demo ? "Place demo order" : "Place order"} · ${formatINR(total)}`}
           </Button>
         </form>
 

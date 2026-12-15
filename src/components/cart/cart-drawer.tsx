@@ -136,7 +136,7 @@ export function CartDrawer({ freeShippingThreshold, shippingFlatFee }: CartDrawe
                 <span className="font-heading text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">Subtotal</span>
                 <span className="font-heading text-xl font-bold tabular-nums">{formatINR(subtotal)}</span>
               </div>
-              <p className="text-xs text-text-muted">Shipping and totals are confirmed at checkout. Demo mode — no payment is taken.</p>
+              <p className="text-xs text-text-muted">Shipping and totals are confirmed at checkout. No online payment is taken.</p>
               <div className="grid grid-cols-2 gap-3">
                 <Button asChild variant="outline" size="lg" onClick={() => setOpen(false)}>
                   <Link href="/cart">View cart</Link>

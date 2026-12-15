@@ -124,7 +124,7 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
 
 1. **WhatsApp number.** None is set, on the local copy or the live site, so every "Enquire on WhatsApp" button opens WhatsApp without a recipient. Set it in Admin > Settings before the release.
 2. Release approval. The owner approved the 2026 price list MRPs on 2026-12-15 (479 listings, both accessories) and had the 345 listings that pass every check published on the local copy (152 FuelX Lite, 154 FuelX Pro+, 39 PowerTRONIC). All 345 product pages load with the right price. The live site is unchanged.
-3. **Real orders.** The whole store's checkout is still a demo: it takes no payment and tells customers that nothing will be shipped. The listings can be bought through it, but no real order is possible until the owner decides how to take orders and payment.
+3. **Before taking real orders on the live site:** contact details (phone, email, address are all empty), the shipping fee (Rs 149, free from Rs 4,999: sample values until confirmed), and pages for returns, shipping and privacy, which the site does not have. The site also asks search engines not to list it (`robots` in `src/app/layout.tsx`).
 4. Prices for the 177 listings that are not in the price lists. Both are listed in [ECU-PRICE-REPORT.md](ECU-PRICE-REPORT.md).
 5. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
 6. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
@@ -134,6 +134,10 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
 ### Ordering without stock (owner's choice, 2026-12-15)
 
 Published PowerTRONIC and FuelX listings can be ordered with stock 0, marked "Supplied to order", up to 10 per order. The customer must tick that the motorcycle matches. Nothing is deducted from stock, the order line is marked for staff, and cancelling it returns nothing. With stock entered, a listing sells from that stock first. Such listings are left out of the low-stock warnings. Migration `20261215190000_order_item_supplied_to_order` adds one column. Checked by ordering all 345 listings on a temporary database copy.
+
+### Real orders (owner's choice, 2026-12-16)
+
+Admin > Settings > Orders has a "Take real orders" switch (`StoreSetting.demoMode`). On: the checkout saves a real, unpaid order for the whole store, tells the customer that the store contacts them to confirm it and agree payment, and staff record paid or refunded on the order page. Off: the old demo checkout. The site takes no money either way. There is no email or message when an order arrives; it shows in Admin > Orders. Once switched on, the dashboard and customer totals leave out demo orders. It is on in the local copy; a release leaves the live site on the demo checkout until it is switched on there. Migration `20261216090000_payment_status_unpaid` adds one payment status. Checked in the browser on a temporary database copy: order, payment, cancellation and the switch.
 
 ### Known limits
 
@@ -156,5 +160,6 @@ Published PowerTRONIC and FuelX listings can be ordered with stock 0, marked "Su
 5. In Admin > FuelX > Official images, record the photo permission, then press Upload for FuelX Lite and FuelX Pro+. The local uploads do not carry over to the live database.
 6. Publish: `npx tsx --conditions=react-server scripts/race-dynamics/publish-ready.ts --expected 345 --allow-remote`. It must come after the photo upload, also corrects the "before you order" sentence in the listing texts, and publishes nothing if the number of ready listings is not 345.
 7. Check the counts against sections 5, 6 and 8, then the store pages.
+8. When contact details are set and the owner agrees, switch on "Take real orders" in Admin > Settings.
 
 To go back: switch the category off first, then redeploy the previous version. The migration only adds to the database, so the old code keeps working. Restore the backup only if data is wrong.

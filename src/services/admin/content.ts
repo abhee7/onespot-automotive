@@ -135,6 +135,7 @@ export async function getSettingsForEdit() {
     announcementEnabled: s?.announcementEnabled ?? true,
     shippingFlatFee: s?.shippingFlatFee ?? 149,
     freeShippingThreshold: s?.freeShippingThreshold ?? 4999,
+    demoMode: s?.demoMode ?? true,
   };
 }
 

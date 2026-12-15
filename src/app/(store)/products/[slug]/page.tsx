@@ -210,7 +210,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
               </li>
               <li className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-                Demo checkout — no payment taken
+                {settings.demoMode ? "Demo checkout — no payment taken" : "No online payment: we confirm your order first"}
               </li>
             </ul>
           </div>

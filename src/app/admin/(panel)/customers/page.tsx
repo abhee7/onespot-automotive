@@ -16,7 +16,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
   const { items, page, pageCount, total } = await listCustomers(sp);
   return (
     <>
-      <PageHeader title="Customers" description="People who have placed demo orders or sent enquiries. Total spent excludes cancelled orders." />
+      <PageHeader title="Customers" description="People who have placed orders or sent enquiries. Totals leave out cancelled orders, and demo orders once the store takes real ones." />
       <FilterBar searchPlaceholder="Search name, email or phone…" />
       <TableCard>
         <Table>

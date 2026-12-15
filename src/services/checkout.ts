@@ -6,7 +6,8 @@ import { variantStockTotal } from "./stock";
 import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from "./visibility";
 
 // Checkout core. Deliberately free of Next.js / `server-only` imports so the server action and
-// scripts/tests share one implementation. Never takes payment: orders are DEMO orders.
+// scripts/tests share one implementation. Never takes payment: an order is either a demo or a real order whose payment the
+// owner arranges with the customer afterwards (StoreSetting.demoMode decides).
 
 export class CheckoutError extends Error {}
 
@@ -19,6 +20,7 @@ export type PlacedOrder = {
   shippingFee: number;
   itemCount: number;
   email: string;
+  isDemo: boolean;
 };
 
 export const MAX_PER_LINE = 10;
@@ -129,7 +131,7 @@ export async function resolveCart(client: Pick<Prisma.TransactionClient, "produc
 }
 
 /**
- * Places a DEMO order in one transaction: re-prices from the DB, rejects non-public items, checks stock at
+ * Places an order (demo or real, unpaid either way) in one transaction: re-prices from the DB, rejects non-public items, checks stock at
  * variant (or product) level and decrements it atomically, snapshotting variantId / variantTitle on each line.
  * Supplied-to-order lines skip the stock check and the deduction, and are marked so a cancellation returns nothing.
  */
@@ -138,6 +140,7 @@ export async function placeOrder(
   customer: CheckoutInput,
   rawItems: CartInputItem[],
   shipping: ShippingRule,
+  isDemo: boolean,
 ): Promise<PlacedOrder> {
   const items = mergeItems(rawItems);
   const c = customer;
@@ -198,7 +201,9 @@ export async function placeOrder(
         shippingFee,
         total,
         notes: c.notes || null,
-        isDemo: true,
+        isDemo,
+        paymentStatus: isDemo ? "DEMO_UNPAID" : "UNPAID",
+        paymentMethod: isDemo ? "DEMO" : "OFFLINE",
         shipName: c.name,
         shipPhone: c.phone,
         shipEmail: c.email,
@@ -245,7 +250,7 @@ export async function placeOrder(
           previousStock: after + l.quantity,
           newStock: after,
           reason: "SALE",
-          note: `Demo order ${created.orderNumber}${l.variantTitle ? ` · ${l.variantTitle}` : ""}`,
+          note: `${isDemo ? "Demo order" : "Order"} ${created.orderNumber}${l.variantTitle ? ` · ${l.variantTitle}` : ""}`,
         },
       });
     }
@@ -257,6 +262,7 @@ export async function placeOrder(
       shippingFee,
       itemCount: lines.reduce((n, l) => n + l.quantity, 0),
       email: c.email,
+      isDemo,
     };
   });
 }

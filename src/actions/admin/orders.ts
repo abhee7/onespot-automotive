@@ -3,7 +3,7 @@
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { syncVariantProductStock, variantLogNote } from "@/services/stock";
-import { orderStatusSchema } from "@/validations/admin";
+import { orderStatusSchema, paymentStatusSchema } from "@/validations/admin";
 import { fail, zodFail, type AdminResult } from "./result";
 import { revalidateAdmin, revalidateStore } from "./revalidate";
 
@@ -59,5 +59,21 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
   }
   revalidateAdmin("/admin", "/admin/orders", `/admin/orders/${orderId}`, "/admin/inventory", "/admin/customers");
   revalidateStore();
+  return { ok: true };
+}
+
+/** Records a payment arranged outside the site. Takes no money itself, and demo orders are refused. */
+export async function updatePaymentStatusAction(input: { orderId: string; paymentStatus: string }): Promise<AdminResult> {
+  await requireRole(["ADMIN", "STAFF"]);
+  const parsed = paymentStatusSchema.safeParse(input);
+  if (!parsed.success) return zodFail(parsed.error);
+  const { orderId, paymentStatus } = parsed.data;
+  try {
+    const { count } = await db.order.updateMany({ where: { id: orderId, isDemo: false }, data: { paymentStatus } });
+    if (count !== 1) return fail("Order not found, or it is a demo order without a payment.");
+  } catch {
+    return fail("Could not update the payment.");
+  }
+  revalidateAdmin("/admin", "/admin/orders", `/admin/orders/${orderId}`);
   return { ok: true };
 }

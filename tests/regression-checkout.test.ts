@@ -83,8 +83,8 @@ function shop(seed: Product[]) {
     queries,
     hooks,
     resolve: (items: CartInputItem[]) => resolveCart(tx as unknown as Parameters<typeof resolveCart>[0], items),
-    order: (items: CartInputItem[], shipping = { shippingFlatFee: 99, freeShippingThreshold: 5000 }) =>
-      placeOrder(client as unknown as Parameters<typeof placeOrder>[0], CUSTOMER, items, shipping),
+    order: (items: CartInputItem[], shipping = { shippingFlatFee: 99, freeShippingThreshold: 5000 }, isDemo = true) =>
+      placeOrder(client as unknown as Parameters<typeof placeOrder>[0], CUSTOMER, items, shipping, isDemo),
   };
 }
 
@@ -196,6 +196,24 @@ describe("placeOrder", () => {
     const s = shop([product(), product({ id: "p2", visible: false })]);
     await expect(s.order([{ productId: "p1", quantity: 1 }, { productId: "p2", quantity: 1 }])).rejects.toBeInstanceOf(CheckoutError);
     expect(s.state.products[0].stock).toBe(5);
+  });
+});
+
+describe("demo and real orders", () => {
+  it("marks a demo order as a demo", async () => {
+    const s = shop([product()]);
+    expect((await s.order([{ productId: "p1", quantity: 1 }])).isDemo).toBe(true);
+    expect(s.state.orders[0]).toMatchObject({ isDemo: true, paymentStatus: "DEMO_UNPAID", paymentMethod: "DEMO" });
+    expect(s.state.logs[0].note).toMatch(/^Demo order OSA-/);
+  });
+
+  it("saves a real order as unpaid, with the same stock and price rules", async () => {
+    const s = shop([product()]);
+    expect((await s.order([{ productId: "p1", quantity: 2 }], undefined, false)).isDemo).toBe(false);
+    expect(s.state.orders[0]).toMatchObject({ isDemo: false, paymentStatus: "UNPAID", paymentMethod: "OFFLINE", subtotal: 2000 });
+    expect(s.state.logs[0].note).toMatch(/^Order OSA-/);
+    expect(s.state.products[0].stock).toBe(3);
+    await expect(s.order([{ productId: "p1", quantity: 4 }], undefined, false)).rejects.toThrow("Only 3");
   });
 });
 
