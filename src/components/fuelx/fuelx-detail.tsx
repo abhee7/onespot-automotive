@@ -31,8 +31,9 @@ export function FuelxDetail({
   whatsappNumber: string | null;
 }) {
   const { entry: e, manuals, siblings } = detail;
-  // same rule as PowerTRONIC: a buy box only with an approved price AND stock; otherwise price plus enquiry
-  const buyable = e.listing.price !== null && card.stock > 0;
+  // same rule as PowerTRONIC: with an approved price it can be ordered, from stock or supplied to order (lib/supply)
+  const buyable = e.listing.price !== null && (card.stock > 0 || card.toOrder === true);
+  const motorcycle = `${e.maker.name} ${e.model}${e.configuration ? `, ${e.configuration}` : ""} (${e.yearLabel})`;
   const facts = [
     { label: "Product", value: LINES[e.line].name },
     { label: "Motorcycle", value: `${e.maker.name} ${e.model}` },
@@ -74,7 +75,7 @@ export function FuelxDetail({
               ))}
             </dl>
             {buyable ? (
-              <ProductPurchase product={card} variants={product.variants} options={product.options} initialVariantId={null} url={url} whatsappNumber={whatsappNumber}>
+              <ProductPurchase product={card} variants={product.variants} options={product.options} initialVariantId={null} url={url} whatsappNumber={whatsappNumber} confirmMotorcycle={motorcycle}>
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted">{product.shortDescription}</p>
               </ProductPurchase>
             ) : (

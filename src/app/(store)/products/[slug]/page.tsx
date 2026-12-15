@@ -84,7 +84,9 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     priceFrom: product.priceFrom,
     variantId: product.variantId,
     variantTitle: product.variantTitle,
+    toOrder: product.toOrder,
   };
+  const availability = `https://schema.org/${product.toOrder ? "BackOrder" : state === "out-of-stock" ? "OutOfStock" : "InStock"}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -104,14 +106,14 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             lowPrice: Math.min(...prices),
             highPrice: Math.max(...prices),
             offerCount: product.variants.length,
-            availability: state === "out-of-stock" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+            availability,
           }
         : {
             "@type": "Offer",
             url,
             priceCurrency: "INR",
             price: product.price,
-            availability: state === "out-of-stock" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+            availability,
             itemCondition: "https://schema.org/NewCondition",
           },
   };

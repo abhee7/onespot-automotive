@@ -290,7 +290,7 @@ const bikeOf = (maker: { name: string; slug: string }, f: BikeFields) => ({ manu
 /** Text of a FuelX listing. Only a record with an official product page may say that the official store lists it. */
 function listingText(line: FuelxLine, bike: ReturnType<typeof bikeOf>, onStore: boolean) {
   const copy = fuelxCopy(line, bike);
-  const plain = `This listing is for the ${bikeName(bike)} (${bike.yearLabel}).${bike.configuration ? " Check that your motorcycle matches this exact configuration." : ""} Our team confirms the right unit for your motorcycle before you order.`;
+  const plain = `This listing is for the ${bikeName(bike)} (${bike.yearLabel}).${bike.configuration ? " Check that your motorcycle matches this exact configuration." : ""} Our team confirms the right unit for your motorcycle before we supply it.`;
   const facts = copy.description.split("\n\n").slice(0, -1);
   return { name: fuelxListingName(line, bike), shortDescription: copy.shortDescription, description: onStore ? copy.description : [...facts, plain].join("\n\n"), specs: copy.specs };
 }

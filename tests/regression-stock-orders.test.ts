@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type V = { id: string; title: string; stock: number; isActive: boolean; sourceVariantId: string | null };
-type Item = { productId: string | null; variantId: string | null; quantity: number };
+type Item = { productId: string | null; variantId: string | null; quantity: number; suppliedToOrder?: boolean };
 type StockWrite = number | { increment: number } | undefined;
 
 const h = vi.hoisted(() => ({
@@ -147,6 +147,17 @@ describe("cancelling an order", () => {
     expect(state.logs).toEqual([expect.objectContaining({ change: 2, previousStock: 1, newStock: 3, reason: "CANCELLATION", orderId: "o1" })]);
   });
 
+  it("returns nothing for a line that was supplied to order, and still returns the others", async () => {
+    state.order.items = [{ productId: "p1", variantId: null, quantity: 2, suppliedToOrder: true }];
+    expect(await cancel()).toEqual({ ok: true });
+    expect(state.order.status).toBe("CANCELLED");
+    expect(state.product.stock).toBe(5);
+    expect(state.logs).toEqual([]);
+
+    state.order = { ...state.order, status: "CONFIRMED", items: [{ productId: "p1", variantId: null, quantity: 2, suppliedToOrder: true }, { productId: "p1", variantId: null, quantity: 1, suppliedToOrder: false }] };
+    await cancel();
+    expect(state.product.stock).toBe(6);
+  });
   it("ignores lines whose product was deleted, and other status changes leave stock alone", async () => {
     state.order.items = [{ productId: null, variantId: null, quantity: 2 }];
     await cancel();

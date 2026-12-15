@@ -65,6 +65,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
                     <p className="text-xs text-text-muted">
                       {it.productSku} · {formatINR(it.unitPrice)} × {it.quantity}
                     </p>
+                    {it.suppliedToOrder && <p className="mt-1 text-xs text-brand">Supplied to order: not taken from stock, order it from the supplier.</p>}
                   </div>
                   <span className="font-heading">{formatINR(it.lineTotal)}</span>
                 </li>

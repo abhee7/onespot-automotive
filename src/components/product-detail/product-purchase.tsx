@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Price } from "@/components/shared/price";
 import { StockBadge } from "@/components/shared/stock-badge";
 import { variantLabel } from "@/lib/stores/cart";
+import { SUPPLIED_TO_ORDER } from "@/lib/supply";
 import { cn } from "@/lib/utils";
 import { productEnquiryMessage } from "@/lib/whatsapp";
 import type { ProductCardDTO, ProductOptionDTO, ProductVariantDTO } from "@/types";
@@ -18,6 +19,8 @@ type Props = {
   /** Canonical product URL (no query). */
   url: string;
   whatsappNumber: string | null;
+  /** See BuyBox. */
+  confirmMotorcycle?: string;
   /** Rendered between the price block and the buy box (short description, fit banner). */
   children?: React.ReactNode;
 };
@@ -30,7 +33,7 @@ function matches(v: ProductVariantDTO, wanted: Record<string, string>, names: st
 }
 
 /** Price, SKU, stock, option selectors and the buy box for the selected variant. */
-export function ProductPurchase({ product, variants, options, initialVariantId, url, whatsappNumber, children }: Props) {
+export function ProductPurchase({ product, variants, options, initialVariantId, url, whatsappNumber, confirmMotorcycle, children }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(
     () => variants.find((v) => v.id === initialVariantId)?.id ?? (variants.find((v) => v.inStock) ?? variants[0])?.id ?? null,
   );
@@ -55,6 +58,7 @@ export function ProductPurchase({ product, variants, options, initialVariantId, 
     if (target) select(target.id);
   }
 
+  const toOrder = product.toOrder === true;
   const purchase: Purchase = selected
     ? {
         variantId: selected.id,
@@ -63,8 +67,9 @@ export function ProductPurchase({ product, variants, options, initialVariantId, 
         price: selected.price,
         compareAtPrice: selected.compareAtPrice,
         stock: selected.maxQuantity,
+        toOrder,
       }
-    : { variantId: null, variantTitle: null, sku: product.sku, price: product.price, compareAtPrice: product.compareAtPrice, stock: product.stock };
+    : { variantId: null, variantTitle: null, sku: product.sku, price: product.price, compareAtPrice: product.compareAtPrice, stock: product.stock, toOrder };
 
   const shareUrl = selected && variants.length > 1 ? `${url}?variant=${selected.id}` : url;
   const label = purchase.variantTitle && variants.length > 1 ? `${product.name} (${purchase.variantTitle})` : product.name;
@@ -73,7 +78,11 @@ export function ProductPurchase({ product, variants, options, initialVariantId, 
     <>
       <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-6">
         <Price price={purchase.price} compareAtPrice={purchase.compareAtPrice} size="lg" showDiscount />
-        <StockBadge stock={purchase.stock} lowStockThreshold={product.lowStockThreshold} className="sm:ml-auto" />
+        {toOrder ? (
+          <span className="font-heading text-[11px] font-semibold uppercase tracking-[0.16em] sm:ml-auto">{SUPPLIED_TO_ORDER}</span>
+        ) : (
+          <StockBadge stock={purchase.stock} lowStockThreshold={product.lowStockThreshold} className="sm:ml-auto" />
+        )}
         <p className="basis-full text-xs text-text-muted">
           SKU <span data-testid="sku">{purchase.sku}</span>
         </p>
@@ -130,6 +139,7 @@ export function ProductPurchase({ product, variants, options, initialVariantId, 
           product={product}
           purchase={purchase}
           whatsappNumber={whatsappNumber}
+          confirmMotorcycle={confirmMotorcycle}
           whatsappMessage={productEnquiryMessage({ name: label, price: purchase.price, url: shareUrl, sku: purchase.sku })}
         />
       </div>

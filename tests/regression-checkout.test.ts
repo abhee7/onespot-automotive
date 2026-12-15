@@ -5,10 +5,10 @@ import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from "@
 import { cartItemsSchema, type CheckoutInput } from "@/validations/storefront";
 
 type Variant = { id: string; title: string; sku: string | null; price: number; stock: number; isActive: boolean };
-type Product = { id: string; name: string; sku: string; price: number; stock: number; salesCount: number; visible: boolean; image: string | null; variants: Variant[] };
+type Product = { id: string; name: string; sku: string; price: number; stock: number; salesCount: number; visible: boolean; image: string | null; variants: Variant[]; powertronicListing: { id: string } | null };
 type StockData = { stock?: { decrement: number }; salesCount?: { increment: number } };
 
-const product = (over: Partial<Product> = {}): Product => ({ id: "p1", name: "Brake lever", sku: "BL-1", price: 1000, stock: 5, salesCount: 0, visible: true, image: "/uploads/a.jpg", variants: [], ...over });
+const product = (over: Partial<Product> = {}): Product => ({ id: "p1", name: "Brake lever", sku: "BL-1", price: 1000, stock: 5, salesCount: 0, visible: true, image: "/uploads/a.jpg", variants: [], powertronicListing: null, ...over });
 const variant = (over: Partial<Variant> = {}): Variant => ({ id: "v1", title: "Black", sku: "BL-1-B", price: 1200, stock: 3, isActive: true, ...over });
 
 /** In-memory shop. `visible` stands for "matches publicProductWhere"; the filter itself is asserted separately. */
@@ -196,5 +196,39 @@ describe("placeOrder", () => {
     const s = shop([product(), product({ id: "p2", visible: false })]);
     await expect(s.order([{ productId: "p1", quantity: 1 }, { productId: "p2", quantity: 1 }])).rejects.toBeInstanceOf(CheckoutError);
     expect(s.state.products[0].stock).toBe(5);
+  });
+});
+
+describe("supplied-to-order listings", () => {
+  const listing = (over: Partial<Product> = {}) => product({ stock: 0, price: 13490, powertronicListing: { id: "f1" }, ...over });
+
+  it("can be ordered without stock: no deduction, no inventory movement, line is marked", async () => {
+    const s = shop([listing()]);
+    const placed = await s.order([{ productId: "p1", quantity: 2 }]);
+    expect(placed.subtotal).toBe(26980);
+    expect(s.state.products[0]).toMatchObject({ stock: 0, salesCount: 2 });
+    expect(s.state.logs).toEqual([]);
+    expect(s.state.orders[0]).toMatchObject({ items: { create: [{ productId: "p1", quantity: 2, unitPrice: 13490, suppliedToOrder: true }] } });
+  });
+
+  it("sells from stock when stock was entered, and then not beyond it", async () => {
+    const s = shop([listing({ stock: 2 })]);
+    await expect(s.order([{ productId: "p1", quantity: 3 }])).rejects.toThrow("Only 2");
+    await s.order([{ productId: "p1", quantity: 2 }]);
+    expect(s.state.products[0].stock).toBe(0);
+    expect(s.state.logs).toHaveLength(1);
+    expect(s.state.orders[0]).toMatchObject({ items: { create: [{ suppliedToOrder: false }] } });
+  });
+
+  it("is still refused when the listing is not published", async () => {
+    const s = shop([listing({ visible: false })]);
+    await expect(s.order([{ productId: "p1", quantity: 1 }])).rejects.toThrow(CheckoutError);
+  });
+
+  it("keeps refusing every other product without stock, also next to a listing", async () => {
+    const s = shop([listing(), product({ id: "p2", stock: 0 })]);
+    await expect(s.order([{ productId: "p1", quantity: 1 }, { productId: "p2", quantity: 1 }])).rejects.toThrow("out of stock");
+    expect(s.state.orders).toEqual([]);
+    expect(s.state.products[0].salesCount).toBe(0);
   });
 });

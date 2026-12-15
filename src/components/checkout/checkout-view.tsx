@@ -21,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatINR, imageUrl } from "@/lib/format";
 import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
+import { SUPPLIED_TO_ORDER } from "@/lib/supply";
 import { checkoutSchema, INDIAN_STATES } from "@/validations/storefront";
 import { shippingFor } from "@/lib/shipping";
 
@@ -297,6 +298,7 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee }: Props) 
                   <p className="line-clamp-2 text-sm font-medium leading-snug">{l.name}</p>
                   {variantLabel(l.variantTitle) && <p className="mt-0.5 text-xs text-white/80">{variantLabel(l.variantTitle)}</p>}
                   <p className="mt-1 text-xs text-text-muted">Qty {l.quantity}</p>
+                  {l.toOrder && <p className="mt-1 text-xs text-text-muted">{SUPPLIED_TO_ORDER}</p>}
                 </div>
                 <p className="text-sm tabular-nums">{formatINR(l.price * l.quantity)}</p>
               </li>

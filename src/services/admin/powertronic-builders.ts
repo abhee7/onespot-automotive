@@ -184,12 +184,12 @@ export function buildListingDescriptions(i: ListingInput): { shortDescription: s
   const bike = listingBikeName(i);
   const yearsShort = isYearNotSpecified(i.yearLabel) ? " (year not specified)" : ` (${i.yearLabel.trim()})`;
   const yearsLong = isYearNotSpecified(i.yearLabel) ? ", model year not specified" : ` (${i.yearLabel.trim()})`;
-  const shortDescription = `Race Dynamics PowerTRONIC piggyback ECU for the ${bike}${yearsShort}. Our team confirms the exact fitment for your bike before you order.`;
+  const shortDescription = `Race Dynamics PowerTRONIC piggyback ECU for the ${bike}${yearsShort}. Our team confirms the exact fitment for your bike before we supply it.`;
   const origin = { PRICE_LIST: ", as listed in the Race Dynamics 2026 price list", OFFICIAL_STORE: ", as listed on the official PowerTRONIC store", MANUAL: "" }[listingOrigin(i)];
   const mrpNote = listingOrigin(i) === "PRICE_LIST" ? " Any MRP shown is Race Dynamics' reference price from that price list, not the Onespot price." : "";
   const description = [
     "Race Dynamics PowerTRONIC is a piggyback ECU that works alongside your motorcycle's original ECU and adds adjustable control over fuel injection and ignition timing. It connects through a wiring harness made for the specific motorcycle, which Race Dynamics describes as plug-and-play with no cutting or splicing.",
-    `This listing is for the ${bike}${yearsLong}${origin}. Fitment depends on the exact model, generation and year of your motorcycle, so our team confirms the right unit for your bike before you order.${mrpNote}`,
+    `This listing is for the ${bike}${yearsLong}${origin}. Fitment depends on the exact model, generation and year of your motorcycle, so our team confirms the right unit for your bike before we supply it.${mrpNote}`,
     "Race Dynamics states that a higher rev limit is available on select motorcycles only. An optional handlebar map switch and quickshifter can be added. The official PowerTRONIC store states the product is intended for closed-course use and that street use voids Race Dynamics' warranty.",
   ].join("\n\n");
   return { shortDescription, description };

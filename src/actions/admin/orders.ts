@@ -32,7 +32,7 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
       if (status === "CANCELLED") {
         const note = `Order ${order.orderNumber} cancelled`;
         for (const item of order.items) {
-          if (!item.productId) continue;
+          if (!item.productId || item.suppliedToOrder) continue; // supplied to order: no stock was taken
           const log = { productId: item.productId, change: item.quantity, reason: "CANCELLATION" as const, userId: me.id, orderId: order.id };
           // atomic increments; the log is worked back from the stored result, so a sale in between is neither lost nor misreported
           const back = { stock: { increment: item.quantity } };

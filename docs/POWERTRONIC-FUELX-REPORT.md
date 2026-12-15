@@ -122,13 +122,18 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
 
 ## 13. Waiting for you
 
-1. **WhatsApp number.** None is set, on the local copy or the live site, so every "Enquire on WhatsApp" button opens WhatsApp without a recipient. These listings are sold by enquiry only. Set it in Admin > Settings before the release.
+1. **WhatsApp number.** None is set, on the local copy or the live site, so every "Enquire on WhatsApp" button opens WhatsApp without a recipient. Set it in Admin > Settings before the release.
 2. Release approval. The owner approved the 2026 price list MRPs on 2026-12-15 (479 listings, both accessories) and had the 345 listings that pass every check published on the local copy (152 FuelX Lite, 154 FuelX Pro+, 39 PowerTRONIC). All 345 product pages load with the right price. The live site is unchanged.
-3. Prices for the 177 listings that are not in the price lists. Both are listed in [ECU-PRICE-REPORT.md](ECU-PRICE-REPORT.md).
-4. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
-5. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
-6. PT-139 and PT-043: confirm the ECU version with Race Dynamics.
-7. Whether Vercel preview deployments use the live database. If they do, a preview would run the migration on it.
+3. **Real orders.** The whole store's checkout is still a demo: it takes no payment and tells customers that nothing will be shipped. The listings can be bought through it, but no real order is possible until the owner decides how to take orders and payment.
+4. Prices for the 177 listings that are not in the price lists. Both are listed in [ECU-PRICE-REPORT.md](ECU-PRICE-REPORT.md).
+5. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
+6. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
+7. PT-139 and PT-043: confirm the ECU version with Race Dynamics.
+8. Whether Vercel preview deployments use the live database. If they do, a preview would run the migration on it.
+
+### Ordering without stock (owner's choice, 2026-12-15)
+
+Published PowerTRONIC and FuelX listings can be ordered with stock 0, marked "Supplied to order", up to 10 per order. The customer must tick that the motorcycle matches. Nothing is deducted from stock, the order line is marked for staff, and cancelling it returns nothing. With stock entered, a listing sells from that stock first. Such listings are left out of the low-stock warnings. Migration `20261215190000_order_item_supplied_to_order` adds one column. Checked by ordering all 345 listings on a temporary database copy.
 
 ### Known limits
 
@@ -149,7 +154,7 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
    6. `npx tsx --conditions=react-server scripts/race-dynamics/apply-price-list.ts --approve --allow-remote` (enters and approves the owner-approved prices)
 4. In Admin > Categories, switch on "ECU & Fuel Management".
 5. In Admin > FuelX > Official images, record the photo permission, then press Upload for FuelX Lite and FuelX Pro+. The local uploads do not carry over to the live database.
-6. Publish: `npx tsx --conditions=react-server scripts/race-dynamics/publish-ready.ts --expected 345 --allow-remote`. It must come after the photo upload, and it publishes nothing if the number of ready listings is not 345.
+6. Publish: `npx tsx --conditions=react-server scripts/race-dynamics/publish-ready.ts --expected 345 --allow-remote`. It must come after the photo upload, also corrects the "before you order" sentence in the listing texts, and publishes nothing if the number of ready listings is not 345.
 7. Check the counts against sections 5, 6 and 8, then the store pages.
 
 To go back: switch the category off first, then redeploy the previous version. The migration only adds to the database, so the old code keeps working. Restore the backup only if data is wrong.

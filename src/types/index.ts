@@ -57,8 +57,8 @@ export type ProductCardDTO = {
   /** Set only when the product has exactly one variant (so a quick add can carry it). */
   variantId: string | null;
   variantTitle: string | null;
-  /** Motorcycle-specific ECU / FuelX listing without stock: supplied to order on enquiry, so it is not "out of stock". */
-  enquiryOnly?: boolean;
+  /** Motorcycle-specific ECU / FuelX listing without stock: it can still be ordered (lib/supply). */
+  toOrder?: boolean;
 };
 
 export type FitmentSourceDTO = "MANUAL" | "IMPORTED";
@@ -245,6 +245,8 @@ export type CartLine = {
   image: string | null;
   quantity: number;
   maxQuantity: number;
+  /** Supplied to order, not from stock. */
+  toOrder?: boolean;
 };
 
 export type ActionResult<T = undefined> =

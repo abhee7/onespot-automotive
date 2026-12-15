@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/db";
+import { isSuppliedToOrder } from "@/lib/supply";
 import type { Prisma } from "@/generated/prisma/client";
 import type {
   BikeBrandDTO,
@@ -57,7 +58,7 @@ type CardSource = {
   variants: { id: string; title: string; sku: string | null; price: number; compareAtPrice: number | null; stock: number }[];
   category: { name: string; slug: string };
   brand: { name: string; slug: string } | null;
-  powertronicListing?: { id: string } | null;
+  powertronicListing: { id: string } | null;
 };
 
 type CardRow = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
@@ -105,7 +106,7 @@ function toCard(p: CardSource, ratings: Map<string, { average: number; count: nu
     priceFrom,
     variantId: single?.id ?? null,
     variantTitle: single && !isDefaultTitle(single.title) ? single.title : null,
-    enquiryOnly: !!p.powertronicListing && stock <= 0,
+    toOrder: isSuppliedToOrder(p, stock),
   };
 }
 
@@ -510,6 +511,7 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
   const p = await db.product.findFirst({
     where: { ...publicProductWhere, slug },
     include: {
+      powertronicListing: { select: { id: true } },
       images: { where: publicImageWhere, orderBy: { sortOrder: "asc" }, select: { url: true, alt: true } },
       variants: {
         where: purchasableVariantWhere,

@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 import { db } from "@/lib/db";
 import { daysAgo } from "./util";
 
@@ -7,7 +7,8 @@ const dayKey = (d: Date) =>
 
 export async function getOverview() {
   // only live (published) products: imported drafts have no Onespot stock yet
-  const lowWhere = { status: "PUBLISHED" as const, stock: { lte: db.product.fields.lowStockThreshold } };
+  // supplied-to-order listings (lib/supply) are meant to have none, so they are not a warning
+  const lowWhere = { status: "PUBLISHED" as const, stock: { lte: db.product.fields.lowStockThreshold }, NOT: { powertronicListing: { isNot: null }, stock: { lte: 0 } } };
   const since = daysAgo(89);
 
   const [

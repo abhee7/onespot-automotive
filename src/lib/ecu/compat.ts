@@ -66,7 +66,7 @@ export function resolveLine(entries: readonly FuelxEntry[], line: FuelxLine, q: 
   const exact = q.config === null ? covering : covering.filter((e) => configKey(e.configuration) === q.config);
   if (!exact.length) return answer("confirm", `${name} is listed for this year, but not for the configuration you selected. We will confirm it with you.`, covering);
   if (exact.some((e) => e.state !== "verified")) return answer("confirm", "This record has not been confirmed with Race Dynamics yet. We will confirm it before you order.", exact);
-  return answer("verified", "Listed by Race Dynamics for this motorcycle. We still check your exact bike before you order.", exact);
+  return answer("verified", "Listed by Race Dynamics for this motorcycle. We still check your exact bike before we supply it.", exact);
 }
 
 /** Lines shown to customers: FuelX Pro appears only if it has a visible record (it left the official store). */

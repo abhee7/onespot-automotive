@@ -32,9 +32,8 @@ export function PowertronicListingDetailView({ product, card, detail, url, initi
   const { record: r, manufacturer, model } = detail;
   // the page is only reached for public listings, but never offer a purchase without an approved price
   const purchasable = r.listing.price !== null;
-  // Enquiry-first (owner's choice, 2026-12-08): listings carry stock 0, so with no stock we show the approved price
-  // with an enquiry instead of an "Out of stock" buy box. Setting stock on a listing turns on Add to cart.
-  const buyable = purchasable && card.stock > 0;
+  // Listings carry stock 0 and can be ordered anyway, supplied to order (lib/supply)
+  const buyable = purchasable && (card.stock > 0 || card.toOrder === true);
   const motorcycle = `${manufacturer.name} ${model.name}`;
   const generation = r.generation ? generationLabel(r.generation) : GENERATION_TBC;
   const bike = bikeLabel({ maker: manufacturer.name, model: model.name, yearLabel: r.yearLabel, yearsSpecified: r.yearsSpecified, year: null });
@@ -108,6 +107,7 @@ export function PowertronicListingDetailView({ product, card, detail, url, initi
                 initialVariantId={initialVariantId}
                 url={url}
                 whatsappNumber={whatsappNumber}
+                confirmMotorcycle={r.yearsSpecified ? `${motorcycle} (${r.yearLabel})` : motorcycle}
               >
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted">{product.shortDescription}</p>
               </ProductPurchase>

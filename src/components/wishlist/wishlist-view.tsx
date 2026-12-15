@@ -59,11 +59,11 @@ export function WishlistView() {
     }
     const skipped = items.length - added;
     if (added === 0) {
-      toast.error("None of these items are in stock right now.");
+      toast.error("None of these items can be added from here right now.");
       return;
     }
     toast.success(`Added ${added} ${added === 1 ? "item" : "items"} to your cart`, {
-      description: skipped > 0 ? `${skipped} out-of-stock ${skipped === 1 ? "item was" : "items were"} skipped.` : undefined,
+      description: skipped > 0 ? `${skipped} ${skipped === 1 ? "item was" : "items were"} skipped: out of stock, or ordered from the product page.` : undefined,
     });
     openCart();
   }

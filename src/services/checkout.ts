@@ -1,6 +1,8 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { shippingFor, type ShippingRule } from "@/lib/shipping";
+import { isSuppliedToOrder } from "@/lib/supply";
 import type { CheckoutInput } from "@/validations/storefront";
+import { variantStockTotal } from "./stock";
 import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from "./visibility";
 
 // Checkout core. Deliberately free of Next.js / `server-only` imports so the server action and
@@ -60,6 +62,8 @@ export type ResolvedLine = {
   unitPrice: number;
   /** Stock of the variant when a variant is used, else of the product. */
   stock: number;
+  /** Can be ordered without stock; nothing is deducted for it. */
+  toOrder: boolean;
   quantity: number;
   /** false when the product/variant is not public, not purchasable or needs an option choice. */
   available: boolean;
@@ -78,6 +82,7 @@ export async function resolveCart(client: Pick<Prisma.TransactionClient, "produc
     include: {
       images: { where: publicImageWhere, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
       variants: { where: purchasableVariantWhere, orderBy: [{ position: "asc" }, { price: "asc" }] },
+      powertronicListing: { select: { id: true } },
     },
   });
   const byId = new Map(products.map((p) => [p.id, p]));
@@ -92,13 +97,15 @@ export async function resolveCart(client: Pick<Prisma.TransactionClient, "produc
       imageUrl: null,
       unitPrice: 0,
       stock: 0,
+      toOrder: false,
       quantity: i.quantity,
       available: false,
       reason: "Some items in your cart are no longer available. Please review your cart.",
     });
     const p = byId.get(i.productId);
     if (!p) return gone("Unavailable item");
-    const base = { productId: p.id, name: p.name, imageUrl: p.images[0]?.url ?? null, quantity: i.quantity };
+    const total = p.variants.length ? variantStockTotal(p.variants) : p.stock;
+    const base = { productId: p.id, name: p.name, imageUrl: p.images[0]?.url ?? null, quantity: i.quantity, toOrder: isSuppliedToOrder(p, total) };
 
     if (i.variantId) {
       const v = p.variants.find((x) => x.id === i.variantId);
@@ -124,6 +131,7 @@ export async function resolveCart(client: Pick<Prisma.TransactionClient, "produc
 /**
  * Places a DEMO order in one transaction: re-prices from the DB, rejects non-public items, checks stock at
  * variant (or product) level and decrements it atomically, snapshotting variantId / variantTitle on each line.
+ * Supplied-to-order lines skip the stock check and the deduction, and are marked so a cancellation returns nothing.
  */
 export async function placeOrder(
   client: Pick<PrismaClient, "$transaction">,
@@ -139,7 +147,7 @@ export async function placeOrder(
     for (const r of resolved) {
       if (!r.available) throw new CheckoutError(r.reason ?? "Some items in your cart are no longer available.");
       const label = r.variantTitle ? `${r.name} (${r.variantTitle})` : r.name;
-      if (r.stock < r.quantity) {
+      if (!r.toOrder && r.stock < r.quantity) {
         throw new CheckoutError(r.stock <= 0 ? `${label} is out of stock.` : `Only ${r.stock} × ${label} left in stock.`);
       }
     }
@@ -154,6 +162,7 @@ export async function placeOrder(
       unitPrice: r.unitPrice,
       quantity: r.quantity,
       lineTotal: r.unitPrice * r.quantity,
+      suppliedToOrder: r.toOrder,
     }));
     const subtotal = lines.reduce((n, l) => n + l.lineTotal, 0);
     const shippingFee = shippingFor(subtotal, shipping);
@@ -205,6 +214,11 @@ export async function placeOrder(
     // decrement stock atomically (variant when used, else product) + inventory log
     for (const l of lines) {
       const label = l.variantTitle ? `${l.productName} (${l.variantTitle})` : l.productName;
+      if (l.suppliedToOrder) {
+        // nothing in stock to deduct, so there is no inventory movement either
+        await tx.product.update({ where: { id: l.productId }, data: { salesCount: { increment: l.quantity } } });
+        continue;
+      }
       let after: number;
       if (l.variantId) {
         const updated = await tx.productVariant.updateMany({

@@ -31,10 +31,10 @@ export function fuelxCopy(line: FuelxLine, b: Bike): { shortDescription: string;
   const bike = bikeName(b);
   const facts = FUELX_FACTS[line];
   return {
-    shortDescription: `Race Dynamics ${name} for the ${bike} (${b.yearLabel}). Our team confirms the exact fitment for your bike before you order.`,
+    shortDescription: `Race Dynamics ${name} for the ${bike} (${b.yearLabel}). Our team confirms the exact fitment for your bike before we supply it.`,
     description: [
       ...(facts ? [facts.summary] : []),
-      `This listing is for the ${bike} (${b.yearLabel}), as listed on the official Race Dynamics store.${b.configuration ? " Check that your motorcycle matches this exact configuration, because other versions of the same model use a different kit." : ""} Our team confirms the right unit for your motorcycle before you order.`,
+      `This listing is for the ${bike} (${b.yearLabel}), as listed on the official Race Dynamics store.${b.configuration ? " Check that your motorcycle matches this exact configuration, because other versions of the same model use a different kit." : ""} Our team confirms the right unit for your motorcycle before we supply it.`,
     ].join("\n\n"),
     specs: [
       { label: "Motorcycle", value: [b.manufacturer, b.model].filter(Boolean).join(" ") },

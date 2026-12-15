@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { isSuppliedToOrder } from "@/lib/supply";
 import { first, type SearchParams } from "./util";
 
 export async function listInventory(sp: SearchParams) {
@@ -18,11 +19,14 @@ export async function listInventory(sp: SearchParams) {
       stock: true,
       lowStockThreshold: true,
       isActive: true,
+      powertronicListing: { select: { id: true } },
       images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
       variants: { orderBy: [{ position: "asc" }, { createdAt: "asc" }], select: { id: true, title: true, stock: true, isActive: true } },
     },
   });
   const items = rows
+    // "Low stock only" leaves out listings that are supplied to order: they are meant to have none
+    .filter((r) => !lowOnly || (r.stock <= r.lowStockThreshold && !isSuppliedToOrder(r, r.stock)))
     .map((r) => ({
       id: r.id,
       name: r.name,
@@ -33,8 +37,7 @@ export async function listInventory(sp: SearchParams) {
       isActive: r.isActive,
       image: r.images[0]?.url ?? null,
       variants: r.variants,
-    }))
-    .filter((r) => !lowOnly || r.stock <= r.lowStockThreshold);
+    }));
   return items;
 }
 

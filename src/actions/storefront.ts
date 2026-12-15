@@ -52,6 +52,7 @@ export type ValidatedLine = {
   variantTitle: string | null;
   price: number;
   stock: number;
+  toOrder: boolean;
   available: boolean;
   name: string;
 };
@@ -70,7 +71,8 @@ export async function validateCart(rawItems: unknown): Promise<ActionResult<{ li
         variantTitle: r.variantTitle,
         price: r.unitPrice,
         stock: r.stock,
-        available: r.available && r.stock > 0,
+        toOrder: r.toOrder,
+        available: r.available && (r.toOrder || r.stock > 0),
         name: r.name,
       })),
     },

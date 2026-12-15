@@ -199,7 +199,7 @@ export default async function FuelxCollectionPage({ searchParams }: PageProps<"/
               <dl className="mt-5 grid gap-5 md:grid-cols-3 md:gap-8">
                 {(
                   [
-                    ["verified", "Race Dynamics lists this kit for the motorcycle, configuration and years shown. We still check your exact bike before you order."],
+                    ["verified", "Race Dynamics lists this kit for the motorcycle, configuration and years shown. We still check your exact bike before we supply it."],
                     ["confirm", "Something is still open, such as the year or the number of O2 sensors. We confirm it with you, and with Race Dynamics if needed."],
                     ["unsupported", "Race Dynamics does not currently list this kit for that motorcycle or year."],
                   ] as const
