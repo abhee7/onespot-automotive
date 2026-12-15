@@ -131,6 +131,7 @@ model User {
   authorizedSources CatalogueSource[]
   fitmentsVerified  PerformanceFitment[]       @relation("FitmentVerifiedBy")
   fitmentChanges    PerformanceFitmentChange[]
+  evidenceChecked   FitmentEvidence[]          @relation("EvidenceCheckedBy")
 }
 
 // ─────────────────────────────────────────────── Catalogue
@@ -147,9 +148,15 @@ model Category {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  /// Parent category. Two levels at most: a category with a parent cannot have children (enforced by the admin actions).
+  parentId String?
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryTree")
+
   products Product[]
 
   @@index([isActive, sortOrder])
+  @@index([parentId, sortOrder])
 }
 
 model Brand {
@@ -276,6 +283,9 @@ model ProductImage {
   permission ImagePermission @default(UPLOADED)
   sourceUrl  String? // original third-party location (provenance)
   publicId   String? // Cloudinary public_id when uploaded there
+  format      String? // file format as stored, e.g. "jpg"
+  bytes       Int? // size of the stored file
+  contentHash String? // sha256 of the original file; the same photo is uploaded once and shared
   width      Int?
   height     Int?
   createdAt  DateTime        @default(now()) // import date
@@ -291,6 +301,8 @@ model ProductImage {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId, sortOrder])
+  @@index([contentHash])
+  @@index([sourceUrl])
 }
 
 // Motorcycle manufacturer (Royal Enfield, KTM …). Describes fitment only —
@@ -342,6 +354,7 @@ model Compatibility {
   id        String        @id @default(cuid())
   yearFrom  Int?
   yearTo    Int?
+  years     Int[]         @default([]) // exact model years when the range has gaps ("2016-2021 & 2023"); empty = use the range
   notes     String?
   // false until the fitment is physically verified by the business — imports never set it
   verified  Boolean       @default(false)
@@ -693,7 +706,8 @@ model SourceProduct {
   productId String?         @unique
   product   Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
 
-  logs ImportLog[]
+  logs     ImportLog[]
+  fitments PerformanceFitment[]
 
   @@unique([sourceId, sourceProductId])
   @@index([status])
@@ -762,6 +776,24 @@ model PriceChangeLog {
 }
 
 // ───────────────────────── Performance fitment (Race Dynamics PowerTRONIC and similar) ─────────────────────────
+
+/// Which Race Dynamics product line a fitment belongs to. PowerTRONIC and FuelX compatibility are never shared.
+enum PerformanceProductLine {
+  POWERTRONIC
+  FUELX_LITE
+  FUELX_PRO
+  FUELX_PRO_PLUS
+}
+
+/// What kind of document supports a fitment. A calibration map alone never proves compatibility or generation.
+enum FitmentEvidenceKind {
+  INSTALLATION_MANUAL
+  PRODUCT_PAGE
+  CALIBRATION_MAP
+  MANUFACTURER_CONFIRMATION
+  OWNER_PDF
+  UNVERIFIED
+}
 
 enum FitmentStatus {
   SOURCE_DOCUMENT // listed in an owner-supplied document, not yet reviewed
@@ -843,8 +875,13 @@ model PerformanceFitment {
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
-  productId      String // the product family (RD-POWERTRONIC-ECU); part of the import identity
-  product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productLine PerformanceProductLine @default(POWERTRONIC)
+
+  productId      String // the product family (RD-POWERTRONIC-ECU, RD-FUELX-LITE, ...); part of the import identity
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  /// The staged official catalogue record this fitment comes from or was matched to. One record may cover several fitments.
+  sourceRecordId String?
+  sourceRecord   SourceProduct?  @relation(fields: [sourceRecordId], references: [id], onDelete: SetNull)
   /// The motorcycle-specific product listing ("PowerTRONIC ECU for KTM Duke 390 (2017–2019)").
   listingProductId String?  @unique
   listingProduct   Product? @relation("PowertronicListing", fields: [listingProductId], references: [id], onDelete: SetNull)
@@ -855,12 +892,35 @@ model PerformanceFitment {
   verifiedById   String?
   verifiedBy     User?           @relation("FitmentVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
 
-  history PerformanceFitmentChange[]
+  history  PerformanceFitmentChange[]
+  evidence FitmentEvidence[]
 
   @@unique([productId, dedupeKey])
+  @@index([productLine, isActive])
+  @@index([sourceRecordId])
   @@index([productId, manufacturerId])
   @@index([motorcycleId])
   @@index([status])
+}
+
+/// One document or page that supports (or was checked for) a fitment.
+model FitmentEvidence {
+  id         String              @id @default(cuid())
+  kind       FitmentEvidenceKind
+  url        String?
+  title      String? // document or page title exactly as published
+  quote      String? // the text that names the motorcycle
+  generation String? // "V3" | "V4" for PowerTRONIC; never set for FuelX
+  yearsText  String? // years exactly as the document states them
+  checkedAt  DateTime
+  createdAt  DateTime            @default(now())
+
+  fitmentId   String
+  fitment     PerformanceFitment @relation(fields: [fitmentId], references: [id], onDelete: Cascade)
+  checkedById String?
+  checkedBy   User?              @relation("EvidenceCheckedBy", fields: [checkedById], references: [id], onDelete: SetNull)
+
+  @@index([fitmentId, kind])
 }
 
 /// Audit trail for fitment records: price changes, verification changes, edits and imports.
