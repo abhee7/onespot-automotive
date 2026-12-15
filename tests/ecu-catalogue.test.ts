@@ -5,7 +5,7 @@ import { classifyOfficialUrl, isOfficialPage, provenGenerations, provesCompatibi
 import { lineFromFamily, LINES } from "@/lib/ecu/families";
 import { parseOfficialTitle } from "@/lib/ecu/parse-title";
 import { modelsOverlap, normaliseUrl } from "@/services/admin/catalogue/ecu-link";
-import { ecuRecordChanges, evaluateEcuRecord, fuelxCopy, fuelxListingSlug, isEcuRecord, mapEcuRecord, type EcuRecord } from "@/services/admin/catalogue/ecu-map";
+import { ecuRecordChanges, evaluateEcuRecord, fuelxCopy, fuelxListingSlug, isEcuRecord, mapEcuRecord, showsAnotherMotorcycle, type EcuRecord } from "@/services/admin/catalogue/ecu-map";
 import { printedYears } from "@/services/admin/catalogue/ecu-research";
 import { evaluateRecord } from "@/services/admin/catalogue/evaluate";
 import { CATALOGUE_SOURCES, getSourceDef, isSourceKey, RACE_DYNAMICS_SOURCE_KEY } from "@/services/admin/catalogue/sources";
@@ -109,6 +109,13 @@ describe("mapping to drafts", () => {
   });
   it("lets a FuelX draft be imported while its photos wait for permission", () => {
     expect(evaluateRecord(ofFamily("FUELX_LITE")[0], { imagesAuthorized: false, descriptionsAuthorized: false }).status).toBe("READY_TO_IMPORT");
+  });
+  it("holds back dyno charts that name another motorcycle, and leaves every listing a product photo", () => {
+    const held = records.filter((r) => r.fitment.family.startsWith("FUELX")).flatMap((r) => r.images.filter((i) => showsAnotherMotorcycle(i.url, r.fitment.model)).map(() => r.fitment.model));
+    expect(held).toHaveLength(13);
+    expect([...new Set(held)].sort()).toEqual(["125", "Adventure 250", "Adventure 390 R", "ENDURO R 390", "RC 390", "SMC R 390", "Scram 411", "XMR 210"]);
+    for (const r of records.filter((x) => x.fitment.family.startsWith("FUELX"))) expect(showsAnotherMotorcycle(r.images[0].url, r.fitment.model)).toBe(false);
+    expect(showsAnotherMotorcycle("https://powertronicecu.com/wp-content/uploads/KTM-Duke-390-2012-2023-1.jpg", "Duke 390")).toBe(false);
   });
   it("reports source changes", () => {
     const r = ofFamily("FUELX_LITE")[0];

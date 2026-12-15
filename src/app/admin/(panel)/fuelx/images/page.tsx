@@ -65,6 +65,7 @@ export default async function FuelxImagesPage() {
               <TableHead className="text-right">Permission pending</TableHead>
               <TableHead className="text-right">Authorised, not uploaded</TableHead>
               <TableHead className="text-right">Uploaded</TableHead>
+              <TableHead className="text-right">Held back</TableHead>
               <TableHead className="text-right">Different photos</TableHead>
               {isAdmin && <TableHead className={STICKY_ACTIONS}>Actions</TableHead>}
             </TableRow>
@@ -82,6 +83,7 @@ export default async function FuelxImagesPage() {
                 <TableCell className="text-right">{l.pending}</TableCell>
                 <TableCell className="text-right">{l.authorized}</TableCell>
                 <TableCell className="text-right">{l.uploaded}</TableCell>
+                <TableCell className="text-right">{l.held}</TableCell>
                 <TableCell className="text-right">{l.distinct}</TableCell>
                 {isAdmin && (
                   <TableCell className={STICKY_ACTIONS}>
@@ -93,7 +95,7 @@ export default async function FuelxImagesPage() {
           </TableBody>
         </Table>
       </TableCard>
-      <p className="text-xs text-text-muted">Race Dynamics uses the same product photo for many motorcycles. The same photo is stored once and shared by its listings.</p>
+      <p className="text-xs text-text-muted">Race Dynamics uses the same product photo for many motorcycles. The same photo is stored once and shared by its listings. Held back: dyno charts that name a different motorcycle from the listing. They are never uploaded or shown.</p>
     </div>
   );
 }

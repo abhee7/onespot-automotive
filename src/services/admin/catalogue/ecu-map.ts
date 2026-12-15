@@ -45,6 +45,23 @@ export function fuelxCopy(line: FuelxLine, b: Bike): { shortDescription: string;
   };
 }
 
+// The official store reuses some dyno charts on pages of other motorcycles. These charts name one motorcycle, so they
+// belong only to that model; on any other listing the picture is kept as a source reference and never shown.
+const CHART_MODEL: [file: string, model: string][] = [
+  ["KTM-Duke-390-2012-2023-", "Duke 390"],
+  ["FuelX-Pro-Duke-390-", "Duke 390"],
+  ["FuelX-Pro-Adventure-390-", "Adventure 390"],
+  ["KTM-Adv-390-S_X-", "Adventure 390 S/X"],
+  ["Hero-Xpulse-210-2025-", "Xpulse 210"],
+  ["Himalayan-411-graph-", "Himalayan"],
+];
+
+export function showsAnotherMotorcycle(imageUrl: string, model: string | null): boolean {
+  const file = imageUrl.split("/").pop() ?? "";
+  const chart = CHART_MODEL.find(([prefix]) => file.startsWith(prefix));
+  return !!chart && chart[1] !== model;
+}
+
 export function mapEcuRecord(rec: EcuRecord): MappedProduct {
   const f = rec.fitment;
   const line = lineFromFamily(f.family);

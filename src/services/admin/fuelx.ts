@@ -661,7 +661,7 @@ export async function getFuelxImageState(db: Db) {
       ]);
       const n = (p: string) => groups.find((g) => g.permission === p)?._count._all ?? 0;
       const total = groups.reduce((a, g) => a + g._count._all, 0);
-      return { line, listings, withPhoto, distinct: distinct.length, total, pending: total - n("AUTHORIZED") - n("UPLOADED"), authorized: n("AUTHORIZED"), uploaded: n("UPLOADED") };
+      return { line, listings, withPhoto, distinct: distinct.length, total, pending: total - n("AUTHORIZED") - n("UPLOADED") - n("SOURCE_REFERENCE"), held: n("SOURCE_REFERENCE"), authorized: n("AUTHORIZED"), uploaded: n("UPLOADED") };
     }),
   );
   return { source, lines };

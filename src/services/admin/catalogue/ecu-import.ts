@@ -8,7 +8,7 @@ import { FUELX_FACTS, isFuelxLine, LINES, lineFromFamily, RACE_DYNAMICS, type Fu
 import { fitmentKey, normalizeModel } from "../../../lib/powertronic/years";
 import { ensureEcuCategory } from "../ecu-category";
 import { matchManufacturer, slugifyManufacturer } from "../powertronic-import";
-import { isEcuRecord, mapEcuRecord, type EcuRecord } from "./ecu-map";
+import { isEcuRecord, mapEcuRecord, showsAnotherMotorcycle, type EcuRecord } from "./ecu-map";
 import type { LogInput } from "./logs";
 import { uniqueSlug } from "./normalise";
 import type { SourceRecord } from "./types";
@@ -224,7 +224,7 @@ async function importFuelx(
               sourcePageUrl: p.rec.sourceUrl,
               alt: im.alt,
               sortOrder: im.sortOrder,
-              permission: ctx.source.imagesAuthorized ? ("AUTHORIZED" as const) : ("AWAITING_PERMISSION" as const),
+              permission: showsAnotherMotorcycle(im.sourceUrl, p.rec.fitment.model) ? ("SOURCE_REFERENCE" as const) : ctx.source.imagesAuthorized ? ("AUTHORIZED" as const) : ("AWAITING_PERMISSION" as const),
             })),
           ),
         });

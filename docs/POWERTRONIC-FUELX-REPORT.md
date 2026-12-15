@@ -16,7 +16,7 @@ The audit that came first is in [POWERTRONIC-FUELX-AUDIT.md](POWERTRONIC-FUELX-A
 |---|---|---|
 | Architecture | Categories could not be nested; pipeline tied to one supplier | Fixed |
 | PowerTRONIC | General Publish button skipped the compatibility rules; three V3 records rested on calibration maps only | Fixed |
-| FuelX research | FuelX Pro is no longer sold on the official store; the site gives no permission to reuse its photos | Recorded; photos held |
+| FuelX research | FuelX Pro is no longer sold on the official store; the site gives no permission to reuse its photos | Recorded; photos uploaded after the owner confirmed permission on 2026-12-15 |
 | Admin | No FuelX screens, no evidence list, no duplicate decision | Built |
 | QA and security | Deleting a family product could have removed its motorcycle records; two stock faults outside this task | First fixed, stock faults still open |
 
@@ -71,9 +71,13 @@ Generation: 95 V4, 1 V3, 95 with both versions, 26 need the manufacturer's confi
 | | Different photos | Status |
 |---|---|---|
 | PowerTRONIC | 10 | in Cloudinary |
-| FuelX | 63 (1,275 uses) | waiting for permission, none uploaded |
+| FuelX | 63 source files, 61 after removing identical copies | in Cloudinary: 1,262 uses, plus 13 held back |
 
 Details: [ECU-IMAGE-UPLOAD-REPORT.md](ECU-IMAGE-UPLOAD-REPORT.md). New uploads go to the product folders you specified and are stored once each. Existing photos keep their current addresses, so nothing on the site breaks.
+
+The owner confirmed Race Dynamics' permission for the FuelX photos on 2026-12-15. All 429 FuelX drafts now have product photos. 39 Pro+ listings also show dyno charts from their official page, with the manufacturer's "up to ...% gain" claims.
+
+Race Dynamics reuses some of these charts on pages of other motorcycles. 13 entries on 8 Pro+ listings named a different motorcycle, so they are held back and the importer does the same from now on: Fantic 125, Hero XMR 210, KTM Adventure 250 (2025), Adventure 390 R, Enduro R 390, SMC R 390, RC 390 and Royal Enfield Scram 411.
 
 ## 9. Unverified records
 
@@ -102,7 +106,7 @@ Details: [ECU-IMAGE-UPLOAD-REPORT.md](ECU-IMAGE-UPLOAD-REPORT.md). New uploads g
 | Check | Result |
 |---|---|
 | TypeScript, ESLint | 0 errors |
-| Unit tests | 597 passed; 9 expected failures that document older faults |
+| Unit tests | 598 passed; 9 expected failures that document older faults |
 | Prisma validate, migration status, schema drift | valid, up to date, none |
 | Production build | passed, no warnings |
 | Repeat import | 0 new, 0 changed listings |
@@ -114,11 +118,11 @@ Details: [ECU-IMAGE-UPLOAD-REPORT.md](ECU-IMAGE-UPLOAD-REPORT.md). New uploads g
 
 The publish and checkout tests ran on a temporary copy of the local database, which has been deleted.
 
-Not tested: a real FuelX photo upload (no permission yet), the staff role in the browser (covered by unit tests), and the migration on the live database.
+The FuelX photo upload was run for real on the local admin on 2026-12-15: no failures, and all 61 files load from Cloudinary. Not tested: the staff role in the browser (covered by unit tests), and the migration on the live database.
 
 ## 13. Waiting for you
 
-1. Race Dynamics' permission for the FuelX photos.
+1. Whether to show the dyno charts with "up to ...% gain" claims to customers.
 2. An Onespot price for each listing. No PowerTRONIC or FuelX listing has one, so none can be published.
 3. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
 4. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
@@ -142,6 +146,7 @@ Not tested: a real FuelX photo upload (no permission yet), the staff role in the
    4. `npx tsx --conditions=react-server scripts/catalogue-sync.ts --source race-dynamics --import-ready --allow-remote`
    5. `npx tsx scripts/catalogue-sync.ts --fuelx-research data/fuelx-research.json --allow-remote`
 4. In Admin > Categories, switch on "ECU & Fuel Management".
-5. Check the counts against sections 5 and 6, then the store pages.
+5. In Admin > FuelX > Official images, record the photo permission, then press Upload for FuelX Lite and FuelX Pro+. The local uploads do not carry over to the live database.
+6. Check the counts against sections 5, 6 and 8, then the store pages.
 
 To go back: switch the category off first, then redeploy the previous version. The migration only adds to the database, so the old code keeps working. Restore the backup only if data is wrong.
