@@ -20,44 +20,39 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
       if (order.status === status) return "SAME" as const;
       if (order.status === "CANCELLED") return "LOCKED" as const;
 
+      // Claim the change first: of two requests that read the same status only one still matches here (the other waits
+      // for the row, then counts 0), so stock can never be returned twice.
+      const claimed = await tx.order.updateMany({ where: { id: orderId, status: order.status }, data: { status } });
+      if (claimed.count !== 1) {
+        const now = await tx.order.findUnique({ where: { id: orderId }, select: { status: true } });
+        if (!now) return "NOT_FOUND" as const;
+        return now.status === status ? ("SAME" as const) : ("CHANGED" as const);
+      }
+
       if (status === "CANCELLED") {
+        const note = `Order ${order.orderNumber} cancelled`;
         for (const item of order.items) {
           if (!item.productId) continue;
-          const p = await tx.product.findUnique({ where: { id: item.productId }, select: { stock: true } });
-          if (!p) continue;
-          const note = `Order ${order.orderNumber} cancelled`;
-          // a line bought as a variant goes back to that variant (what the storefront sells from)
-          const v = item.variantId ? await tx.productVariant.findUnique({ where: { id: item.variantId }, select: { id: true, title: true, stock: true } }) : null;
-          if (v) {
-            await tx.productVariant.update({ where: { id: v.id }, data: { stock: { increment: item.quantity } } });
+          const log = { productId: item.productId, change: item.quantity, reason: "CANCELLATION" as const, userId: me.id, orderId: order.id };
+          // atomic increments; the log is worked back from the stored result, so a sale in between is neither lost nor misreported
+          const back = { stock: { increment: item.quantity } };
+          if (item.variantId) {
+            // a line bought as a variant goes back to that variant (what the storefront sells from)
+            const v = await tx.productVariant.update({ where: { id: item.variantId }, data: back, select: { title: true, stock: true } });
             await syncVariantProductStock(tx, item.productId);
-            await tx.inventoryLog.create({
-              data: { productId: item.productId, change: item.quantity, previousStock: v.stock, newStock: v.stock + item.quantity, reason: "CANCELLATION", note: variantLogNote(v.title, note), userId: me.id, orderId: order.id },
-            });
-            continue;
+            await tx.inventoryLog.create({ data: { ...log, previousStock: v.stock - item.quantity, newStock: v.stock, note: variantLogNote(v.title, note) } });
+          } else {
+            const p = await tx.product.update({ where: { id: item.productId }, data: back, select: { stock: true } });
+            await tx.inventoryLog.create({ data: { ...log, previousStock: p.stock - item.quantity, newStock: p.stock, note } });
           }
-          const newStock = p.stock + item.quantity;
-          await tx.product.update({ where: { id: item.productId }, data: { stock: newStock } });
-          await tx.inventoryLog.create({
-            data: {
-              productId: item.productId,
-              change: item.quantity,
-              previousStock: p.stock,
-              newStock,
-              reason: "CANCELLATION",
-              note,
-              userId: me.id,
-              orderId: order.id,
-            },
-          });
         }
       }
-      await tx.order.update({ where: { id: orderId }, data: { status } });
       return "OK" as const;
     });
 
     if (result === "NOT_FOUND") return fail("Order not found.");
     if (result === "LOCKED") return fail("A cancelled order cannot be reopened — its stock has already been returned to inventory.");
+    if (result === "CHANGED") return fail("This order was changed by someone else a moment ago, so nothing was saved. Refresh the page and try again.");
     if (result === "SAME") return { ok: true };
   } catch {
     return fail("Could not update the order status.");

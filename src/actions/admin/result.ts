@@ -12,7 +12,13 @@ export const invalidId = () => fail(INVALID_ID);
 
 export type AdminResult<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : { data: T }))
-  | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
+  | {
+      ok: false;
+      error: string;
+      fieldErrors?: Record<string, string[] | undefined>;
+      /** Refused because stock moved since the form was opened: the stored stock now, by product or variant id. */
+      stockNow?: Record<string, number>;
+    };
 
 export function fail(error: string, fieldErrors?: Record<string, string[] | undefined>): { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> } {
   return { ok: false, error, fieldErrors };

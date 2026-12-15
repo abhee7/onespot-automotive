@@ -67,7 +67,10 @@ function buildRelations(d: ProductInput) {
   };
 }
 
-/** Fields written by BOTH create and update. Prices are create-only: edits go through setPriceAction (logged + approval). */
+/**
+ * Fields written by BOTH create and update. Prices are create-only: edits go through setPriceAction (logged + approval).
+ * Stock is not here either: an update may only write it when the admin edited it (see updateProductAction).
+ */
 function scalar(d: ProductInput) {
   return {
     name: d.name,
@@ -75,7 +78,6 @@ function scalar(d: ProductInput) {
     sku: d.sku,
     categoryId: d.categoryId,
     brandId: nn(d.brandId),
-    stock: d.stock,
     lowStockThreshold: d.lowStockThreshold,
     shortDescription: d.shortDescription,
     description: d.description,
@@ -104,6 +106,7 @@ export async function createProductAction(input: ProductInput): Promise<AdminRes
       const p = await tx.product.create({
         data: {
           ...scalar(d),
+          stock: d.stock,
           price: d.price,
           compareAtPrice: d.compareAtPrice,
           status: "DRAFT",
@@ -132,24 +135,34 @@ export async function createProductAction(input: ProductInput): Promise<AdminRes
   }
 }
 
-export async function updateProductAction(id: string, input: ProductInput): Promise<AdminResult> {
+/** Stock was edited in a form, but the stored stock is no longer what that form loaded. */
+class StockMovedError extends Error {
+  constructor(
+    readonly stockNow: Record<string, number>,
+    message: string,
+    readonly fieldErrors?: Record<string, string[]>,
+  ) {
+    super(message);
+  }
+  result() {
+    return { ...fail(this.message, this.fieldErrors), stockNow: this.stockNow };
+  }
+}
+
+/** `openedStock` is the stock the form was loaded with: it tells an edited stock field from one that is merely old. */
+export async function updateProductAction(id: string, input: ProductInput, openedStock: number): Promise<AdminResult> {
   const me = await requireRole([...ROLES]);
   if (!validId(id)) return invalidId();
   const parsed = productSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const d = parsed.data;
   const existing = await db.product.findUnique({ where: { id }, select: {
-      stock: true,
       name: true,
       powertronicListing: { select: { id: true } },
       compatibility: { select: { motorcycleId: true, yearFrom: true, yearTo: true } },
-      _count: { select: { variants: true } },
     },
   });
   if (!existing) return fail("Product not found.");
-  // Variant products keep stock per variant (Product.stock is their total), so the form's stock field is ignored for them.
-  const stockFromVariants = existing._count.variants > 0;
-  if (stockFromVariants) d.stock = existing.stock;
   const dup = await uniqueErrors(d.slug, d.sku, id);
   if (Object.keys(dup).length) return fail("Slug or SKU already exists.", dup);
   const cErr = await compatError(d.compatibility);
@@ -157,7 +170,20 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
   const rel = buildRelations(d);
   try {
     await db.$transaction(async (tx) => {
-      await tx.product.update({ where: { id }, data: { ...scalar(d), onespotEditedAt: new Date() } });
+      // this write locks the row, so `now` cannot change again before the stock below is written
+      const now = await tx.product.update({ where: { id }, data: { ...scalar(d), onespotEditedAt: new Date() }, select: { stock: true, _count: { select: { variants: true } } } });
+      // Variant products keep stock per variant (Product.stock is their total), so the form's stock field is ignored for them.
+      if (now._count.variants === 0 && d.stock !== openedStock && d.stock !== now.stock) {
+        if (now.stock !== openedStock) {
+          throw new StockMovedError({ [id]: now.stock }, `Nothing was saved: stock changed to ${now.stock} while this form was open. Check the stock quantity, then save again.`, {
+            stock: [`Stock is now ${now.stock}. Enter the correct quantity (${now.stock} leaves it as it is), then save again.`],
+          });
+        }
+        await tx.product.update({ where: { id }, data: { stock: d.stock } });
+        await tx.inventoryLog.create({
+          data: { productId: id, change: d.stock - now.stock, previousStock: now.stock, newStock: d.stock, reason: "ADJUSTMENT", note: "Edited in product form", userId: me.id },
+        });
+      }
       // images: keep existing rows (permission / source / Cloudinary data intact), only alt + order change
       const keepIds = rel.images.flatMap((i) => (i.id ? [i.id] : []));
       const removedImages = await tx.productImage.deleteMany({ where: { productId: id, id: { notIn: keepIds } } });
@@ -187,24 +213,12 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
       if (existing.powertronicListing && (existing.name !== d.name || removedImages.count > 0)) {
         await enforcePublishRules(tx, [existing.powertronicListing.id], { userId: me.id, note: "Listing edited in the product form" });
       }
-      if (existing.stock !== d.stock) {
-        await tx.inventoryLog.create({
-          data: {
-            productId: id,
-            change: d.stock - existing.stock,
-            previousStock: existing.stock,
-            newStock: d.stock,
-            reason: "ADJUSTMENT",
-            note: "Edited in product form",
-            userId: me.id,
-          },
-        });
-      }
     });
     revalidateAdmin("/admin", "/admin/products", `/admin/products/${id}`, "/admin/inventory");
     revalidateStore();
     return { ok: true };
   } catch (e) {
+    if (e instanceof StockMovedError) return e.result();
     if (isUniqueError(e)) return fail("Slug or SKU already exists.");
     if (e instanceof Error && e.message === "IMAGE_URL") return fail("An image URL is not allowed. Use an uploaded image or an images.unsplash.com / res.cloudinary.com URL.", { images: ["Image URL is not allowed"] });
     return fail("Could not save the product. Check the category, brand and motorcycle selections.");
