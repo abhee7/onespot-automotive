@@ -75,7 +75,7 @@ Generation: 95 V4, 1 V3, 95 with both versions, 26 need the manufacturer's confi
 
 Details: [ECU-IMAGE-UPLOAD-REPORT.md](ECU-IMAGE-UPLOAD-REPORT.md). New uploads go to the product folders you specified and are stored once each. Existing photos keep their current addresses, so nothing on the site breaks.
 
-The owner confirmed Race Dynamics' permission for the FuelX photos on 2026-12-15. All 429 FuelX drafts now have product photos. 39 Pro+ listings also show dyno charts from their official page, with the manufacturer's "up to ...% gain" claims.
+The owner confirmed Race Dynamics' permission for the FuelX photos on 2026-12-15. All 429 FuelX drafts now have product photos. 39 Pro+ listings also show dyno charts from their official page, with the manufacturer's "up to ...% gain" claims. The owner decided on 2026-12-15 to show these charts to customers; they come after the product photos.
 
 Race Dynamics reuses some of these charts on pages of other motorcycles. 13 entries on 8 Pro+ listings named a different motorcycle, so they are held back and the importer does the same from now on: Fantic 125, Hero XMR 210, KTM Adventure 250 (2025), Adventure 390 R, Enduro R 390, SMC R 390, RC 390 and Royal Enfield Scram 411.
 
@@ -122,12 +122,11 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
 
 ## 13. Waiting for you
 
-1. Whether to show the dyno charts with "up to ...% gain" claims to customers.
-2. An Onespot price for each listing. No PowerTRONIC or FuelX listing has one, so none can be published.
-3. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
-4. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
-5. PT-139 and PT-043: confirm the ECU version with Race Dynamics.
-6. Whether Vercel preview deployments use the live database. If they do, a preview would run the migration on it.
+1. An Onespot price for each listing. No PowerTRONIC or FuelX listing has one, so none can be published.
+2. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
+3. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
+4. PT-139 and PT-043: confirm the ECU version with Race Dynamics.
+5. Whether Vercel preview deployments use the live database. If they do, a preview would run the migration on it.
 
 ### Known limits
 
