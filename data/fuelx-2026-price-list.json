@@ -1,0 +1,2486 @@
+{
+ "source": "FuelX Price List 2026 (Race Dynamics PDF, created 2026-04-01, supplied by the owner on 2026-12-15)",
+ "currency": "INR",
+ "notes": [
+  "Models and years are kept as printed, including spelling mistakes.",
+  "Ninja 300 is printed \"202-2022\"; read as 2020-2022.",
+  "listingModels are the official store names of the same motorcycle."
+ ],
+ "rows": [
+  {
+   "page": 2,
+   "make": "Aprilia",
+   "model": "SR 160 (BS-6) (Single O2 Sensor)",
+   "yearsPrinted": "2020-2023",
+   "years": [
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "SR 160"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Aprilia",
+   "model": "SR 125",
+   "yearsPrinted": "2022",
+   "years": [
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "SR 125"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Aprilia",
+   "model": "SXR 160",
+   "yearsPrinted": "2021",
+   "years": [
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "SXR 160"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Aprilia",
+   "model": "RS457",
+   "yearsPrinted": "2024",
+   "years": [
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "RS 457"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Aprilia",
+   "model": "RSV4",
+   "yearsPrinted": "2014",
+   "years": [
+    2014
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "RSV4"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Avenger 220 Cruise (BS-6)",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Avenger 220 Cruise"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Avenger 160 Street (BS-6)",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Avenger 160 Street"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar 220F (BS-6)",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Pulsar 220F"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar NS200 (BS-6)",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "NS 200",
+    "Pulsar NS 200"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar NS160 (BS-6)",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "NS 160"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar RS200 (BS-6)",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "RS 200"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar 150 (DRUM) (BS-6)",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Pulsar 150"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar 150 (BS-6)",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Pulsar 150"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar NS400Z",
+   "yearsPrinted": "2024",
+   "years": [
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Pulsar NS 400Z",
+    "NS 400Z"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar NS200",
+   "yearsPrinted": "2023",
+   "years": [
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "NS 200",
+    "Pulsar NS 200"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar N250",
+   "yearsPrinted": "2023",
+   "years": [
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Pulsar N250"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar 220F",
+   "yearsPrinted": "2023-2024",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Pulsar 220F"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Pulsar RS 200",
+   "yearsPrinted": "2022",
+   "years": [
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "RS 200"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Dominar 250 (BS-6)",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Dominar 250"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Dominar 250",
+   "yearsPrinted": "2022-2024",
+   "years": [
+    2022,
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Dominar 250"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Dominar 400",
+   "yearsPrinted": "2017-2018",
+   "years": [
+    2017,
+    2018
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Dominar 400"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Dominar 400 UG",
+   "yearsPrinted": "2019-2023",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Dominar 400"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Dominar 400 BS6",
+   "yearsPrinted": "2024",
+   "years": [
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Dominar 400"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Bajaj",
+   "model": "Dominar 400 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Dominar 400"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "Benelli",
+   "model": "502C",
+   "yearsPrinted": "2023",
+   "years": [
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 8990,
+   "mrpProPlus": 15990,
+   "listingModels": [
+    "502C"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "BSA",
+   "model": "Goldstar 650",
+   "yearsPrinted": "2024",
+   "years": [
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "GOLD STAR 650"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "BMW Motorrad",
+   "model": "G310RR",
+   "yearsPrinted": "2022",
+   "years": [
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "G 310 RR"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "BMW Motorrad",
+   "model": "GS 310 (BS4)",
+   "yearsPrinted": "2018",
+   "years": [
+    2018
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "G 310 R/GS 310"
+   ]
+  },
+  {
+   "page": 2,
+   "make": "BMW Motorrad",
+   "model": "G310RR",
+   "yearsPrinted": "2018-2020",
+   "years": [
+    2018,
+    2019,
+    2020
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "G 310 RR"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Ducati",
+   "model": "Diavel",
+   "yearsPrinted": "2015",
+   "years": [
+    2015
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Diavel"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Ducati",
+   "model": "Multistrada 1250",
+   "yearsPrinted": "2016",
+   "years": [
+    2016
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Multistrada 1250"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Harley-Davidson",
+   "model": "Forty Eight",
+   "yearsPrinted": "2012",
+   "years": [
+    2012
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Forty Eight"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Harley-Davidson",
+   "model": "Iron 883",
+   "yearsPrinted": "2017",
+   "years": [
+    2017
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Iron 883"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Harley-Davidson",
+   "model": "440X",
+   "yearsPrinted": "2023-2024",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "X440"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Hero",
+   "model": "Xpulse 200 2V",
+   "yearsPrinted": "2019- 2021",
+   "years": [
+    2019,
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Xpulse 200 2V"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Hero",
+   "model": "Xpulse 200 4V",
+   "yearsPrinted": "2021-2022",
+   "years": [
+    2021,
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Xpulse 200 4V"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Hero",
+   "model": "Xpulse 200 4V (Two O2 Sensor)",
+   "yearsPrinted": "2024 - 2025",
+   "years": [
+    2024,
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Xpulse 200 4V"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Hero",
+   "model": "Xpulse 210 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Xpulse 210"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Honda",
+   "model": "H'NESS",
+   "yearsPrinted": "2020-2023",
+   "years": [
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "H'NESS"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Honda",
+   "model": "CB 350RS",
+   "yearsPrinted": "2021",
+   "years": [
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "CB 350RS"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Honda",
+   "model": "CB 350RS",
+   "yearsPrinted": "2022",
+   "years": [
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "CB 350RS"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Honda",
+   "model": "CB 300F",
+   "yearsPrinted": "2022",
+   "years": [
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "CB 300F"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Honda",
+   "model": "NX500",
+   "yearsPrinted": "2024",
+   "years": [
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "NX 500"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Husqvarna",
+   "model": "Svartpilen 250",
+   "yearsPrinted": "2020-2023",
+   "years": [
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Svartpilen 250"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Husqvarna",
+   "model": "Vitpilen 250",
+   "yearsPrinted": "2020-2022",
+   "years": [
+    2020,
+    2021,
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Vitpilen 250"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Husqvarna",
+   "model": "Svartpilen 401",
+   "yearsPrinted": "2024",
+   "years": [
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Svartpilen 401"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Husqvarna",
+   "model": "Svartpilen 401 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Svartpilen 401"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Jawa",
+   "model": "Forty Two",
+   "yearsPrinted": "2019",
+   "years": [
+    2019
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Forty Two"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Jawa",
+   "model": "Classic",
+   "yearsPrinted": "2019",
+   "years": [
+    2019
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Classic"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Jawa",
+   "model": "Perak",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Perak"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Jawa",
+   "model": "42 Bobber",
+   "yearsPrinted": "2022-2024",
+   "years": [
+    2022,
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "42 Bobber"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "ER-6N (Two O2 Sensor)",
+   "yearsPrinted": "2016",
+   "years": [
+    2016
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "ER6N"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Z800",
+   "yearsPrinted": "2015",
+   "years": [
+    2015
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Z800"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Ninja 650",
+   "yearsPrinted": "2017 & 2021",
+   "years": [
+    2017,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Ninja 650"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Z900",
+   "yearsPrinted": "2026",
+   "years": [
+    2026
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Z900"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Z1000",
+   "yearsPrinted": "2015-2016",
+   "years": [
+    2015,
+    2016
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Z1000"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Ninja 1000 SX",
+   "yearsPrinted": "2018 & 2022",
+   "years": [
+    2018,
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "NINJA 1000 SX",
+    "NINJA 1000"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Versys 1000",
+   "yearsPrinted": "2019",
+   "years": [
+    2019
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Versys 1000"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Versys 650",
+   "yearsPrinted": "2016",
+   "years": [
+    2016
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Versys 650"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Versys 650",
+   "yearsPrinted": "2018",
+   "years": [
+    2018
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Versys 650"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Versys 650",
+   "yearsPrinted": "2022-2023",
+   "years": [
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Versys 650"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "Ninja 300",
+   "yearsPrinted": "202-2022",
+   "years": [
+    2020,
+    2021,
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Ninja 300"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "KLX 230",
+   "yearsPrinted": "2024-2025",
+   "years": [
+    2024,
+    2025
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "KLX 230"
+   ]
+  },
+  {
+   "page": 3,
+   "make": "Kawasaki",
+   "model": "KLX 230 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "KLX 230"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke/RC 125",
+   "yearsPrinted": "2012-2023",
+   "years": [
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Duke 125",
+    "RC 125"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke/RC 200",
+   "yearsPrinted": "2012-2023",
+   "years": [
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Duke 200",
+    "RC 200"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke 250",
+   "yearsPrinted": "2012-2023",
+   "years": [
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Duke 250"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke/RC 390",
+   "yearsPrinted": "2012-2023",
+   "years": [
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Duke 390",
+    "RC 390"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke 250 GEN3",
+   "yearsPrinted": "2023-2024",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Duke 250",
+    "Duke 250 Gen 3"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke 390 GEN3",
+   "yearsPrinted": "2023-2024",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Duke 390",
+    "Duke 390 Gen 3"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke 790",
+   "yearsPrinted": "2020-2022",
+   "years": [
+    2020,
+    2021,
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Duke 790",
+    "790 Duke/Adventure"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Adventure 390",
+   "yearsPrinted": "2020-2024",
+   "years": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Adventure 390"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Adventure 250",
+   "yearsPrinted": "2021-2023",
+   "years": [
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Adventure 250"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke 250 GEN3 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Duke 250 Gen 3"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke 390 GEN3 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Duke 390 Gen 3",
+    "Duke 390"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Adventure 390 S/X (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Adventure 390 S/X"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "KTM Enduro (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "ENDURO R 390"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "KTM",
+   "model": "Duke 160 (Two O2 Sensor)",
+   "yearsPrinted": "2026",
+   "years": [
+    2026
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Duke 160"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Mahindra",
+   "model": "Mojo",
+   "yearsPrinted": "2016-2017",
+   "years": [
+    2016,
+    2017
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Mojo"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Mahindra",
+   "model": "Mojo",
+   "yearsPrinted": "2021",
+   "years": [
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Mojo"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Moto Morini",
+   "model": "X-Cape (Two O2 Sensor)",
+   "yearsPrinted": "2024",
+   "years": [
+    2024
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "X-Cape 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Moto Morini",
+   "model": "Seipmmezzo (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "SEIEMMEZZO"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Himalayan 411",
+   "yearsPrinted": "2017-2024",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Himalayan"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Contitnetal GT 535",
+   "yearsPrinted": "2017-2019",
+   "years": [
+    2017,
+    2018,
+    2019
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Continental GT 535"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Classic 350 (BS-6) (Single O2 Sensor)",
+   "yearsPrinted": "2021-2024",
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Classic/Meteor 350",
+    "Classic 350"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Meteor 350 (BS-6) (Single O2 Sensor)",
+   "yearsPrinted": "2021-2024",
+   "years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Classic/Meteor 350",
+    "Meteor 350"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Bullet 350 (Single O2 Sensor)",
+   "yearsPrinted": "2023-2024",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Bullet 350"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Bullet 350 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Bullet 350"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Classic 500",
+   "yearsPrinted": "2017-2019",
+   "years": [
+    2017,
+    2018,
+    2019
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Classic 500"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Scram 411",
+   "yearsPrinted": "2022-2024",
+   "years": [
+    2022,
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Scram 411"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Hunter 350 (Single O2 Sensor)",
+   "yearsPrinted": "2022-2024",
+   "years": [
+    2022,
+    2023,
+    2024
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Hunter 350"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Continental GT 650",
+   "yearsPrinted": "2017-2022",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Continental GT 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Interceptor 650",
+   "yearsPrinted": "2017-2022",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Interceptor 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Continental GT 650 Euro 5",
+   "yearsPrinted": "2023-2024",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Continental GT 650",
+    "Interceptor/GT 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Interceptor 650 Euro 5",
+   "yearsPrinted": "2023-2024",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Interceptor 650",
+    "Interceptor/GT 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Super Meteor 650 Euro 5",
+   "yearsPrinted": "2023-2024",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Super Meteor 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Shotgun 650 (Two O2 Sensor)",
+   "yearsPrinted": "2024",
+   "years": [
+    2024
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Shotgun 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Shotgun 650 (Four O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 4,
+   "mrpLite": 8990,
+   "mrpProPlus": 15490,
+   "listingModels": [
+    "Shotgun 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Bear 650 (Two O2 Sensor)",
+   "yearsPrinted": "2024-25",
+   "years": [
+    2024,
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "Bear 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Bear 650 (Three O2 Sensor )",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 3,
+   "mrpLite": 8990,
+   "mrpProPlus": 15490,
+   "listingModels": [
+    "Bear 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Classic 650 (Four O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 4,
+   "mrpLite": 8990,
+   "mrpProPlus": 15490,
+   "listingModels": [
+    "Classic 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Interceptor 650 (Four O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 4,
+   "mrpLite": 8990,
+   "mrpProPlus": 15490,
+   "listingModels": [
+    "Interceptor 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Continetal GT 650 (Four O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 4,
+   "mrpLite": 8990,
+   "mrpProPlus": 15490,
+   "listingModels": [
+    "Continental GT 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Guerrilla 450 (Single O2 Sensor)",
+   "yearsPrinted": "2024",
+   "years": [
+    2024
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Guerrilla 450"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Himalayan 450 (Single O2 Sensor)",
+   "yearsPrinted": "2023-2024",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Himalayan 450"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Guerrilla 450 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Guerrilla 450"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Himalayan 450 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Himalayan 450"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Super Meteor 650 (Four O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 4,
+   "mrpLite": 8990,
+   "mrpProPlus": 15490,
+   "listingModels": [
+    "Super Meteor 650"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Hunter 350 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Hunter 350"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Classic 350 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Classic 350"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Scram 440 (Two O2 Sensor)",
+   "yearsPrinted": "2024-2025",
+   "years": [
+    2024,
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Scram 440"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Meteor 350 (BS-6) (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Meteor 350"
+   ]
+  },
+  {
+   "page": 4,
+   "make": "Royal Enfield",
+   "model": "Goan Classic 350 (Two O2 Sensor)",
+   "yearsPrinted": "2024-2025",
+   "years": [
+    2024,
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Goan Classic 350"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Suzuki",
+   "model": "Gixxer SF 250",
+   "yearsPrinted": "2019 & 2021",
+   "years": [
+    2019,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Gixxer 250 SF"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Suzuki",
+   "model": "V-Strom 650 (Two O2 Sensor)",
+   "yearsPrinted": "2018 & 2021-2022",
+   "years": [
+    2018,
+    2021,
+    2022
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 14490,
+   "listingModels": [
+    "V-Strom 650"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Suzuki",
+   "model": "V-Strom SX 250 (Single O2 Sensor)",
+   "yearsPrinted": "2021& 2022-2023",
+   "years": [
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "V-Strom SX 250"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Suzuki",
+   "model": "V-Strom SX 250 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "V-Strom SX 250"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "SWM",
+   "model": "Superdual T (Single O2 Sensor)",
+   "yearsPrinted": "2019-2021",
+   "years": [
+    2019,
+    2020,
+    2021
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Superdual T"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Triumph",
+   "model": "Bonneville T120",
+   "yearsPrinted": "2020",
+   "years": [
+    2020
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Bonneville T120"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Triumph",
+   "model": "Scrambler 900",
+   "yearsPrinted": "2018",
+   "years": [
+    2018
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Street Scrambler 900"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Triumph",
+   "model": "Daytona 675R",
+   "yearsPrinted": "2015",
+   "years": [
+    2015
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Daytona 675R"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Triumph",
+   "model": "Street Triple 675",
+   "yearsPrinted": "2016",
+   "years": [
+    2016
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "Street Triple 675"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Triumph",
+   "model": "Scrambler 400X",
+   "yearsPrinted": "2023-24",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Scrambler 400"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Triumph",
+   "model": "Scrambler 400X (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Scrambler 400"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Triumph",
+   "model": "Speed 400",
+   "yearsPrinted": "2023-24",
+   "years": [
+    2023,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Speed 400"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Triumph",
+   "model": "Speed 400 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Speed 400"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Triumph",
+   "model": "Thruxton 400 (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Thruxton 400"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "TVS",
+   "model": "Apache RTR 160",
+   "yearsPrinted": "2021",
+   "years": [
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Apache RTR 160"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "TVS",
+   "model": "Apache RTR 180",
+   "yearsPrinted": "2021",
+   "years": [
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Apache RTR 180"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "TVS",
+   "model": "Apache RTR 200 4V",
+   "yearsPrinted": "2021 & 2023 &",
+   "years": [
+    2021,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Apache RTR 200 4V"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "TVS",
+   "model": "Ronin",
+   "yearsPrinted": "2023",
+   "years": [
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Ronin"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "TVS",
+   "model": "RTR 310",
+   "yearsPrinted": "2021 & 2024",
+   "years": [
+    2021,
+    2024
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Apache RTR 310"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "TVS",
+   "model": "RR 310",
+   "yearsPrinted": "2018",
+   "years": [
+    2018
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Apache RR 310",
+    "RR 310"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "TVS",
+   "model": "RR 310 BS6",
+   "yearsPrinted": "2022-2023",
+   "years": [
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Apache RR 310",
+    "RR 310"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "TVS",
+   "model": "N Torq 125",
+   "yearsPrinted": "2022",
+   "years": [
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Ntorq 125"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "TVS",
+   "model": "N Torq 125 XP (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Ntorq 125 XP"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "FZ 2 5",
+   "yearsPrinted": "2019-2023",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "FZ 25"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "R15 V3",
+   "yearsPrinted": "2020-2021",
+   "years": [
+    2020,
+    2021
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "R15 V3"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "R15 V4/M (Single O2 Sensor)",
+   "yearsPrinted": "2022-2023",
+   "years": [
+    2022,
+    2023
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "R15 V4/M"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "R15 V4/M (Two O2 Sensor)",
+   "yearsPrinted": "2023",
+   "years": [
+    2023
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "R15 V4/M"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "MT15",
+   "yearsPrinted": "2020-2023",
+   "years": [
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "MT15"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "MT15 2.0",
+   "yearsPrinted": "2022-2023",
+   "years": [
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "MT15 2.0"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "YZF R3",
+   "yearsPrinted": "2015",
+   "years": [
+    2015
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14990,
+   "listingModels": [
+    "YZF R3"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "YZF R3",
+   "yearsPrinted": "2018",
+   "years": [
+    2018
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14990,
+   "listingModels": [
+    "YZF R3"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "YZF R3",
+   "yearsPrinted": "2023",
+   "years": [
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7990,
+   "mrpProPlus": 14990,
+   "listingModels": [
+    "YZF R3"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "Aerox (Single O2 Sensor)",
+   "yearsPrinted": "2022",
+   "years": [
+    2022
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Aerox 155"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "FZ1",
+   "yearsPrinted": "2012",
+   "years": [
+    2012
+   ],
+   "o2Sensors": null,
+   "mrpLite": null,
+   "mrpProPlus": 34990,
+   "listingModels": [
+    "FZ1"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "Aerox (Single O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Aerox 155"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yamaha",
+   "model": "Aerox (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Aerox 155"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yezdi",
+   "model": "Adventure (Single O2 Sensor)",
+   "yearsPrinted": "2022-2023",
+   "years": [
+    2022,
+    2023
+   ],
+   "o2Sensors": 1,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "Adventure"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yezdi",
+   "model": "Scrambler",
+   "yearsPrinted": "2022-2023",
+   "years": [
+    2022,
+    2023
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "SCRAMBLER"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yezdi",
+   "model": "Roadster",
+   "yearsPrinted": "2022",
+   "years": [
+    2022
+   ],
+   "o2Sensors": null,
+   "mrpLite": 7490,
+   "mrpProPlus": 13490,
+   "listingModels": [
+    "ROADSTER"
+   ]
+  },
+  {
+   "page": 5,
+   "make": "Yezdi",
+   "model": "Adventure (Two O2 Sensor)",
+   "yearsPrinted": "2025",
+   "years": [
+    2025
+   ],
+   "o2Sensors": 2,
+   "mrpLite": 7990,
+   "mrpProPlus": 13990,
+   "listingModels": [
+    "Adventure"
+   ]
+  }
+ ]
+}

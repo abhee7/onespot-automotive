@@ -106,7 +106,7 @@ Race Dynamics reuses some of these charts on pages of other motorcycles. 13 entr
 | Check | Result |
 |---|---|
 | TypeScript, ESLint | 0 errors |
-| Unit tests | 609 passed; 5 expected failures that document older faults |
+| Unit tests | 613 passed; 5 expected failures that document older faults |
 | Prisma validate, migration status, schema drift | valid, up to date, none |
 | Production build | passed, no warnings |
 | Repeat import | 0 new, 0 changed listings |
@@ -122,11 +122,12 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
 
 ## 13. Waiting for you
 
-1. An Onespot price for each listing. No PowerTRONIC or FuelX listing has one, so none can be published.
-2. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
-3. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
-4. PT-139 and PT-043: confirm the ECU version with Race Dynamics.
-5. Whether Vercel preview deployments use the live database. If they do, a preview would run the migration on it.
+1. Approve the prices. On 2026-12-15 the printed MRPs of the 2026 price lists were entered on 479 listings and both accessories; 345 of the listings can be published as soon as the prices are approved.
+2. Prices for the 177 listings that are not in the price lists. Both are listed in [ECU-PRICE-REPORT.md](ECU-PRICE-REPORT.md).
+3. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
+4. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
+5. PT-139 and PT-043: confirm the ECU version with Race Dynamics.
+6. Whether Vercel preview deployments use the live database. If they do, a preview would run the migration on it.
 
 ### Known limits
 
@@ -144,6 +145,7 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
    3. `npx tsx scripts/catalogue-sync.ts --source race-dynamics --allow-remote`
    4. `npx tsx --conditions=react-server scripts/catalogue-sync.ts --source race-dynamics --import-ready --allow-remote`
    5. `npx tsx scripts/catalogue-sync.ts --fuelx-research data/fuelx-research.json --allow-remote`
+   6. `npx tsx --conditions=react-server scripts/race-dynamics/apply-price-list.ts --allow-remote` (prices stay unapproved)
 4. In Admin > Categories, switch on "ECU & Fuel Management".
 5. In Admin > FuelX > Official images, record the photo permission, then press Upload for FuelX Lite and FuelX Pro+. The local uploads do not carry over to the live database.
 6. Check the counts against sections 5, 6 and 8, then the store pages.
