@@ -21,7 +21,7 @@ describe("variantStockTotal", () => {
 describe("syncVariantProductStock", () => {
   const fakeTx = (variants: { stock: number; isActive: boolean }[]) => {
     const update = vi.fn().mockResolvedValue({});
-    const tx = { productVariant: { findMany: vi.fn().mockResolvedValue(variants) }, product: { update } };
+    const tx = { $queryRaw: vi.fn().mockResolvedValue([]), productVariant: { findMany: vi.fn().mockResolvedValue(variants) }, product: { update } };
     return { tx: tx as unknown as Parameters<typeof syncVariantProductStock>[0], update };
   };
 

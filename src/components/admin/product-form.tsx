@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -79,6 +79,8 @@ export function ProductForm({
   const router = useRouter();
   const id = initial?.id;
   const [saving, setSaving] = useState(false);
+  // what the stock field was loaded with; not `initial.stock`, which a refresh updates while the field keeps its old value
+  const [openedStock, setOpenedStock] = useState(initial?.stock ?? 0);
   const [slugTouched, setSlugTouched] = useState(!!initial);
 
   const form = useForm<ProductInput>({
@@ -118,7 +120,7 @@ export function ProductForm({
     async (values) => {
       setSaving(true);
       try {
-        const res = id ? await updateProductAction(id, values) : await createProductAction(values);
+        const res = id ? await updateProductAction(id, values, openedStock) : await createProductAction(values);
         if (res.ok) {
           toast.success(id ? "Product saved" : "Product created as a Draft — set pricing and publish from the product page");
           if (id) {
@@ -130,6 +132,8 @@ export function ProductForm({
         } else {
           toast.error(res.error);
           applyServerErrors(setError, res.fieldErrors);
+          // the admin has now been told the current stock, so the next save is compared with that
+          if (id && res.stockNow?.[id] !== undefined) setOpenedStock(res.stockNow[id]);
         }
       } catch {
         toast.error("Something went wrong. Please try again.");

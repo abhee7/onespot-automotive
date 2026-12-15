@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { enforcePublishRules, isFamilySku } from "@/services/admin/powertronic-gate";
 import { logPriceChanges } from "@/services/admin/pricing";
-import { syncVariantProductStock, variantLogNote } from "@/services/stock";
+import { isDefaultVariantTitle, syncVariantProductStock, variantLogNote } from "@/services/stock";
 import { isAllowedImageUrl, productSchema, saveVariantsSchema, type ProductInput } from "@/validations/admin";
 import type { z } from "zod";
 import { fail, invalidId, validId, isUniqueError, nn, zodFail, type AdminResult } from "./result";
@@ -67,7 +67,10 @@ function buildRelations(d: ProductInput) {
   };
 }
 
-/** Fields written by BOTH create and update. Prices are create-only: edits go through setPriceAction (logged + approval). */
+/**
+ * Fields written by BOTH create and update. Prices are create-only: edits go through setPriceAction (logged + approval).
+ * Stock is not here either: an update may only write it when the admin edited it (see updateProductAction).
+ */
 function scalar(d: ProductInput) {
   return {
     name: d.name,
@@ -75,7 +78,6 @@ function scalar(d: ProductInput) {
     sku: d.sku,
     categoryId: d.categoryId,
     brandId: nn(d.brandId),
-    stock: d.stock,
     lowStockThreshold: d.lowStockThreshold,
     shortDescription: d.shortDescription,
     description: d.description,
@@ -104,6 +106,7 @@ export async function createProductAction(input: ProductInput): Promise<AdminRes
       const p = await tx.product.create({
         data: {
           ...scalar(d),
+          stock: d.stock,
           price: d.price,
           compareAtPrice: d.compareAtPrice,
           status: "DRAFT",
@@ -132,24 +135,34 @@ export async function createProductAction(input: ProductInput): Promise<AdminRes
   }
 }
 
-export async function updateProductAction(id: string, input: ProductInput): Promise<AdminResult> {
+/** Stock was edited in a form, but the stored stock is no longer what that form loaded. */
+class StockMovedError extends Error {
+  constructor(
+    readonly stockNow: Record<string, number>,
+    message: string,
+    readonly fieldErrors?: Record<string, string[]>,
+  ) {
+    super(message);
+  }
+  result() {
+    return { ...fail(this.message, this.fieldErrors), stockNow: this.stockNow };
+  }
+}
+
+/** `openedStock` is the stock the form was loaded with: it tells an edited stock field from one that is merely old. */
+export async function updateProductAction(id: string, input: ProductInput, openedStock: number): Promise<AdminResult> {
   const me = await requireRole([...ROLES]);
   if (!validId(id)) return invalidId();
   const parsed = productSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const d = parsed.data;
   const existing = await db.product.findUnique({ where: { id }, select: {
-      stock: true,
       name: true,
       powertronicListing: { select: { id: true } },
       compatibility: { select: { motorcycleId: true, yearFrom: true, yearTo: true } },
-      _count: { select: { variants: true } },
     },
   });
   if (!existing) return fail("Product not found.");
-  // Variant products keep stock per variant (Product.stock is their total), so the form's stock field is ignored for them.
-  const stockFromVariants = existing._count.variants > 0;
-  if (stockFromVariants) d.stock = existing.stock;
   const dup = await uniqueErrors(d.slug, d.sku, id);
   if (Object.keys(dup).length) return fail("Slug or SKU already exists.", dup);
   const cErr = await compatError(d.compatibility);
@@ -157,7 +170,20 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
   const rel = buildRelations(d);
   try {
     await db.$transaction(async (tx) => {
-      await tx.product.update({ where: { id }, data: { ...scalar(d), onespotEditedAt: new Date() } });
+      // this write locks the row, so `now` cannot change again before the stock below is written
+      const now = await tx.product.update({ where: { id }, data: { ...scalar(d), onespotEditedAt: new Date() }, select: { stock: true, _count: { select: { variants: true } } } });
+      // Variant products keep stock per variant (Product.stock is their total), so the form's stock field is ignored for them.
+      if (now._count.variants === 0 && d.stock !== openedStock && d.stock !== now.stock) {
+        if (now.stock !== openedStock) {
+          throw new StockMovedError({ [id]: now.stock }, `Nothing was saved: stock changed to ${now.stock} while this form was open. Check the stock quantity, then save again.`, {
+            stock: [`Stock is now ${now.stock}. Enter the correct quantity (${now.stock} leaves it as it is), then save again.`],
+          });
+        }
+        await tx.product.update({ where: { id }, data: { stock: d.stock } });
+        await tx.inventoryLog.create({
+          data: { productId: id, change: d.stock - now.stock, previousStock: now.stock, newStock: d.stock, reason: "ADJUSTMENT", note: "Edited in product form", userId: me.id },
+        });
+      }
       // images: keep existing rows (permission / source / Cloudinary data intact), only alt + order change
       const keepIds = rel.images.flatMap((i) => (i.id ? [i.id] : []));
       const removedImages = await tx.productImage.deleteMany({ where: { productId: id, id: { notIn: keepIds } } });
@@ -187,24 +213,12 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
       if (existing.powertronicListing && (existing.name !== d.name || removedImages.count > 0)) {
         await enforcePublishRules(tx, [existing.powertronicListing.id], { userId: me.id, note: "Listing edited in the product form" });
       }
-      if (existing.stock !== d.stock) {
-        await tx.inventoryLog.create({
-          data: {
-            productId: id,
-            change: d.stock - existing.stock,
-            previousStock: existing.stock,
-            newStock: d.stock,
-            reason: "ADJUSTMENT",
-            note: "Edited in product form",
-            userId: me.id,
-          },
-        });
-      }
     });
     revalidateAdmin("/admin", "/admin/products", `/admin/products/${id}`, "/admin/inventory");
     revalidateStore();
     return { ok: true };
   } catch (e) {
+    if (e instanceof StockMovedError) return e.result();
     if (isUniqueError(e)) return fail("Slug or SKU already exists.");
     if (e instanceof Error && e.message === "IMAGE_URL") return fail("An image URL is not allowed. Use an uploaded image or an images.unsplash.com / res.cloudinary.com URL.", { images: ["Image URL is not allowed"] });
     return fail("Could not save the product. Check the category, brand and motorcycle selections.");
@@ -260,9 +274,9 @@ export async function saveVariantsAction(input: VariantsInput): Promise<AdminRes
   const parsed = saveVariantsSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const { productId, variants } = parsed.data;
-  const product = await db.product.findUnique({ where: { id: productId }, select: { id: true, variants: { select: { id: true, sourceVariantId: true, stock: true } } } });
+  const product = await db.product.findUnique({ where: { id: productId }, select: { id: true, variants: { select: { id: true, sourceVariantId: true } } } });
   if (!product) return fail("Product not found.");
-  const existing = new Map(product.variants.map((v) => [v.id, v]));
+  const existing = new Set(product.variants.map((v) => v.id));
   for (const v of variants) if (v.id && !existing.has(v.id)) return fail("A variant does not belong to this product.");
   const keep = new Set(variants.flatMap((v) => (v.id ? [v.id] : [])));
   const removed = product.variants.filter((v) => !keep.has(v.id));
@@ -273,22 +287,35 @@ export async function saveVariantsAction(input: VariantsInput): Promise<AdminRes
     const ids = await db.$transaction(async (tx) => {
       if (removed.length) await tx.productVariant.deleteMany({ where: { id: { in: removed.map((v) => v.id) } } });
       const out: string[] = [];
+      const moved: { id: string; title: string; stock: number }[] = [];
       let position = 0;
       for (const v of variants) {
-        const data = { title: v.title, sku: nn(v.sku), options: v.options as Prisma.InputJsonValue, stock: v.stock, isActive: v.isActive, position: position++ };
-        const before = v.id ? (existing.get(v.id)?.stock ?? 0) : 0;
+        const data = { title: v.title, sku: nn(v.sku), options: v.options as Prisma.InputJsonValue, isActive: v.isActive, position: position++ };
+        let before = 0;
+        let write = v.stock !== 0;
         if (v.id) {
-          await tx.productVariant.update({ where: { id: v.id }, data });
+          // this write locks the variant, so its stock cannot change again before it is written below
+          before = (await tx.productVariant.update({ where: { id: v.id }, data, select: { stock: true } })).stock;
+          write = v.stock !== v.openedStock && v.stock !== before;
+          if (write && before !== v.openedStock) {
+            moved.push({ id: v.id, title: v.title, stock: before });
+            continue;
+          }
+          if (write) await tx.productVariant.update({ where: { id: v.id }, data: { stock: v.stock } });
           out.push(v.id);
         } else {
-          const c = await tx.productVariant.create({ data: { ...data, productId }, select: { id: true } });
+          const c = await tx.productVariant.create({ data: { ...data, stock: v.stock, productId }, select: { id: true } });
           out.push(c.id);
         }
-        if (v.stock !== before) {
+        if (write) {
           await tx.inventoryLog.create({
             data: { productId, change: v.stock - before, previousStock: before, newStock: v.stock, reason: "ADJUSTMENT", note: variantLogNote(v.title, "Edited in Variants"), userId: me.id },
           });
         }
+      }
+      if (moved.length) {
+        const list = moved.map((m) => `${isDefaultVariantTitle(m.title) ? "this product" : m.title}: ${m.stock}`).join(", ");
+        throw new StockMovedError(Object.fromEntries(moved.map((m) => [m.id, m.stock])), `Nothing was saved: stock changed while this form was open (now ${list}). Check the stock numbers, then save again.`);
       }
       await tx.product.update({ where: { id: productId }, data: { onespotEditedAt: new Date() } });
       // Product.stock is the total of the active variants (0 when every variant was removed)
@@ -299,6 +326,7 @@ export async function saveVariantsAction(input: VariantsInput): Promise<AdminRes
     revalidateStore();
     return { ok: true, data: { ids } };
   } catch (e) {
+    if (e instanceof StockMovedError) return e.result();
     if (isUniqueError(e)) return fail("A variant SKU is already used by another variant.");
     return fail("Could not save the variants.");
   }

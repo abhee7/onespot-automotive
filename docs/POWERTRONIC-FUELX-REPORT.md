@@ -18,7 +18,7 @@ The audit that came first is in [POWERTRONIC-FUELX-AUDIT.md](POWERTRONIC-FUELX-A
 | PowerTRONIC | General Publish button skipped the compatibility rules; three V3 records rested on calibration maps only | Fixed |
 | FuelX research | FuelX Pro is no longer sold on the official store; the site gives no permission to reuse its photos | Recorded; photos uploaded after the owner confirmed permission on 2026-12-15 |
 | Admin | No FuelX screens, no evidence list, no duplicate decision | Built |
-| QA and security | Deleting a family product could have removed its motorcycle records; two stock faults outside this task | First fixed, stock faults still open |
+| QA and security | Deleting a family product could have removed its motorcycle records; two stock faults outside this task | All fixed (the stock faults on a separate branch) |
 
 The final build check also found that the sync button caused the whole project folder, local database backups included, to be packed into the admin server bundle. This was never deployed. File access is now limited to `data/`, and backups and secrets are excluded in `next.config.ts`.
 
@@ -133,7 +133,7 @@ The FuelX photo upload was run for real on the local admin on 2026-12-15: no fai
 
 - Search looks for the words exactly as typed: "ktm duke 390" and "fuelx" find the listing, "fuelx duke 390" does not.
 - Evidence can be added but not edited or removed in admin.
-- Two older stock faults are still open: cancelling an order twice at the same moment returns the stock twice, and saving a product form that was opened earlier overwrites newer stock.
+- Two older stock faults found during this work were fixed separately: cancelling an order twice at the same moment returned the stock twice, and saving a product or variants form that was opened earlier overwrote newer stock.
 
 ## 14. Deployment (only after your approval)
 

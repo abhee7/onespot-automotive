@@ -1,6 +1,5 @@
 // Regression net for the admin stock paths (adjust, order cancel, product form, variants editor). The database, session
-// guard and Next cache are mocked. `it.fails` marks a CONFIRMED BUG: the assertion states the correct behaviour, so the
-// test starts failing (and must become a plain `it`) once the bug is fixed.
+// guard and Next cache are mocked.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type V = { id: string; title: string; stock: number; isActive: boolean; sourceVariantId: string | null };
@@ -21,7 +20,7 @@ import { updateOrderStatusAction } from "@/actions/admin/orders";
 import { saveVariantsAction, updateProductAction } from "@/actions/admin/products";
 import type { ProductInput } from "@/validations/admin";
 
-const state = { product: { id: "p1", stock: 0 }, variants: [] as V[], order: { id: "o1", orderNumber: "OSA-1", status: "CONFIRMED", items: [] as Item[] }, logs: [] as Record<string, unknown>[] };
+const state = { product: { id: "p1", stock: 0 } as { id: string; stock: number; description?: string }, variants: [] as V[], order: { id: "o1", orderNumber: "OSA-1", status: "CONFIRMED", items: [] as Item[] }, logs: [] as Record<string, unknown>[] };
 /** runs once, between a read and the write that depends on it: another request committing in between */
 let afterRead: (() => unknown) | null = null;
 const interleave = async () => {
@@ -45,7 +44,15 @@ beforeEach(() => {
   const none = async () => [];
   const db = {
     $queryRaw: none,
-    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(db),
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
+      const before = structuredClone(state);
+      try {
+        return await fn(db);
+      } catch (e) {
+        Object.assign(state, before); // rolled back
+        throw e;
+      }
+    },
     order: {
       findUnique: async () => {
         const snapshot = structuredClone(state.order);
@@ -67,9 +74,11 @@ beforeEach(() => {
         return snapshot;
       },
       findFirst: async () => null,
-      update: async (q: { data: { stock?: StockWrite } }) => {
+      update: async (q: { data: { stock?: StockWrite; description?: string } }) => {
         await interleave();
+        if (q.data.description !== undefined) state.product.description = q.data.description;
         applyStock(state.product, q.data.stock);
+        return structuredClone({ ...state.product, _count: { variants: state.variants.length } });
       },
     },
     productVariant: {
@@ -81,6 +90,7 @@ beforeEach(() => {
         const { stock, ...rest } = q.data;
         Object.assign(v, rest);
         applyStock(v, stock);
+        return structuredClone(v);
       },
     },
     productImage: { deleteMany: none, findMany: none },
@@ -147,15 +157,29 @@ describe("cancelling an order", () => {
     expect(state.product.stock).toBe(5);
   });
 
-  // BUG (orders.ts:18-21, 55): the status is checked on an unlocked read and then written unconditionally.
-  it.fails("BUG: two simultaneous cancels return the stock only once", async () => {
+  it("two simultaneous cancels return the stock only once", async () => {
     afterRead = cancel; // a second click commits after the first request has read status CONFIRMED
-    await cancel();
+    await expect(cancel()).resolves.toEqual({ ok: true });
+    expect(state.product.stock).toBe(7);
+    expect(state.logs).toHaveLength(1);
+  });
+
+  it("a cancel that loses to another status change says so and returns no stock", async () => {
+    afterRead = () => updateOrderStatusAction({ orderId: "o1", status: "SHIPPED" });
+    await expect(cancel()).resolves.toMatchObject({ ok: false, error: expect.stringContaining("changed by someone else") });
+    expect(state.order.status).toBe("SHIPPED");
+    expect(state.product.stock).toBe(5);
+    expect(state.logs).toEqual([]);
+  });
+
+  it("a status change that loses to a cancel does not reopen the order", async () => {
+    afterRead = cancel;
+    await expect(updateOrderStatusAction({ orderId: "o1", status: "SHIPPED" })).resolves.toMatchObject({ ok: false });
+    expect(state.order.status).toBe("CANCELLED");
     expect(state.product.stock).toBe(7);
   });
 
-  // BUG (orders.ts:39-40): product stock is written as an absolute value computed from an earlier read.
-  it.fails("BUG: a sale during a cancel is not lost", async () => {
+  it("a sale during a cancel is not lost", async () => {
     const order = (h.db.order as { findUnique: () => Promise<unknown> }).findUnique;
     (h.db.order as { findUnique: () => Promise<unknown> }).findUnique = async () => {
       const row = await order();
@@ -164,6 +188,7 @@ describe("cancelling an order", () => {
     };
     await cancel();
     expect(state.product.stock).toBe(6); // 5 - 1 sold + 2 returned
+    expect(state.logs).toEqual([expect.objectContaining({ change: 2, previousStock: 4, newStock: 6 })]);
   });
 });
 
@@ -174,29 +199,63 @@ const form = (over: Partial<ProductInput> = {}): ProductInput => ({
 
 describe("product form", () => {
   it("logs a deliberate stock edit on a simple product", async () => {
-    await expect(updateProductAction("p1", form({ stock: 9 }))).resolves.toEqual({ ok: true });
+    await expect(updateProductAction("p1", form({ stock: 9 }), 5)).resolves.toEqual({ ok: true });
     expect(state.product.stock).toBe(9);
     expect(state.logs).toEqual([expect.objectContaining({ change: 4, previousStock: 5, newStock: 9 })]);
   });
 
   it("ignores the form's stock field for a product with variants", async () => {
     state.variants = [v("a", 5)];
-    await updateProductAction("p1", form({ stock: 99 }));
+    await updateProductAction("p1", form({ stock: 99 }), 5);
     expect(state.product.stock).toBe(5);
     expect(state.logs).toEqual([]);
   });
 
-  // BUG (products.ts:152): the form always writes its own stock value, however old it is.
-  it.fails("BUG: saving a description from a stale form keeps sales made meanwhile", async () => {
+  it("saving a description from a stale form keeps sales made meanwhile", async () => {
     const opened = form(); // opened while stock was 5
     state.product.stock = 2; // three units sold since
-    await updateProductAction("p1", { ...opened, description: "Better description" });
-    expect(state.product.stock).toBe(2);
+    await expect(updateProductAction("p1", { ...opened, description: "Better description" }, 5)).resolves.toEqual({ ok: true });
+    expect(state.product).toMatchObject({ stock: 2, description: "Better description" });
+    expect(state.logs).toEqual([]);
+  });
+
+  it("refuses a stock edit from a stale form, names the current stock and saves nothing", async () => {
+    state.product.stock = 2;
+    const edited = form({ stock: 9, description: "Better description" });
+    await expect(updateProductAction("p1", edited, 5)).resolves.toEqual({
+      ok: false,
+      error: expect.stringContaining("stock changed to 2 while this form was open"),
+      fieldErrors: { stock: [expect.stringContaining("Stock is now 2")] },
+      stockNow: { p1: 2 },
+    });
+    expect(state.product).toEqual({ id: "p1", stock: 2 });
+    expect(state.logs).toEqual([]);
+
+    // the form now compares with the stock it was told about, so a second save is a deliberate one
+    await expect(updateProductAction("p1", edited, 2)).resolves.toEqual({ ok: true });
+    expect(state.product.stock).toBe(9);
+    expect(state.logs).toEqual([expect.objectContaining({ change: 7, previousStock: 2, newStock: 9 })]);
+  });
+
+  it("notices a sale that commits while the save is already running", async () => {
+    afterRead = () => (state.product.stock -= 1); // after the action's first read
+    await expect(updateProductAction("p1", form({ stock: 9 }), 5)).resolves.toMatchObject({ ok: false, stockNow: { p1: 4 } });
+  });
+
+  it("accepts a stale form whose edited stock already matches", async () => {
+    state.product.stock = 2;
+    await expect(updateProductAction("p1", form({ stock: 2 }), 5)).resolves.toEqual({ ok: true });
+    expect(state.logs).toEqual([]);
+  });
+
+  it("does not overwrite different stock when the form's loaded value is missing", async () => {
+    await expect(updateProductAction("p1", form({ stock: 9 }), undefined as unknown as number)).resolves.toMatchObject({ ok: false, stockNow: { p1: 5 } });
+    expect(state.product.stock).toBe(5);
   });
 });
 
 describe("variants editor", () => {
-  const row = (x: V, over: object = {}) => ({ id: x.id, title: x.title, sku: "", options: {}, stock: x.stock, isActive: x.isActive, ...over });
+  const row = (x: V, over: object = {}) => ({ id: x.id, title: x.title, sku: "", options: {}, stock: x.stock, openedStock: x.stock, isActive: x.isActive, ...over });
 
   it("saves variant stock, logs each change and re-totals active variants", async () => {
     state.variants = [v("a", 2), v("b", 3)];
@@ -213,12 +272,25 @@ describe("variants editor", () => {
     expect(variantById("a")!.stock).toBe(2);
   });
 
-  // BUG (products.ts:250-253): every variant row writes the stock the form was opened with.
-  it.fails("BUG: renaming a variant from a stale form keeps sales made meanwhile", async () => {
+  it("renaming a variant from a stale form keeps sales made meanwhile", async () => {
     state.variants = [v("a", 5)];
     const opened = row(state.variants[0]);
     state.variants[0].stock = 2; // three units sold since
-    await saveVariantsAction({ productId: "p1", variants: [{ ...opened, title: "Matte black" }] });
-    expect(state.variants[0].stock).toBe(2);
+    await expect(saveVariantsAction({ productId: "p1", variants: [{ ...opened, title: "Matte black" }] })).resolves.toMatchObject({ ok: true });
+    expect(state.variants[0]).toMatchObject({ stock: 2, title: "Matte black" });
+    expect(state.product.stock).toBe(2);
+    expect(state.logs).toEqual([]);
+  });
+
+  it("refuses a variant stock edit from a stale form, names the variant and saves nothing", async () => {
+    state.variants = [v("a", 5), v("b", 3)];
+    const rows = [row(state.variants[0], { stock: 9 }), row(state.variants[1], { stock: 4 })];
+    state.variants[0].stock = 2;
+    await expect(saveVariantsAction({ productId: "p1", variants: rows })).resolves.toEqual({ ok: false, error: expect.stringContaining("(now A: 2)"), fieldErrors: undefined, stockNow: { a: 2 } });
+    expect(state.variants.map((x) => x.stock)).toEqual([2, 3]);
+    expect(state.logs).toEqual([]);
+    await expect(saveVariantsAction({ productId: "p1", variants: [{ ...rows[0], openedStock: 2 }, rows[1]] })).resolves.toMatchObject({ ok: true });
+    expect(state.variants.map((x) => x.stock)).toEqual([9, 4]);
+    expect(state.product.stock).toBe(13);
   });
 });
