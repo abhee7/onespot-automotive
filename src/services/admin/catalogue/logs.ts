@@ -3,7 +3,7 @@ import type { Prisma } from "../../../generated/prisma/client";
 import type { Db } from "./types";
 
 export type LogLevel = "INFO" | "WARN" | "ERROR";
-export type BatchKind = "SYNC" | "IMPORT" | "IMAGE_UPLOAD" | "PUBLISH";
+export type BatchKind = "SYNC" | "IMPORT" | "IMAGE_UPLOAD" | "PUBLISH" | "POWERTRONIC_IMPORT" | "POWERTRONIC_IMAGE_IMPORT" | "POWERTRONIC_LISTINGS";
 
 export async function startBatch(db: Db, kind: BatchKind, o: { sourceId?: string | null; userId?: string | null; total?: number; notes?: string }) {
   return db.importBatch.create({

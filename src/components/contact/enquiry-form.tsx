@@ -45,7 +45,7 @@ export function EnquiryForm({
   showBike = true,
   submitLabel = "Send message",
   successTitle = "Message sent",
-  successBody = "Thanks, we have your message and will reply by email or phone. This is a demo store, so replies are manual.",
+  successBody = "Thanks, we have your message and will reply by email or phone.",
   messageLabel = "Message",
   messagePlaceholder = "Tell us what you need",
 }: Props) {
@@ -121,7 +121,8 @@ export function EnquiryForm({
   const err = (k: keyof In) => errors[k]?.message as string | undefined;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5" aria-busy={pending}>
+    // method="post": a submit before hydration must never put the visitor's details in the URL
+    <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5" aria-busy={pending}>
       <input type="hidden" {...register("type")} />
       <input type="hidden" {...register("productId")} />
       <div className="grid gap-5 sm:grid-cols-2">

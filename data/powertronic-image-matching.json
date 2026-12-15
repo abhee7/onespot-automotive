@@ -1,0 +1,3728 @@
+{
+  "generatedAt": "2026-12-08T15:47:02.000Z",
+  "method": "Per-row image match for the 173 PowerTRONIC listings. Kit-page galleries read from the official WooCommerce Store API (https://powertronicecu.com/wp-json/wc/store/v1/products?category=1217&per_page=100, pages 1-3, 212 products) and cross-checked against the rendered HTML gallery (data-large_image) of 30 kit pages covering all 17 brands. Family images read from the local DB with a read-only transaction. No images downloaded.",
+  "generationStatusSource": "data/powertronic-2026-matching.json (Agent 3)",
+  "rules": [
+    "EXACT_BIKE_PHOTO: an official photo specific to this bike exists (none found).",
+    "GALLERY_PHOTO: the bike's own official kit page gallery holds photos of this exact product that are not the shared generic set (none found; see galleryPhotoDecision).",
+    "GENERIC_GENERATION_PHOTO: generation verified (V4_VERIFIED or V3_VERIFIED) and UPLOADED family images tagged with that generation exist.",
+    "IMAGE_NOT_FOUND: everything else, including every MULTIPLE_VERSIONS, NEEDS_MANUFACTURER_CONFIRMATION and NOT_FOUND_ON_OFFICIAL_SITE row, and V3_VERIFIED rows (no V3 photo exists).",
+    "Never used: FuelX images, motorcycle-only photos, customer-build/press photos, text graphics, invented images."
+  ],
+  "galleryPhotoDecision": "V4 kit-page galleries are NOT counted as GALLERY_PHOTO. The Store API shows that all 212 kit pages use the same WordPress media attachments (ids 51978 ptv4_rst_mn, 51979 ptv4_sld_mn, 51984 ptv4_op_box, 51980 ptv4_kit_conts, 51981 ptv4_pack_box; 211 pages show all five, the KLX 230 page omits ptv4_kit_conts). That gallery is therefore a generation-level asset, not a per-bike gallery: it says nothing about the bike, and the kit-contents photo shows a representative harness whose connectors may differ from the bike's actual harness. Calling it GALLERY_PHOTO would imply a bike-level photo check that did not happen, and it would make GALLERY_PHOTO and GENERIC_GENERATION_PHOTO indistinguishable. V4_VERIFIED rows are GENERIC_GENERATION_PHOTO instead. The storefront result is identical either way (selectListingGallery rule 2 shows the V4 family images). If the lead prefers the literal reading (the bike's own kit page does show this product), exactly the V4_VERIFIED rows would flip to GALLERY_PHOTO; no other row changes.",
+  "summary": {
+    "rows": 173,
+    "imageMatchStatus": {
+      "IMAGE_NOT_FOUND": 132,
+      "GENERIC_GENERATION_PHOTO": 41
+    },
+    "generationToImageStatus": {
+      "NOT_FOUND_ON_OFFICIAL_SITE -> IMAGE_NOT_FOUND": 10,
+      "MULTIPLE_VERSIONS -> IMAGE_NOT_FOUND": 95,
+      "NEEDS_MANUFACTURER_CONFIRMATION -> IMAGE_NOT_FOUND": 23,
+      "V4_VERIFIED -> GENERIC_GENERATION_PHOTO": 41,
+      "V3_VERIFIED -> IMAGE_NOT_FOUND": 4
+    },
+    "bikeSpecificPhotosFound": 0,
+    "kitPagesChecked": 212
+  },
+  "rows": [
+    {
+      "ref": "PT-001",
+      "listingSku": "RD-PT-ECU-001",
+      "motorcycle": "Aprilia RSV4 (2014)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    },
+    {
+      "ref": "PT-002",
+      "listingSku": "RD-PT-ECU-002",
+      "motorcycle": "Aprilia RS457 (2024)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    },
+    {
+      "ref": "PT-003",
+      "listingSku": "RD-PT-ECU-003",
+      "motorcycle": "Bajaj Dominar 400 (2017–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2017-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2017-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-004",
+      "listingSku": "RD-PT-ECU-004",
+      "motorcycle": "Bajaj Dominar 400 UG (2019–2024 & 2025)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-ug-2019-2020/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-ug-2019-2020/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-005",
+      "listingSku": "RD-PT-ECU-005",
+      "motorcycle": "Bajaj Dominar 250 (2020)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-dominar-250-2020/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-dominar-250-2020/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-006",
+      "listingSku": "RD-PT-ECU-006",
+      "motorcycle": "Bajaj NS 200 (2016–2021 & 2023)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-ns-200-2016-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-ns-200-2016-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-ns-200-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-pulsar-ns-200-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-007",
+      "listingSku": "RD-PT-ECU-007",
+      "motorcycle": "Bajaj RS 200 (2016–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-rs-200-2016-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-rs-200-2016-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-008",
+      "listingSku": "RD-PT-ECU-008",
+      "motorcycle": "Bajaj RS 200 (2020–2021)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-rs-200-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-rs-200-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-009",
+      "listingSku": "RD-PT-ECU-009",
+      "motorcycle": "Bajaj NS400Z (2024)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-pulsar-ns-400z-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bajaj-pulsar-ns-400z-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-010",
+      "listingSku": "RD-PT-ECU-010",
+      "motorcycle": "Benelli TNT 300i (2012–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-tnt-300i-2012-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-benelli-tnt-300i-2012-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-011",
+      "listingSku": "RD-PT-ECU-011",
+      "motorcycle": "Benelli TNT 600i (2012–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-tnt-600i-2012-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-benelli-tnt-600i-2012-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-012",
+      "listingSku": "RD-PT-ECU-012",
+      "motorcycle": "Benelli 302R (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-302r-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-benelli-302r-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-013",
+      "listingSku": "RD-PT-ECU-013",
+      "motorcycle": "Benelli 502C (2023)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-502c-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-benelli-502c-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-014",
+      "listingSku": "RD-PT-ECU-014",
+      "motorcycle": "Benelli TRK 502 (2021–2022 & 2024)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-benelli-trk-502x-2021-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-benelli-trk-502x-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-015",
+      "listingSku": "RD-PT-ECU-015",
+      "motorcycle": "Benelli Leoncino (2023)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-leoncino-500-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-benelli-leoncino-500-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-016",
+      "listingSku": "RD-PT-ECU-016",
+      "motorcycle": "Benelli TNT GT 600 (2016)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-tnt-gt-600-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-benelli-tnt-gt-600-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-017",
+      "listingSku": "RD-PT-ECU-017",
+      "motorcycle": "BMW C400GT (2022)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-018",
+      "listingSku": "RD-PT-ECU-018",
+      "motorcycle": "BSA Goldstar (2024)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-bsa-gold-star-650-india-spec-only-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-bsa-gold-star-650-india-spec-only-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-019",
+      "listingSku": "RD-PT-ECU-019",
+      "motorcycle": "Harley-Davidson 440X (2024)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-020",
+      "listingSku": "RD-PT-ECU-020",
+      "motorcycle": "Hero Xpulse 200 2V (2019–2021)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-hero-xpulse-200-fi-2019-2020/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-hero-xpulse-200-fi-2019-2020/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-hero-xpulse-200-2v-2020-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-021",
+      "listingSku": "RD-PT-ECU-021",
+      "motorcycle": "Hero Xpulse 200 4V (2021–2022)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-hero-xpulse-200-4v-2021-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-hero-xpulse-200-4v-2021-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-022",
+      "listingSku": "RD-PT-ECU-022",
+      "motorcycle": "Hero Xpulse 210 (2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-hero-xpulse-210-2025/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-hero-xpulse-210-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-023",
+      "listingSku": "RD-PT-ECU-023",
+      "motorcycle": "Honda CBR 1000R (2004–2007)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-1000-r-2004-2007/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cbr-1000-r-2004-2007/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-024",
+      "listingSku": "RD-PT-ECU-024",
+      "motorcycle": "Honda CBR 1000R (2008–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-1000-rr-2008-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cbr-1000-rr-2008-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-025",
+      "listingSku": "RD-PT-ECU-025",
+      "motorcycle": "Honda CBR 150R (2002–2017)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-150r-2012-2017/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cbr-150r-2012-2017/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-026",
+      "listingSku": "RD-PT-ECU-026",
+      "motorcycle": "Honda CBR 250R (2011–2017)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-250-r-2011-2017/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cbr-250-r-2011-2017/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-027",
+      "listingSku": "RD-PT-ECU-027",
+      "motorcycle": "Honda CBR 600 (2007–2012)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-600-r-2007-2012/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cbr-600-r-2007-2012/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-028",
+      "listingSku": "RD-PT-ECU-028",
+      "motorcycle": "Honda CBR 650F (2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-650f-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cbr-650f-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-029",
+      "listingSku": "RD-PT-ECU-029",
+      "motorcycle": "Honda CBR 650R (2019)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr650r-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cbr650r-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-030",
+      "listingSku": "RD-PT-ECU-030",
+      "motorcycle": "Honda CBR 954RR (2002–2003)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-954rr-2002-2003/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cbr-954rr-2002-2003/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-031",
+      "listingSku": "RD-PT-ECU-031",
+      "motorcycle": "Honda Africa Twin (2021)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-africa-twin-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-africa-twin-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-032",
+      "listingSku": "RD-PT-ECU-032",
+      "motorcycle": "Honda Hornet 2.0 (2020)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-hornet-2-0-bs6-2020/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-hornet-2-0-bs6-2020/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-033",
+      "listingSku": "RD-PT-ECU-033",
+      "motorcycle": "Honda CB300R (2020)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb-300r-2020-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cb-300r-2020-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-034",
+      "listingSku": "RD-PT-ECU-034",
+      "motorcycle": "Honda CB300F (2022)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-035",
+      "listingSku": "RD-PT-ECU-035",
+      "motorcycle": "Honda CB350RS (2021–2022)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb350rs-2021-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cb350rs-2021-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-036",
+      "listingSku": "RD-PT-ECU-036",
+      "motorcycle": "Honda CB350RS (2023)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb-350rs-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cb-350rs-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-037",
+      "listingSku": "RD-PT-ECU-037",
+      "motorcycle": "Honda CB350RS (2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb-350rs-2025/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-cb-350rs-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-038",
+      "listingSku": "RD-PT-ECU-038",
+      "motorcycle": "Honda CB H'Ness (2020–2021)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-honda-hness-cb350-2020/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-honda-hness-cb350-2020/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-039",
+      "listingSku": "RD-PT-ECU-039",
+      "motorcycle": "Husqvarna Svartpilen 250 (2020–2023)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-vitpilen-250-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-vitpilen-250-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-040",
+      "listingSku": "RD-PT-ECU-040",
+      "motorcycle": "Husqvarna Vitpilen 250 (2020–2023)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-vitpilen-250-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-vitpilen-250-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-041",
+      "listingSku": "RD-PT-ECU-041",
+      "motorcycle": "Husqvarna Svartpilen 401 (2024)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-401-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-401-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-042",
+      "listingSku": "RD-PT-ECU-042",
+      "motorcycle": "Kawasaki ER-6F (2012–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-er6f-ninja-650r-2012-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-er6f-ninja-650r-2012-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-043",
+      "listingSku": "RD-PT-ECU-043",
+      "motorcycle": "Kawasaki ER-6N (2012–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned."
+    },
+    {
+      "ref": "PT-044",
+      "listingSku": "RD-PT-ECU-044",
+      "motorcycle": "Kawasaki EX-650R (2006–2011)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ex-650r-2006-2011/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ex-650r-2006-2011/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-045",
+      "listingSku": "RD-PT-ECU-045",
+      "motorcycle": "Kawasaki Ninja 250R (2012–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-250-r-2012-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-250-r-2012-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-046",
+      "listingSku": "RD-PT-ECU-046",
+      "motorcycle": "Kawasaki Ninja 250SL (2012–2016)",
+      "generationStatus": "V3_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "Generation V3 verified, but no clean official photograph of V3 hardware exists (V3 pages hold only text-art tiles, a broken R-Tune screenshot link and a pre-V4 box lifestyle shot). V4 images must not be shown for a V3 bike."
+    },
+    {
+      "ref": "PT-047",
+      "listingSku": "RD-PT-ECU-047",
+      "motorcycle": "Kawasaki Ninja 300 (2013–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-300-r-2013-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-300-r-2013-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-048",
+      "listingSku": "RD-PT-ECU-048",
+      "motorcycle": "Kawasaki Ninja 300 (2022)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-300-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-300-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-049",
+      "listingSku": "RD-PT-ECU-049",
+      "motorcycle": "Kawasaki Ninja 650R (2006–2011)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-050",
+      "listingSku": "RD-PT-ECU-050",
+      "motorcycle": "Kawasaki Ninja 650R (2012–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-er6f-ninja-650r-2012-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-er6f-ninja-650r-2012-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-051",
+      "listingSku": "RD-PT-ECU-051",
+      "motorcycle": "Kawasaki Ninja 650R (2019–2020)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-052",
+      "listingSku": "RD-PT-ECU-052",
+      "motorcycle": "Kawasaki Ninja ZX10R (2008–2010)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2008-2010/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2008-2010/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-053",
+      "listingSku": "RD-PT-ECU-053",
+      "motorcycle": "Kawasaki Ninja ZX10R (2011–2015)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2011-2015/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2011-2015/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-054",
+      "listingSku": "RD-PT-ECU-054",
+      "motorcycle": "Kawasaki Ninja ZX10R (2016–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2016-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2016-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-055",
+      "listingSku": "RD-PT-ECU-055",
+      "motorcycle": "Kawasaki Ninja ZX10R (2023)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-056",
+      "listingSku": "RD-PT-ECU-056",
+      "motorcycle": "Kawasaki Ninja ZX 6R/ZX636 (2013–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx6r-zx636-2013-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx6r-zx636-2013-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-057",
+      "listingSku": "RD-PT-ECU-057",
+      "motorcycle": "Kawasaki Versys 650 (2012–2018)",
+      "generationStatus": "V3_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "Generation V3 verified, but no clean official photograph of V3 hardware exists (V3 pages hold only text-art tiles, a broken R-Tune screenshot link and a pre-V4 box lifestyle shot). V4 images must not be shown for a V3 bike."
+    },
+    {
+      "ref": "PT-058",
+      "listingSku": "RD-PT-ECU-058",
+      "motorcycle": "Kawasaki Z800 (2013–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-z-800-2013-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-z-800-2013-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-059",
+      "listingSku": "RD-PT-ECU-059",
+      "motorcycle": "Kawasaki Z900 (2018–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-z-900-2018-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-z-900-2018-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-060",
+      "listingSku": "RD-PT-ECU-060",
+      "motorcycle": "Kawasaki ZX 12R (2000–2005)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-12r-2000-2005/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-zx-12r-2000-2005/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-061",
+      "listingSku": "RD-PT-ECU-061",
+      "motorcycle": "Kawasaki ZX 14R (2006–2011)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-14r-2006-2011/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-zx-14r-2006-2011/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-062",
+      "listingSku": "RD-PT-ECU-062",
+      "motorcycle": "Kawasaki ZX 14R (2012–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-14r-2012-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-zx-14r-2012-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-063",
+      "listingSku": "RD-PT-ECU-063",
+      "motorcycle": "Kawasaki ZX 6R (2005–2006)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2005-2006/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2005-2006/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-064",
+      "listingSku": "RD-PT-ECU-064",
+      "motorcycle": "Kawasaki ZX 6R (2006–2007)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2005-2006/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2005-2006/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2007-2008/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-065",
+      "listingSku": "RD-PT-ECU-065",
+      "motorcycle": "Kawasaki Ninja 1000 (2019–2020)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-066",
+      "listingSku": "RD-PT-ECU-066",
+      "motorcycle": "Kawasaki ZX25R (2020–2021)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-25r-2020/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-zx-25r-2020/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-067",
+      "listingSku": "RD-PT-ECU-067",
+      "motorcycle": "Kawasaki Ninja ZX636 (2024–2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx6r-zx636-2024-2025/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx6r-zx636-2024-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-068",
+      "listingSku": "RD-PT-ECU-068",
+      "motorcycle": "Kawasaki KLX 230 (2024–2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-klx-230-2024-2025-india-spec-only/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-kawasaki-klx-230-2024-2025-india-spec-only/",
+          "galleryClass": "GENERIC_V4_SUBSET",
+          "missingFromGenericSet": [
+            "ptv4_kit_conts.jpg"
+          ]
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision). Note: https://powertronicecu.com/product/powertronic-kawasaki-klx-230-2024-2025-india-spec-only/ shows only 4 of the 5 generic images (no ptv4_kit_conts.jpg)."
+    },
+    {
+      "ref": "PT-069",
+      "listingSku": "RD-PT-ECU-069",
+      "motorcycle": "KTM Duke 125 (2012–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2012-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2012-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-070",
+      "listingSku": "RD-PT-ECU-070",
+      "motorcycle": "KTM Duke 125 (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-071",
+      "listingSku": "RD-PT-ECU-071",
+      "motorcycle": "KTM Duke 125 (2020–2023)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-072",
+      "listingSku": "RD-PT-ECU-072",
+      "motorcycle": "KTM Duke 200 (2012–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2012-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2012-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-073",
+      "listingSku": "RD-PT-ECU-073",
+      "motorcycle": "KTM Duke 200 (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-074",
+      "listingSku": "RD-PT-ECU-074",
+      "motorcycle": "KTM Duke 200 (2020–2023)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-075",
+      "listingSku": "RD-PT-ECU-075",
+      "motorcycle": "KTM Duke 250 (2012–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2012-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2012-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-076",
+      "listingSku": "RD-PT-ECU-076",
+      "motorcycle": "KTM Duke 250 (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-077",
+      "listingSku": "RD-PT-ECU-077",
+      "motorcycle": "KTM Duke 250 (2020–2023)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-078",
+      "listingSku": "RD-PT-ECU-078",
+      "motorcycle": "KTM Duke 390 (2012–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-390-2012-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-390-2012-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-079",
+      "listingSku": "RD-PT-ECU-079",
+      "motorcycle": "KTM Duke 390 (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-080",
+      "listingSku": "RD-PT-ECU-080",
+      "motorcycle": "KTM Duke 390 (2020–2023)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-081",
+      "listingSku": "RD-PT-ECU-081",
+      "motorcycle": "KTM RC 125 (2012–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2012-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2012-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-082",
+      "listingSku": "RD-PT-ECU-082",
+      "motorcycle": "KTM RC 125 (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-083",
+      "listingSku": "RD-PT-ECU-083",
+      "motorcycle": "KTM RC 125 (2020–2023)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-084",
+      "listingSku": "RD-PT-ECU-084",
+      "motorcycle": "KTM RC 200 (2012–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2012-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2012-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-085",
+      "listingSku": "RD-PT-ECU-085",
+      "motorcycle": "KTM RC 200 (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-086",
+      "listingSku": "RD-PT-ECU-086",
+      "motorcycle": "KTM RC 200 (2020–2023)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-087",
+      "listingSku": "RD-PT-ECU-087",
+      "motorcycle": "KTM RC 390 (2012–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-390-2012-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-390-2012-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-088",
+      "listingSku": "RD-PT-ECU-088",
+      "motorcycle": "KTM RC 390 (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-089",
+      "listingSku": "RD-PT-ECU-089",
+      "motorcycle": "KTM RC 390 (2020–2023)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-rc-390-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-rc-390-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-090",
+      "listingSku": "RD-PT-ECU-090",
+      "motorcycle": "KTM Duke 390 GEN3 (2023–2024)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-390-euro-5-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-390-euro-5-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-091",
+      "listingSku": "RD-PT-ECU-091",
+      "motorcycle": "KTM Duke 250 GEN3 (2024)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2024-india-spec-only/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2024-india-spec-only/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-092",
+      "listingSku": "RD-PT-ECU-092",
+      "motorcycle": "KTM Duke 690 (2012–2017)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-690-2012-2017/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-690-2012-2017/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-093",
+      "listingSku": "RD-PT-ECU-093",
+      "motorcycle": "KTM Duke 790 (2018–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-790-2019-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-790-2019-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-094",
+      "listingSku": "RD-PT-ECU-094",
+      "motorcycle": "KTM LC8/950 Adventure (2008)",
+      "generationStatus": "V3_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "Generation V3 verified, but no clean official photograph of V3 hardware exists (V3 pages hold only text-art tiles, a broken R-Tune screenshot link and a pre-V4 box lifestyle shot). V4 images must not be shown for a V3 bike."
+    },
+    {
+      "ref": "PT-095",
+      "listingSku": "RD-PT-ECU-095",
+      "motorcycle": "KTM Duke 690 SMCR/Enduro (2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-690-smcr-2019-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-duke-690-smcr-2019-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-690-enduro-2019-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-096",
+      "listingSku": "RD-PT-ECU-096",
+      "motorcycle": "KTM 790 Adventure S/R (2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-adventure-790-2019-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-adventure-790-2019-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-097",
+      "listingSku": "RD-PT-ECU-097",
+      "motorcycle": "KTM KTM 1290 Super Duke/R (2017–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-superduke-1290-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-superduke-1290-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-098",
+      "listingSku": "RD-PT-ECU-098",
+      "motorcycle": "KTM KTM 1290 S Adv (2017–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-adventure-1290-s-r-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-adventure-1290-s-r-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-099",
+      "listingSku": "RD-PT-ECU-099",
+      "motorcycle": "KTM KTM 1290 GT (2017–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-100",
+      "listingSku": "RD-PT-ECU-100",
+      "motorcycle": "KTM Adventure 390 (2020–2024)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-adventure-390-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-adventure-390-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-101",
+      "listingSku": "RD-PT-ECU-101",
+      "motorcycle": "KTM Adventure 250 (2021–2023)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-adventure-250-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-ktm-adventure-250-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-102",
+      "listingSku": "RD-PT-ECU-102",
+      "motorcycle": "Mahindra Mojo (2016)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-mahindra-mojo-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-mahindra-mojo-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-103",
+      "listingSku": "RD-PT-ECU-103",
+      "motorcycle": "Moto Morini X-Cape (2024)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-moto-morini-xcape-650-india-spec-only-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-moto-morini-xcape-650-india-spec-only-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-104",
+      "listingSku": "RD-PT-ECU-104",
+      "motorcycle": "Moto Morini Seiemmezzo (2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-moto-morini-seiemmezzo-2025-india-spec-only/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-moto-morini-seiemmezzo-2025-india-spec-only/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-105",
+      "listingSku": "RD-PT-ECU-105",
+      "motorcycle": "Piaggio Vespa (Not specified)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    },
+    {
+      "ref": "PT-106",
+      "listingSku": "RD-PT-ECU-106",
+      "motorcycle": "Royal Enfield Continental GT 535 (2013–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-continental-gt-535-2013-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-continental-gt-535-2013-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-107",
+      "listingSku": "RD-PT-ECU-107",
+      "motorcycle": "Royal Enfield Classic 500 - Twin Spark (2011–2017)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-500-twin-spark-2011-2017/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-500-twin-spark-2011-2017/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-108",
+      "listingSku": "RD-PT-ECU-108",
+      "motorcycle": "Royal Enfield Classic 500 - Single Spark (2009–2021)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-500-single-spark-2009-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-500-single-spark-2009-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-109",
+      "listingSku": "RD-PT-ECU-109",
+      "motorcycle": "Royal Enfield Thunderbird 500 (Twin Spark) (2009–2017)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-thunderbird-500-twin-spark-2009-2017/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-thunderbird-500-twin-spark-2009-2017/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-110",
+      "listingSku": "RD-PT-ECU-110",
+      "motorcycle": "Royal Enfield Thunderbird 500 (Single Spark) (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-thunderbird-500-single-spark-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-thunderbird-500-single-spark-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-111",
+      "listingSku": "RD-PT-ECU-111",
+      "motorcycle": "Royal Enfield Himalayan 411 EFI (2017–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-efi-with-choke-2017-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-efi-with-choke-2017-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-112",
+      "listingSku": "RD-PT-ECU-112",
+      "motorcycle": "Royal Enfield Himalayan 411 EFI (BS6) (with choke) Type I (2020 & 2021)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-efi-with-choke-2020-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-efi-with-choke-2020-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-113",
+      "listingSku": "RD-PT-ECU-113",
+      "motorcycle": "Royal Enfield Himalayan 411 EFI (BS6) (without choke) Type II (2021–2022)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-himlayan-no-choke-2020-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-himlayan-no-choke-2020-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-114",
+      "listingSku": "RD-PT-ECU-114",
+      "motorcycle": "Royal Enfield Continental GT 650 (2018–2020)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-115",
+      "listingSku": "RD-PT-ECU-115",
+      "motorcycle": "Royal Enfield Interceptor 650 (2018–2020)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-116",
+      "listingSku": "RD-PT-ECU-116",
+      "motorcycle": "Royal Enfield Continental GT 650 (2020–2022)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-5-2021-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2021-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-117",
+      "listingSku": "RD-PT-ECU-117",
+      "motorcycle": "Royal Enfield Interceptor 650 (2020–2022)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-5-2021-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2021-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-118",
+      "listingSku": "RD-PT-ECU-118",
+      "motorcycle": "Royal Enfield Continental GT 650 (2023–2024)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-5-2021-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-119",
+      "listingSku": "RD-PT-ECU-119",
+      "motorcycle": "Royal Enfield Interceptor 650 (2023–2024)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-5-2021-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-120",
+      "listingSku": "RD-PT-ECU-120",
+      "motorcycle": "Royal Enfield Shotgun 650 (2024)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-shotgun-650-euro-5-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-shotgun-650-euro-5-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-121",
+      "listingSku": "RD-PT-ECU-121",
+      "motorcycle": "Royal Enfield Super Meteor 650 (2023–2024 & 2025)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-super-meteor-650-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-super-meteor-650-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-122",
+      "listingSku": "RD-PT-ECU-122",
+      "motorcycle": "Royal Enfield Bear 650 (2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-bear-650-2025-india-spec-only/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-bear-650-2025-india-spec-only/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-123",
+      "listingSku": "RD-PT-ECU-123",
+      "motorcycle": "Royal Enfield Classic 650 (2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-650-euro-5-2025/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-650-euro-5-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-124",
+      "listingSku": "RD-PT-ECU-124",
+      "motorcycle": "Royal Enfield Scram 411 (2022–2024)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-scram-411-2021-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-scram-411-2021-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-125",
+      "listingSku": "RD-PT-ECU-125",
+      "motorcycle": "Royal Enfield Classic 350 (2021–2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-126",
+      "listingSku": "RD-PT-ECU-126",
+      "motorcycle": "Royal Enfield Meteor 350 (2021–2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-127",
+      "listingSku": "RD-PT-ECU-127",
+      "motorcycle": "Royal Enfield Scram 440 (2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-scram-440-2024-2025-india-spec-only/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-scram-440-2024-2025-india-spec-only/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-128",
+      "listingSku": "RD-PT-ECU-128",
+      "motorcycle": "Royal Enfield Guerrilla 450 (2024)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-guerrilla-450-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-guerrilla-450-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-129",
+      "listingSku": "RD-PT-ECU-129",
+      "motorcycle": "Royal Enfield Himalayan 450 (2023–2024)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-450-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-450-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-130",
+      "listingSku": "RD-PT-ECU-130",
+      "motorcycle": "Royal Enfield Hunter 350 (2021–2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-131",
+      "listingSku": "RD-PT-ECU-131",
+      "motorcycle": "Royal Enfield Goan Classic (2024–2025)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2026/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-132",
+      "listingSku": "RD-PT-ECU-132",
+      "motorcycle": "Suzuki GSXR 1000 (2005–2006)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2005-2006/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2005-2006/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-133",
+      "listingSku": "RD-PT-ECU-133",
+      "motorcycle": "Suzuki GSXR 1000 (2007–2011)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2007-2008/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2007-2008/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2008-2011/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-134",
+      "listingSku": "RD-PT-ECU-134",
+      "motorcycle": "Suzuki GSXR 1000 (2017–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2017-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2017-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-135",
+      "listingSku": "RD-PT-ECU-135",
+      "motorcycle": "Suzuki HAYABUSA (2002–2007)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2002-2007/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2002-2007/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-136",
+      "listingSku": "RD-PT-ECU-136",
+      "motorcycle": "Suzuki HAYABUSA (2008–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-137",
+      "listingSku": "RD-PT-ECU-137",
+      "motorcycle": "Suzuki GSXR 600 (2006–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-600-2006-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-600-2006-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-138",
+      "listingSku": "RD-PT-ECU-138",
+      "motorcycle": "Suzuki GSXR 750 (2006–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-750-2006-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-750-2006-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-139",
+      "listingSku": "RD-PT-ECU-139",
+      "motorcycle": "Suzuki VStorm 650 (2004–2018)",
+      "generationStatus": "V3_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "Generation V3 verified, but no clean official photograph of V3 hardware exists (V3 pages hold only text-art tiles, a broken R-Tune screenshot link and a pre-V4 box lifestyle shot). V4 images must not be shown for a V3 bike."
+    },
+    {
+      "ref": "PT-140",
+      "listingSku": "RD-PT-ECU-140",
+      "motorcycle": "Suzuki VStorm 250 SX (2021–2022 & 2025)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-v-strom-250-2022-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-v-strom-250-2022-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-v-strom-sx-250-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-141",
+      "listingSku": "RD-PT-ECU-141",
+      "motorcycle": "Suzuki BKING (2007–2012)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-bking-2007-2012/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-suzuki-bking-2007-2012/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-142",
+      "listingSku": "RD-PT-ECU-142",
+      "motorcycle": "Triumph Street Triple RS 765 (2022)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-143",
+      "listingSku": "RD-PT-ECU-143",
+      "motorcycle": "Triumph Speed 400 (2023 & 2025)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    },
+    {
+      "ref": "PT-144",
+      "listingSku": "RD-PT-ECU-144",
+      "motorcycle": "Triumph Scrambler 400 (2023 & 2025)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    },
+    {
+      "ref": "PT-145",
+      "listingSku": "RD-PT-ECU-145",
+      "motorcycle": "Triumph Thruxton 400 (2025)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    },
+    {
+      "ref": "PT-146",
+      "listingSku": "RD-PT-ECU-146",
+      "motorcycle": "Triumph T4 400 (2025)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    },
+    {
+      "ref": "PT-147",
+      "listingSku": "RD-PT-ECU-147",
+      "motorcycle": "TVS Apache RTR 200 (2016–2019)",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "Generation not confirmed for every row year; no photo assigned until Race Dynamics confirms."
+    },
+    {
+      "ref": "PT-148",
+      "listingSku": "RD-PT-ECU-148",
+      "motorcycle": "TVS Apache RTR 200 4V (2023)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-tvs-apache-rtr-200-4v-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-tvs-apache-rtr-200-4v-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-149",
+      "listingSku": "RD-PT-ECU-149",
+      "motorcycle": "TVS Apache RR 310 BS6 (2021–2023)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-tvs-apache-rr-310-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-tvs-apache-rr-310-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-tvs-apache-rr-310-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-tvs-apache-rr-310-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit pages (3) reuse the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-150",
+      "listingSku": "RD-PT-ECU-150",
+      "motorcycle": "TVS Ronin (2023)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-tvs-ronin-2023/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-tvs-ronin-2023/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-151",
+      "listingSku": "RD-PT-ECU-151",
+      "motorcycle": "TVS Apache RTR 310 (2024)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    },
+    {
+      "ref": "PT-152",
+      "listingSku": "RD-PT-ECU-152",
+      "motorcycle": "Yamaha FZ 07 (2014–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz-07-2014-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-fz-07-2014-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-153",
+      "listingSku": "RD-PT-ECU-153",
+      "motorcycle": "Yamaha FZ 09 (2014–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz-09-2014-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-fz-09-2014-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-154",
+      "listingSku": "RD-PT-ECU-154",
+      "motorcycle": "Yamaha FZ 09 (2017–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz-09-2017-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-fz-09-2017-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-155",
+      "listingSku": "RD-PT-ECU-155",
+      "motorcycle": "Yamaha FZ 25/Fazer 25 (2018–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-fz-25-2018-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-156",
+      "listingSku": "RD-PT-ECU-156",
+      "motorcycle": "Yamaha R1 (2004–2014)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r1-2004-2014/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r1-2004-2014/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-157",
+      "listingSku": "RD-PT-ECU-157",
+      "motorcycle": "Yamaha R1 (2015–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r1-2015-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r1-2015-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-158",
+      "listingSku": "RD-PT-ECU-158",
+      "motorcycle": "Yamaha FZ1 (2012)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz1-2012/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-fz1-2012/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit page (1) reuses the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-159",
+      "listingSku": "RD-PT-ECU-159",
+      "motorcycle": "Yamaha R125 (2013–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r125-2013-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r125-2013-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-160",
+      "listingSku": "RD-PT-ECU-160",
+      "motorcycle": "Yamaha R15 V1 (2008–2014)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v1-2008-2014/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r15-v1-2008-2014/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-161",
+      "listingSku": "RD-PT-ECU-161",
+      "motorcycle": "Yamaha R15 V2 (2011–2013)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v2-2011-2013/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r15-v2-2011-2013/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-162",
+      "listingSku": "RD-PT-ECU-162",
+      "motorcycle": "Yamaha R15 V2 (2014–2017)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v2-2014-2017/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r15-v2-2014-2017/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-163",
+      "listingSku": "RD-PT-ECU-163",
+      "motorcycle": "Yamaha R15 V3 (2018–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v3-2018-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r15-v3-2018-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-164",
+      "listingSku": "RD-PT-ECU-164",
+      "motorcycle": "Yamaha R15 V3 (2020–2022)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v3-2020-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r15-v3-2020-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-165",
+      "listingSku": "RD-PT-ECU-165",
+      "motorcycle": "Yamaha R15 V4/M (2022–2023 & 2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-m-v4-2022/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r15-m-v4-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r15-m-v4-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r15-v4-2022/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit pages (3) reuse the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-166",
+      "listingSku": "RD-PT-ECU-166",
+      "motorcycle": "Yamaha R25 (2015–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r25-2015-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r25-2015-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-167",
+      "listingSku": "RD-PT-ECU-167",
+      "motorcycle": "Yamaha R3 (2015–2019)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r3-2015-2019/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r3-2015-2019/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-168",
+      "listingSku": "RD-PT-ECU-168",
+      "motorcycle": "Yamaha R6 (2003–2016)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r6-2003-2016/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-r6-2003-2016/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-169",
+      "listingSku": "RD-PT-ECU-169",
+      "motorcycle": "Yamaha R6 (2017–2018)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r6-2017-2018/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r6-2017-2018/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-170",
+      "listingSku": "RD-PT-ECU-170",
+      "motorcycle": "Yamaha MT15 (2019–2020)",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-mt15-2020-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-mt15-2020-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Both V3 and V4 evidence overlap this row; which unit fits is not settled, so no generation photo is assigned. A V4 kit page exists but covers only part of the row."
+    },
+    {
+      "ref": "PT-171",
+      "listingSku": "RD-PT-ECU-171",
+      "motorcycle": "Yamaha Aerox (2021 & 2025)",
+      "generationStatus": "V4_VERIFIED",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO",
+      "imageSource": {
+        "kind": "FAMILY_GENERATION_GALLERY",
+        "productSku": "RD-POWERTRONIC-ECU",
+        "ecuGeneration": "V4",
+        "uploadedImageCount": 7,
+        "officialSourceFiles": [
+          "ptv4_rst_mn.jpg",
+          "ptv4_sld_mn.jpg",
+          "1.jpg",
+          "ptv4_kit_conts.jpg",
+          "ptv4_op_box.jpg",
+          "ptv4_open_box.jpg",
+          "ptv4_pack_box.jpg"
+        ]
+      },
+      "agent3OfficialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-aerox-2021/",
+      "officialKitPages": [
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-aerox-2021/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        },
+        {
+          "url": "https://powertronicecu.com/product/powertronic-yamaha-aerox-155-2025/",
+          "galleryClass": "GENERIC_V4_SET",
+          "missingFromGenericSet": []
+        }
+      ],
+      "notes": "Generation V4 verified; storefront shows the 7 UPLOADED V4 family images (selectListingGallery rule 2). Own official kit pages (2) reuse the generic V4 gallery shared by all 212 kits - not counted as GALLERY_PHOTO (see decision)."
+    },
+    {
+      "ref": "PT-172",
+      "listingSku": "RD-PT-ECU-172",
+      "motorcycle": "Yezdi Roadster (2022)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    },
+    {
+      "ref": "PT-173",
+      "listingSku": "RD-PT-ECU-173",
+      "motorcycle": "Yezdi Scrambler (2022)",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationStatusSource": "agent3-matching",
+      "imageMatchStatus": "IMAGE_NOT_FOUND",
+      "imageSource": null,
+      "agent3OfficialProductUrl": null,
+      "officialKitPages": [],
+      "notes": "No official PowerTRONIC page names this bike; no photo assigned."
+    }
+  ]
+}

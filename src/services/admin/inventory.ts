@@ -9,7 +9,8 @@ export async function listInventory(sp: SearchParams) {
     where: q
       ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] }
       : undefined,
-    orderBy: [{ stock: "asc" }, { name: "asc" }],
+    // Alphabetical so a row stays where it is after its stock is adjusted ("Low stock only" covers triage).
+    orderBy: [{ name: "asc" }, { sku: "asc" }],
     select: {
       id: true,
       name: true,
@@ -18,10 +19,21 @@ export async function listInventory(sp: SearchParams) {
       lowStockThreshold: true,
       isActive: true,
       images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
+      variants: { orderBy: [{ position: "asc" }, { createdAt: "asc" }], select: { id: true, title: true, stock: true, isActive: true } },
     },
   });
   const items = rows
-    .map((r) => ({ id: r.id, name: r.name, sku: r.sku, stock: r.stock, lowStockThreshold: r.lowStockThreshold, isActive: r.isActive, image: r.images[0]?.url ?? null }))
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      sku: r.sku,
+      // for variant products this is the total of the active variants (kept in sync by services/stock)
+      stock: r.stock,
+      lowStockThreshold: r.lowStockThreshold,
+      isActive: r.isActive,
+      image: r.images[0]?.url ?? null,
+      variants: r.variants,
+    }))
     .filter((r) => !lowOnly || r.stock <= r.lowStockThreshold);
   return items;
 }

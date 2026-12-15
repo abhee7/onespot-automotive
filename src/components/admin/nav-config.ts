@@ -1,5 +1,6 @@
 ﻿import {
   Bike,
+  Cpu,
   Image as ImageIcon,
   Layers,
   LayoutDashboard,
@@ -35,6 +36,11 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/inventory", label: "Inventory", icon: Warehouse },
     ],
   },
+  // Admin → Catalogue → Race Dynamics → PowerTRONIC: a catalogue sub-section per manufacturer brand.
+  {
+    label: "Catalogue › Race Dynamics",
+    items: [{ href: "/admin/powertronic", label: "PowerTRONIC", icon: Cpu }],
+  },
   {
     label: "Sales",
     items: [
@@ -65,6 +71,4 @@ export function matchNav(pathname: string): NavItem | undefined {
     (a, b) => b.href.length - a.href.length,
   )[0];
 }
-
-
 

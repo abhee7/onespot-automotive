@@ -23,6 +23,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
         initial={product}
         options={options}
         imageUpload={{ authorized: panels.authorizedImages, cloudinary: panels.cloudinary }}
+        stockFromVariants={panels.variants.length > 0}
         panels={{
           top: <PublishPanel productId={id} status={panels.status} ok={panels.check.ok} missing={panels.check.missing} />,
           afterBasic: <VariantsEditor productId={id} variants={panels.variants} />,

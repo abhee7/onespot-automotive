@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Pencil, Plus } from "lucide-react";
+import { Cpu, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { deleteBrandAction, saveBrandAction } from "@/actions/admin/catalog";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { slugify } from "@/lib/format";
+import { POWERTRONIC } from "@/lib/powertronic/constants";
 import { brandSchema, type BrandInput } from "@/validations/admin";
 import { ActiveBadge, EmptyRow, Pill, TableCard } from "./common";
 import { ConfirmDelete } from "./confirm-delete";
@@ -110,6 +112,11 @@ export function BrandsManager({ items }: { items: Item[] }) {
                 <TableCell>
                   <p className="font-medium">{b.name}</p>
                   <p className="font-mono text-xs text-text-muted">{b.slug}</p>
+                  {b.slug === POWERTRONIC.brandSlug && (
+                    <Link href="/admin/powertronic" className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
+                      <Cpu className="size-3" /> PowerTRONIC compatibility
+                    </Link>
+                  )}
                 </TableCell>
                 <TableCell className="text-right font-mono text-xs">{b.sortOrder}</TableCell>
                 <TableCell className="text-text-muted">{b.country || "—"}</TableCell>

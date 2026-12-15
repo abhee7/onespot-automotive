@@ -64,7 +64,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/admin">
       )}
       <PageHeader
         title="Overview"
-        description="A snapshot of the demo store. All figures are sample data."
+        description="A live snapshot of the store."
         actions={
           <AutoRefresh
             signals={[

@@ -4,12 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BikeActions } from "@/components/bike/bike-actions";
 import { BikeEmpty } from "@/components/bike/bike-empty";
+import { PowertronicBikeCard } from "@/components/powertronic/bike-card";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { ShopBrowser } from "@/components/shop/shop-browser";
 import { imageUrl } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import { getBikeBrands, getBikeCategoryFacets, getBikeSelection } from "@/services/catalog";
+import { getFitmentsForMotorcycle } from "@/services/powertronic";
 
 export const dynamic = "force-dynamic";
 
@@ -34,10 +36,11 @@ export default async function BikeListingPage({
   const sel = await getBikeSelection(brand, model, Number(year));
   if (!sel) notFound();
 
-  const [brands, facets, settings] = await Promise.all([
+  const [brands, facets, settings, powertronic] = await Promise.all([
     getBikeBrands(),
     getBikeCategoryFacets(sel.model.slug, sel.year),
     getStoreSettings(),
+    getFitmentsForMotorcycle(sel.model.slug, sel.year),
   ]);
   const total = facets.reduce((n, f) => n + f.count, 0);
   const label = `${sel.brand.name} ${sel.model.model} ${sel.year}`;
@@ -127,6 +130,8 @@ export default async function BikeListingPage({
           </ul>
         </div>
       </section>
+
+      <PowertronicBikeCard matches={powertronic} year={sel.year} />
 
       <ShopBrowser
         basePath={basePath}

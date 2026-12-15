@@ -67,11 +67,14 @@ export function ProductForm({
   options,
   panels,
   imageUpload,
+  stockFromVariants = false,
 }: {
   initial?: ProductInput & { id: string };
   options: Options;
   panels?: ProductFormPanels;
   imageUpload?: { authorized: number; cloudinary: boolean };
+  /** The product has variants: stock is edited per variant, so the stock field is shown read-only. */
+  stockFromVariants?: boolean;
 }) {
   const router = useRouter();
   const id = initial?.id;
@@ -316,9 +319,15 @@ export function ProductForm({
           )}
 
           <Section title="Inventory">
-            <Field label="Stock quantity" htmlFor="stock" required error={errors.stock?.message} hint={id ? "Changing this writes an inventory log entry." : undefined}>
-              <Input id="stock" type="number" min={0} inputMode="numeric" {...register("stock", numberField)} aria-invalid={!!errors.stock} />
-            </Field>
+            {stockFromVariants ? (
+              <Field label="Stock quantity" htmlFor="stock" hint="This product is sold per variant: set stock in the Variants section or on the Inventory page. This is the total of its active variants.">
+                <Input id="stock" type="number" value={initial?.stock ?? 0} readOnly disabled />
+              </Field>
+            ) : (
+              <Field label="Stock quantity" htmlFor="stock" required error={errors.stock?.message} hint={id ? "Changing this writes an inventory log entry." : undefined}>
+                <Input id="stock" type="number" min={0} inputMode="numeric" {...register("stock", numberField)} aria-invalid={!!errors.stock} />
+              </Field>
+            )}
             <Field label="Low-stock threshold" htmlFor="lowStockThreshold" required error={errors.lowStockThreshold?.message}>
               <Input id="lowStockThreshold" type="number" min={0} inputMode="numeric" {...register("lowStockThreshold", numberField)} aria-invalid={!!errors.lowStockThreshold} />
             </Field>

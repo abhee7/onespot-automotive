@@ -1,0 +1,3251 @@
+{
+  "checkedAt": "2026-12-08T15:46:30.391Z",
+  "summary": {
+    "source": "Agent 3 review of data/powertronic-generation-research.json (Agent 2) against data/powertronic-2026-products.json (PDF) and data/powertronic-official-verification.json",
+    "rule": "A row year counts as V4-confirmed only when an official V4 kit (title and URL slug agreeing), manual or map covers it; years backed only by a product title that its URL slug contradicts are unconfirmed.",
+    "generationStatus": {
+      "NOT_FOUND_ON_OFFICIAL_SITE": 10,
+      "MULTIPLE_VERSIONS": 95,
+      "NEEDS_MANUFACTURER_CONFIRMATION": 23,
+      "V4_VERIFIED": 41,
+      "V3_VERIFIED": 4
+    },
+    "agent2GenerationStatus": {
+      "NOT_FOUND_ON_OFFICIAL_SITE": 11,
+      "MULTIPLE_VERSIONS": 104,
+      "V4_VERIFIED": 48,
+      "NEEDS_MANUFACTURER_CONFIRMATION": 5,
+      "V3_VERIFIED": 5
+    },
+    "mrpVerification": {
+      "PDF_ONLY": 19,
+      "MATCHES_OFFICIAL": 153,
+      "DIFFERS_FROM_OFFICIAL": 1
+    },
+    "rowsWithDiscrepancies": 76,
+    "statusChangesFromAgent2": [
+      {
+        "ref": "PT-004",
+        "bike": "Bajaj Dominar 400 UG (2019-2024 & 2025)",
+        "from": "MULTIPLE_VERSIONS",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-014",
+        "bike": "Benelli TRK 502 (2021-2022 & 2024)",
+        "from": "V4_VERIFIED",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-039",
+        "bike": "Husqvarna Svartpilen 250 (2020-2023)",
+        "from": "MULTIPLE_VERSIONS",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-040",
+        "bike": "Husqvarna Vitpilen 250 (2020-2023)",
+        "from": "MULTIPLE_VERSIONS",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-049",
+        "bike": "Kawasaki Ninja 650R (2006-2011)",
+        "from": "V3_VERIFIED",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-071",
+        "bike": "KTM Duke 125 (2020-2023)",
+        "from": "MULTIPLE_VERSIONS",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-074",
+        "bike": "KTM Duke 200 (2020-2023)",
+        "from": "MULTIPLE_VERSIONS",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-083",
+        "bike": "KTM RC 125 (2020-2023)",
+        "from": "MULTIPLE_VERSIONS",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-086",
+        "bike": "KTM RC 200 (2020-2023)",
+        "from": "MULTIPLE_VERSIONS",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-089",
+        "bike": "KTM RC 390 (2020-2023)",
+        "from": "MULTIPLE_VERSIONS",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-100",
+        "bike": "KTM Adventure 390 (2020-2024)",
+        "from": "MULTIPLE_VERSIONS",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-101",
+        "bike": "KTM Adventure 250 (2021-2023)",
+        "from": "V4_VERIFIED",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-118",
+        "bike": "Royal Enfield Continental GT 650 (2023-2024)",
+        "from": "V4_VERIFIED",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-119",
+        "bike": "Royal Enfield Interceptor 650 (2023-2024)",
+        "from": "V4_VERIFIED",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-121",
+        "bike": "Royal Enfield Super Meteor 650 (2023-2024 & 2025)",
+        "from": "V4_VERIFIED",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-124",
+        "bike": "Royal Enfield Scram 411 (2022-2024)",
+        "from": "V4_VERIFIED",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-129",
+        "bike": "Royal Enfield Himalayan 450 (2023-2024)",
+        "from": "V4_VERIFIED",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      },
+      {
+        "ref": "PT-147",
+        "bike": "TVS Apache RTR 200 (2016-2019)",
+        "from": "NOT_FOUND_ON_OFFICIAL_SITE",
+        "to": "NEEDS_MANUFACTURER_CONFIRMATION"
+      }
+    ],
+    "mismatches": [
+      {
+        "ref": "PT-001",
+        "bike": "Aprilia RSV4 2014",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      },
+      {
+        "ref": "PT-002",
+        "bike": "Aprilia RS457 2024",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      },
+      {
+        "ref": "PT-004",
+        "bike": "Bajaj Dominar 400 UG 2019-2024 & 2025",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023–2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-006",
+        "bike": "Bajaj NS 200 2016-2021 & 2023",
+        "issues": [
+          {
+            "type": "KIT_CHOICE",
+            "note": "NS 200: 2020–2021 appear in two kits (2016–2021 title and 2020–2022); 2023 is \"Pulsar NS 200 (2023)\"."
+          }
+        ]
+      },
+      {
+        "ref": "PT-014",
+        "bike": "Benelli TRK 502 2021-2022 & 2024",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Official kits name only the TRK 502X; the standard TRK 502 is not named."
+          }
+        ]
+      },
+      {
+        "ref": "PT-015",
+        "bike": "Benelli Leoncino 2023",
+        "issues": [
+          {
+            "type": "NAME_DIFFERS",
+            "note": "Price list \"Leoncino\" vs official \"Leoncino 500\"."
+          }
+        ]
+      },
+      {
+        "ref": "PT-018",
+        "bike": "BSA Goldstar 2024",
+        "issues": [
+          {
+            "type": "MRP_DIFFERS",
+            "note": "PDF MRP differs from official store price ₹21,500."
+          }
+        ]
+      },
+      {
+        "ref": "PT-019",
+        "bike": "Harley Davidson 440X 2024",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Kit title says X440 (2023), URL slug says 2024; 2024 is not stated in any title."
+          }
+        ]
+      },
+      {
+        "ref": "PT-020",
+        "bike": "Hero Xpulse 200 2V 2019-2021",
+        "issues": [
+          {
+            "type": "KIT_CHOICE",
+            "note": "Two official kits: Xpulse 200 Fi (2019–2020) and Xpulse 200 2V (2020–2021)."
+          }
+        ]
+      },
+      {
+        "ref": "PT-023",
+        "bike": "Honda CBR 1000R 2004-2007",
+        "issues": [
+          {
+            "type": "NAME_DIFFERS",
+            "note": "Price list \"CBR 1000R\" vs official V4 kit \"CBR 1000RR\"."
+          }
+        ]
+      },
+      {
+        "ref": "PT-024",
+        "bike": "Honda CBR 1000R 2008-2016",
+        "issues": [
+          {
+            "type": "NAME_DIFFERS",
+            "note": "Price list \"CBR 1000R\" vs official V4 kit \"CBR 1000RR\"."
+          }
+        ]
+      },
+      {
+        "ref": "PT-025",
+        "bike": "Honda CBR 150R 2002-2017",
+        "issues": [
+          {
+            "type": "YEARS_DIFFER",
+            "note": "Official store kit covers only 2012–2017 (maps say 2002–2017)."
+          }
+        ]
+      },
+      {
+        "ref": "PT-027",
+        "bike": "Honda CBR 600 2007-2012",
+        "issues": [
+          {
+            "type": "NAME_DIFFERS",
+            "note": "Price list \"CBR 600\" vs official \"CBR 600R\"."
+          }
+        ]
+      },
+      {
+        "ref": "PT-039",
+        "bike": "Husqvarna Svartpilen 250 2020-2023",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-040",
+        "bike": "Husqvarna Vitpilen 250 2020-2023",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-043",
+        "bike": "Kawasaki ER-6N 2012-2018",
+        "issues": [
+          {
+            "type": "V3_ONLY_NO_KIT_ON_SALE",
+            "note": "Only legacy V3 downloads name this bike/years; the official store sells no kit for it."
+          }
+        ]
+      },
+      {
+        "ref": "PT-046",
+        "bike": "Kawasaki Ninja 250SL 2012-2016",
+        "issues": [
+          {
+            "type": "V3_ONLY_NO_KIT_ON_SALE",
+            "note": "Only legacy V3 downloads name this bike/years; the official store sells no kit for it."
+          }
+        ]
+      },
+      {
+        "ref": "PT-049",
+        "bike": "Kawasaki Ninja 650R 2006-2011",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "V3 map names Ninja 650R; the only V4 kit for these years is titled EX 650R. Confirm the EX 650R kit fits."
+          }
+        ]
+      },
+      {
+        "ref": "PT-051",
+        "bike": "Kawasaki Ninja 650R 2019-2020",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "The bike family is supported officially, but not for these years."
+          }
+        ]
+      },
+      {
+        "ref": "PT-057",
+        "bike": "Kawasaki Versys 650 2012-2018",
+        "issues": [
+          {
+            "type": "V3_ONLY_NO_KIT_ON_SALE",
+            "note": "Only legacy V3 downloads name this bike/years; the official store sells no kit for it."
+          }
+        ]
+      },
+      {
+        "ref": "PT-064",
+        "bike": "Kawasaki ZX 6R 2006-2007",
+        "issues": [
+          {
+            "type": "KIT_CHOICE",
+            "note": "Range spans two kits: ZX6R/ZX636 (2005–2006) and (2007–2008)."
+          }
+        ]
+      },
+      {
+        "ref": "PT-065",
+        "bike": "Kawasaki Ninja 1000 2019-2020",
+        "issues": [
+          {
+            "type": "PARTIAL_V4_COVERAGE",
+            "note": "V4 covers only 2019 of 2019–2020; the rest is V3-only."
+          }
+        ]
+      },
+      {
+        "ref": "PT-071",
+        "bike": "KTM Duke 125 2020-2023",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-074",
+        "bike": "KTM Duke 200 2020-2023",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-083",
+        "bike": "KTM RC 125 2020-2023",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-086",
+        "bike": "KTM RC 200 2020-2023",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-089",
+        "bike": "KTM RC 390 2020-2023",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-090",
+        "bike": "KTM Duke 390 GEN3 2023-2024",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "No official kit, manual or map names 2023."
+          }
+        ]
+      },
+      {
+        "ref": "PT-094",
+        "bike": "KTM LC8/950 Adventure 2008",
+        "issues": [
+          {
+            "type": "V3_ONLY_NO_KIT_ON_SALE",
+            "note": "Only legacy V3 downloads name this bike/years; the official store sells no kit for it."
+          }
+        ]
+      },
+      {
+        "ref": "PT-096",
+        "bike": "KTM 790 Adventure S/R 2019",
+        "issues": [
+          {
+            "type": "NAME_DIFFERS",
+            "note": "Official V4 kit \"Adventure 790\" does not name S/R."
+          }
+        ]
+      },
+      {
+        "ref": "PT-097",
+        "bike": "KTM KTM 1290 Super Duke/R 2017-2018",
+        "issues": [
+          {
+            "type": "NAME_DIFFERS",
+            "note": "Official V4 kit \"Superduke 1290\" does not name the R."
+          }
+        ]
+      },
+      {
+        "ref": "PT-099",
+        "bike": "KTM KTM 1290 GT 2017-2018",
+        "issues": [
+          {
+            "type": "PARTIAL_V4_COVERAGE",
+            "note": "V4 covers only 2018 of 2017–2018; the rest is V3-only."
+          }
+        ]
+      },
+      {
+        "ref": "PT-100",
+        "bike": "KTM Adventure 390 2020-2024",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-101",
+        "bike": "KTM Adventure 250 2021-2023",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-105",
+        "bike": "Piaggio Vespa -",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      },
+      {
+        "ref": "PT-116",
+        "bike": "Royal Enfield Continental GT 650 2020-2022",
+        "issues": [
+          {
+            "type": "KIT_CHOICE",
+            "note": "Three overlapping kits (Euro 4, Euro 5/5+, India Spec); kit depends on emission spec/market."
+          }
+        ]
+      },
+      {
+        "ref": "PT-117",
+        "bike": "Royal Enfield Interceptor 650 2020-2022",
+        "issues": [
+          {
+            "type": "KIT_CHOICE",
+            "note": "Three overlapping kits (Euro 4, Euro 5/5+, India Spec); kit depends on emission spec/market."
+          }
+        ]
+      },
+      {
+        "ref": "PT-118",
+        "bike": "Royal Enfield Continental GT 650 2023-2024",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          },
+          {
+            "type": "KIT_CHOICE",
+            "note": "Two kits: India Spec Only (2023–2024) and Euro 5/5+ (2021–2025)."
+          }
+        ]
+      },
+      {
+        "ref": "PT-119",
+        "bike": "Royal Enfield Interceptor 650 2023-2024",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          },
+          {
+            "type": "KIT_CHOICE",
+            "note": "Two kits: India Spec Only (2023–2024) and Euro 5/5+ (2021–2025)."
+          }
+        ]
+      },
+      {
+        "ref": "PT-121",
+        "bike": "Royal Enfield Super Meteor 650 2023-2024 & 2025",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2024–2025: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-124",
+        "bike": "Royal Enfield Scram 411 2022-2024",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023–2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-129",
+        "bike": "Royal Enfield Himalayan 450 2023-2024",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not."
+          }
+        ]
+      },
+      {
+        "ref": "PT-131",
+        "bike": "Royal Enfield Goan Classic 2024-2025",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "No official kit, manual or map names 2025."
+          }
+        ]
+      },
+      {
+        "ref": "PT-133",
+        "bike": "Suzuki GSXR 1000 2007-2011",
+        "issues": [
+          {
+            "type": "KIT_CHOICE",
+            "note": "Range spans two kits: GSX-R1000 (2007–2008) and (2008–2011)."
+          }
+        ]
+      },
+      {
+        "ref": "PT-139",
+        "bike": "Suzuki VStorm 650 2004-2018",
+        "issues": [
+          {
+            "type": "V3_ONLY_NO_KIT_ON_SALE",
+            "note": "Only legacy V3 downloads name this bike/years; the official store sells no kit for it."
+          }
+        ]
+      },
+      {
+        "ref": "PT-140",
+        "bike": "Suzuki VStorm 250 SX 2021-2022 & 2025",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "No official kit, manual or map names 2021."
+          }
+        ]
+      },
+      {
+        "ref": "PT-143",
+        "bike": "Triumph Speed 400 2023 & 2025",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      },
+      {
+        "ref": "PT-144",
+        "bike": "Triumph Scrambler 400 2023 & 2025",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      },
+      {
+        "ref": "PT-145",
+        "bike": "Triumph Thruxton 400 2025",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      },
+      {
+        "ref": "PT-146",
+        "bike": "Triumph T4 400 2025",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      },
+      {
+        "ref": "PT-147",
+        "bike": "TVS Apache RTR 200 2016-2019",
+        "issues": [
+          {
+            "type": "UNCONFIRMED_YEARS_OR_MODEL",
+            "note": "Only Apache RTR 200 4V (2023) is official; 2016–2019 is not named."
+          }
+        ]
+      },
+      {
+        "ref": "PT-149",
+        "bike": "TVS Apache RR 310 BS6 2021-2023",
+        "issues": [
+          {
+            "type": "KIT_CHOICE",
+            "note": "Three separate year kits (2021, 2022, 2023)."
+          }
+        ]
+      },
+      {
+        "ref": "PT-151",
+        "bike": "TVS Apache RTR 310 2024",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      },
+      {
+        "ref": "PT-155",
+        "bike": "Yamaha FZ 25/Fazer 25 2018-2019",
+        "issues": [
+          {
+            "type": "KIT_CHOICE",
+            "note": "Two kits: Fazer 250 (2018–2019) and FZ 25 (2018–2021)."
+          }
+        ]
+      },
+      {
+        "ref": "PT-170",
+        "bike": "Yamaha MT15 2019-2020",
+        "issues": [
+          {
+            "type": "PARTIAL_V4_COVERAGE",
+            "note": "V4 covers only 2020 of 2019–2020; the rest is V3-only."
+          }
+        ]
+      },
+      {
+        "ref": "PT-172",
+        "bike": "Yezdi Roadster 2022",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      },
+      {
+        "ref": "PT-173",
+        "bike": "Yezdi Scrambler 2022",
+        "issues": [
+          {
+            "type": "NOT_ON_OFFICIAL_SITE",
+            "note": "No official PowerTRONIC kit, manual or map for this bike."
+          }
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "ref": "PT-001",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No PowerTRONIC kit, manual or map names any Aprilia model. The shop-by-bike Make dropdown lists Aprilia, but that finder is script-driven and shared with FuelX; the store category PowerTRONIC V4 has no Aprilia product.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-002",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No PowerTRONIC kit, manual or map for the RS457. Earlier verification found FuelX-only listings for this bike (FuelX ignored).",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-003",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2017-2018/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/bajaj-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Bajaj-Dominar-400.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2018; V4 map: 2017–2018; V3 manual: years not stated; V3 map: 2017–2018. Row years 2017–2018 → V4 confirmed: 2017–2018; V3 confirmed: 2017–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2017-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-004",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-ug-2019-2020/",
+        "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2025/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/bajaj-maps/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023–2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2019–2024 (title; URL slug 2019–2020), 2025; V4 map: 2019–2022; V3 map: 2019–2021. Row years 2019–2025 → V4 confirmed: 2019–2022, 2025; V3 confirmed: 2019–2021.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-ug-2019-2020/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2019-2024 but its URL slug says 2019-2020. 2025 is covered by a separate official product titled Dominar 400 (2025), which does not say UG. Years 2023–2024 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-005",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-bajaj-dominar-250-2020/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2020; V4 map: 2020. Row years 2020 → V4 confirmed: 2020; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-dominar-250-2020/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-006",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-bajaj-ns-200-2016-2019/",
+        "https://powertronicecu.com/product/powertronic-bajaj-ns-200-2020-2022/",
+        "https://powertronicecu.com/product/powertronic-bajaj-pulsar-ns-200-2023/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/bajaj-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2016–2021 (title; URL slug 2016–2019), 2020–2022, 2023; V4 map: 2016–2019, 2020–2022; V3 map: 2016–2019. Row years 2016–2021, 2023 → V4 confirmed: 2016–2021, 2023; V3 confirmed: 2016–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-ns-200-2016-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title NS 200 (2016-2021) has URL slug 2016-2019, and a second official product covers NS 200 (2020-2022), so 2020-2021 appear in two kits. 2023 is listed officially as Pulsar NS 200 (2023).",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-007",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-bajaj-rs-200-2016-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/bajaj-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2020/01/PT-Installation-Bajaj-RS-200-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2016–2019; V4 map: 2016–2019; V3 manual: years not stated; V3 map: 2016–2019. Row years 2016–2019 → V4 confirmed: 2016–2019; V3 confirmed: 2016–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-rs-200-2016-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-008",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-bajaj-rs-200-2020-2022/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/bajaj-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2020–2022; V4 map: 2020–2022; V3 map: 2020–2021. Row years 2020–2021 → V4 confirmed: 2020–2021; V3 confirmed: 2020–2021.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-rs-200-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-009",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-bajaj-pulsar-ns-400z-2024/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024; V4 map: 2024. Row years 2024 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-bajaj-pulsar-ns-400z-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official name is Pulsar NS 400Z; V4 map label says NS 400 (2024).",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-010",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-benelli-tnt-300i-2012-2018/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/benelli-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2018; V4 map: 2012–2018; V3 map: 2012–2018. Row years 2012–2018 → V4 confirmed: 2012–2018; V3 confirmed: 2012–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-tnt-300i-2012-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-011",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-benelli-tnt-600i-2012-2018/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/benelli-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Benelli-TNT-600i.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2018; V4 map: 2012–2018; V3 manual: years not stated; V3 map: 2012–2018. Row years 2012–2018 → V4 confirmed: 2012–2018; V3 confirmed: 2012–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-tnt-600i-2012-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-012",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-benelli-302r-2017-2019/",
+        "https://powertronicecu.com/benelli-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-302r-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-013",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-benelli-502c-2023/"
+      ],
+      "generationNotes": "V4 kit (official store): 2023. Row years 2023 → V4 confirmed: 2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-502c-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-014",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-benelli-trk-502x-2021-2022/",
+        "https://powertronicecu.com/product/powertronic-benelli-trk-502x-2024/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "Official V4 kits name only the TRK 502X (2021–2022, 2024); no official kit, manual or map names the standard TRK 502. Same engine family, but fitment to the non-X model is not stated, so the generation for this exact bike is unconfirmed. V4 kit (official store): 2021–2022, 2024; V4 map: 2021. Row years 2021–2022, 2024 → V4 confirmed: 2021–2022, 2024; V3 confirmed: none.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "Name: price list says TRK 502; every official listing says TRK 502X. Official TRK 502X kits are ₹25,500 (same as the PDF), but no official price exists for the TRK 502 itself. Price list says TRK 502; official name is TRK 502X.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-015",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-benelli-leoncino-500-2023/"
+      ],
+      "generationNotes": "V4 kit (official store): 2023. Row years 2023 → V4 confirmed: 2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-leoncino-500-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list says Leoncino; official name is Leoncino 500. Official kit is Leoncino 500 (2023); confirm the price-list \"Leoncino\" is the 500.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-016",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-benelli-tnt-gt-600-2016/"
+      ],
+      "generationNotes": "V4 kit (official store): 2016. Row years 2016 → V4 confirmed: 2016; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-benelli-tnt-gt-600-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-017",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/"
+      ],
+      "generationNotes": "V4 kit (official store): 2022. Row years 2022 → V4 confirmed: 2022; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-018",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-bsa-gold-star-650-india-spec-only-2024/",
+        "https://powertronicecu.com/wp-content/uploads/2025/01/PT-V4-Installation-BSA-Gold-Star-650min.pdf-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024; V4 manual: years not stated; V4 map: 2024. Row years 2024 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-bsa-gold-star-650-india-spec-only-2024/",
+      "mrpVerification": "DIFFERS_FROM_OFFICIAL",
+      "officialMrp": 21500,
+      "discrepancyNotes": "MRP: PDF ₹25,500 vs official store ₹21,500 for \"PowerTRONIC- BSA GOLD STAR 650 INDIA SPEC ONLY (2024)\" (store price is not labelled MRP; GST not stated). PDF value kept. Official kit is titled GOLD STAR 650 INDIA SPEC ONLY.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-019",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "Generation is V4, but the year is unclear: the official kit title says X440 (2023) while its URL slug says 2024, and the V4 map says 440/440 X (2023). Nothing official states 2024 in a title. V4 kit (official store): 2023 (title; URL slug 2024); V4 map: 2023. Row years 2024 → V4 confirmed: none; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list says 440X (2024); official product title says X440 (2023) while its URL slug says 2024, and the V4 map says 440/440 X (2023).",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-020",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-hero-xpulse-200-fi-2019-2020/",
+        "https://powertronicecu.com/product/powertronic-hero-xpulse-200-2v-2020-2021/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Hero-Xpulse-2019-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/hero-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2020/10/PT-Installation-Hero-Xpulse-2019-2020-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2019–2020, 2020–2021; V4 manual: 2019–2023; V4 map: 2019–2020, 2020–2021; V3 manual: 2019–2020; V3 map: 2019–2020, 2020. Row years 2019–2021 → V4 confirmed: 2019–2021; V3 confirmed: 2019–2020.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-hero-xpulse-200-fi-2019-2020/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 store splits this range into Xpulse 200 Fi (2019-2020) and Xpulse 200 2V (2020-2021).",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-021",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-hero-xpulse-200-4v-2021-2024/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Hero-Xpulse-2019-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/hero-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2021–2024; V4 manual: 2019–2023; V4 map: 2021–2022; V3 map: 2022. Row years 2021–2022 → V4 confirmed: 2021–2022; V3 confirmed: 2022.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-hero-xpulse-200-4v-2021-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-022",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-hero-xpulse-210-2025/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2025; V4 map: 2025. Row years 2025 → V4 confirmed: 2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-hero-xpulse-210-2025/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-023",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cbr-1000-r-2004-2007/",
+        "https://powertronicecu.com/honda-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2004–2007; V3 map: 2004–2007. Row years 2004–2007 → V4 confirmed: 2004–2007; V3 confirmed: 2004–2007.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-1000-r-2004-2007/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list says CBR 1000R; the official V4 product says CBR 1000RR, while the V3 map says CBR 1000R.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-024",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cbr-1000-rr-2008-2016/",
+        "https://powertronicecu.com/honda-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2008–2016; V3 map: 2008–2016. Row years 2008–2016 → V4 confirmed: 2008–2016; V3 confirmed: 2008–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-1000-rr-2008-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list says CBR 1000R; the official V4 product says CBR 1000RR, while the V3 map says CBR 1000R.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-025",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cbr-150r-2012-2017/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/honda-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2017; V4 map: 2002–2017; V3 map: 2002–2017. Row years 2002–2017 → V4 confirmed: 2002–2017; V3 confirmed: 2002–2017.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-150r-2012-2017/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 product covers only 2012-2017, but the V4 map and V3 map both say 2002-2017.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-026",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cbr-250-r-2011-2017/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Honda-CBR-250-R-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/honda-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Honda-CBR-250-R.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2011–2017; V4 manual: years not stated; V4 map: 2011–2017; V3 manual: years not stated; V3 map: 2011–2017. Row years 2011–2017 → V4 confirmed: 2011–2017; V3 confirmed: 2011–2017.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-250-r-2011-2017/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-027",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cbr-600-r-2007-2012/",
+        "https://powertronicecu.com/honda-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2007–2012; V3 map: 2007–2012. Row years 2007–2012 → V4 confirmed: 2007–2012; V3 confirmed: 2007–2012.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-600-r-2007-2012/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list says CBR 600; official name is CBR 600R. Price list \"CBR 600\" does not give the suffix; both official sources say CBR 600R (confirm it is not a CBR 600RR/600F).",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-028",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cbr-650f-2018/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/honda-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2018; V4 map: 2018; V3 map: 2017–2019. Row years 2018 → V4 confirmed: 2018; V3 confirmed: 2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-650f-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-029",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cbr650r-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2019; V4 map: 2019. Row years 2019 → V4 confirmed: 2019; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr650r-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-030",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cbr-954rr-2002-2003/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/honda-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2002–2003; V4 map: 2002–2003; V3 map: 2002–2003. Row years 2002–2003 → V4 confirmed: 2002–2003; V3 confirmed: 2002–2003.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cbr-954rr-2002-2003/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-031",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-africa-twin-2021/"
+      ],
+      "generationNotes": "V4 kit (official store): 2021. Row years 2021 → V4 confirmed: 2021; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-africa-twin-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-032",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-hornet-2-0-bs6-2020/"
+      ],
+      "generationNotes": "V4 kit (official store): 2020. Row years 2020 → V4 confirmed: 2020; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-hornet-2-0-bs6-2020/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-033",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cb-300r-2020-2021/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2020–2021; V4 map: years not stated. Row years 2020 → V4 confirmed: 2020; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb-300r-2020-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-034",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2022–2023; V4 map: 2022. Row years 2022 → V4 confirmed: 2022; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-035",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cb350rs-2021-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2026/09/PT-V4-installation-Honda-CB350-CB350-Hness-CB350-RS-GB350-2020-2025.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2021–2022; V4 manual: 2020–2025. Row years 2021–2022 → V4 confirmed: 2021–2022; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb350rs-2021-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-036",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cb-350rs-2023/",
+        "https://powertronicecu.com/wp-content/uploads/2026/09/PT-V4-installation-Honda-CB350-CB350-Hness-CB350-RS-GB350-2020-2025.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2023; V4 manual: 2020–2025; V4 map: 2023. Row years 2023 → V4 confirmed: 2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb-350rs-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-037",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-cb-350rs-2025/",
+        "https://powertronicecu.com/wp-content/uploads/2026/09/PT-V4-installation-Honda-CB350-CB350-Hness-CB350-RS-GB350-2020-2025.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2025; V4 manual: 2020–2025. Row years 2025 → V4 confirmed: 2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-cb-350rs-2025/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-038",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-honda-hness-cb350-2020/",
+        "https://powertronicecu.com/wp-content/uploads/2026/09/PT-V4-installation-Honda-CB350-CB350-Hness-CB350-RS-GB350-2020-2025.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2020; V4 manual: 2020–2025; V4 map: 2020. Row years 2020–2021 → V4 confirmed: 2020–2021; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-honda-hness-cb350-2020/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 product is titled H'NESS (2020) only. 2021 is covered only by the V4 installation manual title (2020-2025).",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-039",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-vitpilen-250-2020-2022/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/husqvarna-maps/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2020–2023 (title; URL slug 2020–2022); V4 map: 2020–2022; V3 map: 2020–2021. Row years 2020–2023 → V4 confirmed: 2020–2022; V3 confirmed: 2020–2021.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-vitpilen-250-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2023 but its URL slug and V4 map say 2020-2022. Years 2023 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-040",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-vitpilen-250-2020-2022/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/husqvarna-maps/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2020–2023 (title; URL slug 2020–2022); V4 map: 2020–2022; V3 map: 2020–2021. Row years 2020–2023 → V4 confirmed: 2020–2022; V3 confirmed: 2020–2021.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-vitpilen-250-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2023 but its URL slug and V4 map say 2020-2022. Years 2023 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-041",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-401-2024/",
+        "https://powertronicecu.com/wp-content/uploads/2025/07/PT-V4-Installation-Husqvarna-401-2024.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024–2025 (title; URL slug 2024); V4 manual: 2024–2025; V4 map: 2024. Row years 2024 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-husqvarna-svartpilen-401-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product 'PowerTRONIC Husqvarna Svartpilen 401 (2024-2025)': title years 2024-2025 vs URL slug years 2024.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-042",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-er6f-ninja-650r-2012-2018/",
+        "https://powertronicecu.com/kawasaki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2020/06/PT-Installation-Kawasaki-Ninja-650-R_ER-6F-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2018; V3 manual: years not stated; V3 map: 2012–2018. Row years 2012–2018 → V4 confirmed: 2012–2018; V3 confirmed: 2012–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-er6f-ninja-650r-2012-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-043",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/kawasaki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2020/06/PT-Installation-Kawasaki-ER-6N-min.pdf"
+      ],
+      "generationNotes": "V4 map: 2015–2016; V3 manual: years not stated; V3 map: 2012–2018. Row years 2012–2018 → V4 confirmed: 2015–2016; V3 confirmed: 2012–2018.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "No official V4 store kit for ER-6N. The V4 maps page lists an ER6N map for 2015-2016 only. 2012–2014 and 2017–2018 are V3-only; no V4 kit is sold.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-044",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ex-650r-2006-2011/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2006–2011; V3 map: 2006–2011. Row years 2006–2011 → V4 confirmed: 2006–2011; V3 confirmed: 2006–2011.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ex-650r-2006-2011/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-045",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-250-r-2012-2016/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2016; V3 map: 2012–2016. Row years 2012–2016 → V4 confirmed: 2012–2016; V3 confirmed: 2012–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-250-r-2012-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-046",
+      "generationStatus": "V3_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V3 map: 2012–2016. Row years 2012–2016 → V4 confirmed: none; V3 confirmed: 2012–2016.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "V3-only (legacy map); the official store sells no kit for this bike.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-047",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-300-r-2013-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2013–2019; V4 map: 2013–2019; V3 map: 2013–2019. Row years 2013–2019 → V4 confirmed: 2013–2019; V3 confirmed: 2013–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-300-r-2013-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-048",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-300-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-installation-Kawasaki-Ninja-300-2021-2022.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2022; V4 manual: 2021–2022; V4 map: 2022. Row years 2022 → V4 confirmed: 2022; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-300-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-049",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V3 map names NINJA 650R (2006–2011). The only V4 kit for these years is titled Kawasaki EX 650R (2006–2011) and never says Ninja 650R; the V3 map page also lists EX-650R and NINJA 650R as separate entries. Whether the EX 650R V4 kit fits this bike (V3 only vs both generations) needs Race Dynamics confirmation. V3 map: 2006–2011. Row years 2006–2011 → V4 confirmed: none; V3 confirmed: 2006–2011.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "Name: no official V4 listing uses \"Ninja 650R\" for 2006–2011; the closest is \"EX 650R (2006–2011)\" at ₹25,500 (same as the PDF). No V4 kit is sold under this bike name. No official V4 kit is titled Ninja 650R (2006-2011). The closest official V4 kit is EX 650R (2006-2011).",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-050",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-er6f-ninja-650r-2012-2018/",
+        "https://powertronicecu.com/kawasaki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2020/06/PT-Installation-Kawasaki-Ninja-650-R_ER-6F-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2018; V3 manual: years not stated; V3 map: 2012–2018. Row years 2012–2018 → V4 confirmed: 2012–2018; V3 confirmed: 2012–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-er6f-ninja-650r-2012-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-051",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "The bike family is supported officially, but not for these years.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "No official kit, manual or map covers Ninja 650R 2019-2020. The V4 maps page lists Kawasaki Ninja 650 (2021) only; the V3 maps stop at 2018.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-052",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2008-2010/",
+        "https://powertronicecu.com/kawasaki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2021/11/PT-Installation-Kawasaki-ZX-10R-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2008–2010; V3 manual: years not stated; V3 map: 2008–2010. Row years 2008–2010 → V4 confirmed: 2008–2010; V3 confirmed: 2008–2010.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2008-2010/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-053",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2011-2015/",
+        "https://powertronicecu.com/kawasaki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2021/11/PT-Installation-Kawasaki-ZX-10R-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2011–2015; V3 manual: years not stated; V3 map: 2011–2015. Row years 2011–2015 → V4 confirmed: 2011–2015; V3 confirmed: 2011–2015.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2011-2015/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-054",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2016-2018/",
+        "https://powertronicecu.com/kawasaki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2021/11/PT-Installation-Kawasaki-ZX-10R-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2016–2018; V3 manual: years not stated; V3 map: 2016–2018. Row years 2016–2018 → V4 confirmed: 2016–2018; V3 confirmed: 2016–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2016-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-055",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2023/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2023; V4 map: 2023. Row years 2023 → V4 confirmed: 2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx-10r-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-056",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx6r-zx636-2013-2018/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2013–2018; V3 map: 2013–2018. Row years 2013–2018 → V4 confirmed: 2013–2018; V3 confirmed: 2013–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx6r-zx636-2013-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-057",
+      "generationStatus": "V3_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V3 map: 2012–2018. Row years 2012–2018 → V4 confirmed: none; V3 confirmed: 2012–2018.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "V3-only (legacy map); the official store sells no kit for this bike.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-058",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-z-800-2013-2016/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2013–2016; V4 map: 2013–2016; V3 map: 2013–2016. Row years 2013–2016 → V4 confirmed: 2013–2016; V3 confirmed: 2013–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-z-800-2013-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-059",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-z-900-2018-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2018–2019; V4 map: 2018–2019; V3 map: 2018–2019. Row years 2018–2019 → V4 confirmed: 2018–2019; V3 confirmed: 2018–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-z-900-2018-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-060",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-zx-12r-2000-2005/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2000–2005; V3 map: 2000–2005. Row years 2000–2005 → V4 confirmed: 2000–2005; V3 confirmed: 2000–2005.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-12r-2000-2005/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-061",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-zx-14r-2006-2011/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2006–2011; V3 map: 2006–2011. Row years 2006–2011 → V4 confirmed: 2006–2011; V3 confirmed: 2006–2011.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-14r-2006-2011/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-062",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-zx-14r-2012-2018/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2018; V3 map: 2012–2018. Row years 2012–2018 → V4 confirmed: 2012–2018; V3 confirmed: 2012–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-14r-2012-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-063",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2005-2006/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2005–2006; V3 map: 2005–2006. Row years 2005–2006 → V4 confirmed: 2005–2006; V3 confirmed: 2005–2006.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2005-2006/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-064",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2005-2006/",
+        "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2007-2008/",
+        "https://powertronicecu.com/kawasaki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2005–2006, 2007–2008; V3 map: 2005–2006, 2007–2008. Row years 2006–2007 → V4 confirmed: 2006–2007; V3 confirmed: 2006–2007.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-6r-2005-2006/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list range 2006-2007 spans two official kits: ZX6R/ZX636 (2005-2006) and (2007-2008). Each year needs a different kit.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-065",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2019/",
+        "https://powertronicecu.com/kawasaki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2020/09/PT-Installation-Kawasaki-Ninja-1000-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2018–2019, 2019; V3 manual: years not stated; V3 map: 2018–2019, 2020. Row years 2019–2020 → V4 confirmed: 2019; V3 confirmed: 2019–2020.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 kits cover 2019 only (2018-2019 and 2019 products). For 2020 only the V3 map exists, labelled NINJA 1000 (2020)_NC; the site does not explain _NC.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-066",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-zx-25r-2020/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/kawasaki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2021/01/PT-Installation-Kawasaki-Ninja-ZX-25-R-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2020–2022 (title; URL slug 2020); V4 map: 2020–2022; V3 manual: years not stated; V3 map: 2020–2022. Row years 2020–2021 → V4 confirmed: 2020–2021; V3 confirmed: 2020–2021.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-zx-25r-2020/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2022 but its URL slug says 2020.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-067",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx6r-zx636-2024-2025/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024–2025. Row years 2024–2025 → V4 confirmed: 2024–2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-zx6r-zx636-2024-2025/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-068",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-kawasaki-klx-230-2024-2025-india-spec-only/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024–2025; V4 map: 2024, 2025. Row years 2024–2025 → V4 confirmed: 2024–2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-kawasaki-klx-230-2024-2025-india-spec-only/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official kit is titled (CKD) India Spec Only.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-069",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-125-2012-2016/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2016; V4 map: 2012–2016; V3 manual: 2012–2016 (link opens a different bike’s PDF); V3 map: 2012–2016. Row years 2012–2016 → V4 confirmed: 2012–2016; V3 confirmed: 2012–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2012-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "The V3 manual link 'KTM Duke 125 (2012-2016)' points to the Duke 390 2012-2016 PDF.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-070",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-125-2017-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 map: 2017–2019; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-071",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-125-2020-2022/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2020–2023 (title; URL slug 2020–2022); V4 map: 2020–2022; V3 map: 2020–2022. Row years 2020–2023 → V4 confirmed: 2020–2022; V3 confirmed: 2020–2022.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2023 but its URL slug and V4 map say 2020-2022. Years 2023 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-072",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-200-2012-2016/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2016; V4 map: 2012–2016; V3 manual: 2012–2016 (link opens a different bike’s PDF); V3 map: 2012–2016. Row years 2012–2016 → V4 confirmed: 2012–2016; V3 confirmed: 2012–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2012-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "The V3 manual link 'KTM Duke 200 (2012-2016)' points to the Duke 390 2012-2016 PDF.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-073",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-200-2017-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 map: 2017–2019; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-074",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-200-2020-2022/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2020–2024 (title; URL slug 2020–2022); V4 map: 2020–2022; V3 map: 2020–2022. Row years 2020–2023 → V4 confirmed: 2020–2022; V3 confirmed: 2020–2022.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2024 but its URL slug and V4 map say 2020-2022. Years 2023 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-075",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-250-2012-2016/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2016; V4 map: 2012–2016; V3 map: 2012–2016. Row years 2012–2016 → V4 confirmed: 2012–2016; V3 confirmed: 2012–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2012-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-076",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-250-2017-2019/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-KTM-Duke-250-2017-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-KTM-Duke-250-2017-2019.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 manual: 2017–2023; V4 map: 2017–2019; V3 manual: 2017–2019; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-077",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-250-2020-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-KTM-Duke-250-2017-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2020–2023 (title; URL slug 2020–2022); V4 manual: 2017–2023; V4 map: 2020–2022; V3 map: 2020–2022. Row years 2020–2023 → V4 confirmed: 2020–2023; V3 confirmed: 2020–2022.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2023 but its URL slug and V4 map say 2020-2022.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-078",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-390-2012-2016/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-KTM-Duke-390-2012-2016-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/",
+        "https://powertronicecu.com/wp-content/uploads/2020/09/PT-Installation-KTM-Duke-390-2012-2016-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2016; V4 manual: 2012–2016; V4 map: 2012–2016; V3 manual: 2012–2016; V3 map: 2012–2016. Row years 2012–2016 → V4 confirmed: 2012–2016; V3 confirmed: 2012–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-390-2012-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-079",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2017-2019/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-KTM-Duke-390-2017-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-KTM-Duke-390-2017-2019.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 manual: 2017–2023; V4 map: 2017–2019; V3 manual: 2017–2020; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "V3 manual title says 2017-2020 but its PDF filename says 2017-2019.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-080",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2020-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-KTM-Duke-390-2017-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-KTM-Duke-390-2017-2019.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2020–2023 (title; URL slug 2020–2022); V4 manual: 2017–2023; V4 map: 2020–2022; V3 manual: 2017–2020; V3 map: 2020–2023. Row years 2020–2023 → V4 confirmed: 2020–2023; V3 confirmed: 2020–2023.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2023 but its URL slug and V4 map say 2020-2022.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-081",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-125-2012-2016/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-KTM-RC-125-2012-2016.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2016; V4 map: 2012–2016; V3 manual: 2012–2016; V3 map: 2012–2016. Row years 2012–2016 → V4 confirmed: 2012–2016; V3 confirmed: 2012–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2012-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-082",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-125-2017-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 map: 2017–2019; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-083",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-125-2020-2022/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2020–2023 (title; URL slug 2020–2022); V4 map: 2020–2022; V3 map: 2020–2022. Row years 2020–2023 → V4 confirmed: 2020–2022; V3 confirmed: 2020–2022.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-125-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2023 but its URL slug and V4 map say 2020-2022. Years 2023 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-084",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-200-2012-2016/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-KTM-RC-200-2014-2016.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2016; V4 map: 2012–2016; V3 manual: 2012–2016; V3 map: 2012–2016. Row years 2012–2016 → V4 confirmed: 2012–2016; V3 confirmed: 2012–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2012-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "V3 manual title says 2012-2016 but its PDF filename says 2014-2016.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-085",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-200-2017-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 map: 2017–2019; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-086",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-200-2020-2022/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2020–2024 (title; URL slug 2020–2022); V4 map: 2020–2022; V3 map: 2020–2022. Row years 2020–2023 → V4 confirmed: 2020–2022; V3 confirmed: 2020–2022.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-200-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2024 but its URL slug and V4 map say 2020-2022. Years 2023 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-087",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-390-2012-2016/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-KTM-RC-390-2014-2016.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2016; V4 map: 2012–2016; V3 manual: 2012–2016; V3 map: 2012–2016. Row years 2012–2016 → V4 confirmed: 2012–2016; V3 confirmed: 2012–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-390-2012-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "V3 manual title says 2012-2016 but its PDF filename says 2014-2016.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-088",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2017-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 map: 2017–2019; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-rc-390-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-089",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-rc-390-2024/",
+        "https://powertronicecu.com/wp-content/uploads/2025/09/PT-V4-Installation-KTM-RC-390-2024-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2020–2024 (title; URL slug 2024); V4 manual: 2024; V4 map: 2020–2022; V3 map: 2020–2023. Row years 2020–2023 → V4 confirmed: 2020–2022; V3 confirmed: 2020–2023.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-rc-390-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says RC 390 (2020-2024) but its URL slug and the V4 manual PDF say 2024. Years 2023 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-090",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-390-euro-5-2024/",
+        "https://powertronicecu.com/wp-content/uploads/2024/04/PT-V4-Installation-KTM-Duke-390-2024-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "No official kit, manual or map names 2023. V4 kit (official store): 2024–2026 (title; URL slug 2024); V4 manual: 2024; V4 map: 2024. Row years 2023–2024 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-390-euro-5-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list says 2023-2024; official Gen 3 listings cover 2024 onward only (kit 2024-2026, manual and map 2024). 2023 is not named. Official product 'PowerTRONIC KTM Duke 390 (2024-2026)': title years 2024-2026 vs URL slug years 2024.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-091",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-250-2024-india-spec-only/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024–2025 (title; URL slug 2024); V4 map: 2024. Row years 2024 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-250-2024-india-spec-only/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product 'PowerTRONIC KTM Duke 250 (2024-2025)': title years 2024-2025 vs URL slug years 2024. Official kit URL says india-spec-only; the title does not say Gen 3.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-092",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-690-2012-2017/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2012–2017; V4 map: 2012–2017; V3 map: 2012–2019. Row years 2012–2017 → V4 confirmed: 2012–2017; V3 confirmed: 2012–2017.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-690-2012-2017/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-093",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-790-2019-2021/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-KTM-790-2018-2019-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/",
+        "https://powertronicecu.com/wp-content/uploads/2020/02/PT-Installation-KTM-790-2.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2019–2021; V4 manual: 2018–2019; V4 map: 2019–2021; V3 manual: 2018–2019; V3 map: 2019–2021. Row years 2018–2019 → V4 confirmed: 2018–2019; V3 confirmed: 2018–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-790-2019-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 product and maps say 2019-2021; the V4 manual PDF filename and V3 manual title say 2018-2019. 2018 is supported only by the manuals.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-094",
+      "generationStatus": "V3_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V3 map: 2008. Row years 2008 → V4 confirmed: none; V3 confirmed: 2008.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "V3-only (legacy map); the official store sells no kit for this bike.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-095",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-duke-690-smcr-2019-2021/",
+        "https://powertronicecu.com/product/powertronic-ktm-690-enduro-2019-2021/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2019–2021; V4 map: 2019–2021; V3 map: 2019–2020. Row years 2019 → V4 confirmed: 2019; V3 confirmed: 2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-duke-690-smcr-2019-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-096",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-adventure-790-2019-2021/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2019–2021; V4 map: 2019–2021; V3 map: 2019–2021. Row years 2019 → V4 confirmed: 2019; V3 confirmed: 2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-adventure-790-2019-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 kit is \"Adventure 790\" (S/R not named); the V3 map names Adventure 790 S/R.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-097",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-superduke-1290-2017-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 map: 2017–2019; V3 map: 2017–2019. Row years 2017–2018 → V4 confirmed: 2017–2018; V3 confirmed: 2017–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-superduke-1290-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 kit is \"Superduke 1290\" (R not named); the V3 map names 1290 Super Duke R.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-098",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-adventure-1290-s-r-2017-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 map: 2017–2019; V3 map: 2017–2019. Row years 2017–2018 → V4 confirmed: 2017–2018; V3 confirmed: 2017–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-adventure-1290-s-r-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-099",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+        "https://powertronicecu.com/ktm-map/"
+      ],
+      "generationNotes": "V4 kit (official store): 2018; V3 map: 2017–2019. Row years 2017–2018 → V4 confirmed: 2018; V3 confirmed: 2017–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 kit is 1290 GT (2018) only. 2017 is named only by the V3 map (2017-2019).",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-100",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-adventure-390-2020-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-KTM-Adv-390-2020-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/ktm-map/",
+        "https://powertronicecu.com/wp-content/uploads/2020/09/PT-Installation-KTM-Adv-390-min.pdf"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2020–2024 (title; URL slug 2020–2022); V4 manual: 2020–2023; V4 map: 2020–2022; V3 manual: 2020; V3 map: 2020–2023. Row years 2020–2024 → V4 confirmed: 2020–2023; V3 confirmed: 2020–2023.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-adventure-390-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2024 but its URL slug and V4 map say 2020-2022, and the V4 manual PDF says 2020-2023. Years 2024 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-101",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-ktm-adventure-250-2020-2022/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2020–2023 (title; URL slug 2020–2022); V4 map: 2020–2022. Row years 2021–2023 → V4 confirmed: 2021–2022; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-ktm-adventure-250-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2023 but its URL slug and V4 map say 2020-2022. Years 2023 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-102",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-mahindra-mojo-2016/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2016; V4 map: 2016. Row years 2016 → V4 confirmed: 2016; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-mahindra-mojo-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-103",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-moto-morini-xcape-650-india-spec-only-2024/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024. Row years 2024 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-moto-morini-xcape-650-india-spec-only-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official kit is titled X-Cape 650 India Spec Only.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-104",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-moto-morini-seiemmezzo-2025-india-spec-only/"
+      ],
+      "generationNotes": "V4 kit (official store): 2025. Row years 2025 → V4 confirmed: 2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-moto-morini-seiemmezzo-2025-india-spec-only/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official kit is titled India Spec Only.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-105",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No Piaggio or Vespa PowerTRONIC kit, manual or map. The price list gives no years.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list gives no year and no Vespa model.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-106",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-continental-gt-535-2013-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/royal-enfield-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Royal-Enfield-Continetal-GT-535-Cafe-Racer.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2013–2019; V4 map: 2013–2019; V3 manual: years not stated; V3 map: 2013–2019. Row years 2013–2019 → V4 confirmed: 2013–2019; V3 confirmed: 2013–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-continental-gt-535-2013-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-107",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-classic-500-twin-spark-2011-2017/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/royal-enfield-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Royal-Enfield-Classic-500-Twin-Spark-EFI.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2011–2017; V4 map: 2011–2017; V3 manual: years not stated; V3 map: 2011–2017. Row years 2011–2017 → V4 confirmed: 2011–2017; V3 confirmed: 2011–2017.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-500-twin-spark-2011-2017/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-108",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-classic-500-single-spark-2009-2021/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/royal-enfield-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Royal-Enfield-Classic-500-Single-Spark-EFI.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2009–2021; V4 map: 2009–2021; V3 manual: years not stated; V3 map: 2009–2021. Row years 2009–2021 → V4 confirmed: 2009–2021; V3 confirmed: 2009–2021.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-500-single-spark-2009-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-109",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-thunderbird-500-twin-spark-2009-2017/",
+        "https://powertronicecu.com/royal-enfield-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Royal-Enfield-Thunderbird-500-EFI-Twin-spark.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2009–2017; V3 manual: years not stated; V3 map: 2009–2017. Row years 2009–2017 → V4 confirmed: 2009–2017; V3 confirmed: 2009–2017.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-thunderbird-500-twin-spark-2009-2017/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-110",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-thunderbird-500-single-spark-2017-2019/",
+        "https://powertronicecu.com/royal-enfield-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Royal-Enfield-Thunderbird-500-EFI-Single-spark.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V3 manual: years not stated; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-thunderbird-500-single-spark-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-111",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-efi-with-choke-2017-2019/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Royal-Enfield-Himalayan-EFI-2017-2020-2021-With-Choke-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/royal-enfield-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2022/02/PT-Installation-Royal-Enfield-Himalayan-2017-2020-2021-With-Choke-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2019; V4 manual: 2017–2021; V4 map: 2017–2019; V3 manual: 2017–2021; V3 map: 2017–2019. Row years 2017–2019 → V4 confirmed: 2017–2019; V3 confirmed: 2017–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-efi-with-choke-2017-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-112",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-efi-with-choke-2020-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Royal-Enfield-Himalayan-EFI-2017-2020-2021-With-Choke-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/royal-enfield-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2022/02/PT-Installation-Royal-Enfield-Himalayan-2017-2020-2021-With-Choke-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2020–2023 (title; URL slug 2020–2022); V4 manual: 2017–2021; V4 map: 2020; V3 manual: 2017–2021; V3 map: 2020, 2021. Row years 2020–2021 → V4 confirmed: 2020–2021; V3 confirmed: 2020–2021.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-efi-with-choke-2020-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2023 but its URL slug says 2020-2022.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-113",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-himlayan-no-choke-2020-2023/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Royal-Enfield-Himalayan-EFI-2021-without-choke-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2022/02/PT-Installation-Royal-Enfield-Himalayan-EFI-2021-without-choke-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2021–2024 (title; URL slug 2020–2023); V4 manual: 2021; V4 map: 2021–2022; V3 manual: 2021. Row years 2021–2022 → V4 confirmed: 2021–2022; V3 confirmed: 2021.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-himlayan-no-choke-2020-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2021-2024 but its URL slug says 2020-2023.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-114",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Royal-Enfield-Continental-GT-650-EFI-Euro-4_5-2018-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/royal-enfield-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Royal-Enfield-Continental-GT-650-EFI.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2018–2022; V4 manual: 2018–2023; V4 map: 2018–2020; V3 manual: years not stated; V3 map: 2018–2020. Row years 2018–2020 → V4 confirmed: 2018–2020; V3 confirmed: 2018–2020.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-115",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Royal-Enfield-Interceptor-650-EFI-Euro-4_5-2018-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/royal-enfield-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Royal-Enfield-Interceptor-650-EFI.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2018–2022; V4 manual: 2018–2023; V4 map: 2018–2020; V3 manual: years not stated; V3 map: 2018–2020. Row years 2018–2020 → V4 confirmed: 2018–2020; V3 confirmed: 2018–2020.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-116",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-5-2021-2023/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2021-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Royal-Enfield-Continental-GT-650-EFI-Euro-4_5-2018-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/royal-enfield-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2018–2022, 2021–2025 (title; URL slug 2021–2023), 2021–2022; V4 manual: 2018–2023; V4 map: 2018–2020, 2021–2022, 2020–2022; V3 map: 2018–2020. Row years 2020–2022 → V4 confirmed: 2020–2022; V3 confirmed: 2020.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 store has three overlapping kits for these years (Euro 4 2018-2022, Euro 5/5+ 2021-2025, India Spec 2021-2022). The correct kit depends on emission spec and market, which the price list row does not state. Official product 'PowerTRONIC Royal Enfield Interceptor/GT 650 EURO 5/5+ (2021-2025)': title years 2021-2025 vs URL slug years 2021-2023.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-117",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-5-2021-2023/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2021-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Royal-Enfield-Interceptor-650-EFI-Euro-4_5-2018-2023-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/royal-enfield-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2018–2022, 2021–2025 (title; URL slug 2021–2023), 2021–2022; V4 manual: 2018–2023; V4 map: 2018–2020, 2021–2022, 2020–2022; V3 map: 2018–2020. Row years 2020–2022 → V4 confirmed: 2020–2022; V3 confirmed: 2020.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-4-2018-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 store has three overlapping kits for these years (Euro 4 2018-2022, Euro 5/5+ 2021-2025, India Spec 2021-2022). The correct kit depends on emission spec and market, which the price list row does not state. Official product 'PowerTRONIC Royal Enfield Interceptor/GT 650 EURO 5/5+ (2021-2025)': title years 2021-2025 vs URL slug years 2021-2023.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-118",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2023/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-5-2021-2023/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Royal-Enfield-Continental-GT-650-EFI-Euro-4_5-2018-2023-min.pdf"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2023–2024 (title; URL slug 2023), 2021–2025 (title; URL slug 2021–2023); V4 manual: 2018–2023. Row years 2023–2024 → V4 confirmed: 2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Euro 5/5+ product title says 2021-2025 but its URL slug says 2021-2023. Years 2024 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-119",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2023/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-euro-5-2021-2023/",
+        "https://powertronicecu.com/wp-content/uploads/2023/08/PT-V4-Installation-Royal-Enfield-Interceptor-650-EFI-Euro-4_5-2018-2023-min.pdf"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2023–2024 (title; URL slug 2023), 2021–2025 (title; URL slug 2021–2023); V4 manual: 2018–2023. Row years 2023–2024 → V4 confirmed: 2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-interceptor-gt-650-india-spec-only-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Euro 5/5+ product title says 2021-2025 but its URL slug says 2021-2023. Years 2024 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-120",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-shotgun-650-euro-5-2024/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024–2025 (title; URL slug 2024). Row years 2024 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-shotgun-650-euro-5-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product 'PowerTRONIC Royal Enfield Shotgun 650 (2024-2025)': title years 2024-2025 vs URL slug years 2024.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-121",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-super-meteor-650-2023/",
+        "https://powertronicecu.com/wp-content/uploads/2024/01/PT-V4-installation-Royal-Enfield-Super-Meteor-2023_min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2024–2025: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2023–2025 (title; URL slug 2023); V4 manual: 2023; V4 map: 2023. Row years 2023–2025 → V4 confirmed: 2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-super-meteor-650-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product 'PowerTRONIC Royal Enfield Super Meteor 650 (2023-2025)': title years 2023-2025 vs URL slug years 2023. Years 2024–2025 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-122",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-bear-650-2025-india-spec-only/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2025; V4 map: 2025. Row years 2025 → V4 confirmed: 2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-bear-650-2025-india-spec-only/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official kit URL says india-spec-only.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-123",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-classic-650-euro-5-2025/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2025; V4 map: 2025. Row years 2025 → V4 confirmed: 2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-650-euro-5-2025/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-124",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-scram-411-2021-2022/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023–2024: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2021–2024 (title; URL slug 2021–2022); V4 map: 2021–2022. Row years 2022–2024 → V4 confirmed: 2022; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-scram-411-2021-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2021-2024 but its URL slug and V4 map say 2021-2022. Years 2023–2024 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-125",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+        "https://powertronicecu.com/wp-content/uploads/2023/10/PT-V4-installation-RE-Classic-350_Reborn-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2021–2025; V4 manual: years not stated; V4 map: 2022. Row years 2021–2025 → V4 confirmed: 2021–2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-126",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+        "https://powertronicecu.com/wp-content/uploads/2023/10/PT-V4-installation-RE-Meteor-350-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2021–2025; V4 manual: years not stated. Row years 2021–2025 → V4 confirmed: 2021–2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-127",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-scram-440-2024-2025-india-spec-only/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024–2025; V4 map: 2024–2025. Row years 2025 → V4 confirmed: 2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-scram-440-2024-2025-india-spec-only/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official kit URL says india-spec-only.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-128",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-guerrilla-450-2024/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2024–2025 (title; URL slug 2024); V4 map: 2024, 2025. Row years 2024 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-guerrilla-450-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product 'PowerTRONIC Royal Enfield Guerrilla 450 (2024-2025)': title years 2024-2025 vs URL slug years 2024.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-129",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-450-2024/",
+        "https://powertronicecu.com/wp-content/uploads/2024/02/PT-V4-Installation-Royal-Enfield-Himalayan-452-min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "Unconfirmed V4 year(s) 2023: only an official product title covers them, and that product’s URL slug (and any manual/map) does not. V4 kit (official store): 2023–2025 (title; URL slug 2024); V4 manual: years not stated; V4 map: 2024. Row years 2023–2024 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-himalayan-450-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product 'PowerTRONIC Royal Enfield Himalayan 450 (2023-2025)': title years 2023-2025 vs URL slug years 2024. Years 2023 rest only on a product title that disagrees with its URL slug.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-130",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+        "https://powertronicecu.com/wp-content/uploads/2023/10/PT-V4-installation-RE-Hunter-350-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2021–2025; V4 manual: years not stated. Row years 2021–2025 → V4 confirmed: 2021–2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-classic-meteor-hunter-350-2021-2025/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-131",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2026/"
+      ],
+      "generationNotes": "No official kit, manual or map names 2025. V4 kit (official store): 2024, 2026. Row years 2024–2025 → V4 confirmed: 2024; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 kits are Goan Classic 350 (2024) and (2026). No official listing names 2025, which the price list includes.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-132",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2005-2006/",
+        "https://powertronicecu.com/suzuki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/10/PT-Installation-Suzuki-GSXR-1000.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2005–2006; V3 manual: years not stated; V3 map: 2005–2006. Row years 2005–2006 → V4 confirmed: 2005–2006; V3 confirmed: 2005–2006.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2005-2006/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-133",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2007-2008/",
+        "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2008-2011/",
+        "https://powertronicecu.com/suzuki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2007–2008, 2008–2011; V3 map: 2007–2011. Row years 2007–2011 → V4 confirmed: 2007–2011; V3 confirmed: 2007–2011.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2007-2008/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 store splits this range into two kits, GSX-R1000 (2007-2008) and (2008-2011), which overlap at 2008.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-134",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2017-2018/",
+        "https://powertronicecu.com/suzuki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2018; V3 map: 2017–2018. Row years 2017–2018 → V4 confirmed: 2017–2018; V3 confirmed: 2017–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-1000-2017-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-135",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2002-2007/",
+        "https://powertronicecu.com/suzuki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2002–2007; V3 map: 2002–2007. Row years 2002–2007 → V4 confirmed: 2002–2007; V3 confirmed: 2002–2007.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2002-2007/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-136",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+        "https://powertronicecu.com/suzuki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2008–2018; V3 map: 2008–2018. Row years 2008–2018 → V4 confirmed: 2008–2018; V3 confirmed: 2008–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-137",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-suzuki-gsxr-600-2006-2018/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/suzuki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2006–2018; V4 map: 2006–2018; V3 map: 2006–2018. Row years 2006–2018 → V4 confirmed: 2006–2018; V3 confirmed: 2006–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-600-2006-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-138",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-suzuki-gsxr-750-2006-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/suzuki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2006–2019; V4 map: 2006–2019; V3 map: 2006–2019. Row years 2006–2019 → V4 confirmed: 2006–2019; V3 confirmed: 2006–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-gsxr-750-2006-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-139",
+      "generationStatus": "V3_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/suzuki-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2020/01/PT-Installation-Suzuki-V-Storm-min.pdf"
+      ],
+      "generationNotes": "V3 manual: years not stated; V3 map: 2004–2018. Row years 2004–2018 → V4 confirmed: none; V3 confirmed: 2004–2018.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "V3-only for 2004–2018; official V4 kits exist only for V-Strom 650 (2019) and (2022), outside this row.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-140",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-suzuki-v-strom-250-2022-2023/",
+        "https://powertronicecu.com/product/powertronic-suzuki-v-strom-sx-250-2025/",
+        "https://powertronicecu.com/wp-content/uploads/2024/06/PowerTRONIC-Installation-Manual-Suzuki-V-Storm-250-2022-2023.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "No official kit, manual or map names 2021. V4 kit (official store): 2022–2023, 2025; V4 manual: 2022–2023; V4 map: years not stated, 2025. Row years 2021–2022, 2025 → V4 confirmed: 2022, 2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-v-strom-250-2022-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list includes 2021, but official V4 listings cover only 2022-2023 and 2025.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-141",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-suzuki-bking-2007-2012/",
+        "https://powertronicecu.com/suzuki-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2007–2012; V3 map: 2007–2012. Row years 2007–2012 → V4 confirmed: 2007–2012; V3 confirmed: 2007–2012.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-suzuki-bking-2007-2012/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-142",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2022/"
+      ],
+      "generationNotes": "V4 kit (official store): 2022. Row years 2022 → V4 confirmed: 2022; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-143",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No official PowerTRONIC kit, manual or map for the Triumph Speed 400. Triumph appears in the script-driven Make dropdown, but only Street Triple 765 RS kits exist in the V4 category.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-144",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No official PowerTRONIC kit, manual or map for the Triumph Scrambler 400.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-145",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No official PowerTRONIC kit, manual or map for the Triumph Thruxton 400.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-146",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No official PowerTRONIC kit, manual or map for the Triumph T4 400.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-147",
+      "generationStatus": "NEEDS_MANUFACTURER_CONFIRMATION",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-tvs-apache-rtr-200-4v-2023/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "The bike family is official (V4 kit and V4 map for Apache RTR 200 4V, 2023 only), but nothing official names 2016–2019. Reclassified from NOT_FOUND for consistency with Ninja 650R 2019–2020 (PT-051), which has the same situation.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": "Years: price list 2016–2019; the only official listing is Apache RTR 200 4V (2023). No V3 or V4 evidence for 2016–2019.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-148",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-tvs-apache-rtr-200-4v-2023/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2023; V4 map: 2023. Row years 2023 → V4 confirmed: 2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-tvs-apache-rtr-200-4v-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-149",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-tvs-apache-rr-310-2021/",
+        "https://powertronicecu.com/product/powertronic-tvs-apache-rr-310-2022/",
+        "https://powertronicecu.com/product/powertronic-tvs-apache-rr-310-2023/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2021, 2022, 2023; V4 map: 2021–2022, 2023. Row years 2021–2023 → V4 confirmed: 2021–2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-tvs-apache-rr-310-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official titles do not say BS6; three separate year kits (2021, 2022, 2023).",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-150",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-tvs-ronin-2023/",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2023; V4 map: 2023. Row years 2023 → V4 confirmed: 2023; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-tvs-ronin-2023/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-151",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No official listing for the Apache RTR 310. The only other new TVS V4 kit is Apache RTX 300 (2026), a different model.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-152",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-07-2014-2018/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2014–2018; V3 map: 2014–2018. Row years 2014–2018 → V4 confirmed: 2014–2018; V3 confirmed: 2014–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz-07-2014-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-153",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-09-2014-2016/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2014–2016; V3 map: 2014–2016. Row years 2014–2016 → V4 confirmed: 2014–2016; V3 confirmed: 2014–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz-09-2014-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-154",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-09-2017-2018/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2018; V3 map: 2017–2018. Row years 2017–2018 → V4 confirmed: 2017–2018; V3 confirmed: 2017–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz-09-2017-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-155",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/",
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-25-2018-2021/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/yamaha-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2020/01/PT-Installation-Yamah-FZ25_Fazer25-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2018–2019, 2018–2021; V4 map: 2018–2021; V3 manual: years not stated; V3 map: 2018–2019. Row years 2018–2019 → V4 confirmed: 2018–2019; V3 confirmed: 2018–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-156",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-yfz-r1-2004-2014/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2004–2014; V4 map: 2001–2014; V3 map: 2004–2014. Row years 2004–2014 → V4 confirmed: 2004–2014; V3 confirmed: 2004–2014.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r1-2004-2014/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "V4 map says YZF R1 (2001-2014) but the V4 product says 2004-2014.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-157",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-yfz-r1-2015-2018/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2015–2018; V3 map: 2015–2018. Row years 2015–2018 → V4 confirmed: 2015–2018; V3 confirmed: 2015–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r1-2015-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-158",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-fz1-2012/"
+      ],
+      "generationNotes": "V4 kit (official store): 2012. Row years 2012 → V4 confirmed: 2012; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-fz1-2012/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-159",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-r125-2013-2018/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2013–2018; V4 map: 2013–2018; V3 map: 2013–2018. Row years 2013–2018 → V4 confirmed: 2013–2018; V3 confirmed: 2013–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r125-2013-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-160",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-r15-v1-2008-2014/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2008–2014; V4 map: 2008–2014; V3 manual: years not stated (link opens a different bike’s PDF); V3 map: 2008–2014. Row years 2008–2014 → V4 confirmed: 2008–2014; V3 confirmed: 2008–2014.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v1-2008-2014/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "The V3 manual link 'YZF R15 V1' points to the R15 V3.0 PDF.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-161",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-r15-v2-2011-2013/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2011–2013; V3 manual: years not stated (link opens a different bike’s PDF); V3 map: 2011–2013. Row years 2011–2013 → V4 confirmed: 2011–2013; V3 confirmed: 2011–2013.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v2-2011-2013/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "The V3 manual link 'YZF R15 V2' points to the R15 V3.0 PDF. The V4 maps page lists R15 V2 for 2014-2017 only, not 2011-2013.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-162",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-r15-v2-2014-2017/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2014–2017; V4 map: 2014–2017; V3 manual: years not stated (link opens a different bike’s PDF); V3 map: 2014–2017. Row years 2014–2017 → V4 confirmed: 2014–2017; V3 confirmed: 2014–2017.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v2-2014-2017/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "The V3 manual link 'YZF R15 V2' points to the R15 V3.0 PDF.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-163",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-r15-v3-2018-2019/",
+        "https://powertronicecu.com/wp-content/uploads/2024/01/PT-V4-Installation-Yamaha-YZF-R15-V3.0_-V4.0_-V4.0-M-2018-2023_min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/yamaha-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2020/09/PT-Installation-Yamaha-YZF-R15-V3.0-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2018–2019; V4 manual: 2018–2023; V4 map: 2018–2019; V3 manual: years not stated; V3 map: 2018–2019. Row years 2018–2019 → V4 confirmed: 2018–2019; V3 confirmed: 2018–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v3-2018-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-164",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-r15-v3-2020-2021/",
+        "https://powertronicecu.com/wp-content/uploads/2024/01/PT-V4-Installation-Yamaha-YZF-R15-V3.0_-V4.0_-V4.0-M-2018-2023_min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2020–2022 (title; URL slug 2020–2021); V4 manual: 2018–2023; V4 map: 2020–2021; V3 map: 2020–2021. Row years 2020–2022 → V4 confirmed: 2020–2022; V3 confirmed: 2020–2021.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-v3-2020-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product title says 2020-2022 but its URL slug and V4 map say 2020-2021.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-165",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-r15-m-v4-2022/",
+        "https://powertronicecu.com/product/powertronic-yamaha-r15-m-v4-2025/",
+        "https://powertronicecu.com/product/powertronic-yamaha-r15-v4-2022/",
+        "https://powertronicecu.com/wp-content/uploads/2024/01/PT-V4-Installation-Yamaha-YZF-R15-V3.0_-V4.0_-V4.0-M-2018-2023_min.pdf",
+        "https://powertronicecu.com/powertronic-v4-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2022–2023 (title; URL slug 2022), 2025, 2022; V4 manual: 2018–2023; V4 map: 2022. Row years 2022–2023, 2025 → V4 confirmed: 2022–2023, 2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r15-m-v4-2022/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official product 'POWERTRONIC YAMAHA R15/M V4 (2022-2023)': title years 2022-2023 vs URL slug years 2022.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-166",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-yfz-r25-2015-2018/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2015–2018; V3 map: 2015–2018. Row years 2015–2018 → V4 confirmed: 2015–2018; V3 confirmed: 2015–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r25-2015-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-167",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-r3-2015-2019/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/yamaha-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2019/11/PT-Installation-Yamaha-YZF-R3-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2015–2019; V4 map: 2015–2019; V3 manual: years not stated; V3 map: 2015–2019. Row years 2015–2019 → V4 confirmed: 2015–2019; V3 confirmed: 2015–2019.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r3-2015-2019/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-168",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-r6-2003-2016/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2003–2016; V3 map: 2003–2016. Row years 2003–2016 → V4 confirmed: 2003–2016; V3 confirmed: 2003–2016.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-r6-2003-2016/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-169",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-yfz-r6-2017-2018/",
+        "https://powertronicecu.com/yamaha-maps/"
+      ],
+      "generationNotes": "V4 kit (official store): 2017–2018; V3 map: 2017–2018. Row years 2017–2018 → V4 confirmed: 2017–2018; V3 confirmed: 2017–2018.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-yfz-r6-2017-2018/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-170",
+      "generationStatus": "MULTIPLE_VERSIONS",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-mt15-2020-2021/",
+        "https://powertronicecu.com/powertronic-v4-maps/",
+        "https://powertronicecu.com/yamaha-maps/",
+        "https://powertronicecu.com/wp-content/uploads/2021/01/PT-Installation-Yamaha-MT15-min.pdf"
+      ],
+      "generationNotes": "V4 kit (official store): 2020–2022 (title; URL slug 2020–2021); V4 map: 2020–2022; V3 manual: years not stated; V3 map: 2019–2021. Row years 2019–2020 → V4 confirmed: 2020; V3 confirmed: 2019–2020.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-mt15-2020-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Official V4 kit and map start at 2020. 2019 is named only by the V3 map (2019-2021). Product title says 2020-2022 but its URL slug says 2020-2021.",
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-171",
+      "generationStatus": "V4_VERIFIED",
+      "generationSourceUrls": [
+        "https://powertronicecu.com/product/powertronic-yamaha-aerox-2021/",
+        "https://powertronicecu.com/product/powertronic-yamaha-aerox-155-2025/"
+      ],
+      "generationNotes": "V4 kit (official store): 2021, 2025. Row years 2021, 2025 → V4 confirmed: 2021, 2025; V3 confirmed: none.",
+      "officialProductUrl": "https://powertronicecu.com/product/powertronic-yamaha-aerox-2021/",
+      "mrpVerification": "MATCHES_OFFICIAL",
+      "officialMrp": null,
+      "discrepancyNotes": "Price list says Aerox; official name is Aerox 155.",
+      "imageMatchStatus": "GENERIC_GENERATION_PHOTO"
+    },
+    {
+      "ref": "PT-172",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No official PowerTRONIC kit, manual or map for Yezdi. Yezdi appears only in the script-driven Make dropdown.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    },
+    {
+      "ref": "PT-173",
+      "generationStatus": "NOT_FOUND_ON_OFFICIAL_SITE",
+      "generationSourceUrls": [],
+      "generationNotes": "No official PowerTRONIC kit, manual or map for Yezdi. Yezdi appears only in the script-driven Make dropdown.",
+      "officialProductUrl": null,
+      "mrpVerification": "PDF_ONLY",
+      "officialMrp": null,
+      "discrepancyNotes": null,
+      "imageMatchStatus": "IMAGE_NOT_FOUND"
+    }
+  ]
+}

@@ -1,0 +1,2262 @@
+{
+  "generatedAt": "2026-12-08T15:02:44Z",
+  "method": "HTML fetched with Invoke-WebRequest (1.5 s spacing; robots.txt on both sites allows these paths). Images were checked only with HEAD requests and were never downloaded. Sources were img src/data-src/srcset, WooCommerce data-large_image/data-thumb, og:image, inline CSS background-image, and Yoast sitemap image:loc. productGuess comes from alt text, filename and page context only, because no image was viewed.",
+  "shopByBikeFinding": "The PowerTRONIC V4 Shop By Bike page uses a JavaScript make/model/year selector, so bike pages were found through product-sitemap.xml (216 PowerTRONIC URLs). All 10 sampled bike pages (Royal Enfield, KTM, Kawasaki, Triumph, Harley-Davidson, Honda, BMW, Suzuki, Bajaj, Yamaha) show the same generic 5-image gallery (ptv4_rst_mn, ptv4_sld_mn, ptv4_op_box, ptv4_kit_conts, ptv4_pack_box). The sitemap gives ptv4_rst_mn.jpg as the only image for 212 of 216 PowerTRONIC product URLs. No bike-specific kit or harness photo was found.",
+  "pagesVisited": [
+    {
+      "url": "https://powertronicecu.com/robots.txt",
+      "title": null,
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/",
+      "title": "PowerTRONIC & FuelX | Plug & Play Performance ECUs & Autotune - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/shop/",
+      "title": "Products Archive - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/powertronic-v4-shop-by-bike/",
+      "title": "PowerTRONIC V4 - Shop By Bike - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/robots.txt",
+      "title": null,
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/",
+      "title": "Race Dynamics | Performance Through Innovation - Race Dynamics",
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/powertronic-ecu/",
+      "title": "PowerTRONIC ECU - Race Dynamics",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/sitemap_index.xml",
+      "title": null,
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/sitemap_index.xml",
+      "title": null,
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-handlebar-map-switch/",
+      "title": "PowerTRONIC Handlebar Map Switch - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-quickshifter/",
+      "title": "PowerTRONIC Quickshifter - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product-category/powertronic-accessories/",
+      "title": "PowerTRONIC Accessories Archives - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product-category/shop-by-bike/",
+      "title": "PowerTRONIC V4 Archives - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/the-switch-and-harness/",
+      "title": "The Switch and Harness - Race Dynamics",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/media-news/",
+      "title": "MEDIA/NEWS - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/downloads/",
+      "title": "Downloads - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/privacy-policy-terms/",
+      "title": "Privacy Policy, Terms and Conditions - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product-sitemap.xml",
+      "title": null,
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/page-sitemap.xml",
+      "title": null,
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/page-sitemap.xml",
+      "title": null,
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/post-sitemap.xml",
+      "title": null,
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/powertronic-v4-r-tune-windows/",
+      "title": "PowerTRONIC V4 R-Tune Windows - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/powertronic-v4-firmware/",
+      "title": "PowerTRONIC V4 Firmware - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product-selection/",
+      "title": "Choose Your Performance - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/powertronic-ecu-for-royal-enfield/",
+      "title": "PowerTRONIC ECU for Royal Enfield - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/manuals-select/",
+      "title": "Manuals Select - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/powertronic-v4-installation-manuals/",
+      "title": "PowerTRONIC V4 Installation Manuals - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/where-to-buy/",
+      "title": "Where To Buy - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/dealers/",
+      "title": "Dealers - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/about/",
+      "title": "About Us - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/india-bike-week/",
+      "title": "India Bike Week - Race Dynamics",
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/dynamometer/",
+      "title": "Dynamometer - Race Dynamics",
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/about-us/",
+      "title": "About us - Race Dynamics",
+      "status": 200
+    },
+    {
+      "url": "https://racedynamics.com/contact-us/",
+      "title": "Contact us - Race Dynamics",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+      "title": "PowerTRONIC Royal Enfield Goan Classic 350 (2024) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+      "title": "PowerTRONIC KTM 1290 GT (2018) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+      "title": "PowerTRONIC Kawasaki Ninja 1000 (2018-2019) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2020/",
+      "title": "PowerTRONIC Triumph Street Triple 765 RS (2020) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+      "title": "PowerTRONIC Harley Davidson X440 (2023) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+      "title": "PowerTRONIC Honda CB 300F (2022-2023) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/",
+      "title": "PowerTRONIC BMW C 400 GT (2022) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+      "title": "PowerTRONIC Suzuki Hayabusa (2008-2018) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2025/",
+      "title": "PowerTRONIC Bajaj Dominar 400 (2025) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/",
+      "title": "PowerTRONIC Yamaha Fazer 250 (2018-2019) - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/why-powertronic/",
+      "title": "What to look for in an aftermarket piggyback ECU for your bike? - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/simple-post/",
+      "title": "The Perfect Start To ECU Upgrade - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/exploring-with-powertronic/",
+      "title": "Exploring with PowerTRONIC - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/custom-royal-enfield-of-2019/",
+      "title": "Custom Royal Enfield of 2019 - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/indias-fastest-royal-enfield-interceptor-650/",
+      "title": "India’s Fastest Royal Enfield Interceptor 650 - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/purpose-built-himalayan-450/",
+      "title": "Purpose Built Himalayan 450 - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/project-x-the-himalayan-450-that-refuses-to-be-tamed/",
+      "title": "Project X, the Himalayan 450 that refuses to be tamed - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/installation-manuals/",
+      "title": "PowerTRONIC Installation Manuals - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/faqs-frequently-asked-questions/",
+      "title": "FAQs - Frequently Asked Questions - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/comparison/",
+      "title": "Comparison - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/help-me-choose/",
+      "title": "Help Me Choose - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/fast-bikes-india-review/",
+      "title": "Fast Bikes India Review - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/autocar-review/",
+      "title": "AUTOCAR REVIEW - PowerTRONIC",
+      "status": 200
+    },
+    {
+      "url": "https://powertronicecu.com/rushlane-review/",
+      "title": "RUSHLANE REVIEW - PowerTRONIC",
+      "status": 200
+    }
+  ],
+  "usageTerms": [
+    {
+      "url": "https://powertronicecu.com/privacy-policy-terms/",
+      "quote": "The materials contained in this Website are protected by copyright and trade mark law.",
+      "note": "Section \"1. Terms\" of the Website Terms and Conditions of Use. Sections 1-7 (Terms, Disclaimer, Limitations, Revisions and Errata, Links, Modifications, Governing Law) contain no licence or permission clause for reusing images."
+    },
+    {
+      "url": "https://powertronicecu.com/",
+      "quote": "Copyright © 2026 PowerTRONIC Plug-in ECU",
+      "note": "Site-wide footer on every powertronicecu.com page visited."
+    },
+    {
+      "url": "https://racedynamics.com/",
+      "quote": "Race Dynamics India Pvt Ltd 2009-2026 All Rights Reserved",
+      "note": "Site-wide footer on every racedynamics.com page visited. No terms-of-use or image-usage page found in the racedynamics.com page sitemap."
+    },
+    {
+      "url": "https://powertronicecu.com/media-news/",
+      "quote": "MEDIA/NEWS",
+      "note": "Page title only. It is a list of press reviews and build stories that links to articles. It offers no media kit, downloadable press images or usage terms."
+    },
+    {
+      "url": "https://powertronicecu.com/where-to-buy/",
+      "quote": "Submit your business credentials to get wholesale pricing, priority technical support, and regional listing.",
+      "note": "Dealer program blurb (\"Want to Become an Authorized Dealer?\"). Lists no dealer media kit or image assets. The \"Become a Dealer\" menu link goes to an external Google Form (forms.gle), which was not followed."
+    }
+  ],
+  "candidates": [
+    {
+      "id": "img-001",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-1024x791.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-150x150.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-1536x1187.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-2048x1583.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-24x19.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-300x232.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-350x350.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-36x28.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-48x37.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-600x464.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-600x600.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-64x49.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-75x75.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_rst_mn-768x593.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+      "alsoOnPages": [
+        "https://powertronicecu.com/product-category/shop-by-bike/",
+        "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2025/",
+        "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/",
+        "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+        "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+        "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+        "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2020/",
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/"
+      ],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/product-sitemap.xml"
+      ],
+      "alt": "PowerTRONIC KTM 1290 GT (2018)",
+      "title": null,
+      "filename": "ptv4_rst_mn.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 56544,
+      "declaredWidth": 2310,
+      "declaredHeight": 1785,
+      "pageContext": "WooCommerce product gallery (data-large_image) on PowerTRONIC V4 shop-by-bike product pages; identical 5-image gallery on all 10 sampled bike pages (the /product-category/shop-by-bike/ listing markup repeats only the first 3); gallery image 1, og:image and featured image. product-sitemap.xml lists it as the only image for 212 of 216 PowerTRONIC product URLs.",
+      "productGuess": "ECU_V4",
+      "headStatus": 200,
+      "notes": "Alt text is the bike name on each page; image itself is the same generic file for every bike."
+    },
+    {
+      "id": "img-002",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-1024x791.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-150x150.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-1536x1187.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-2048x1583.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-24x19.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-300x232.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-350x350.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-36x28.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-48x37.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-600x464.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-600x600.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-64x49.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-75x75.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_sld_mn-768x593.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+      "alsoOnPages": [
+        "https://powertronicecu.com/product-category/shop-by-bike/",
+        "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2025/",
+        "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/",
+        "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+        "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+        "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+        "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2020/",
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/"
+      ],
+      "alsoInSitemaps": [],
+      "alt": "PowerTRONIC KTM 1290 GT (2018) - Image 2",
+      "title": null,
+      "filename": "ptv4_sld_mn.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 45452,
+      "declaredWidth": 2310,
+      "declaredHeight": 1785,
+      "pageContext": "WooCommerce product gallery (data-large_image) on PowerTRONIC V4 shop-by-bike product pages; identical 5-image gallery on all 10 sampled bike pages (the /product-category/shop-by-bike/ listing markup repeats only the first 3); gallery image 2.",
+      "productGuess": "ECU_V4",
+      "headStatus": 200,
+      "notes": "Filename suggests a second ECU angle (\"sld\"); not visually verified."
+    },
+    {
+      "id": "img-003",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-1024x791.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-150x150.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-1536x1187.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-2048x1583.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-24x19.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-300x232.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-350x350.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-36x28.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-48x37.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-600x464.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-600x600.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-64x49.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-75x75.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_op_box-768x593.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+      "alsoOnPages": [
+        "https://powertronicecu.com/product-category/shop-by-bike/",
+        "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2025/",
+        "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/",
+        "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+        "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+        "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+        "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2020/",
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/"
+      ],
+      "alsoInSitemaps": [],
+      "alt": "PowerTRONIC KTM 1290 GT (2018) - Image 3",
+      "title": null,
+      "filename": "ptv4_op_box.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 93020,
+      "declaredWidth": 2310,
+      "declaredHeight": 1785,
+      "pageContext": "WooCommerce product gallery (data-large_image) on PowerTRONIC V4 shop-by-bike product pages; identical 5-image gallery on all 10 sampled bike pages (the /product-category/shop-by-bike/ listing markup repeats only the first 3); gallery image 3.",
+      "productGuess": "PACKAGING",
+      "headStatus": 200,
+      "notes": "Filename suggests \"open box\"; not visually verified."
+    },
+    {
+      "id": "img-004",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-1024x791.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-150x150.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-1536x1187.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-2048x1583.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-24x19.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-300x232.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-350x350.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-36x28.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-48x37.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-600x464.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-600x600.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-64x49.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-75x75.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_kit_conts-768x593.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+      "alsoOnPages": [
+        "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2025/",
+        "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/",
+        "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+        "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+        "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+        "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2020/",
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/"
+      ],
+      "alsoInSitemaps": [],
+      "alt": "PowerTRONIC KTM 1290 GT (2018) - Image 4",
+      "title": null,
+      "filename": "ptv4_kit_conts.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 190312,
+      "declaredWidth": 2310,
+      "declaredHeight": 1785,
+      "pageContext": "WooCommerce product gallery (data-large_image) on PowerTRONIC V4 shop-by-bike product pages; identical 5-image gallery on all 10 sampled bike pages (the /product-category/shop-by-bike/ listing markup repeats only the first 3); gallery image 4.",
+      "productGuess": "HARNESS",
+      "headStatus": 200,
+      "notes": "Filename suggests \"kit contents\" (likely ECU plus harness/connectors). Generic, not bike-specific. Not visually verified."
+    },
+    {
+      "id": "img-005",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-1024x791.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-150x150.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-1536x1187.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-2048x1583.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-24x19.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-300x232.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-350x350.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-36x28.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-48x37.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-600x464.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-600x600.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-64x49.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-75x75.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2022/11/ptv4_pack_box-768x593.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/product/powertronic-ktm-1290-gt-2018/",
+      "alsoOnPages": [
+        "https://powertronicecu.com/product/powertronic-bajaj-dominar-400-2025/",
+        "https://powertronicecu.com/product/powertronic-bmw-c400-gt-2022/",
+        "https://powertronicecu.com/product/powertronic-harley-davidson-440x-2024/",
+        "https://powertronicecu.com/product/powertronic-honda-cb300-f-2022-2023/",
+        "https://powertronicecu.com/product/powertronic-kawasaki-ninja-1000-2018-2019/",
+        "https://powertronicecu.com/product/powertronic-royal-enfield-goan-classic-350-2024/",
+        "https://powertronicecu.com/product/powertronic-suzuki-hayabusa-2008-2018/",
+        "https://powertronicecu.com/product/powertronic-triumph-street-triple-765-rs-2020/",
+        "https://powertronicecu.com/product/powertronic-yamaha-fz-25-fazer-250-2018-2019/"
+      ],
+      "alsoInSitemaps": [],
+      "alt": "PowerTRONIC KTM 1290 GT (2018) - Image 5",
+      "title": null,
+      "filename": "ptv4_pack_box.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 205703,
+      "declaredWidth": 2310,
+      "declaredHeight": 1785,
+      "pageContext": "WooCommerce product gallery (data-large_image) on PowerTRONIC V4 shop-by-bike product pages; identical 5-image gallery on all 10 sampled bike pages (the /product-category/shop-by-bike/ listing markup repeats only the first 3); gallery image 5.",
+      "productGuess": "PACKAGING",
+      "headStatus": 200,
+      "notes": "Filename suggests packed retail box; not visually verified."
+    },
+    {
+      "id": "img-006",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/08/ptaccqs.webp",
+      "variantUrls": [],
+      "sourcePageUrl": "https://powertronicecu.com/powertronic-v4-shop-by-bike/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "PowerTRONIC Quickshifter Sensor",
+      "title": null,
+      "filename": "ptaccqs.webp",
+      "contentType": "image/webp",
+      "bytes": 177438,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "Accessory card \"QUICKSHIFTER\" on PowerTRONIC V4 Shop By Bike page (spec list says compatibility PowerTRONIC V3 / V4).",
+      "productGuess": "QUICKSHIFTER",
+      "headStatus": 200,
+      "notes": "Uploaded directly as WebP; no size variants seen."
+    },
+    {
+      "id": "img-007",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/08/ptaccms.webp",
+      "variantUrls": [],
+      "sourcePageUrl": "https://powertronicecu.com/powertronic-v4-shop-by-bike/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "PowerTRONIC Dual Map Switch",
+      "title": null,
+      "filename": "ptaccms.webp",
+      "contentType": "image/webp",
+      "bytes": 51106,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "Accessory card \"DUAL MAP SWITCH\" on PowerTRONIC V4 Shop By Bike page.",
+      "productGuess": "MAP_SWITCH",
+      "headStatus": 200,
+      "notes": "Uploaded directly as WebP; no size variants seen."
+    },
+    {
+      "id": "img-008",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-1024x683.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-150x150.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-1536x1024.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-2048x1365.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-24x16.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-300x200.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-350x350.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-36x24.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-48x32.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-600x600.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-75x75.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-768x512.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-scaled-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-scaled-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-scaled-600x400.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-scaled-64x43.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/PT_MS_02-scaled.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/product/powertronic-handlebar-map-switch/",
+      "alsoOnPages": [
+        "https://powertronicecu.com/product-category/powertronic-accessories/"
+      ],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/product-sitemap.xml"
+      ],
+      "alt": "PowerTRONIC Handlebar Map Switch",
+      "title": null,
+      "filename": "PT_MS_02.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 224312,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "Product page \"PowerTRONIC Handlebar Map Switch\": gallery image 1, og:image, featured image.",
+      "productGuess": "MAP_SWITCH",
+      "headStatus": 200,
+      "notes": "Unscaled WordPress original (HEAD 200). Page links to the \"-scaled\" copy (declared 2560x1707) as data-large_image."
+    },
+    {
+      "id": "img-009",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-1024x683.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-150x150.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-1536x1024.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-2048x1365.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-24x16.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-300x200.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-350x350.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-36x24.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-48x32.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-600x600.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-75x75.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-768x512.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-scaled-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-scaled-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-scaled-600x400.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-scaled-64x43.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/pt_ms_02_bk-scaled.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/product/powertronic-handlebar-map-switch/",
+      "alsoOnPages": [
+        "https://powertronicecu.com/product-category/powertronic-accessories/",
+        "https://powertronicecu.com/shop/"
+      ],
+      "alsoInSitemaps": [],
+      "alt": "PowerTRONIC Handlebar Map Switch - Image 2",
+      "title": null,
+      "filename": "pt_ms_02_bk.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 258281,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "Product page \"PowerTRONIC Handlebar Map Switch\": gallery image 2; also the category tile for \"PowerTRONIC Accessories\" on /shop/.",
+      "productGuess": "MAP_SWITCH",
+      "headStatus": 200,
+      "notes": "Unscaled WordPress original (HEAD 200). Page data-large_image is the \"-scaled\" copy (declared 2560x1707)."
+    },
+    {
+      "id": "img-010",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-1011x1024.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-150x150.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-296x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-350x350.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-600x600.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-600x608.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-768x778.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-scaled-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-scaled-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-scaled-64x65.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0-scaled.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/product/powertronic-quickshifter/",
+      "alsoOnPages": [
+        "https://powertronicecu.com/product-category/powertronic-accessories/"
+      ],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/product-sitemap.xml"
+      ],
+      "alt": "PowerTRONIC Quickshifter",
+      "title": null,
+      "filename": "TRI_FOLD_FRONT-2_6a47f020-6cd3-4ec2-a1e8-664bc0bb90d0.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 1359094,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "Product page \"PowerTRONIC Quickshifter\": gallery image 1, og:image, featured image.",
+      "productGuess": "QUICKSHIFTER",
+      "headStatus": 200,
+      "notes": "Unscaled original (HEAD 200, ~1.36 MB). \"-scaled\" copy declared 2527x2560. Filename suggests the front of a tri-fold leaflet, so it may be mostly printed text/graphics: needs a visual check."
+    },
+    {
+      "id": "img-011",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-1024x768.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-150x150.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-300x225.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-300x300.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-350x350.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-600x450.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-600x600.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-768x576.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-scaled-100x100.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-scaled-64x48.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/05/20181219_141815-scaled.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/product/powertronic-quickshifter/",
+      "alsoOnPages": [
+        "https://powertronicecu.com/product-category/powertronic-accessories/"
+      ],
+      "alsoInSitemaps": [],
+      "alt": "PowerTRONIC Quickshifter - Image 2",
+      "title": null,
+      "filename": "20181219_141815.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 1025520,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "Product page \"PowerTRONIC Quickshifter\": gallery image 2.",
+      "productGuess": "QUICKSHIFTER",
+      "headStatus": 200,
+      "notes": "Unscaled original (HEAD 200, ~1.0 MB). \"-scaled\" copy declared 2560x1920. Phone-camera style filename (2018-12-19); could be an on-bike/installation photo: needs a visual check."
+    },
+    {
+      "id": "img-012",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/08/WAYTPTCP.jpg",
+      "variantUrls": [],
+      "sourcePageUrl": "https://powertronicecu.com/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "PowerTRONIC V4",
+      "title": null,
+      "filename": "WAYTPTCP.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 63320,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "Homepage \"SEE HOW IT WORKS\" block, card \"02 // SYS // PT-V4\", next to a YouTube link.",
+      "productGuess": "ECU_V4",
+      "headStatus": 200,
+      "notes": "Appears to be a video cover image; may contain overlay text. Not visually verified."
+    },
+    {
+      "id": "img-013",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/12/1.png",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/12/1-100x100.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/12/1-150x150.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/12/1-24x24.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/12/1-300x300.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/12/1-350x350.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/12/1-36x36.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/12/1-48x48.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/12/1-64x64.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/12/1-75x75.png"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/shop/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [],
+      "alt": "PowerTRONIC V4",
+      "title": null,
+      "filename": "1.png",
+      "contentType": "image/png",
+      "bytes": 51137,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "/shop/ category tile \"PowerTRONIC V4 (212)\" linking to /product-category/shop-by-bike/.",
+      "productGuess": "ECU_V4",
+      "headStatus": 200,
+      "notes": "Category tile; page shows the 300x300 crop."
+    },
+    {
+      "id": "img-014",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/08/1.png",
+      "variantUrls": [],
+      "sourcePageUrl": "https://powertronicecu.com/product-selection/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "PowerTRONIC V4 Series",
+      "title": null,
+      "filename": "1.png",
+      "contentType": "image/png",
+      "bytes": 49071,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "\"Choose Your Performance\" product-selection page, PowerTRONIC V4 option.",
+      "productGuess": "ECU_V4",
+      "headStatus": 200,
+      "notes": null
+    },
+    {
+      "id": "img-015",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/11/1.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/11/1-1024x576.jpg.webp"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/powertronic-v4-firmware/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "PowerTRONIC V4 ECU Hardware",
+      "title": null,
+      "filename": "1.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 338371,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "\"POWERTRONIC V4 FIRMWARE UPDATES\" page hero image.",
+      "productGuess": "ECU_V4",
+      "headStatus": 200,
+      "notes": "Page serves 1-1024x576.jpg.webp; original 1.jpg resolved by removing the size suffix (HEAD 200)."
+    },
+    {
+      "id": "img-016",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/04/ptv4_open_box.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2020/04/ptv4_open_box-1024x576.jpg.webp",
+        "https://powertronicecu.com/wp-content/uploads/2020/04/ptv4_open_box-384x216.jpg.webp",
+        "https://powertronicecu.com/wp-content/uploads/2020/04/ptv4_open_box-640x360.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2020/04/ptv4_open_box-640x360.jpg.webp",
+        "https://powertronicecu.com/wp-content/uploads/2020/04/ptv4_open_box-scaled.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/powertronic-v4-r-tune-windows/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": null,
+      "title": null,
+      "filename": "ptv4_open_box.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 226320,
+      "declaredWidth": 640,
+      "declaredHeight": 360,
+      "pageContext": "\"PowerTRONIC V4 R-Tune Windows\" download page image (also og:image).",
+      "productGuess": "PACKAGING",
+      "headStatus": 200,
+      "notes": "Filename suggests open retail box. Declared size is for the 640x360 variant shown; unscaled original HEAD 200; a \"-scaled\" copy also exists."
+    },
+    {
+      "id": "img-017",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/11/dwns_pt_v4_mn.jpg",
+      "variantUrls": [],
+      "sourcePageUrl": "https://powertronicecu.com/downloads/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [],
+      "alt": null,
+      "title": null,
+      "filename": "dwns_pt_v4_mn.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 93071,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "Referenced only as an Elementor CSS background-image on the Downloads page; the matching element was not found in the served HTML (possibly orphaned CSS).",
+      "productGuess": "ECU_V4",
+      "headStatus": 200,
+      "notes": "Guess from filename only (\"downloads PowerTRONIC V4 main\"). Needs a visual check."
+    },
+    {
+      "id": "img-018",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/11/dwns_pt_mn.jpg",
+      "variantUrls": [],
+      "sourcePageUrl": "https://powertronicecu.com/downloads/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [],
+      "alt": null,
+      "title": null,
+      "filename": "dwns_pt_mn.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 136753,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "Referenced only as an Elementor CSS background-image on the Downloads page; the matching element was not found in the served HTML (possibly orphaned CSS).",
+      "productGuess": "ECU",
+      "headStatus": 200,
+      "notes": "Guess from filename only (\"downloads PowerTRONIC main\", likely pre-V4 unit). Needs a visual check."
+    },
+    {
+      "id": "img-019",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike.png",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike-1024x312.png",
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike-1024x312.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike-24x7.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike-300x91.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike-36x11.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike-48x15.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike-600x183.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike-64x20.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike-768x234.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2025/04/PowerTRONIC-Shop-By-Bike.png.webp"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/powertronic-v4-shop-by-bike/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "",
+      "title": null,
+      "filename": "PowerTRONIC-Shop-By-Bike.png",
+      "contentType": "image/png",
+      "bytes": 66948,
+      "declaredWidth": 1024,
+      "declaredHeight": 312,
+      "pageContext": "Header banner and og:image of the PowerTRONIC V4 Shop By Bike page.",
+      "productGuess": "UNKNOWN",
+      "headStatus": 200,
+      "notes": "Wide page banner; may be largely text. If it is text-only it should be excluded. Needs a visual check."
+    },
+    {
+      "id": "img-020",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/04/9.png",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-100x100.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-150x150.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-24x24.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-300x300.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-300x300.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-350x350.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-36x36.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-48x48.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-64x64.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9-75x75.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/9.png.webp"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/powertronic-ecu-for-royal-enfield/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "",
+      "title": null,
+      "filename": "9.png",
+      "contentType": "image/png",
+      "bytes": 22942,
+      "declaredWidth": 300,
+      "declaredHeight": 300,
+      "pageContext": "Tile on \"PowerTRONIC ECU for Royal Enfield\" page linking to product search \"powertronic royal enfield 500\".",
+      "productGuess": "UNKNOWN",
+      "headStatus": 200,
+      "notes": "Model-family tile; may be a bike-only photo. Needs a visual check."
+    },
+    {
+      "id": "img-021",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/04/10.png",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-100x100.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-150x150.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-24x24.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-300x300.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-300x300.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-350x350.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-36x36.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-48x48.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-64x64.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10-75x75.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/10.png.webp"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/powertronic-ecu-for-royal-enfield/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "",
+      "title": null,
+      "filename": "10.png",
+      "contentType": "image/png",
+      "bytes": 23967,
+      "declaredWidth": 300,
+      "declaredHeight": 300,
+      "pageContext": "Tile on \"PowerTRONIC ECU for Royal Enfield\" page linking to product search \"powertronic royal enfield himalayan\".",
+      "productGuess": "UNKNOWN",
+      "headStatus": 200,
+      "notes": "Model-family tile; may be a bike-only photo. Needs a visual check."
+    },
+    {
+      "id": "img-022",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/04/11.png",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-100x100.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-150x150.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-24x24.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-300x300.png",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-300x300.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-350x350.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-36x36.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-48x48.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-64x64.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11-75x75.png.webp",
+        "https://powertronicecu.com/wp-content/uploads/2022/04/11.png.webp"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/powertronic-ecu-for-royal-enfield/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "",
+      "title": null,
+      "filename": "11.png",
+      "contentType": "image/png",
+      "bytes": 28521,
+      "declaredWidth": 300,
+      "declaredHeight": 300,
+      "pageContext": "Tile on \"PowerTRONIC ECU for Royal Enfield\" page linking to product search \"powertronic royal enfield 650\".",
+      "productGuess": "UNKNOWN",
+      "headStatus": 200,
+      "notes": "Model-family tile; may be a bike-only photo. Needs a visual check."
+    },
+    {
+      "id": "img-023",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2021/10/1.png",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2021/10/1-100x100.png",
+        "https://powertronicecu.com/wp-content/uploads/2021/10/1-150x150.png",
+        "https://powertronicecu.com/wp-content/uploads/2021/10/1-24x24.png",
+        "https://powertronicecu.com/wp-content/uploads/2021/10/1-300x300.png",
+        "https://powertronicecu.com/wp-content/uploads/2021/10/1-350x350.png",
+        "https://powertronicecu.com/wp-content/uploads/2021/10/1-36x36.png",
+        "https://powertronicecu.com/wp-content/uploads/2021/10/1-48x48.png",
+        "https://powertronicecu.com/wp-content/uploads/2021/10/1-64x64.png"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/manuals-select/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ],
+      "alt": "",
+      "title": null,
+      "filename": "1.png",
+      "contentType": "image/png",
+      "bytes": 75663,
+      "declaredWidth": 300,
+      "declaredHeight": 300,
+      "pageContext": "Tile \"PowerTRONIC Fi Installation Manuals\" on Manuals Select page.",
+      "productGuess": "UNKNOWN",
+      "headStatus": 200,
+      "notes": "Navigation tile; may be text/graphic only. Needs a visual check."
+    },
+    {
+      "id": "img-024",
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/06/s3-600x308.jpg",
+      "variantUrls": [
+        "https://powertronicecu.com/wp-content/uploads/2019/06/s3-600x308-300x154.jpg",
+        "https://powertronicecu.com/wp-content/uploads/2019/06/s3-600x308-64x33.jpg"
+      ],
+      "sourcePageUrl": "https://powertronicecu.com/simple-post/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://powertronicecu.com/post-sitemap.xml"
+      ],
+      "alt": "",
+      "title": null,
+      "filename": "s3-600x308.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 32030,
+      "declaredWidth": 600,
+      "declaredHeight": 308,
+      "pageContext": "Body image in 2019 blog post \"The Perfect Start To ECU Upgrade\" (PowerTRONIC category), next to text describing the module.",
+      "productGuess": "UNKNOWN",
+      "headStatus": 200,
+      "notes": "Only the 600x308 variant exists; derived original s3.jpg returns 404. Older-generation (pre-V4) content. Needs a visual check."
+    },
+    {
+      "id": "img-025",
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/ptpdcr.webp",
+      "variantUrls": [],
+      "sourcePageUrl": "https://racedynamics.com/powertronic-ecu/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ],
+      "alt": "Race Dynamics PowerTRONIC V4 Piggyback ECU Hardware Unit",
+      "title": null,
+      "filename": "ptpdcr.webp",
+      "contentType": "image/webp",
+      "bytes": 83666,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "racedynamics.com PowerTRONIC ECU page, \"POWERTRONIC V4\" hero product image; also og:image.",
+      "productGuess": "ECU_V4",
+      "headStatus": 200,
+      "notes": "Uploaded directly as WebP; no size variants seen."
+    },
+    {
+      "id": "img-026",
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/11/RD-SITE.png",
+      "variantUrls": [],
+      "sourcePageUrl": "https://racedynamics.com/india-bike-week/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ],
+      "alt": "PowerTRONIC V4",
+      "title": null,
+      "filename": "RD-SITE.png",
+      "contentType": "image/png",
+      "bytes": 223979,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "racedynamics.com India Bike Week page product image strip (also og:image).",
+      "productGuess": "ECU_V4",
+      "headStatus": 200,
+      "notes": "Event page image; may be a composed graphic. Needs a visual check."
+    },
+    {
+      "id": "img-027",
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/11/frqs.jpg",
+      "variantUrls": [],
+      "sourcePageUrl": "https://racedynamics.com/india-bike-week/",
+      "alsoOnPages": [],
+      "alsoInSitemaps": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ],
+      "alt": "Quickshifter",
+      "title": null,
+      "filename": "frqs.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 325902,
+      "declaredWidth": null,
+      "declaredHeight": null,
+      "pageContext": "racedynamics.com India Bike Week page product image strip.",
+      "productGuess": "QUICKSHIFTER",
+      "headStatus": 200,
+      "notes": "Alt says only \"Quickshifter\"; assumed to be the PowerTRONIC quickshifter (Race Dynamics product). Needs a visual check."
+    }
+  ],
+  "excludedCountByReason": {
+    "bike-only photo (by filename/context; no PowerTRONIC hardware indicated)": 2,
+    "logo or site icon": 9,
+    "broken on source page (HEAD 404 for original and displayed variant)": 2,
+    "screenshot/software UI": 3,
+    "UI icon/sprite": 1,
+    "staff/team photo": 6,
+    "explainer graphic/chart in blog article (by context, not a product photo; not visually verified)": 3,
+    "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)": 44,
+    "merchandise (apparel), not PowerTRONIC hardware": 9,
+    "FuelX product/marketing image (not PowerTRONIC)": 21,
+    "feedback-form graphic (non-product page)": 1,
+    "animated GIF on non-product page": 1,
+    "site-wide CSS hero banner for non-PowerTRONIC Race Dynamics pages": 8,
+    "other Race Dynamics product/service (not PowerTRONIC)": 32,
+    "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)": 11,
+    "client logo (racedynamics.com \"Our Clients\")": 24,
+    "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified); also used as contact-page CSS hero": 1,
+    "corporate About-us graphic (Race Dynamics company page)": 1
+  },
+  "excluded": [
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2017/12/Ktm_duke_390.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/simple-post/",
+      "reason": "bike-only photo (by filename/context; no PowerTRONIC hardware indicated)",
+      "alsoOnPagesCount": 1
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/04/cropped-PowerTronic_Logo.png",
+      "sourcePageUrl": "https://powertronicecu.com/",
+      "reason": "logo or site icon",
+      "alsoOnPagesCount": 42
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/05/IMG_8692_copy_de792744-83a6-420b-be91-813c2fdcc2b2.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/why-powertronic/",
+      "reason": "broken on source page (HEAD 404 for original and displayed variant)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/05/Screenshot_5_e7ac2136-7ea3-435f-ad56-df7068058fa8.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/simple-post/",
+      "reason": "screenshot/software UI"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/06/cart40-1.png",
+      "sourcePageUrl": "https://powertronicecu.com/",
+      "reason": "UI icon/sprite",
+      "alsoOnPagesCount": 42
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/06/pt-box-new.png",
+      "sourcePageUrl": "https://powertronicecu.com/simple-post/",
+      "reason": "broken on source page (HEAD 404 for original and displayed variant)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/06/rd-logo-200px.png",
+      "sourcePageUrl": "https://powertronicecu.com/",
+      "reason": "logo or site icon",
+      "alsoOnPagesCount": 42
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/08/IMG_0049-1-1-1024x583.jpg.webp",
+      "sourcePageUrl": null,
+      "reason": "staff/team photo",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/08/Karthik-600x753.jpg.webp",
+      "sourcePageUrl": null,
+      "reason": "staff/team photo",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/08/Pavan-600x818.jpg.webp",
+      "sourcePageUrl": null,
+      "reason": "staff/team photo",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/08/PowerTronic_Logo_LogoType.png",
+      "sourcePageUrl": "https://powertronicecu.com/about/",
+      "reason": "logo or site icon",
+      "alsoOnPagesCount": 9
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/08/rtune_ui_v3.png",
+      "sourcePageUrl": null,
+      "reason": "screenshot/software UI",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/10/Capture.png",
+      "sourcePageUrl": "https://powertronicecu.com/why-powertronic/",
+      "reason": "screenshot/software UI"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/10/thumbnail_large-1.png",
+      "sourcePageUrl": "https://powertronicecu.com/why-powertronic/",
+      "reason": "explainer graphic/chart in blog article (by context, not a product photo; not visually verified)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/10/thumbnail_large-2-1.png",
+      "sourcePageUrl": "https://powertronicecu.com/why-powertronic/",
+      "reason": "explainer graphic/chart in blog article (by context, not a product photo; not visually verified)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/10/thumbnail_large.png",
+      "sourcePageUrl": "https://powertronicecu.com/why-powertronic/",
+      "reason": "explainer graphic/chart in blog article (by context, not a product photo; not visually verified)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/20180705032748_Carberry-FI-V-main-768x509.jpg",
+      "sourcePageUrl": null,
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/20180705032753_Carberry-FI-V-twin-engine.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/20191014052038_RaceDynamics-1.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/20191014052038_RaceDynamics-2.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/autocar-review/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/45496826_2129379487093268_7790362074059636736_n.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/exploring-with-powertronic/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/45576538_2129378950426655_1645893654658678784_o.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/exploring-with-powertronic/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/61677509_440505230074052_4993357886675405339_n-768x768.jpg",
+      "sourcePageUrl": null,
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/70390230_243837539917004_4833098638281132727_n-2.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/Interceptor_console.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/fast-bikes-india-review/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/Power_modes.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/fast-bikes-india-review/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/RaceDynamics-table.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/autocar-review/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/Webp.net-resizeimage-1-1024x683.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/rushlane-review/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/Webp.net-resizeimage-1024x683.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)",
+      "alsoOnPagesCount": 1
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2019/12/motorcycle-2937056_1280.jpg",
+      "sourcePageUrl": null,
+      "reason": "bike-only photo (by filename/context; no PowerTRONIC hardware indicated)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/57599708_823973867960292_8504422998521223111_n-768x511.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/custom-royal-enfield-of-2019/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/61689998_340163900253589_6219266505944144159_n-768x576.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/custom-royal-enfield-of-2019/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/64565837_2248726598722800_6431008001182895337_n-768x576.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/custom-royal-enfield-of-2019/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/65576901_462618317635543_1957667454227628991_n-600x600.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/indias-fastest-royal-enfield-interceptor-650/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/76965010_1018340625192266_8484324307620102253_n-600x600.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/indias-fastest-royal-enfield-interceptor-650/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/78715280_109342453773284_2099007483200232958_n-1-768x575.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/custom-royal-enfield-of-2019/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/78715280_109342453773284_2099007483200232958_n-768x575.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/custom-royal-enfield-of-2019/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/royal-enfield-himalayan-fuel-4-768x512.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/custom-royal-enfield-of-2019/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/royal-enfield-himalayan-fuel-7-768x768.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/custom-royal-enfield-of-2019/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/01/royal-enfield-himalayan-fuel-9-768x768.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/custom-royal-enfield-of-2019/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2020/08/Royal-Enfield-Himalayan-performance-bike-build-18b-768x512-1.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2021/03/1.png",
+      "sourcePageUrl": "https://powertronicecu.com/shop/",
+      "reason": "merchandise (apparel), not PowerTRONIC hardware"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2021/04/RD-Logo-White.png",
+      "sourcePageUrl": "https://powertronicecu.com/",
+      "reason": "logo or site icon",
+      "alsoOnPagesCount": 42
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2021/04/Untitled-design-1.png",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2021/08/6-scaled.jpg",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/product-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2021/08/Box-Lite-scaled.jpg",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/product-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2021/10/2.png",
+      "sourcePageUrl": "https://powertronicecu.com/manuals-select/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/07/powertronic-feedback.png",
+      "sourcePageUrl": null,
+      "reason": "feedback-form graphic (non-product page)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2022/12/2-1.png",
+      "sourcePageUrl": "https://powertronicecu.com/shop/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2024/02/FXPP1.png",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/product-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2024/02/FXPPMN.png",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/product-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2024/02/FuelX-Pro-Plus-Dyno-Graph-Himalayan-452-min-min-768x487.png",
+      "sourcePageUrl": "https://powertronicecu.com/comparison/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2024/03/FXPPMNMBBG2.png",
+      "sourcePageUrl": "https://powertronicecu.com/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "alsoOnPagesCount": 1
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2024/03/MNBGFXPPC2.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "alsoOnPagesCount": 1
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2024/11/Feel-the-force-PowerTRONIC-T-Shirt.png",
+      "sourcePageUrl": null,
+      "reason": "merchandise (apparel), not PowerTRONIC hardware",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml",
+        "https://powertronicecu.com/product-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2024/11/FuelX-Autotune-T-Shirt.png",
+      "sourcePageUrl": null,
+      "reason": "merchandise (apparel), not PowerTRONIC hardware",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml",
+        "https://powertronicecu.com/product-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2024/11/fanwear-main-cover-1536x408.png.webp",
+      "sourcePageUrl": null,
+      "reason": "merchandise (apparel), not PowerTRONIC hardware",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/04/FuelX-Shop-By-Bike-1024x312.png",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/05/1.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/purpose-built-himalayan-450/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/05/2.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/purpose-built-himalayan-450/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/05/3.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)",
+      "alsoOnPagesCount": 1
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/05/4.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/purpose-built-himalayan-450/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/05/6.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/purpose-built-himalayan-450/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/12/Project-X-1-768x768.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/project-x-the-himalayan-450-that-refuses-to-be-tamed/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/12/Project-X-2-768x768.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/project-x-the-himalayan-450-that-refuses-to-be-tamed/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/12/Project-X-3-768x768.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/project-x-the-himalayan-450-that-refuses-to-be-tamed/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/12/Project-X-4-768x768.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/project-x-the-himalayan-450-that-refuses-to-be-tamed/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/12/Project-X-FuelX-Pro-225x300.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/project-x-the-himalayan-450-that-refuses-to-be-tamed/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/12/Project-X-Slide-225x300.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/project-x-the-himalayan-450-that-refuses-to-be-tamed/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2025/12/ProjectX-Cover-1.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/project-x-the-himalayan-450-that-refuses-to-be-tamed/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/01/cropped-PTFC2-270x270.png",
+      "sourcePageUrl": "https://powertronicecu.com/",
+      "reason": "logo or site icon",
+      "alsoOnPagesCount": 42
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/03/giphy.gif",
+      "sourcePageUrl": null,
+      "reason": "animated GIF on non-product page",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/05/FuelX-Bikewale.png",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/05/FuelX-Dyno-Graph-Royal-Enfield-Goan-Classic-350-Part-Throttle-768x541.jpg",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/05/FuelX-Dyno-Graph-Royal-Enfield-Goan-Classic-350-Wide-Open-Throttle-768x540.jpg",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/05/goan-classic-350-riding-4.png",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/05/goan-classic-350-riding.png",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/08/2.png",
+      "sourcePageUrl": "https://powertronicecu.com/product-selection/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/2026/08/WAYTFXCP.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/61677509_440505230074052_4993357886675405339_n-p2yfxg1mj61vn2nk16aq2h9ffb3sdv698ojuachqa4.jpg",
+      "sourcePageUrl": null,
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/61677509_440505230074052_4993357886675405339_n-rrsrjj8yxsnnxng3sia6c91ozv871741x2tcgognkc.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/65576901_462618317635543_1957667454227628991_n-p2yfwy6oxbdfb4796p6vyu0dc1rklyhg0hp8jrd26a.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/78715280_109342453773284_2099007483200232958_n-1-p2yfwy6oxbdfihdhxgkt93ro4zjtbm7cu85m6387kc.jpg",
+      "sourcePageUrl": null,
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/78715280_109342453773284_2099007483200232958_n-1-rrssucllbqqs6hg1f8s90xr63qhbehys0sixxt1rnw.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/Project-X-2-rfzxgk1il0lbadr3199pdygrj8czl4z3wk0klx9gzw.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/Project-X-2-rs36txrh6ddphgtziycbjg4ru664g3h5rd5dqugbbg.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/Race-Dynamics-20-Years-Black-rs1dkh82n13q7hnlcfqr463r27bqvdydreiqzatfio.png",
+      "sourcePageUrl": "https://powertronicecu.com/about/",
+      "reason": "logo or site icon"
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/bike-dirtbiker-forest-himalayan-1435509-q1ztiab3zahz12kbc4jf9t9u2bv3a9vi4emv6q0sp8.jpg",
+      "sourcePageUrl": null,
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)",
+      "seenOnlyIn": [
+        "https://powertronicecu.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://powertronicecu.com/wp-content/uploads/elementor/thumbs/bike-dirtbiker-forest-himalayan-1435509-rrznjf1abg97vh7684u5ltx5ogtua76t1zuxzd0218.jpg",
+      "sourcePageUrl": "https://powertronicecu.com/media-news/",
+      "reason": "customer-build or third-party press/blog photo (not an official product shot; PowerTRONIC hardware not confirmed from metadata)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2020/05/Sideimage3.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "site-wide CSS hero banner for non-PowerTRONIC Race Dynamics pages",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2020/07/31.jpg",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2020/07/IMG_0049-1-1-1024x583-1.jpg",
+      "sourcePageUrl": "https://racedynamics.com/about-us/",
+      "reason": "staff/team photo"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2020/07/Karthik-239x300-1.jpg",
+      "sourcePageUrl": "https://racedynamics.com/about-us/",
+      "reason": "staff/team photo"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2020/07/Pavan-220x300-1.jpg",
+      "sourcePageUrl": "https://racedynamics.com/about-us/",
+      "reason": "staff/team photo"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2020/07/pt.jpg",
+      "sourcePageUrl": "https://racedynamics.com/dynamometer/",
+      "reason": "logo or site icon"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/10/RaceDynamics_Logohi-res_Primary.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "logo or site icon",
+      "alsoOnPagesCount": 5
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/11/1.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/11/2W.png",
+      "sourcePageUrl": "https://racedynamics.com/dynamometer/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/11/4.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/11/4W.png",
+      "sourcePageUrl": "https://racedynamics.com/dynamometer/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/11/9.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/11/DYRD-1.png",
+      "sourcePageUrl": "https://racedynamics.com/dynamometer/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/11/RD-DY.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/11/RD-FI.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "site-wide CSS hero banner for non-PowerTRONIC Race Dynamics pages",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2021/11/RD-TU-2.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "site-wide CSS hero banner for non-PowerTRONIC Race Dynamics pages",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/07/Harnessfront-1024x1024.jpg",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/07/The-Switch.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/11/19.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/11/RD-SITE.jpg",
+      "sourcePageUrl": "https://racedynamics.com/india-bike-week/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/11/frdt.jpg",
+      "sourcePageUrl": "https://racedynamics.com/india-bike-week/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/11/frfx.jpg",
+      "sourcePageUrl": "https://racedynamics.com/india-bike-week/",
+      "reason": "FuelX product/marketing image (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/11/frput.jpg",
+      "sourcePageUrl": "https://racedynamics.com/india-bike-week/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2022/11/frr2m.jpg",
+      "sourcePageUrl": "https://racedynamics.com/india-bike-week/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2023/01/13.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2023/01/14.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2023/01/ficrrd.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2023/01/pcbmbbgrg-min.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2023/01/rdbgrd-min.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2023/01/test-min.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "site-wide CSS hero banner for non-PowerTRONIC Race Dynamics pages",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/1-1.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/1.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/10-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/11-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/12-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/13.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/14-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/15-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/16-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/17-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/18-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/19-2.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/19.png",
+      "sourcePageUrl": "https://racedynamics.com/dynamometer/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/2-1.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/2.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/2.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/20-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/20.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "site-wide CSS hero banner for non-PowerTRONIC Race Dynamics pages",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/21-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/21.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "site-wide CSS hero banner for non-PowerTRONIC Race Dynamics pages",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/22-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/23.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/24-1.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/24.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "site-wide CSS hero banner for non-PowerTRONIC Race Dynamics pages",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/3-1.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/3.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/3.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/4-1.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified); also used as contact-page CSS hero",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/4.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/4.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/5-1.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/5.jpg",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/5.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/6.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/7.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/8.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/01/9.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "client logo (racedynamics.com \"Our Clients\")"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/02/RD-About-us-1.png",
+      "sourcePageUrl": "https://racedynamics.com/about-us/",
+      "reason": "corporate About-us graphic (Race Dynamics company page)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/02/r200-1-scaled.jpg",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/05/R300C-1.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/05/R300C-2.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/05/RD-Defence-Cover-B.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "site-wide CSS hero banner for non-PowerTRONIC Race Dynamics pages",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/05/RD-SITE-Defence-Banner-M.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/05/RD-SITE-Defence-Banner-MN.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "racedynamics.com homepage hero slider/banner: no alt or caption tying it to PowerTRONIC (content not visually verified)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/05/Thrust-Bench-for-Drones.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/05/Thrust-Bench-for-IC-Engines.png",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/06/Idle-10.jpg",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/06/Idle-7.jpg",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/07/cropped-RD-FCon-270x270.png",
+      "sourcePageUrl": "https://racedynamics.com/",
+      "reason": "logo or site icon",
+      "alsoOnPagesCount": 6
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/RD_Balaclava.png",
+      "sourcePageUrl": null,
+      "reason": "merchandise (apparel), not PowerTRONIC hardware",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/RD_Snapback.png",
+      "sourcePageUrl": null,
+      "reason": "merchandise (apparel), not PowerTRONIC hardware",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/T_shirt_B2.webp",
+      "sourcePageUrl": null,
+      "reason": "merchandise (apparel), not PowerTRONIC hardware",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/T_shirt_PT.webp",
+      "sourcePageUrl": null,
+      "reason": "merchandise (apparel), not PowerTRONIC hardware",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/T_shirt_fuelx2.webp",
+      "sourcePageUrl": null,
+      "reason": "merchandise (apparel), not PowerTRONIC hardware",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/dtpdcr.webp",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/flxpdcr.webp",
+      "sourcePageUrl": null,
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/fxpdcr.webp",
+      "sourcePageUrl": null,
+      "reason": "FuelX product/marketing image (not PowerTRONIC)",
+      "seenOnlyIn": [
+        "https://racedynamics.com/page-sitemap.xml"
+      ]
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/theharnessprcr.webp",
+      "sourcePageUrl": "https://racedynamics.com/the-switch-and-harness/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    },
+    {
+      "imageUrl": "https://racedynamics.com/wp-content/uploads/2026/09/theswtichprcr.webp",
+      "sourcePageUrl": "https://racedynamics.com/the-switch-and-harness/",
+      "reason": "other Race Dynamics product/service (not PowerTRONIC)"
+    }
+  ]
+}

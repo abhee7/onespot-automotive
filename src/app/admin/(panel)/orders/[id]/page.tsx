@@ -124,7 +124,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
           <Card title="Payment">
             <div className="space-y-1.5">
               <PaymentBadge status={order.paymentStatus} />
-              <p className="text-xs text-text-muted">Method: {order.paymentMethod}. This is a demo store — no real payment is taken.</p>
+              <p className="text-xs text-text-muted">Method: {order.paymentMethod}. Online payment is not connected yet — no payment was taken.</p>
             </div>
           </Card>
         </div>
