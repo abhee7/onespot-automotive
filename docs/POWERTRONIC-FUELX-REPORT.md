@@ -18,7 +18,7 @@ The audit that came first is in [POWERTRONIC-FUELX-AUDIT.md](POWERTRONIC-FUELX-A
 | PowerTRONIC | General Publish button skipped the compatibility rules; three V3 records rested on calibration maps only | Fixed |
 | FuelX research | FuelX Pro is no longer sold on the official store; the site gives no permission to reuse its photos | Recorded; photos uploaded after the owner confirmed permission on 2026-12-15 |
 | Admin | No FuelX screens, no evidence list, no duplicate decision | Built |
-| QA and security | Deleting a family product could have removed its motorcycle records; two stock faults outside this task | All fixed (the stock faults on a separate branch) |
+| QA and security | Deleting a family product could have removed its motorcycle records; two stock faults outside this task | All fixed |
 
 The final build check also found that the sync button caused the whole project folder, local database backups included, to be packed into the admin server bundle. This was never deployed. File access is now limited to `data/`, and backups and secrets are excluded in `next.config.ts`.
 
@@ -106,7 +106,7 @@ Race Dynamics reuses some of these charts on pages of other motorcycles. 13 entr
 | Check | Result |
 |---|---|
 | TypeScript, ESLint | 0 errors |
-| Unit tests | 598 passed; 9 expected failures that document older faults |
+| Unit tests | 609 passed; 5 expected failures that document older faults |
 | Prisma validate, migration status, schema drift | valid, up to date, none |
 | Production build | passed, no warnings |
 | Repeat import | 0 new, 0 changed listings |
