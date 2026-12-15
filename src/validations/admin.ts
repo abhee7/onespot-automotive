@@ -178,6 +178,8 @@ export const motorcycleSchema = z
 export const stockAdjustSchema = z
   .object({
     productId: z.string().min(1),
+    /** Required when the product has more than one variant; a single variant is used automatically. */
+    variantId: z.string().min(1).max(64).optional(),
     mode: z.enum(["delta", "set"]),
     quantity: z.number({ error: "Enter a quantity" }).int("Whole numbers only").min(-100000).max(1000000),
     reason: z.enum(["RESTOCK", "ADJUSTMENT", "RETURN"]),

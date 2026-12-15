@@ -213,7 +213,8 @@ export async function placeOrder(
         });
         if (updated.count !== 1) throw new CheckoutError(`${label} just sold out. Please update your cart.`);
         after = (await tx.productVariant.findUniqueOrThrow({ where: { id: l.variantId }, select: { stock: true } })).stock;
-        await tx.product.update({ where: { id: l.productId }, data: { salesCount: { increment: l.quantity } } });
+        // Product.stock mirrors the total of its active variants (services/stock); the sold variant is active
+        await tx.product.update({ where: { id: l.productId }, data: { salesCount: { increment: l.quantity }, stock: { decrement: l.quantity } } });
       } else {
         const updated = await tx.product.updateMany({
           where: { id: l.productId, stock: { gte: l.quantity } },

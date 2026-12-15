@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
 import { logPriceChanges } from "@/services/admin/pricing";
+import { syncVariantProductStock, variantLogNote } from "@/services/stock";
 import { isAllowedImageUrl, productSchema, saveVariantsSchema, type ProductInput } from "@/validations/admin";
 import type { z } from "zod";
 import { fail, invalidId, validId, isUniqueError, nn, zodFail, type AdminResult } from "./result";
@@ -136,8 +137,11 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
   const parsed = productSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const d = parsed.data;
-  const existing = await db.product.findUnique({ where: { id }, select: { stock: true } });
+  const existing = await db.product.findUnique({ where: { id }, select: { stock: true, _count: { select: { variants: true } } } });
   if (!existing) return fail("Product not found.");
+  // Variant products keep stock per variant (Product.stock is their total), so the form's stock field is ignored for them.
+  const stockFromVariants = existing._count.variants > 0;
+  if (stockFromVariants) d.stock = existing.stock;
   const dup = await uniqueErrors(d.slug, d.sku, id);
   if (Object.keys(dup).length) return fail("Slug or SKU already exists.", dup);
   const cErr = await compatError(d.compatibility);
@@ -224,11 +228,11 @@ type VariantsInput = z.infer<typeof saveVariantsSchema>;
  * change is logged). Returns the variant ids in the order submitted (new rows get their new id).
  */
 export async function saveVariantsAction(input: VariantsInput): Promise<AdminResult<{ ids: string[] }>> {
-  await requireRole([...ROLES]);
+  const me = await requireRole([...ROLES]);
   const parsed = saveVariantsSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const { productId, variants } = parsed.data;
-  const product = await db.product.findUnique({ where: { id: productId }, select: { id: true, variants: { select: { id: true, sourceVariantId: true } } } });
+  const product = await db.product.findUnique({ where: { id: productId }, select: { id: true, variants: { select: { id: true, sourceVariantId: true, stock: true } } } });
   if (!product) return fail("Product not found.");
   const existing = new Map(product.variants.map((v) => [v.id, v]));
   for (const v of variants) if (v.id && !existing.has(v.id)) return fail("A variant does not belong to this product.");
@@ -244,6 +248,7 @@ export async function saveVariantsAction(input: VariantsInput): Promise<AdminRes
       let position = 0;
       for (const v of variants) {
         const data = { title: v.title, sku: nn(v.sku), options: v.options as Prisma.InputJsonValue, stock: v.stock, isActive: v.isActive, position: position++ };
+        const before = v.id ? (existing.get(v.id)?.stock ?? 0) : 0;
         if (v.id) {
           await tx.productVariant.update({ where: { id: v.id }, data });
           out.push(v.id);
@@ -251,11 +256,18 @@ export async function saveVariantsAction(input: VariantsInput): Promise<AdminRes
           const c = await tx.productVariant.create({ data: { ...data, productId }, select: { id: true } });
           out.push(c.id);
         }
+        if (v.stock !== before) {
+          await tx.inventoryLog.create({
+            data: { productId, change: v.stock - before, previousStock: before, newStock: v.stock, reason: "ADJUSTMENT", note: variantLogNote(v.title, "Edited in Variants"), userId: me.id },
+          });
+        }
       }
       await tx.product.update({ where: { id: productId }, data: { onespotEditedAt: new Date() } });
+      // Product.stock is the total of the active variants (0 when every variant was removed)
+      if ((await syncVariantProductStock(tx, productId)) === null && removed.length) await tx.product.update({ where: { id: productId }, data: { stock: 0 } });
       return out;
     });
-    revalidateAdmin("/admin/products", `/admin/products/${productId}`);
+    revalidateAdmin("/admin", "/admin/products", `/admin/products/${productId}`, "/admin/inventory");
     revalidateStore();
     return { ok: true, data: { ids } };
   } catch (e) {

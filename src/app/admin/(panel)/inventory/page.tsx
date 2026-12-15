@@ -98,6 +98,11 @@ async function StockTab({ low, lowHref, sp }: { q?: string; low: boolean; lowHre
                   </p>
                   {/* The Stock column scrolls out of view on phones, so repeat the count here. */}
                   <p className="text-xs font-medium sm:hidden">{p.stock} in stock</p>
+                  {p.variants.length > 1 && (
+                    <p className="text-xs text-text-muted">
+                      {p.variants.length} variants: {p.variants.map((v) => `${v.title} ${v.stock}`).join(" · ")}
+                    </p>
+                  )}
                 </TableCell>
                 <TableCell className="text-right font-heading text-base">{p.stock}</TableCell>
                 <TableCell className="text-right text-text-muted">{p.lowStockThreshold}</TableCell>
@@ -105,7 +110,7 @@ async function StockTab({ low, lowHref, sp }: { q?: string; low: boolean; lowHre
                   <StockBadge stock={p.stock} threshold={p.lowStockThreshold} />
                 </TableCell>
                 <TableCell className={STICKY_ACTIONS}>
-                  <AdjustStockButton product={{ id: p.id, name: p.name, sku: p.sku, stock: p.stock }} />
+                  <AdjustStockButton product={{ id: p.id, name: p.name, sku: p.sku, stock: p.stock, variants: p.variants }} />
                 </TableCell>
               </TableRow>
             ))}

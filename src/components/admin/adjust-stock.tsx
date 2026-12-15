@@ -15,11 +15,24 @@ import { stockAdjustSchema, type StockAdjustInput } from "@/validations/admin";
 import { Field, applyServerErrors, numberField } from "./form-bits";
 import { FormDialog } from "./form-dialog";
 
-export function AdjustStockButton({ product }: { product: { id: string; name: string; sku: string; stock: number } }) {
+type VariantStock = { id: string; title: string; stock: number; isActive: boolean };
+
+export function AdjustStockButton({ product }: { product: { id: string; name: string; sku: string; stock: number; variants?: VariantStock[] } }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const defaults: StockAdjustInput = { productId: product.id, mode: "delta", quantity: undefined as unknown as number, reason: "RESTOCK", note: "" };
+  const variants = product.variants ?? [];
+  // Products with variants are sold per variant, so stock is adjusted on a variant. A single (usually "Default Title")
+  // variant is used without asking; with several, the admin picks one.
+  const pickVariant = variants.length > 1;
+  const defaults: StockAdjustInput = {
+    productId: product.id,
+    variantId: variants[0]?.id,
+    mode: "delta",
+    quantity: undefined as unknown as number,
+    reason: "RESTOCK",
+    note: "",
+  };
   const {
     register,
     control,
@@ -30,14 +43,18 @@ export function AdjustStockButton({ product }: { product: { id: string; name: st
   } = useForm<StockAdjustInput>({ resolver: zodResolver(stockAdjustSchema), defaultValues: defaults });
   const mode = useWatch({ control, name: "mode" });
   const qty = useWatch({ control, name: "quantity" });
-  const preview = typeof qty === "number" && !Number.isNaN(qty) ? (mode === "set" ? qty : product.stock + qty) : null;
+  const variantId = useWatch({ control, name: "variantId" });
+  const variant = variants.find((v) => v.id === variantId);
+  const current = variant ? variant.stock : product.stock;
+  const preview = typeof qty === "number" && !Number.isNaN(qty) ? (mode === "set" ? qty : current + qty) : null;
+  const label = pickVariant && variant ? `${product.name} (${variant.title})` : product.name;
 
   const submit = handleSubmit(async (values) => {
     setSaving(true);
     try {
       const res = await adjustStockAction(values);
       if (res.ok) {
-        toast.success(`${product.name}: stock updated to ${res.data.newStock}`);
+        toast.success(`${label}: stock updated to ${res.data.newStock}`);
         setOpen(false);
         router.refresh();
       } else {
@@ -63,7 +80,37 @@ export function AdjustStockButton({ product }: { product: { id: string; name: st
       >
         <SlidersHorizontal /> Adjust stock
       </Button>
-      <FormDialog open={open} onOpenChange={setOpen} title="Adjust stock" description={`${product.name} · ${product.sku} · currently ${product.stock} in stock`} onSubmit={submit} submitting={saving} submitLabel="Update stock">
+      <FormDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Adjust stock"
+        description={pickVariant ? `${product.name} · ${product.sku} · ${product.stock} in stock across ${variants.length} variants` : `${product.name} · ${product.sku} · currently ${current} in stock`}
+        onSubmit={submit}
+        submitting={saving}
+        submitLabel="Update stock"
+      >
+        {pickVariant && (
+          <Field label="Variant" required error={errors.variantId?.message}>
+            <Controller
+              control={control}
+              name="variantId"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger className="w-full" aria-label="Variant">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {variants.map((v) => (
+                      <SelectItem key={v.id} value={v.id}>
+                        {v.title} — {v.stock} in stock{v.isActive ? "" : " (inactive)"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </Field>
+        )}
         <Controller
           control={control}
           name="mode"
@@ -83,7 +130,7 @@ export function AdjustStockButton({ product }: { product: { id: string; name: st
           htmlFor="adj-qty"
           required
           error={errors.quantity?.message}
-          hint={preview != null ? <>Resulting stock: <strong className={preview < 0 ? "text-danger" : "text-foreground"}>{preview}</strong></> : undefined}
+          hint={preview != null ? <>Resulting stock{pickVariant && variant ? ` for ${variant.title}` : ""}: <strong className={preview < 0 ? "text-danger" : "text-foreground"}>{preview}</strong></> : undefined}
         >
           <Input id="adj-qty" type="number" inputMode="numeric" {...register("quantity", numberField)} aria-invalid={!!errors.quantity} autoFocus />
         </Field>

@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
+import { syncVariantProductStock, variantLogNote } from "@/services/stock";
 import { orderStatusSchema } from "@/validations/admin";
 import { fail, zodFail, type AdminResult } from "./result";
 import { revalidateAdmin, revalidateStore } from "./revalidate";
@@ -24,6 +25,17 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
           if (!item.productId) continue;
           const p = await tx.product.findUnique({ where: { id: item.productId }, select: { stock: true } });
           if (!p) continue;
+          const note = `Order ${order.orderNumber} cancelled`;
+          // a line bought as a variant goes back to that variant (what the storefront sells from)
+          const v = item.variantId ? await tx.productVariant.findUnique({ where: { id: item.variantId }, select: { id: true, title: true, stock: true } }) : null;
+          if (v) {
+            await tx.productVariant.update({ where: { id: v.id }, data: { stock: { increment: item.quantity } } });
+            await syncVariantProductStock(tx, item.productId);
+            await tx.inventoryLog.create({
+              data: { productId: item.productId, change: item.quantity, previousStock: v.stock, newStock: v.stock + item.quantity, reason: "CANCELLATION", note: variantLogNote(v.title, note), userId: me.id, orderId: order.id },
+            });
+            continue;
+          }
           const newStock = p.stock + item.quantity;
           await tx.product.update({ where: { id: item.productId }, data: { stock: newStock } });
           await tx.inventoryLog.create({
@@ -33,7 +45,7 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
               previousStock: p.stock,
               newStock,
               reason: "CANCELLATION",
-              note: `Order ${order.orderNumber} cancelled`,
+              note,
               userId: me.id,
               orderId: order.id,
             },
