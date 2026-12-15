@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ECU_CATEGORY } from "@/lib/ecu/families";
 import {
   FITMENT_STATUSES,
   GENERATION_STATUSES,
@@ -99,15 +100,34 @@ describe("ECU generation visibility", () => {
     ];
     expect(generationNeutralSpecs(specs).map((s) => s.label)).toEqual(["Pre-loaded maps", "Type"]);
   });
+  it("keeps the motorcycle row when V3 is part of the bike's own name", () => {
+    const specs = [
+      { label: "Motorcycle", value: "Yamaha R15 V3" },
+      { label: "Model", value: "PowerTRONIC V4" },
+      { label: "Model years", value: "2018–2021" },
+    ];
+    expect(generationNeutralSpecs(specs).map((s) => s.value)).toEqual(["Yamaha R15 V3", "2018–2021"]);
+  });
 });
 
 describe("compatibility status", () => {
   it("only officially verified fitments read Compatible", () => {
     for (const status of FITMENT_STATUSES) {
       const v = customerFitmentView({ status, isActive: true });
-      expect(v.label === "Compatible").toBe(status === "OFFICIALLY_VERIFIED");
+      expect(v.label === "Officially verified compatible").toBe(status === "OFFICIALLY_VERIFIED");
     }
     expect(customerFitmentView({ status: "OFFICIALLY_VERIFIED", isActive: false }).visible).toBe(false);
+  });
+  it("a listed bike whose ECU generation still needs confirmation is to be confirmed, not compatible", () => {
+    const f = { status: "OFFICIALLY_VERIFIED", isActive: true } as const;
+    expect(customerFitmentView({ ...f, generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION" })).toMatchObject({ label: "Compatibility needs confirmation", confirmed: false, available: true, tone: "pending" });
+    for (const generationStatus of ["V3_VERIFIED", "V4_VERIFIED", "MULTIPLE_VERSIONS"]) expect(customerFitmentView({ ...f, generationStatus }).label).toBe("Officially verified compatible");
+    // FuelX has no generations
+    expect(customerFitmentView({ ...f, generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION", productLine: "FUELX_LITE" }).label).toBe("Officially verified compatible");
+    expect(customerFitmentView({ ...f, status: "DISCONTINUED", generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION" }).available).toBe(false);
+  });
+  it("uses the same category as the product families", () => {
+    expect([POWERTRONIC.categoryName, POWERTRONIC.categorySlug]).toEqual([ECU_CATEGORY.name, ECU_CATEGORY.slug]);
   });
   it("keeps the exact not-found message", () => {
     expect(POWERTRONIC.notFoundMessage).toBe("Can't find your motorcycle? Contact Onespot Automotive for compatibility assistance.");

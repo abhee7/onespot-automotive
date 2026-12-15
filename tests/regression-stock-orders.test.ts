@@ -62,7 +62,7 @@ beforeEach(() => {
     },
     product: {
       findUnique: async () => {
-        const snapshot = structuredClone({ ...state.product, variants: state.variants, _count: { variants: state.variants.length } });
+        const snapshot = structuredClone({ ...state.product, name: "Brake lever", powertronicListing: null, compatibility: [], variants: state.variants, _count: { variants: state.variants.length } });
         await interleave();
         return snapshot;
       },

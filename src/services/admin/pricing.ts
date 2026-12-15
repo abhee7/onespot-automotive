@@ -135,8 +135,8 @@ export async function setOnespotPrice(productId: string, input: SetPriceInput, u
         compareAtPrice: after.compareAtPrice ?? null,
         purchaseCost: after.purchaseCost ?? null,
         priceApproved: approved,
+        // onespotEditedAt is not set: it marks edited CONTENT, and no import ever writes the Onespot price
         ...(input.gstRatePercent !== undefined ? { gstRatePercent: input.gstRatePercent } : {}),
-        onespotEditedAt: new Date(),
       },
     });
     for (const v of p.variants) {
@@ -213,6 +213,9 @@ export function planSourcePriceApproval(p: SourcePriceProduct): SourcePricePlan 
   return { ok: true, price: lowest, compareAtPrice: lowestVariant?.compareAtPrice ?? null, variants };
 }
 
+/** On a motorcycle-specific ECU listing the "source price" is the manufacturer's reference price, never a selling price. */
+export const LISTING_SOURCE_PRICE_REASON = "The source price of this listing is the manufacturer's reference price. Set the Onespot price on its motorcycle record instead";
+
 export type BulkApproveResult = {
   approved: number;
   changes: number;
@@ -229,8 +232,9 @@ export async function approveSourcePrices(productIds: string[], userId?: string 
   const result: BulkApproveResult = { approved: 0, changes: 0, skipped: [] };
   for (const productId of [...new Set(productIds)]) {
     const r = await db.$transaction(async (tx) => {
-      const p = await tx.product.findUnique({ where: { id: productId }, include: { variants: true } });
+      const p = await tx.product.findUnique({ where: { id: productId }, include: { variants: true, powertronicListing: { select: { id: true } } } });
       if (!p) return { ok: false as const, name: productId, reason: "Product not found" };
+      if (p.powertronicListing) return { ok: false as const, name: p.name, reason: LISTING_SOURCE_PRICE_REASON };
       const plan = planSourcePriceApproval(p);
       if (!plan.ok) return { ok: false as const, name: p.name, reason: plan.reason };
       let changes = 0;
@@ -255,7 +259,7 @@ export async function approveSourcePrices(productIds: string[], userId?: string 
       });
       await tx.product.update({
         where: { id: productId },
-        data: { price: plan.price, compareAtPrice: plan.compareAtPrice, priceApproved: true, onespotEditedAt: new Date() },
+        data: { price: plan.price, compareAtPrice: plan.compareAtPrice, priceApproved: true },
       });
       return { ok: true as const, changes };
     });
@@ -276,8 +280,9 @@ export async function approveSourcePrices(productIds: string[], userId?: string 
 export async function applySourcePriceAsStart(productId: string, userId?: string | null, client?: PrismaClient): Promise<PriceResult> {
   const db = client ?? (await defaultClient());
   return db.$transaction(async (tx): Promise<PriceResult> => {
-    const p = await tx.product.findUnique({ where: { id: productId }, include: { variants: true } });
+    const p = await tx.product.findUnique({ where: { id: productId }, include: { variants: true, powertronicListing: { select: { id: true } } } });
     if (!p) return { ok: false, error: "Product not found." };
+    if (p.powertronicListing) return { ok: false, error: `${LISTING_SOURCE_PRICE_REASON}.` };
     if (p.sourcePrice === null && p.variants.every((v) => v.sourcePrice === null)) return { ok: false, error: "This product has no source price." };
     const note = "Started from source price (explicit admin action) — review before approving";
     let changes = 0;
@@ -290,7 +295,7 @@ export async function applySourcePriceAsStart(productId: string, userId?: string
     }
     const price = p.variants.length > 0 ? (lowest ?? p.sourcePrice ?? 0) : (p.sourcePrice ?? 0);
     changes += await logPriceChanges(tx, { productId, before: p, after: { price, priceApproved: false }, userId, note });
-    await tx.product.update({ where: { id: productId }, data: { price, priceApproved: false, onespotEditedAt: new Date() } });
+    await tx.product.update({ where: { id: productId }, data: { price, priceApproved: false } });
     return { ok: true, changes };
   });
 }

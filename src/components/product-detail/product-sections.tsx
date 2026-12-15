@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check, MessageSquareText } from "lucide-react";
 import { FitmentCheck } from "@/components/bike/fitment-check";
-import { fitmentHref, yearsLabel } from "@/components/bike/fit";
+import { fitmentHref, fitmentYearsLabel } from "@/components/bike/fit";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { DemoBadge } from "@/components/shared/demo-badge";
 import { RatingStars } from "@/components/shared/rating-stars";
@@ -137,7 +137,7 @@ export function ProductSections({
                                 {f.model}
                               </Link>
                             </TableCell>
-                            <TableCell className="tabular-nums">{yearsLabel(f.yearFrom, f.yearTo)}</TableCell>
+                            <TableCell className="tabular-nums">{fitmentYearsLabel(f)}</TableCell>
                             <TableCell className="whitespace-normal text-text-muted">{f.notes ?? "—"}</TableCell>
                             <TableCell>
                               {f.verified === true ? (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CloudUpload, Images, ShieldAlert, ShieldCheck } from "lucide-react";
 import { PageHeader, TableCard } from "@/components/admin/common";
 import { FilterBar } from "@/components/admin/filter-bar";
+import { FamilyTabs } from "@/components/admin/fuelx/ui";
 import { ImportManifestButton, UploadAllAuthorisedButton } from "@/components/admin/powertronic/images-header-actions";
 import { ImagesList, type ImageGroup } from "@/components/admin/powertronic/images-list";
 import { PT_PERMISSION_FILTERS, PT_PERMISSION_LABEL } from "@/components/admin/powertronic/images-ui";
@@ -138,7 +139,10 @@ export default async function PowertronicImagesPage({ searchParams }: PageProps<
           ) : undefined
         }
       />
-      <PowertronicNav active="images" />
+      <div>
+        <FamilyTabs page="images" active="powertronic" />
+        <PowertronicNav active="images" />
+      </div>
 
       {!isAdmin && (
         <p role="status" className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-text-muted">

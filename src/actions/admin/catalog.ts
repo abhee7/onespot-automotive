@@ -14,6 +14,18 @@ import { revalidateAdmin, revalidateStore } from "./revalidate";
 const ROLES = ["ADMIN", "STAFF"] as const;
 
 // ───────────────────────── categories
+/** Two levels at most. Returns the reason a category cannot be placed under this parent, or null. */
+async function parentProblem(id: string | null, parentId: string): Promise<string | null> {
+  if (parentId === id) return "A category cannot be its own parent.";
+  const parent = await db.category.findUnique({ where: { id: parentId }, select: { parentId: true } });
+  if (!parent) return "This parent category no longer exists.";
+  if (parent.parentId) return "Choose a main category: a subcategory cannot have subcategories.";
+  if (id && (await db.category.count({ where: { parentId: id } })) > 0) {
+    return "This category has subcategories, so it must stay a main category.";
+  }
+  return null;
+}
+
 export async function saveCategoryAction(id: string | null, input: CategoryInput): Promise<AdminResult> {
   await requireRole([...ROLES]);
   if (id !== null && !validId(id)) return invalidId();
@@ -28,8 +40,11 @@ export async function saveCategoryAction(id: string | null, input: CategoryInput
     imageUrl: nn(d.imageUrl),
     sortOrder: d.sortOrder,
     isActive: d.isActive,
+    parentId: nn(d.parentId),
   };
   try {
+    const problem = data.parentId ? await parentProblem(id, data.parentId) : null;
+    if (problem) return fail(problem, { parentId: [problem] });
     if (id) await db.category.update({ where: { id }, data });
     else await db.category.create({ data });
   } catch (e) {
@@ -44,9 +59,15 @@ export async function saveCategoryAction(id: string | null, input: CategoryInput
 export async function deleteCategoryAction(id: string): Promise<AdminResult> {
   await requireRole([...ROLES]);
   if (!validId(id)) return invalidId();
-  const count = await db.product.count({ where: { categoryId: id } });
+  const [count, children] = await Promise.all([
+    db.product.count({ where: { categoryId: id } }),
+    db.category.count({ where: { parentId: id } }),
+  ]);
   if (count > 0) {
     return fail(`This category has ${count} product${count === 1 ? "" : "s"}. Move or delete them first.`);
+  }
+  if (children > 0) {
+    return fail(`This category has ${children} ${children === 1 ? "subcategory" : "subcategories"}. Move or delete ${children === 1 ? "it" : "them"} first.`);
   }
   try {
     await db.category.delete({ where: { id } });

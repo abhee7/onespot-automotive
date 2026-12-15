@@ -6,7 +6,7 @@ import { exportQuerySchema } from "@/validations/catalogue";
 
 export const dynamic = "force-dynamic";
 
-/** GET /api/admin/catalogue/export?format=csv|json&status=READY_TO_IMPORT  |  ?scope=products */
+/** GET /api/admin/catalogue/export?source=race-dynamics&format=csv|json&status=READY_TO_IMPORT  |  ?scope=products */
 export async function GET(req: NextRequest) {
   const { user, status } = await getUserForApi(["ADMIN", "STAFF"]);
   if (!user) return NextResponse.json({ error: status === 401 ? "Not signed in" : "Forbidden" }, { status });
@@ -15,12 +15,13 @@ export async function GET(req: NextRequest) {
   const parsed = exportQuerySchema.safeParse({
     format: sp.get("format") ?? undefined,
     scope: sp.get("scope") ?? undefined,
+    source: sp.get("source") ?? undefined,
     status: sp.get("status") ?? undefined,
   });
   if (!parsed.success) return NextResponse.json({ error: "Invalid export parameters" }, { status: 400 });
 
   const q = parsed.data;
-  const file = q.scope === "products" ? await exportProducts(db, { format: q.format }) : await exportStaged(db, { format: q.format, status: q.status });
+  const file = q.scope === "products" ? await exportProducts(db, { format: q.format, sourceKey: q.source }) : await exportStaged(db, { format: q.format, status: q.status, sourceKey: q.source });
   return new NextResponse(file.body, {
     status: 200,
     headers: {

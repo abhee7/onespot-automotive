@@ -12,7 +12,7 @@ export default async function CategoriesPage() {
   const items = await listCategories();
   return (
     <>
-      <PageHeader title="Categories" description="Group products on the storefront. Categories with products cannot be deleted." />
+      <PageHeader title="Categories" description="Group products on the storefront. A main category can have subcategories; its page also shows their products. Categories with products or subcategories cannot be deleted." />
       <CategoriesManager items={items} />
     </>
   );

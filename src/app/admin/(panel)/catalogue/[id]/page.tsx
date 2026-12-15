@@ -12,7 +12,8 @@ import { requireUser } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/format";
 import { getStaged } from "@/services/admin/catalogue/queries";
 import { htmlToText, parsePriceInr } from "@/services/admin/catalogue/normalise";
-import type { SourceRecord } from "@/services/admin/catalogue/types";
+import { getSourceDef } from "@/services/admin/catalogue/sources";
+import { SOURCE_KEY, type SourceRecord } from "@/services/admin/catalogue/types";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Staged product" };
@@ -54,6 +55,11 @@ export default async function StagedDetailPage({ params }: PageProps<"/admin/cat
   const description = rec.sourceDescriptionText?.trim() || htmlToText(rec.sourceDescriptionHtml);
   const images = [...(rec.images ?? [])].sort((a, b) => a.position - b.position);
   const importable = staged.status === "READY_TO_IMPORT" || staged.status === "FAILED";
+  const isEcu = getSourceDef(source.key).kind === "ECU";
+  const srcQuery = source.key === SOURCE_KEY ? "" : `source=${source.key}`;
+  // an ECU record can match fitments that have no product of their own, so the flag alone is enough to ask for a decision
+  const needsDecision = !product && (!!duplicate || staged.reviewFlags.includes("possible_duplicate"));
+  const matchNote = data.logs.find((l) => l.action === "MATCH" && l.level === "WARN")?.message;
   const confidenceFor = (make: string, model: string) =>
     (rec.compatibility ?? []).find((c) => c.make.toLowerCase() === make.toLowerCase() && c.model.toLowerCase() === model.toLowerCase())?.confidence ?? null;
 
@@ -65,7 +71,7 @@ export default async function StagedDetailPage({ params }: PageProps<"/admin/cat
         actions={
           <>
             <Button asChild variant="outline" size="sm">
-              <Link href="/admin/catalogue">
+              <Link href={`/admin/catalogue${srcQuery ? `?${srcQuery}` : ""}`}>
                 <ArrowLeft /> Back
               </Link>
             </Button>
@@ -86,22 +92,23 @@ export default async function StagedDetailPage({ params }: PageProps<"/admin/cat
         {staged.error && <Pill tone="red">{staged.error}</Pill>}
       </div>
 
-      {duplicate && (
+      {needsDecision && (
         <TableCard className="border border-warning/40">
           <div className="space-y-3 p-4 text-sm">
             <p className="flex items-center gap-2 font-medium text-warning">
-              <AlertTriangle className="size-4" /> Possible duplicate of an existing Onespot product
+              <AlertTriangle className="size-4" /> Possible duplicate of an existing Onespot {duplicate ? "product" : "record"}
             </p>
-            <p>
+            {isEcu && matchNote && <p>{matchNote}</p>}
+            {duplicate && <p>
               <Link href={`/admin/products/${duplicate.id}`} className="font-medium text-brand hover:underline">
                 {duplicate.name}
               </Link>{" "}
               <span className="text-text-muted">
                 · {duplicate.sku} · <ProductStatusPill status={duplicate.status} />
               </span>
-            </p>
-            <p className="text-xs text-text-muted">Link keeps the Onespot product untouched and only fills in source provenance. Import as new creates a separate draft. Skip archives this staged row.</p>
-            <DuplicateButtons stagedId={staged.id} canLink />
+            </p>}
+            <p className="text-xs text-text-muted">{!duplicate && "Linking is not possible here, because the matching record has no product of its own. "}Link keeps the Onespot product untouched and only fills in source provenance. Import as new creates a separate draft. Skip archives this staged row.</p>
+            <DuplicateButtons stagedId={staged.id} canLink={!!duplicate} />
           </div>
         </TableCard>
       )}
@@ -284,7 +291,11 @@ export default async function StagedDetailPage({ params }: PageProps<"/admin/cat
             {preview.fitment.unclear.length > 0 && (
               <p className="text-xs text-warning">Unclear fitment text (not mapped): {preview.fitment.unclear.join("; ")}</p>
             )}
-            <p className="text-xs text-text-muted">Imported fitment is always unverified until an admin verifies it on the product.</p>
+            <p className="text-xs text-text-muted">
+              {isEcu
+                ? "A PowerTRONIC or FuelX record gets its own compatibility record with this product page as evidence. The Shop by Bike link stays unverified until an admin checks it."
+                : "Imported fitment is always unverified until an admin verifies it on the product."}
+            </p>
           </Card>
 
           <Card title="Activity for this row">
@@ -301,7 +312,7 @@ export default async function StagedDetailPage({ params }: PageProps<"/admin/cat
                 ))}
               </ul>
             )}
-            <Link href="/admin/catalogue?view=log" className="text-xs text-brand hover:underline">
+            <Link href={`/admin/catalogue?view=log${srcQuery ? `&${srcQuery}` : ""}`} className="text-xs text-brand hover:underline">
               Open the full activity log
             </Link>
           </Card>

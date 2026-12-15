@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Copy, ExternalLink } from "lucide-react";
 import { EmptyRow, PageHeader, Pill } from "@/components/admin/common";
+import { EvidencePanel } from "@/components/admin/fuelx/evidence-panel";
+import { DuplicateReviewButton } from "@/components/admin/fuelx/record-actions";
 import { FitmentForm } from "@/components/admin/powertronic/fitment-form";
 import { GenerationEditor, ListingPanel } from "@/components/admin/powertronic/record-panels";
 import {
@@ -21,8 +23,10 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireUser } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
+import { provesCompatibility } from "@/lib/ecu/evidence";
 import { formatDateTime, formatINR } from "@/lib/format";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
+import { duplicatesOf, listEvidence } from "@/services/admin/fuelx";
 import { getFitmentDetail, getFitmentFormOptions, toFitmentFormInput } from "@/services/admin/powertronic";
 import { isOfficialSourceUrl } from "@/validations/powertronic";
 
@@ -68,7 +72,10 @@ export default async function FitmentDetailPage({ params }: PageProps<"/admin/po
   const { id } = await params;
   const [detail, options] = await Promise.all([getFitmentDetail(db, id), getFitmentFormOptions(db)]);
   if (!detail) notFound();
-  const { fitment: f, duplicates, publish, priceLog } = detail;
+  const { fitment: f, publish, priceLog } = detail;
+  if (f.productLine !== "POWERTRONIC") redirect(`/admin/fuelx/${f.id}`); // FuelX records have their own page and actions
+  const [evidence, duplicates] = await Promise.all([listEvidence(db, f.id), duplicatesOf(db, f.id, "powertronic")]);
+  const openDuplicates = duplicates.filter((d) => !d.reviewed).length;
   const isAdmin = user.role === "ADMIN";
   const l = f.listingProduct;
 
@@ -122,14 +129,14 @@ export default async function FitmentDetailPage({ params }: PageProps<"/admin/po
 
       <Panel
         title="Possible duplicates"
-        description="Same manufacturer, model and variant with overlapping years. Review them — rows are never merged automatically."
-        action={duplicates.length ? <Pill tone="orange">{duplicates.length}</Pill> : undefined}
+        description="Same manufacturer, model and variant with overlapping years. An open pair blocks publishing. Records are never merged automatically."
+        action={openDuplicates ? <Pill tone="orange">{openDuplicates}</Pill> : undefined}
       >
         {duplicates.length === 0 ? (
           <p className="px-4 py-3 text-sm text-text-muted">No possible duplicates.</p>
         ) : (
           <ul className="divide-y divide-border">
-            {duplicates.map((d) => (
+            {duplicates.map(({ other: d, reason, reviewed, review }) => (
               <li key={d.id} className="space-y-1 px-4 py-3 text-sm">
                 <Link href={`/admin/powertronic/${d.id}`} className="flex items-center gap-1.5 font-medium text-brand hover:underline">
                   <Copy className="size-3.5" /> {d.modelName}
@@ -139,8 +146,10 @@ export default async function FitmentDetailPage({ params }: PageProps<"/admin/po
                   {d.ref && <span className="font-mono text-xs text-text-muted">{d.ref}</span>}
                   <FitmentStatusPill status={d.status} />
                   {!d.isActive && <Pill>Inactive</Pill>}
+                  {reviewed && <Pill tone="green">Reviewed, both kept</Pill>}
                 </div>
-                <p className="text-xs text-text-muted">{d.reason}</p>
+                <p className="text-xs text-text-muted">{reviewed && review?.note ? review.note : reason}</p>
+                {isAdmin && <DuplicateReviewButton a={f.id} b={d.id} reviewed={reviewed} />}
               </li>
             ))}
           </ul>
@@ -249,7 +258,7 @@ export default async function FitmentDetailPage({ params }: PageProps<"/admin/po
           }}
         />
         <ListingPanel
-          key={`listing-${l?.onespotEditedAt?.toISOString() ?? "none"}-${l?.status ?? ""}`}
+          key={`listing-${l?.price ?? "none"}-${l?.priceApproved ?? ""}-${l?.status ?? ""}`}
           fitmentId={f.id}
           isAdmin={isAdmin}
           listing={
@@ -259,6 +268,16 @@ export default async function FitmentDetailPage({ params }: PageProps<"/admin/po
           }
           publish={publish}
           priceLog={priceLog.map((p) => ({ id: p.id, field: p.field, oldValue: p.oldValue, newValue: p.newValue, at: p.createdAt.toISOString(), by: p.user?.name ?? null, note: p.note }))}
+        />
+      </div>
+
+      <div className="mt-5">
+        <EvidencePanel
+          group="powertronic"
+          line="POWERTRONIC"
+          fitmentId={f.id}
+          proven={provesCompatibility(evidence, "POWERTRONIC")}
+          evidence={evidence.map((e) => ({ id: e.id, kind: e.kind, url: e.url, title: e.title, quote: e.quote, generation: e.generation, yearsText: e.yearsText, checkedAt: e.checkedAt.toISOString(), checkedBy: e.checkedBy?.name ?? null }))}
         />
       </div>
 

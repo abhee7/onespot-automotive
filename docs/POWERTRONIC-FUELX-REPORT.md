@@ -1,0 +1,147 @@
+# PowerTRONIC and FuelX: final report
+
+2026-12-15, branch `feature/fuelx-ecu-fuel-management`. All data work was done on the local database. The live site, its database and `main` were not touched.
+
+The audit that came first is in [POWERTRONIC-FUELX-AUDIT.md](POWERTRONIC-FUELX-AUDIT.md).
+
+## 1. Architecture
+
+- FuelX uses the same record type as PowerTRONIC (`PerformanceFitment`), separated by a product-line field. V3/V4 applies to PowerTRONIC only.
+- The Red Rooster pipeline (staging, duplicate check, draft import, image permission, batches, logs) now handles several manufacturers. There is no second importer.
+- One set of publish rules is used by every publish button and every importer.
+
+## 2. What the specialist audits found
+
+| Audit | Main findings | Result |
+|---|---|---|
+| Architecture | Categories could not be nested; pipeline tied to one supplier | Fixed |
+| PowerTRONIC | General Publish button skipped the compatibility rules; three V3 records rested on calibration maps only | Fixed |
+| FuelX research | FuelX Pro is no longer sold on the official store; the site gives no permission to reuse its photos | Recorded; photos held |
+| Admin | No FuelX screens, no evidence list, no duplicate decision | Built |
+| QA and security | Deleting a family product could have removed its motorcycle records; two stock faults outside this task | First fixed, stock faults still open |
+
+The final build check also found that the sync button caused the whole project folder, local database backups included, to be packed into the admin server bundle. This was never deployed. File access is now limited to `data/`, and backups and secrets are excluded in `next.config.ts`.
+
+## 3. Files
+
+About 110 files. The main ones:
+
+- Import: `src/services/admin/catalogue/` (`sources`, `evaluate`, `ecu-map`, `ecu-link`, `ecu-import`, `ecu-research`, `images`)
+- PowerTRONIC rules: `src/services/admin/powertronic-gate.ts`, `powertronic-builders.ts`, `powertronic-evidence.ts`
+- FuelX admin: `src/services/admin/fuelx.ts`, `src/actions/admin/fuelx.ts`, `src/app/admin/(panel)/fuelx/`, `src/components/admin/fuelx/`
+- Storefront: `src/services/fuelx.ts`, `src/lib/ecu/compat.ts`, `src/components/fuelx/`, `src/app/(store)/brands/race-dynamics/fuelx/`
+- Categories: `src/services/admin/ecu-category.ts`, `src/services/catalog-filters.ts`
+
+## 4. Database migration
+
+`20261215140000_ecu_fuel_management`. It only adds: category parent, product line, evidence table, image format/size/content hash, exact compatibility years. Deleting a family product that has motorcycle records is now refused by the database too.
+
+## 5. PowerTRONIC
+
+| | Count |
+|---|---|
+| Official kits read | 212 |
+| Linked to an existing listing | 123 |
+| Covered by existing records | 34 |
+| New draft listings (PT-1001 onwards) | 54 |
+| Possible duplicate, waiting for a decision | 1 |
+| Accessories linked (map switch, quickshifter) | 2 |
+| **Motorcycle records now** | **227** (189 officially verified, 38 need verification) |
+
+Generation: 95 V4, 1 V3, 95 with both versions, 26 need the manufacturer's confirmation, 10 not found on the official site.
+
+## 6. FuelX
+
+| | Records | Draft listings | Status |
+|---|---|---|---|
+| FuelX Lite | 206 | 204 | 204 verified, 2 hidden |
+| FuelX Pro | 33 | 0 | all hidden: named in manuals only, not on sale |
+| FuelX Pro+ | 227 | 225 | 225 verified, 2 hidden |
+
+"Verified" means the official store has a product page for exactly that motorcycle, or an official document names it.
+
+## 7. Official sources
+
+- Store catalogue and product pages: https://powertronicecu.com/ (each record keeps its own page address and the date checked)
+- Manuals: PDF files on the same site, linked from each record
+- Evidence stored: 661 product pages, 279 installation manuals, 223 calibration maps, 173 price-list entries. Maps never count as proof.
+
+## 8. Images
+
+| | Different photos | Status |
+|---|---|---|
+| PowerTRONIC | 10 | in Cloudinary |
+| FuelX | 63 (1,275 uses) | waiting for permission, none uploaded |
+
+Details: [ECU-IMAGE-UPLOAD-REPORT.md](ECU-IMAGE-UPLOAD-REPORT.md). New uploads go to the product folders you specified and are stored once each. Existing photos keep their current addresses, so nothing on the site breaks.
+
+## 9. Unverified records
+
+- 38 PowerTRONIC records need verification. 15 more are listed by Race Dynamics but their ECU version is not confirmed. Customers see "Compatibility needs confirmation" for both.
+- 37 FuelX records come from manuals only and are hidden.
+- PT-046, PT-057 and PT-094 went from V3 back to "needs confirmation".
+- PT-139 (Suzuki V-Strom 650) keeps V3 on an undated official manual.
+- PT-043 (Kawasaki ER-6N) lists both versions, but only a map supports V4.
+
+## 10. Admin
+
+- New menu group: FuelX list, add and detail pages, photos, duplicates and history.
+- Evidence list and "Add evidence" on every PowerTRONIC and FuelX record.
+- Manufacturer switch on Catalogue import.
+- For FuelX, price, approval, publishing, archiving and verification are for admins only. For PowerTRONIC, staff can still verify and publish as before, but only an admin can set or approve the price.
+
+## 11. Storefront
+
+- "ECU & Fuel Management" under Performance Accessories. The 10 main categories are unchanged.
+- FuelX collection with filters, and a selector: manufacturer, model, variant, year. It asks when the configuration matters and does not guess.
+- FuelX product page with specifications, manuals and compatibility. Enquiry first, no online purchase.
+- The three agreed compatibility labels on both product families.
+
+## 12. Tests and results
+
+| Check | Result |
+|---|---|
+| TypeScript, ESLint | 0 errors |
+| Unit tests | 597 passed; 9 expected failures that document older faults |
+| Prisma validate, migration status, schema drift | valid, up to date, none |
+| Production build | passed, no warnings |
+| Repeat import | 0 new, 0 changed listings |
+| Red Rooster dry run | same result as before the change |
+| 33 store and admin pages on the production build | all load |
+| Admin pages and export without sign-in | redirected / refused |
+| Price, approve, publish a FuelX listing in the browser | passed; unpublished listing gives 404 |
+| Search, wishlist, cart, checkout at phone size | passed |
+
+The publish and checkout tests ran on a temporary copy of the local database, which has been deleted.
+
+Not tested: a real FuelX photo upload (no permission yet), the staff role in the browser (covered by unit tests), and the migration on the live database.
+
+## 13. Waiting for you
+
+1. Race Dynamics' permission for the FuelX photos.
+2. An Onespot price for each listing. No PowerTRONIC or FuelX listing has one, so none can be published.
+3. Honda CB 350 (2025): same kit as PT-037 (CB350RS) or a separate one?
+4. Three possible duplicate pairs: PT-063/064, PT-114/116, PT-115/117.
+5. PT-139 and PT-043: confirm the ECU version with Race Dynamics.
+6. Whether Vercel preview deployments use the live database. If they do, a preview would run the migration on it.
+
+### Known limits
+
+- Search looks for the words exactly as typed: "ktm duke 390" and "fuelx" find the listing, "fuelx duke 390" does not.
+- Evidence can be added but not edited or removed in admin.
+- Two older stock faults are still open: cancelling an order twice at the same moment returns the stock twice, and saving a product form that was opened earlier overwrites newer stock.
+
+## 14. Deployment (only after your approval)
+
+1. Back up the live database: `pg_dump -Fc` on the direct connection.
+2. Deploy. The build applies the migration before the new code goes live.
+3. Run these against the live database. Each needs `--allow-remote`. Run each with `--dry-run` first; for command 4 the preview shows status counts only.
+   1. `npx tsx scripts/powertronic/import.ts --backfill-evidence --allow-remote`
+   2. `npx tsx --conditions=react-server scripts/powertronic/import.ts --sync-listings --allow-remote`
+   3. `npx tsx scripts/catalogue-sync.ts --source race-dynamics --allow-remote`
+   4. `npx tsx --conditions=react-server scripts/catalogue-sync.ts --source race-dynamics --import-ready --allow-remote`
+   5. `npx tsx scripts/catalogue-sync.ts --fuelx-research data/fuelx-research.json --allow-remote`
+4. In Admin > Categories, switch on "ECU & Fuel Management".
+5. Check the counts against sections 5 and 6, then the store pages.
+
+To go back: switch the category off first, then redeploy the previous version. The migration only adds to the database, so the old code keeps working. Restore the backup only if data is wrong.

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { ensureEcuCategory } from "../src/services/admin/ecu-category";
 import { categories, dealtBrands, motorcycleBrands, motorcycles } from "./seed-data";
 
 const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
@@ -44,9 +45,14 @@ async function main() {
     process.env.SEED_STAFF_PASSWORD || (isProd ? undefined : "OnespotStaff@2026"),
   );
 
-  for (const c of categories) {
-    await db.category.upsert({ where: { slug: c.slug }, update: {}, create: c });
+  // main categories first, so a subcategory always finds its parent; existing rows keep their admin edits and parent
+  for (const { parentSlug, ...c } of [...categories].sort((a, b) => Number(!!a.parentSlug) - Number(!!b.parentSlug))) {
+    const parent = parentSlug ? await db.category.findUnique({ where: { slug: parentSlug }, select: { id: true } }) : null;
+    if (parentSlug && !parent) throw new Error(`Category "${c.slug}": parent "${parentSlug}" not found`);
+    await db.category.upsert({ where: { slug: c.slug }, update: {}, create: { ...c, parentId: parent?.id ?? null } });
   }
+  // a new row starts hidden: an admin shows it once it has products
+  await ensureEcuCategory(db);
 
   const motoBrandId = new Map<string, string>();
   for (const b of motorcycleBrands) {

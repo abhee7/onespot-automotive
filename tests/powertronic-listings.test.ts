@@ -11,10 +11,12 @@ import {
   buildListingSpecs,
   buildListingTags,
   checkListingPublishable,
+  isGeneratedListingName,
   isYearNotSpecified,
   listingGeneration,
   refNumber,
   slugPart,
+  titleGenerations,
   type ListingInput,
 } from "@/services/admin/powertronic-listings";
 import { powertronicMatchingFileSchema, powertronicPdfProductsFileSchema } from "@/validations/powertronic-matching";
@@ -51,6 +53,20 @@ describe("listing name", () => {
       expect(buildListingName(input({ generationStatus: s }))).toBe("PowerTRONIC ECU for KTM Duke 390 (2017–2019)");
       expect(listingGeneration(s)).toBeNull();
     }
+  });
+});
+
+describe("titles and ECU generations", () => {
+  it("finds the generation a title claims, but not the V3 of a Yamaha R15 V3", () => {
+    const r15 = { modelName: "R15 V3", variant: null };
+    expect(titleGenerations("PowerTRONIC ECU for Yamaha R15 V3 (2018–2021)", r15)).toEqual([]);
+    expect(titleGenerations("PowerTRONIC V4 ECU for Yamaha R15 V3 (2018–2021)", r15)).toEqual(["V4"]);
+    expect(titleGenerations("powertronic v-3 / V 4 kit", r15)).toEqual(["V3", "V4"]);
+    expect(titleGenerations("PowerTRONIC ECU for KTM Duke 390", { modelName: "Duke 390", variant: "" })).toEqual([]);
+  });
+  it("recognises only its own names", () => {
+    for (const generationStatus of ["V3_VERIFIED", "V4_VERIFIED", "NOT_FOUND_ON_OFFICIAL_SITE"]) expect(isGeneratedListingName(buildListingName(input({ generationStatus })), input())).toBe(true);
+    expect(isGeneratedListingName("PowerTRONIC V4 ECU for KTM Duke 390", input())).toBe(false);
   });
 });
 
@@ -140,6 +156,19 @@ describe("checkListingPublishable", () => {
     const { isDuplicateCandidate: _omit, ...noDup } = ok;
     void _omit;
     expect(checkListingPublishable(noDup, priced).ok).toBe(false);
+  });
+  it("blocks a title that names a generation the fitment does not prove", () => {
+    const named = (name: string, generationStatus: string) => checkListingPublishable({ ...ok, generationStatus, modelName: "R15 V3", variant: null }, { ...priced, name }).ok;
+    expect(named("PowerTRONIC V3 ECU for Yamaha R15 V3", "V3_VERIFIED")).toBe(true);
+    expect(named("PowerTRONIC V4 ECU for Yamaha R15 V3", "V3_VERIFIED")).toBe(false);
+    expect(named("PowerTRONIC ECU for Yamaha R15 V3", "V4_VERIFIED")).toBe(true);
+    expect(named("PowerTRONIC V4 ECU for Yamaha R15 V3", "MULTIPLE_VERSIONS")).toBe(false);
+  });
+  it("needs a generation for PowerTRONIC only", () => {
+    const f = { ...ok, generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION" };
+    expect(checkListingPublishable({ ...f, productLine: "POWERTRONIC" }, priced).ok).toBe(false);
+    expect(checkListingPublishable({ ...f, productLine: "FUELX_PRO_PLUS" }, priced)).toEqual({ ok: true, reasons: [] });
+    expect(checkListingPublishable({ ...f, productLine: "FUELX_LITE", status: "NEEDS_VERIFICATION" }, priced).ok).toBe(false);
   });
   it("lists every failing reason", () => {
     const r = checkListingPublishable({ status: "NEEDS_VERIFICATION", isActive: false, generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION", isDuplicateCandidate: true }, { price: 0, priceApproved: false });

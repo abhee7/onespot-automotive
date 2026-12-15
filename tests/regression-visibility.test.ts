@@ -24,6 +24,7 @@ vi.mock("@/lib/db", () => {
 
 import sitemap from "@/app/sitemap";
 import * as catalog from "@/services/catalog";
+import { categoryScope } from "@/services/catalog-filters";
 import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from "@/services/visibility";
 
 beforeEach(() => {
@@ -63,6 +64,7 @@ describe("storefront queries", () => {
     ["product page", () => catalog.getProductBySlug("x")],
     ["related products", () => catalog.getRelatedProducts(related)],
     ["bike category facets", () => catalog.getBikeCategoryFacets("ktm-390-duke", 2022)],
+    ["bike product count", () => catalog.countProductsForBike("ktm-390-duke", 2022)],
     ["sitemap products", () => catalog.getSitemapProducts()],
     ["product slugs", () => catalog.getProductSlugs()],
     ["product count", () => catalog.getPublicProductCount()],
@@ -100,18 +102,19 @@ describe("storefront queries", () => {
     expect(urls.some((u) => u.endsWith("/products/public-part"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/categories/exhausts"))).toBe(true);
     expect(calls("product")[0].args.where).toEqual(publicProductWhere);
-    expect(calls("category")[0].args.where).toEqual({ isActive: true });
+    // a subcategory is listed only while its main category is active too
+    expect(calls("category")[0].args.where).toEqual({ isActive: true, OR: [{ parentId: null }, { parent: { isActive: true } }] });
   });
 });
 
-describe("categories (current flat behaviour)", () => {
+describe("categories without subcategories", () => {
   it("filters by the chosen category slugs", async () => {
-    await catalog.getProducts({ category: ["exhausts", "performance-electronics"] });
-    expect(calls("product")[0].args.where).toMatchObject({ AND: [{ category: { slug: { in: ["exhausts", "performance-electronics"] } } }] });
+    await catalog.getProducts({ category: ["exhausts", "tyres"] });
+    expect(calls("product")[0].args.where).toMatchObject({ AND: [{ category: categoryScope(["exhausts", "tyres"]) }] });
   });
 
   it("groups bike facets by category, in display order, counting each product once", async () => {
-    const c = (slug: string, sortOrder: number) => ({ category: { slug, name: slug, sortOrder } });
+    const c = (slug: string, sortOrder: number) => ({ category: { slug, name: slug, sortOrder, parent: null } });
     h.rows.product = [c("tyres", 2), c("exhausts", 1), c("tyres", 2)];
     await expect(catalog.getBikeCategoryFacets("ktm-390-duke", 2022)).resolves.toEqual([
       { slug: "exhausts", name: "exhausts", count: 1 },
@@ -129,10 +132,20 @@ describe("categories (current flat behaviour)", () => {
 describe("motorcycle selector", () => {
   const bike = { id: "m1", slug: "ktm-390-duke", modelSlug: "390-duke", model: "390 Duke", segment: null, engineCc: 373, imageUrl: null, yearFrom: 2017, yearTo: 2019, _count: { compatibility: 0 }, brand: { name: "KTM", slug: "ktm", country: null } };
 
-  it("matches on an active bike and an inclusive year range; open bounds inherit the bike's", () => {
+  it("matches on an active bike; an exact year list decides, otherwise the inclusive range (open bounds inherit the bike's)", () => {
     expect(catalog.fitmentWhere("ktm-390-duke", 2022)).toEqual({
       motorcycle: { slug: "ktm-390-duke", isActive: true, brand: { isActive: true } },
-      AND: [{ OR: [{ yearFrom: null }, { yearFrom: { lte: 2022 } }] }, { OR: [{ yearTo: null }, { yearTo: { gte: 2022 } }] }],
+      AND: [
+        {
+          OR: [
+            { years: { has: 2022 } },
+            {
+              years: { isEmpty: true },
+              AND: [{ OR: [{ yearFrom: null }, { yearFrom: { lte: 2022 } }] }, { OR: [{ yearTo: null }, { yearTo: { gte: 2022 } }] }],
+            },
+          ],
+        },
+      ],
     });
   });
 

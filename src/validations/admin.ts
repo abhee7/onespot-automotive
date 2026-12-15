@@ -134,6 +134,8 @@ export const categorySchema = z.object({
   imageUrl: optionalImage,
   sortOrder: z.number({ error: "Enter a number" }).int(),
   isActive: z.boolean(),
+  /** "" = main category */
+  parentId: z.string().trim().max(64),
 });
 export type CategoryInput = z.infer<typeof categorySchema>;
 

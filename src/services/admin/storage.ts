@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { v2 as cloudinary } from "cloudinary";
@@ -49,10 +49,15 @@ export type StoredFile = {
   width: number | null;
   height: number | null;
   bytes: number;
+  /** file format, e.g. "jpg" */
+  format: string;
+  /** sha256 of the original file, used to upload the same photo only once */
+  contentHash: string;
 };
 
 export async function storeImage(buf: Buffer, mime: string, folder: string): Promise<StoredFile> {
   const ext = ALLOWED_MIME[mime];
+  const contentHash = createHash("sha256").update(buf).digest("hex");
   if (cloudinaryConfigured()) {
     configure();
     const res = await new Promise<{ secure_url: string; public_id: string; width: number; height: number; bytes: number }>((resolve, reject) => {
@@ -62,12 +67,12 @@ export async function storeImage(buf: Buffer, mime: string, folder: string): Pro
       );
       stream.end(buf);
     });
-    return { url: res.secure_url, publicId: res.public_id, provider: "cloudinary", width: res.width, height: res.height, bytes: res.bytes };
+    return { url: res.secure_url, publicId: res.public_id, provider: "cloudinary", width: res.width, height: res.height, bytes: res.bytes, format: ext, contentHash };
   }
   await mkdir(UPLOAD_DIR, { recursive: true });
   const name = `${randomBytes(12).toString("hex")}.${ext}`;
   await writeFile(path.join(UPLOAD_DIR, name), buf);
-  return { url: `/uploads/${name}`, publicId: null, provider: "local", width: null, height: null, bytes: buf.length };
+  return { url: `/uploads/${name}`, publicId: null, provider: "local", width: null, height: null, bytes: buf.length, format: ext, contentHash };
 }
 
 export const MAX_REMOTE_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -86,7 +91,20 @@ const MAX_REDIRECTS = 3;
  * Cloudinary ONLY: throws when it is not configured (no local fallback).
  */
 export async function uploadFromUrl(url: string, folder: string): Promise<StoredFile> {
+  const { buf, mime } = await downloadRemoteImage(url);
+  return storeRemoteImage(buf, mime, folder);
+}
+
+/** Cloudinary only: throws when it is not configured. */
+export async function storeRemoteImage(buf: Buffer, mime: string, folder: string): Promise<StoredFile> {
   if (!cloudinaryConfigured()) throw new Error("Cloudinary is not configured (CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET).");
+  const stored = await storeImage(buf, mime, folder);
+  if (stored.provider !== "cloudinary") throw new Error("Image was not stored in Cloudinary.");
+  return stored;
+}
+
+/** The download half of `uploadFromUrl`: validated bytes plus their hash, so a caller can skip a photo it already has. */
+export async function downloadRemoteImage(url: string): Promise<{ buf: Buffer; mime: string; contentHash: string }> {
   let u = new URL(url);
   let res: Response | null = null;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
@@ -119,10 +137,9 @@ export async function uploadFromUrl(url: string, folder: string): Promise<Stored
   const buf = Buffer.concat(chunks);
   const mime = detectImageMime(buf);
   if (!mime) throw new Error("File is not a supported image (jpeg/png/webp/avif).");
-  const stored = await storeImage(buf, mime, folder);
-  if (stored.provider !== "cloudinary") throw new Error("Image was not stored in Cloudinary.");
-  return stored;
+  return { buf, mime, contentHash: createHash("sha256").update(buf).digest("hex") };
 }
+
 /** Removes the stored file for an asset. Never throws for missing files. */
 export async function destroyStoredFile(asset: { provider: string; url: string; publicId: string | null }): Promise<void> {
   try {

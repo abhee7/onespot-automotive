@@ -1,12 +1,13 @@
 "use client";
 
-// Detail-page panels for one PowerTRONIC record: ECU generation evidence, and the listing product
+// Detail-page panels: ECU generation evidence (PowerTRONIC only), and the listing product of a PowerTRONIC or FuelX record
 // (Onespot price + approval, publish / unpublish with the checkListingPublishable reasons).
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BadgeCheck, CheckCircle2, CircleSlash, ExternalLink, Globe, GlobeLock, Loader2, Save, XCircle } from "lucide-react";
+import { BadgeCheck, CheckCircle2, CircleSlash, ExternalLink, FilePlus2, Globe, GlobeLock, Loader2, Save, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { createFuelxListingAction, setFuelxApprovalAction, setFuelxPriceAction, setFuelxPublishedAction } from "@/actions/admin/fuelx";
 import { saveGenerationAction, setListingApprovalAction, setListingPriceAction, setListingPublishedAction } from "@/actions/admin/powertronic";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -164,15 +165,46 @@ export type ListingInfo = {
 
 export type PriceLogEntry = { id: string; field: string; oldValue: number | null; newValue: number | null; at: string; by: string | null; note: string | null };
 
+/** Each family has its own actions: the server refuses a FuelX action on a PowerTRONIC record and the other way round. */
+const LISTING_ACTIONS = {
+  powertronic: { price: setListingPriceAction, approve: setListingApprovalAction, publish: setListingPublishedAction },
+  fuelx: { price: setFuelxPriceAction, approve: setFuelxApprovalAction, publish: setFuelxPublishedAction },
+} as const;
+
+function CreateDraftListing({ fitmentId }: { fitmentId: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    setBusy(true);
+    try {
+      const r = await createFuelxListingAction(fitmentId);
+      if (r.ok) toast.success(`Draft listing ${r.data.sku} created. It has no price and is not published.`);
+      else toast.error(r.error);
+      router.refresh();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Button type="button" size="sm" variant="outline" onClick={() => void run()} disabled={busy}>
+      {busy ? <Loader2 className="animate-spin" /> : <FilePlus2 />} Create draft listing
+    </Button>
+  );
+}
+
 const priceVal = (field: string, v: number | null) => (v === null ? "—" : field === "priceApproved" ? (v ? "Approved" : "Not approved") : v > 0 ? formatINR(v) : "Not set");
 
 export function ListingPanel({
+  family = "powertronic",
   fitmentId,
   isAdmin,
   listing,
   publish,
   priceLog,
 }: {
+  family?: keyof typeof LISTING_ACTIONS;
   fitmentId: string;
   isAdmin: boolean;
   listing: ListingInfo | null;
@@ -180,6 +212,9 @@ export function ListingPanel({
   priceLog: PriceLogEntry[];
 }) {
   const router = useRouter();
+  const actions = LISTING_ACTIONS[family];
+  // FuelX publishing is the admin's decision; PowerTRONIC staff keep the rights they already had
+  const canPublish = isAdmin || family === "powertronic";
   const [price, setPrice] = useState(listing && listing.price > 0 ? String(listing.price) : "");
   const [approve, setApprove] = useState(false);
   const [note, setNote] = useState("");
@@ -187,6 +222,16 @@ export function ListingPanel({
   const [err, setErr] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string[] | null>(null);
 
+  if (!listing && family === "fuelx") {
+    return (
+      <Panel title="Listing product" description="The motorcycle-specific product that carries the Onespot price, its approval and the publish state.">
+        <div className="space-y-3 px-4 py-3 text-sm">
+          <p className="text-text-muted">No listing yet. A draft has no price and no photo, and customers cannot see it.</p>
+          <CreateDraftListing fitmentId={fitmentId} />
+        </div>
+      </Panel>
+    );
+  }
   if (!listing) {
     return (
       <Panel title="Listing product" description="The motorcycle-specific product that carries the Onespot price, its approval and the publish state.">
@@ -208,7 +253,7 @@ export function ListingPanel({
     );
   }
 
-  async function act<T extends Autos | { changed: boolean }>(kind: "price" | "approve" | "publish", fn: () => Promise<{ ok: true; data: T } | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined>; reasons?: string[] }>, ok: string) {
+  async function act(kind: "price" | "approve" | "publish", fn: () => Promise<{ ok: true; data: Autos | { changed: boolean } } | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined>; reasons?: string[] }>, ok: string) {
     setBusy(kind);
     setErr(null);
     setBlocked(null);
@@ -237,7 +282,7 @@ export function ListingPanel({
     const v = price.trim();
     const num = v === "" ? null : Number(v);
     if (num !== null && (!Number.isInteger(num) || num < 1)) return setErr("Enter a whole number of rupees (at least ₹1), or leave empty to clear the price.");
-    void act("price", () => setListingPriceAction(fitmentId, { price: num, approve: num !== null && approve, note: note.trim() }), num === null ? "Onespot price cleared" : "Onespot price saved");
+    void act("price", () => actions.price(fitmentId, { price: num, approve: num !== null && approve, note: note.trim() }), num === null ? "Onespot price cleared" : "Onespot price saved");
   }
 
   const published = listing.status === "PUBLISHED";
@@ -296,7 +341,7 @@ export function ListingPanel({
                   {busy === "price" ? <Loader2 className="animate-spin" /> : <Save />} Save price
                 </Button>
                 {listing.priceApproved ? (
-                  <Button type="button" variant="outline" size="sm" disabled={!!busy} onClick={() => void act("approve", () => setListingApprovalAction(fitmentId, { approved: false, note: note.trim() }), "Price approval removed")}>
+                  <Button type="button" variant="outline" size="sm" disabled={!!busy} onClick={() => void act("approve", () => actions.approve(fitmentId, { approved: false, note: note.trim() }), "Price approval removed")}>
                     {busy === "approve" ? <Loader2 className="animate-spin" /> : <CircleSlash />} Unapprove price
                   </Button>
                 ) : (
@@ -305,7 +350,7 @@ export function ListingPanel({
                     variant="outline"
                     size="sm"
                     disabled={!!busy || !(listing.price > 0)}
-                    onClick={() => void act("approve", () => setListingApprovalAction(fitmentId, { approved: true, note: note.trim() }), "Price approved")}
+                    onClick={() => void act("approve", () => actions.approve(fitmentId, { approved: true, note: note.trim() }), "Price approved")}
                   >
                     {busy === "approve" ? <Loader2 className="animate-spin" /> : <BadgeCheck />} Approve {listing.price > 0 ? formatINR(listing.price) : "price"}
                   </Button>
@@ -354,17 +399,20 @@ export function ListingPanel({
               ))}
             </ul>
           )}
-          <div className="flex flex-wrap gap-2">
-            {published ? (
-              <Button type="button" variant="destructive" size="sm" disabled={!!busy} onClick={() => void act("publish", () => setListingPublishedAction(fitmentId, { publish: false, note: "" }), "Listing unpublished")}>
-                {busy === "publish" ? <Loader2 className="animate-spin" /> : <GlobeLock />} Unpublish
-              </Button>
-            ) : (
-              <Button type="button" variant="brand" size="sm" disabled={!!busy || !publish.ok} onClick={() => void act("publish", () => setListingPublishedAction(fitmentId, { publish: true, note: "" }), "Listing published")}>
-                {busy === "publish" ? <Loader2 className="animate-spin" /> : <Globe />} Publish
-              </Button>
-            )}
-          </div>
+          {!canPublish && <p className="text-xs text-text-muted">Only an admin can publish or unpublish this listing.</p>}
+          {canPublish && (
+            <div className="flex flex-wrap gap-2">
+              {published ? (
+                <Button type="button" variant="destructive" size="sm" disabled={!!busy} onClick={() => void act("publish", () => actions.publish(fitmentId, { publish: false, note: "" }), "Listing unpublished")}>
+                  {busy === "publish" ? <Loader2 className="animate-spin" /> : <GlobeLock />} Unpublish
+                </Button>
+              ) : (
+                <Button type="button" variant="brand" size="sm" disabled={!!busy || !publish.ok} onClick={() => void act("publish", () => actions.publish(fitmentId, { publish: true, note: "" }), "Listing published")}>
+                  {busy === "publish" ? <Loader2 className="animate-spin" /> : <Globe />} Publish
+                </Button>
+              )}
+            </div>
+          )}
         </div>
         {err && (
           <p role="alert" className="text-sm text-danger">

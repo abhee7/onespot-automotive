@@ -7,6 +7,7 @@ import { CheckCircle2, FileUp, Loader2, ShieldCheck, Upload, XCircle } from "luc
 import { toast } from "sonner";
 import { importCsvAction } from "@/actions/admin/powertronic";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import type { ImportReport } from "@/services/admin/powertronic-import";
@@ -30,6 +31,7 @@ export function CsvImportForm() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [csv, setCsv] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
+  const [overwriteNewer, setOverwriteNewer] = useState(false);
   const [busy, setBusy] = useState<null | "check" | "import">(null);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
@@ -47,7 +49,7 @@ export function CsvImportForm() {
     setBusy(dryRun ? "check" : "import");
     setError(null);
     try {
-      const r = await importCsvAction(csv, dryRun);
+      const r = await importCsvAction(csv, dryRun, overwriteNewer);
       if (!r.ok) {
         setError(r.fieldErrors?.csv?.[0] ?? r.error);
         return;
@@ -75,7 +77,7 @@ export function CsvImportForm() {
           </Button>
           <span className="text-sm text-text-muted">{fileName ? `${fileName} · ${csv.length.toLocaleString("en-IN")} characters` : "…or paste CSV text below"}</span>
         </div>
-        <Field label="CSV text" htmlFor="csv-text" hint="Use the columns from Export CSV. Rows with an id update that record; rows without an id create new records. Columns you leave out are not changed.">
+        <Field label="CSV text" htmlFor="csv-text" hint="Use the columns from Export CSV. Rows with an id update that record; rows without an id create new records. Columns you leave out are not changed. Keep the updated_at column: it stops an old file from undoing newer edits.">
           <Textarea
             id="csv-text"
             rows={10}
@@ -94,6 +96,13 @@ export function CsvImportForm() {
             {error}
           </p>
         )}
+        <label className="flex items-start gap-2 text-sm">
+          <Checkbox className="mt-0.5" checked={overwriteNewer} onCheckedChange={(v) => setOverwriteNewer(v === true)} />
+          <span>
+            Overwrite newer records
+            <span className="block text-text-muted">Also import rows whose record was changed after the file was exported. Those newer changes are replaced.</span>
+          </span>
+        </label>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" disabled={!csv.trim() || !!busy} onClick={() => void run(true)}>
             {busy === "check" ? <Loader2 className="animate-spin" /> : <ShieldCheck />} Check without importing
@@ -123,6 +132,18 @@ export function CsvImportForm() {
             <Stat label="Skipped (admin-edited)" value={report.skippedEdited} tone={report.skippedEdited ? "warn" : undefined} />
             <Stat label="Failed" value={report.failed.length} tone={report.failed.length ? "bad" : undefined} />
           </div>
+          {report.autoUnpublished.length > 0 && (
+            <div className="text-sm text-warning">
+              <p className="font-medium">Taken off sale, because the new data does not pass the publish check:</p>
+              <ul className="list-disc space-y-0.5 pl-5">
+                {report.autoUnpublished.map((u) => (
+                  <li key={u.id}>
+                    {u.label}: {u.reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {report.warnings.length > 0 && (
             <ul className="list-disc space-y-0.5 pl-5 text-sm text-warning">
               {report.warnings.map((w, i) => (

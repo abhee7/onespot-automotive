@@ -12,7 +12,7 @@ import { ActiveFilters, CategoryChips, ClearFiltersButton, SortSelect } from "./
 type Props = {
   basePath: string;
   searchParams: RawParams;
-  /** When set, results are locked to this category slug (category pages). */
+  /** When set, results are locked to this category and its subcategories (category pages). */
   lockCategory?: string;
   /** Shop-by-bike mode: results are fixed to this motorcycle + model year (resolved server-side). */
   fixedBike?: { slug: string; year: number };
@@ -63,7 +63,10 @@ export async function ShopBrowser({ basePath, searchParams, lockCategory, fixedB
     );
   }
 
-  const catOptions = categories.map((c) => ({ slug: c.slug, name: c.name, productCount: c.productCount }));
+  // main categories, each followed by its subcategories
+  const catOptions = categories.flatMap((c) =>
+    [c, ...c.children].map((o) => ({ slug: o.slug, name: o.name, productCount: o.productCount, parent: o.parent?.slug })),
+  );
   // only brands that currently have products are useful as filters
   const brandOptions = brands
     .filter((b) => b.productCount > 0 || state.brand.includes(b.slug))

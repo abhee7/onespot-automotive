@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "res.cloudinary.com" },
     ],
   },
+  // database backups (customer data), secrets and tooling must never be packed into a server function
+  outputFileTracingExcludes: {
+    "/*": ["./backups/**/*", "./.env*", "./.git/**/*", "./.agents/**/*", "./.claude/**/*", "./.windsurf/**/*"],
+  },
   poweredByHeader: false,
 };
 

@@ -9,10 +9,22 @@ export function yearsLabel(from: number, to: number | null): string {
   return from === to ? String(from) : `${from}–${to}`;
 }
 
+/** Years of one fitment row; gaps are kept ("2016–2021, 2023"). */
+export function fitmentYearsLabel(f: Pick<FitmentDTO, "years" | "yearFrom" | "yearTo">): string {
+  if (!f.years.length) return yearsLabel(f.yearFrom, f.yearTo);
+  const runs: [number, number][] = [];
+  for (const y of [...f.years].sort((a, b) => a - b)) {
+    const last = runs[runs.length - 1];
+    if (last && y === last[1] + 1) last[1] = y;
+    else runs.push([y, y]);
+  }
+  return runs.map(([a, b]) => yearsLabel(a, b)).join(", ");
+}
+
 /** True when the fitment list covers this exact motorcycle AND model year. */
 export function findFit(fitment: FitmentDTO[], motorcycleSlug: string, year: number): FitmentDTO | null {
   return (
-    fitment.find((f) => f.motorcycleSlug === motorcycleSlug && year >= f.yearFrom && year <= (f.yearTo ?? currentYear())) ?? null
+    fitment.find((f) => f.motorcycleSlug === motorcycleSlug && (f.years.length ? f.years.includes(year) : year >= f.yearFrom && year <= (f.yearTo ?? currentYear()))) ?? null
   );
 }
 

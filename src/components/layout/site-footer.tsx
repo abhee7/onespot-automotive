@@ -50,6 +50,11 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
                 PowerTRONIC by motorcycle
               </Link>
             </li>
+            <li>
+              <Link href="/brands/race-dynamics/fuelx" className={linkCls}>
+                FuelX by motorcycle
+              </Link>
+            </li>
           </ul>
         </nav>
 

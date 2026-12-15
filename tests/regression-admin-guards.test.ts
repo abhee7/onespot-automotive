@@ -6,7 +6,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type User = { id: string; email: string; name: string; role: string; isActive: boolean };
-const h = vi.hoisted(() => ({ session: null as { sub: string; role: string } | null, user: null as User | null, dbTouched: [] as string[] }));
+const h = vi.hoisted(() => ({ session: null as { sub: string; role: string } | null, user: null as User | null, dbTouched: [] as string[], fuelxListing: false }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -23,6 +23,8 @@ vi.mock("@/lib/db", () => ({
     {
       get: (_t, model: string) => {
         if (model === "user") return { findUnique: async () => h.user };
+        if (h.fuelxListing && model === "performanceFitment") return { findFirst: async () => ({ id: "f1" }) };
+        if (h.fuelxListing && model === "compatibility") return { findUnique: async () => ({ productId: "p1" }) };
         h.dbTouched.push(model);
         throw new Error(`db.${model} used`);
       },
@@ -43,6 +45,7 @@ beforeEach(() => {
   h.session = null;
   h.user = null;
   h.dbTouched = [];
+  h.fuelxListing = false;
 });
 
 describe("guards", () => {
@@ -78,6 +81,7 @@ const ADMIN_ONLY = [
   "applyMatchingAction", "applyPdfProvenanceAction", "approveSourcePricesAction", "bulkApproveAction", "bulkPriceAction", "deleteImageAction", "importCsvAction",
   "importManifestAction", "saveSettingsAction", "setImagePermissionAction", "setListingApprovalAction", "setListingPriceAction", "syncListingsAction",
   "powertronic-images:uploadImagesAction", "updateAuthorizationAction",
+  "bulkFuelxAction", "reviewDuplicateAction", "setFuelxApprovalAction", "setFuelxArchivedAction", "setFuelxPriceAction", "setFuelxPublishedAction", "uploadFuelxImagesAction",
 ];
 
 type Action = (...args: unknown[]) => Promise<unknown>;
@@ -114,6 +118,23 @@ describe("admin server actions", () => {
     // no arguments: validation may reject or throw, but the guard must not redirect
     const outcome = await run().then(() => "", (e: Error) => e.message);
     expect(outcome).not.toMatch(/^REDIRECT/);
+  });
+});
+
+describe("FuelX listings on the general catalogue screen", () => {
+  const catalogue = (name: string) => actions.find((a) => a.key === `catalogue:${name}`)!.run;
+  it.each(["publishAction", "unpublishAction", "archiveAction"])("%s refuses STAFF for a FuelX listing", async (name) => {
+    signIn("STAFF");
+    h.fuelxListing = true;
+    await expect(catalogue(name)(["p1"])).resolves.toMatchObject({ ok: false, error: expect.stringContaining("Only an admin") });
+    expect(h.dbTouched).toEqual([]);
+  });
+  it("setFitmentVerifiedAction refuses STAFF for a FuelX listing", async () => {
+    signIn("STAFF");
+    h.fuelxListing = true;
+
+    await expect(catalogue("setFitmentVerifiedAction")("c1", true)).resolves.toMatchObject({ ok: false, error: expect.stringContaining("Only an admin") });
+    expect(h.dbTouched).toEqual([]);
   });
 });
 

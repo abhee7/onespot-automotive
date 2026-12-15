@@ -3,6 +3,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth/guards";
+import { enforcePublishRules, isFamilySku } from "@/services/admin/powertronic-gate";
 import { logPriceChanges } from "@/services/admin/pricing";
 import { syncVariantProductStock, variantLogNote } from "@/services/stock";
 import { isAllowedImageUrl, productSchema, saveVariantsSchema, type ProductInput } from "@/validations/admin";
@@ -137,7 +138,14 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
   const parsed = productSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const d = parsed.data;
-  const existing = await db.product.findUnique({ where: { id }, select: { stock: true, _count: { select: { variants: true } } } });
+  const existing = await db.product.findUnique({ where: { id }, select: {
+      stock: true,
+      name: true,
+      powertronicListing: { select: { id: true } },
+      compatibility: { select: { motorcycleId: true, yearFrom: true, yearTo: true } },
+      _count: { select: { variants: true } },
+    },
+  });
   if (!existing) return fail("Product not found.");
   // Variant products keep stock per variant (Product.stock is their total), so the form's stock field is ignored for them.
   const stockFromVariants = existing._count.variants > 0;
@@ -152,7 +160,7 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
       await tx.product.update({ where: { id }, data: { ...scalar(d), onespotEditedAt: new Date() } });
       // images: keep existing rows (permission / source / Cloudinary data intact), only alt + order change
       const keepIds = rel.images.flatMap((i) => (i.id ? [i.id] : []));
-      await tx.productImage.deleteMany({ where: { productId: id, id: { notIn: keepIds } } });
+      const removedImages = await tx.productImage.deleteMany({ where: { productId: id, id: { notIn: keepIds } } });
       const owned = new Set((await tx.productImage.findMany({ where: { productId: id }, select: { id: true } })).map((r) => r.id));
       // rows that are not existing images of THIS product are new: their URL must pass the allow-list
       if (rel.images.some((i) => !(i.id && owned.has(i.id)) && !isAllowedImageUrl(i.url))) throw new Error("IMAGE_URL");
@@ -162,14 +170,22 @@ export async function updateProductAction(id: string, input: ProductInput): Prom
       }
       // atomic replace: drop removed rows, upsert the rest by [productId, motorcycleId]
       await tx.compatibility.deleteMany({ where: { productId: id, motorcycleId: { notIn: rel.compatibility.map((c) => c.motorcycleId) } } });
+      const oldRange = new Map(existing.compatibility.map((c) => [c.motorcycleId, c]));
       for (const c of rel.compatibility) {
         const { motorcycleId, verified, ...rest } = c;
+        const old = oldRange.get(motorcycleId);
+        // an exact year list ("2016-2021 & 2023") belongs to the range it was imported with; a new range replaces it
+        const years = old && (old.yearFrom !== rest.yearFrom || old.yearTo !== rest.yearTo) ? { years: [] } : {};
         // existing rows keep their verified flag (changed via the per-row switch); new rows are MANUAL
         await tx.compatibility.upsert({
           where: { productId_motorcycleId: { productId: id, motorcycleId } },
-          update: rest,
+          update: { ...rest, ...years },
           create: { ...rest, verified, productId: id, motorcycleId, source: "MANUAL" },
         });
+      }
+      // a listing that was renamed or lost a photo must still satisfy the publish rules, or it goes back to draft
+      if (existing.powertronicListing && (existing.name !== d.name || removedImages.count > 0)) {
+        await enforcePublishRules(tx, [existing.powertronicListing.id], { userId: me.id, note: "Listing edited in the product form" });
       }
       if (existing.stock !== d.stock) {
         await tx.inventoryLog.create({
@@ -211,6 +227,18 @@ export async function toggleProductActiveAction(id: string, isActive: boolean): 
 export async function deleteProductAction(id: string): Promise<AdminResult> {
   await requireRole([...ROLES]);
   if (!validId(id)) return invalidId();
+  const p = await db.product.findUnique({
+    where: { id },
+    select: { sku: true, powertronicListing: { select: { ref: true, modelName: true } }, _count: { select: { performanceFitments: true } } },
+  });
+  if (!p) return fail("Product not found.");
+  if (isFamilySku(p.sku) || p._count.performanceFitments > 0) {
+    return fail(`This product holds the motorcycle records of a whole ECU family (${p._count.performanceFitments} records), so it cannot be deleted.`);
+  }
+  if (p.powertronicListing) {
+    const { ref, modelName } = p.powertronicListing;
+    return fail(`This is the listing of motorcycle record ${ref ? `${ref} ` : ""}${modelName}, so it cannot be deleted. Unpublish or archive it instead.`);
+  }
   try {
     await db.product.delete({ where: { id } });
   } catch {

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EcuCollectionCards } from "@/components/ecu/collection-cards";
 import { PageHeader } from "@/components/shared/page-header";
 import { ShopBrowser } from "@/components/shop/shop-browser";
+import { SubcategoryLinks } from "@/components/shop/subcategory-links";
+import { ECU_CATEGORY } from "@/lib/ecu/families";
 import { imageUrl } from "@/lib/format";
 import { getCategories, getCategoryBySlug } from "@/services/catalog";
 
@@ -25,6 +28,8 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   const category = await getCategoryBySlug(slug);
   if (!category) notFound();
   const others = (await getCategories()).filter((c) => c.slug !== slug);
+  // true on "ECU & Fuel Management" itself and on the main category it belongs to
+  const showsEcu = [category, ...category.children].some((c) => c.slug === ECU_CATEGORY.slug);
 
   return (
     <>
@@ -33,8 +38,14 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
         title={category.name}
         description={category.description ?? undefined}
         image={category.imageUrl}
-        breadcrumbs={[{ label: "Categories", href: "/categories" }, { label: category.name }]}
+        breadcrumbs={[
+          { label: "Categories", href: "/categories" },
+          ...(category.parent ? [{ label: category.parent.name, href: `/categories/${category.parent.slug}` }] : []),
+          { label: category.name },
+        ]}
       />
+      <SubcategoryLinks category={category} />
+      {showsEcu && <EcuCollectionCards />}
       <ShopBrowser basePath={`/categories/${slug}`} searchParams={sp} lockCategory={slug} />
       <section aria-label="Other categories" className="border-t border-line bg-surface/40 py-14">
         <div className="container-x">

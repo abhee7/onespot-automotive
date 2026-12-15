@@ -280,7 +280,7 @@ const MATCHING_FILE = "data/powertronic-2026-matching.json";
 
 async function readDataJson(rel: string): Promise<{ ok: true; data: unknown } | { ok: false; error: string }> {
   try {
-    const text = await readFile(path.join(process.cwd(), rel), "utf8");
+    const text = await readFile(path.join(process.cwd(), "data", path.basename(rel)), "utf8");
     return { ok: true, data: JSON.parse(text.replace(/^﻿/, "")) };
   } catch (e) {
     const code = (e as { code?: string })?.code;
@@ -335,14 +335,15 @@ export async function applyMatchingAction(dryRun: boolean): Promise<AdminResult<
 
 /**
  * ADMIN only: a CSV can carry Onespot prices and price approval, which only an admin may change.
- * `dryRun` validates every line and reports what would happen without writing anything.
+ * `dryRun` validates every line and reports what would happen without writing anything. `overwriteNewer` also imports
+ * rows whose record changed after the file was exported; without it those rows are refused.
  */
-export async function importCsvAction(csv: string, dryRun = false): Promise<AdminResult<ImportReport>> {
+export async function importCsvAction(csv: string, dryRun = false, overwriteNewer = false): Promise<AdminResult<ImportReport>> {
   const user = await requireRole([...ADMIN_ONLY]);
-  const parsed = csvImportSchema.safeParse({ csv });
+  const parsed = csvImportSchema.safeParse({ csv, overwriteNewer });
   if (!parsed.success) return zodFail(parsed.error);
   try {
-    const data = await importFitmentCsv(db, parsed.data.csv, user.id, { dryRun: dryRun === true });
+    const data = await importFitmentCsv(db, parsed.data.csv, user.id, { dryRun: dryRun === true, overwriteNewer: parsed.data.overwriteNewer });
     if (!data.dryRun) revalidateFitments();
     return { ok: true, data };
   } catch (e) {

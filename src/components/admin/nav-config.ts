@@ -1,7 +1,11 @@
 ﻿import {
   Bike,
+  Copy,
   Cpu,
+  Fuel,
+  History,
   Image as ImageIcon,
+  Images,
   Layers,
   LayoutDashboard,
   MessageSquare,
@@ -36,10 +40,15 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/inventory", label: "Inventory", icon: Warehouse },
     ],
   },
-  // Admin → Catalogue → Race Dynamics → PowerTRONIC: a catalogue sub-section per manufacturer brand.
   {
-    label: "Catalogue › Race Dynamics",
-    items: [{ href: "/admin/powertronic", label: "PowerTRONIC", icon: Cpu }],
+    label: "ECU & Fuel Management",
+    items: [
+      { href: "/admin/powertronic", label: "PowerTRONIC", icon: Cpu },
+      { href: "/admin/fuelx", label: "FuelX", icon: Fuel },
+      { href: "/admin/fuelx/images", label: "Official images", icon: Images },
+      { href: "/admin/fuelx/duplicates", label: "Duplicates", icon: Copy },
+      { href: "/admin/fuelx/history", label: "Import history", icon: History },
+    ],
   },
   {
     label: "Sales",

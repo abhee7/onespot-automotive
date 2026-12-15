@@ -1,7 +1,9 @@
 // Admin review operations: duplicate resolution, source authorisation, fitment verification.
 import type { PrismaClient } from "../../../generated/prisma/client";
 import { writeLog } from "./logs";
-import { evaluateStaged } from "./normalise";
+import { FUELX } from "../../../lib/ecu/families";
+import { evaluateRecord } from "./evaluate";
+import { getSourceDef } from "./sources";
 import { reevaluateStaged } from "./sync";
 import { SOURCE_KEY, type Db, type SourceRecord } from "./types";
 
@@ -13,6 +15,7 @@ export async function resolveDuplicate(db: PrismaClient, stagedId: string, actio
   if (!staged) return { ok: false, error: "Staged product not found." };
   if (staged.status === "IMPORTED" || staged.status === "PUBLISHED") return { ok: false, error: "Already imported." };
   const flags = staged.reviewFlags.filter((f) => f !== "possible_duplicate");
+  const isEcu = getSourceDef(staged.source.key).kind === "ECU";
 
   if (action === "skip") {
     await db.sourceProduct.update({ where: { id: stagedId }, data: { status: "ARCHIVED", reviewFlags: flags } });
@@ -22,7 +25,7 @@ export async function resolveDuplicate(db: PrismaClient, stagedId: string, actio
 
   if (action === "import_as_new") {
     const rec = staged.data as unknown as SourceRecord;
-    const ev = evaluateStaged(rec, staged.source);
+    const ev = evaluateRecord(rec, staged.source, [...flags, "duplicate_resolved"]);
     await db.sourceProduct.update({
       where: { id: stagedId },
       data: { duplicateOfId: null, reviewFlags: [...new Set([...flags, "duplicate_resolved"])], status: ev.status },
@@ -55,16 +58,17 @@ export async function resolveDuplicate(db: PrismaClient, stagedId: string, actio
       where: { id: stagedId },
       data: { productId: product.id, status: "IMPORTED", importedAt: new Date(), duplicateOfId: null, reviewFlags: [...new Set([...flags, "duplicate_resolved"])] },
     });
+    if (isEcu) await tx.performanceFitment.updateMany({ where: { listingProductId: product.id, sourceRecordId: null }, data: { sourceRecordId: stagedId } });
   });
   await writeLog(db, { action: "MATCH", message: "Duplicate resolved: linked to existing product (source provenance filled where empty)", productId: product.id, sourceProductId: stagedId, userId });
   return { ok: true, message: "Linked to the existing product." };
 }
 
-export type AuthorizationInput = { imagesAuthorized?: boolean; descriptionsAuthorized?: boolean; note?: string | null };
+export type AuthorizationInput = { sourceKey?: string; imagesAuthorized?: boolean; descriptionsAuthorized?: boolean; note?: string | null };
 
 /** ADMIN-only (enforced by the action). Logs every change; re-evaluates staged rows and imported image permissions. */
 export async function updateAuthorization(db: PrismaClient, input: AuthorizationInput, userId: string): Promise<SimpleResult> {
-  const source = await db.catalogueSource.findUnique({ where: { key: SOURCE_KEY } });
+  const source = await db.catalogueSource.findUnique({ where: { key: input.sourceKey ?? SOURCE_KEY } });
   if (!source) return { ok: false, error: "Catalogue source is not registered yet — run a sync first." };
   const next = {
     imagesAuthorized: input.imagesAuthorized ?? source.imagesAuthorized,
@@ -80,7 +84,9 @@ export async function updateAuthorization(db: PrismaClient, input: Authorization
       data: { ...next, authorizationNote: note, authorizedAt: next.imagesAuthorized || next.descriptionsAuthorized ? new Date() : null, authorizedById: userId },
     });
     if (next.imagesAuthorized !== source.imagesAuthorized) {
-      const pids = { product: { sourceRecord: { sourceId: source.id } } };
+      // PowerTRONIC photos have their own permission workflow (admin > PowerTRONIC images); this switch covers FuelX only
+      const ecuOnly = getSourceDef(source.key).kind === "ECU" ? { powertronicListing: { productLine: { in: [...FUELX.lines] } } } : {};
+      const pids = { product: { sourceRecord: { sourceId: source.id }, ...ecuOnly } };
       if (next.imagesAuthorized) await tx.productImage.updateMany({ where: { ...pids, permission: "AWAITING_PERMISSION" }, data: { permission: "AUTHORIZED" } });
       else await tx.productImage.updateMany({ where: { ...pids, permission: "AUTHORIZED" }, data: { permission: "AWAITING_PERMISSION" } });
     }

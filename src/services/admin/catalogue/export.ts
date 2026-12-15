@@ -1,7 +1,7 @@
 // Catalogue exports (staged rows, or imported products with source-vs-Onespot pricing). No customer data, no secrets.
 import type { CatalogueImportStatus } from "../../../generated/prisma/enums";
 import { toCsv } from "./csv";
-import type { Db } from "./types";
+import { SOURCE_KEY, type Db } from "./types";
 
 export type ExportFile = { filename: string; contentType: string; body: string };
 
@@ -16,10 +16,13 @@ const PRODUCT_COLUMNS = [
 ];
 
 const stamp = () => new Date().toISOString().slice(0, 10);
+/** the default source keeps the file names it always had */
+const sourcePart = (key: string) => (key === SOURCE_KEY ? "" : `-${key}`);
 
-export async function exportStaged(db: Db, o: { format: "csv" | "json"; status?: CatalogueImportStatus }): Promise<ExportFile> {
+export async function exportStaged(db: Db, o: { format: "csv" | "json"; status?: CatalogueImportStatus; sourceKey?: string }): Promise<ExportFile> {
+  const key = o.sourceKey ?? SOURCE_KEY;
   const rows = await db.sourceProduct.findMany({
-    where: o.status ? { status: o.status } : undefined,
+    where: { source: { key }, ...(o.status ? { status: o.status } : {}) },
     orderBy: { title: "asc" },
     select: {
       sourceProductId: true, handle: true, title: true, vendor: true, productType: true, status: true, reviewFlags: true, variantCount: true, imageCount: true,
@@ -27,15 +30,16 @@ export async function exportStaged(db: Db, o: { format: "csv" | "json"; status?:
       ...(o.format === "json" ? { data: true, conflict: true } : {}),
     },
   });
-  const base = `catalogue-staged${o.status ? `-${o.status.toLowerCase()}` : ""}-${stamp()}`;
+  const base = `catalogue-staged${sourcePart(key)}${o.status ? `-${o.status.toLowerCase()}` : ""}-${stamp()}`;
   if (o.format === "json") return { filename: `${base}.json`, contentType: "application/json; charset=utf-8", body: JSON.stringify(rows, null, 2) };
   const flat = rows.map((r) => ({ ...r, importedAt: r.importedAt?.toISOString() ?? "", extractedAt: r.extractedAt.toISOString() }));
   return { filename: `${base}.csv`, contentType: "text/csv; charset=utf-8", body: toCsv(STAGED_COLUMNS, flat) };
 }
 
-export async function exportProducts(db: Db, o: { format: "csv" | "json" }): Promise<ExportFile> {
+export async function exportProducts(db: Db, o: { format: "csv" | "json"; sourceKey?: string }): Promise<ExportFile> {
+  const key = o.sourceKey ?? SOURCE_KEY;
   const products = await db.product.findMany({
-    where: { sourceUrl: { not: null } },
+    where: { sourceRecord: { is: { source: { key } } } },
     orderBy: { name: "asc" },
     select: {
       id: true, name: true, slug: true, sku: true, status: true, price: true, compareAtPrice: true, priceApproved: true, sourcePrice: true, sourceCompareAtPrice: true,
@@ -47,7 +51,7 @@ export async function exportProducts(db: Db, o: { format: "csv" | "json" }): Pro
       compatibility: { select: { verified: true } },
     },
   });
-  const base = `catalogue-products-${stamp()}`;
+  const base = `catalogue-products${sourcePart(key)}-${stamp()}`;
   if (o.format === "json") {
     return { filename: `${base}.json`, contentType: "application/json; charset=utf-8", body: JSON.stringify(products, null, 2) };
   }

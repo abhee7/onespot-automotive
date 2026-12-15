@@ -3,6 +3,7 @@
 //   data/powertronic-2026-products.json  — rows extracted from the owner's 2026 PDF price list (page + MRP provenance)
 // No server-only imports: shared by the admin, the CLI and tests.
 import { z } from "zod";
+import { classifyOfficialUrl, isOfficialPage } from "../lib/ecu/evidence";
 import { isOfficialPowertronicHost } from "./powertronic-images";
 
 /** Mirrors the Prisma enum EcuGenerationStatus. */
@@ -19,6 +20,19 @@ export type MrpVerificationValue = (typeof MRP_VERIFICATIONS)[number];
 /** Mirrors the Prisma enum ImageMatchStatus. */
 export const IMAGE_MATCH_STATUSES = ["EXACT_BIKE_PHOTO", "GALLERY_PHOTO", "GENERIC_GENERATION_PHOTO", "IMAGE_NOT_FOUND"] as const;
 export type ImageMatchStatusValue = (typeof IMAGE_MATCH_STATUSES)[number];
+
+/** An official link that can support a verified ECU generation: a specific page, and not just a calibration map. */
+export const isGenerationProofUrl = (url: string | null | undefined): boolean => isOfficialPage(url?.trim()) && classifyOfficialUrl(url?.trim()) !== "CALIBRATION_MAP";
+
+/** Start of every line the evidence check adds to PerformanceFitment.generationNotes. */
+export const EVIDENCE_NOTE_PREFIX = "Evidence check:";
+export const appendEvidenceNote = (notes: string | null, line: string): string => (notes?.includes(line) ? notes : [notes, line].filter(Boolean).join("\n"));
+
+/** New notes from a data file, keeping the evidence-check lines already stored. */
+export function keepEvidenceNotes(next: string | null, stored: string | null): string | null {
+  const kept = (stored ?? "").split("\n").filter((l) => l.startsWith(EVIDENCE_NOTE_PREFIX));
+  return kept.reduce<string | null>((n, l) => appendEvidenceNote(n, l), next);
+}
 
 export const PT_REF_RE = /^PT-\d{1,4}$/;
 

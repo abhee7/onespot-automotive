@@ -135,3 +135,13 @@ Found, but outside this task and not changed here: cancelling one order twice at
 - Local: `backups/local-before-fuelx-20261215-133713.dump` (not in Git).
 - Restore: `pg_restore --clean --if-exists --no-owner -d <database> <file>`.
 - Live: take a fresh `pg_dump -Fc` of the direct (unpooled) connection immediately before any deployment.
+
+## Added after the FuelX research
+
+- **FuelX Pro:** named in older official manuals for 33 motorcycles, but no longer sold. It is a separate, older unit and is not treated as FuelX Pro+.
+- **Manuals:** 162 links to official installation manuals match records from the store. 37 more motorcycles appear in manuals only; their records are hidden.
+- **Map switch:** the official name is "PowerTRONIC Handlebar Map Switch". The site has no product called "Dual Map Switch".
+- **Photos and text:** the site says its material is copyright-protected and gives no permission to reuse it, so written permission is needed.
+- **Prices:** the store does not say whether its prices are MRP or include GST. They are kept as reference only.
+
+The outcome of the work is in [POWERTRONIC-FUELX-REPORT.md](POWERTRONIC-FUELX-REPORT.md).

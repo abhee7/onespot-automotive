@@ -3,6 +3,7 @@ import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getRelatedProducts } from "@/services/catalog";
+import type { ProductDetailDTO } from "@/types";
 
 export function RelatedSkeleton() {
   return (
@@ -23,7 +24,7 @@ export function RelatedSkeleton() {
   );
 }
 
-export async function RelatedProducts({ product }: { product: { id: string; category: { name: string; slug: string } } }) {
+export async function RelatedProducts({ product }: { product: Pick<ProductDetailDTO, "id" | "category"> }) {
   const related = await getRelatedProducts(product, 4);
   if (related.length === 0) return null;
   return (

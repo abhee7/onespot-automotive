@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { STICKY_ACTIONS } from "@/components/admin/catalogue-ui";
 import { EmptyRow, PageHeader, Pill } from "@/components/admin/common";
+import { FamilyTabs } from "@/components/admin/fuelx/ui";
 import { Panel, PowertronicNav, changeFieldLabel, formatChangeValue } from "@/components/admin/powertronic/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireUser } from "@/lib/auth/guards";
@@ -51,6 +53,7 @@ export default async function PowertronicHistoryPage({ searchParams }: PageProps
   return (
     <>
       <PageHeader title="PowerTRONIC import & change history" description="Every PowerTRONIC import batch with its log, and a feed of recent verification and price changes." />
+      <FamilyTabs page="history" active="powertronic" />
       <PowertronicNav active="history" />
       <div className="space-y-5">
         <Panel
@@ -82,7 +85,7 @@ export default async function PowertronicHistoryPage({ searchParams }: PageProps
                 <TableHead className="text-right">Failed</TableHead>
                 <TableHead>User</TableHead>
                 <TableHead>Notes</TableHead>
-                <TableHead />
+                <TableHead className={STICKY_ACTIONS}>Log</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -101,7 +104,7 @@ export default async function PowertronicHistoryPage({ searchParams }: PageProps
                   <TableCell className={cn("text-right", b.failed > 0 && "text-danger")}>{b.failed}</TableCell>
                   <TableCell className="whitespace-nowrap">{b.user?.name ?? "CLI / system"}</TableCell>
                   <TableCell className="max-w-72 whitespace-normal text-text-muted">{b.notes ?? ""}</TableCell>
-                  <TableCell className="whitespace-nowrap">
+                  <TableCell className={cn("whitespace-nowrap", STICKY_ACTIONS)}>
                     <Link href={qs({ batch: b.id, kind, feed: feed !== "all" ? feed : undefined })} className="text-xs text-brand hover:underline" scroll={false}>
                       View log ({b._count.logs})
                     </Link>

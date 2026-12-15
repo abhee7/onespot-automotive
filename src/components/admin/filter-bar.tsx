@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 export type FilterDef = { name: string; label: string; options: { value: string; label: string }[] };
 
-export function FilterBar({ searchPlaceholder = "Search…", filters = [], hideSearch }: { searchPlaceholder?: string; filters?: FilterDef[]; hideSearch?: boolean }) {
+export function FilterBar({ searchPlaceholder = "Search…", filters = [], hideSearch, keep = [] }: { searchPlaceholder?: string; filters?: FilterDef[]; hideSearch?: boolean; /** parameters that Clear leaves in place */ keep?: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -71,7 +71,8 @@ export function FilterBar({ searchPlaceholder = "Search…", filters = [], hideS
           onClick={() => {
             setQ("");
             lastPushed.current = "";
-            start(() => router.replace(pathname));
+            const kept = new URLSearchParams(keep.flatMap((k) => (sp.get(k) ? [[k, sp.get(k)!]] : []))).toString();
+            start(() => router.replace(kept ? `${pathname}?${kept}` : pathname));
           }}
         >
           <X /> Clear

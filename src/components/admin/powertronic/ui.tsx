@@ -128,15 +128,22 @@ const FIELD_LABEL: Record<string, string> = {
   pdfPrintedText: "PDF printed text",
   priceExtractedAt: "Price extracted",
   currency: "Currency",
+  evidence: "Evidence added",
+  duplicateReview: "Duplicate review",
+  listingProduct: "Listing",
 };
 
-export function changeFieldLabel(field: string): string {
-  return FIELD_LABEL[field] ?? field;
+/** Wording that differs for FuelX: it has no MRP, and its variant says which sensors or market the kit is for. */
+const FUELX_FIELD_LABEL: Record<string, string> = { officialMrp: "Official store price", variant: "Variant / sensor configuration", isActive: "Shown to customers" };
+
+export function changeFieldLabel(field: string, family: "powertronic" | "fuelx" = "powertronic"): string {
+  return (family === "fuelx" ? FUELX_FIELD_LABEL[field] : undefined) ?? FIELD_LABEL[field] ?? field;
 }
 
 /** Human form of a stored PerformanceFitmentChange value. */
 export function formatChangeValue(field: string, v: string | null): string {
   if (v === null || v === "") return "—";
+  if (field === "duplicateReview") return v.startsWith("KEPT_BOTH") ? "Reviewed, both kept" : "Opened again";
   if (field === "generationStatus") return ECU_GENERATION_LABEL[v as EcuGenerationStatusValue] ?? v;
   if (field === "mrpVerification") return MRP_VERIFICATION_LABEL[v as MrpVerificationValue] ?? v;
   if (field === "imageMatchStatus") return IMAGE_MATCH_LABEL[v as ImageMatchStatusValue] ?? v;
@@ -168,7 +175,7 @@ export function PowertronicNav({ active }: { active: (typeof NAV)[number]["key"]
   return (
     <div className="mb-4">
       <nav aria-label="Breadcrumb" className="mb-1 text-xs text-text-muted">
-        Catalogue <span aria-hidden>›</span> Race Dynamics <span aria-hidden>›</span>{" "}
+        ECU &amp; Fuel Management <span aria-hidden>›</span>{" "}
         <Link href="/admin/powertronic" className="hover:text-brand">
           PowerTRONIC
         </Link>

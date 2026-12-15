@@ -8,6 +8,8 @@
  *   (Product.price / Product.priceApproved); they are not fitment fields.
  * - listing_sku / listing_status and the pdf_*_text columns are export-only (ignored on import).
  * - generation_source_urls holds several URLs separated by " | ".
+ * - updated_at is when the record (or its listing) last changed before the export. It is never written; the import uses
+ *   it to refuse rows that would overwrite something newer.
  */
 export const FITMENT_CSV_COLUMNS = [
   "id",
@@ -41,6 +43,7 @@ export const FITMENT_CSV_COLUMNS = [
   "listing_status",
   "onespot_price_inr",
   "price_approved",
+  "updated_at",
 ] as const;
 
 export type FitmentCsvColumn = (typeof FITMENT_CSV_COLUMNS)[number];
@@ -203,9 +206,10 @@ export type FitmentForCsv = {
   lastVerifiedAt: Date | string | null;
   isActive: boolean;
   adminNotes: string | null;
+  updatedAt?: Date | string | null;
   manufacturer: { name: string };
   motorcycle?: { slug: string } | null;
-  listingProduct?: { sku: string; status: string; price: number; priceApproved: boolean } | null;
+  listingProduct?: { sku: string; status: string; price: number; priceApproved: boolean; updatedAt?: Date | string | null } | null;
 };
 
 const yesNo = (b: boolean) => (b ? "yes" : "no");
@@ -246,6 +250,7 @@ export function rowToCsvRecord(f: FitmentForCsv): FitmentCsvRow {
     listing_status: l?.status ?? "",
     onespot_price_inr: l ? num(l.price) : "",
     price_approved: l ? yesNo(l.priceApproved) : "",
+    updated_at: [iso(f.updatedAt ?? null), iso(l?.updatedAt ?? null)].sort().at(-1) as string,
   };
 }
 

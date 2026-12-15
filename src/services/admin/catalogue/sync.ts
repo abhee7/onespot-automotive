@@ -5,9 +5,13 @@ import type { CatalogueImportStatus } from "../../../generated/prisma/enums";
 import { computeConflict } from "./conflict";
 import { findDuplicateIn, loadDuplicateIndex, type DuplicateIndex } from "./duplicates";
 import { finishBatch, startBatch, writeLog, writeLogs, type LogInput } from "./logs";
-import { evaluateStaged } from "./normalise";
+import { ecuRecordChanges } from "./ecu-map";
+import { LINK_FLAGS, linkOfficialRecords, type LinkReport } from "./ecu-link";
+import { evaluateRecord } from "./evaluate";
 import { ensureSource } from "./source";
-import type { Counts, Db, SourceFile, SourceRecord } from "./types";
+import { getSourceDef } from "./sources";
+import { SOURCE_KEY, type Counts, type Db, type SourceFile, type SourceRecord } from "./types";
+import type { PrismaClient } from "../../../generated/prisma/client";
 
 export type SyncResult = {
   batchId: string;
@@ -18,11 +22,14 @@ export type SyncResult = {
   duplicates: number;
   invalid: number;
   byStatus: Counts;
+  /** PowerTRONIC / FuelX only: how official records were matched to existing fitments and listings */
+  links?: LinkReport;
 };
 
 const IMPORTED_STATES: CatalogueImportStatus[] = ["IMPORTED", "PUBLISHED"];
 /** admin-set flags that must survive a re-sync */
-const PRESERVED_FLAGS = ["duplicate_resolved"];
+const PRESERVED_FLAGS: readonly string[] = ["duplicate_resolved", ...LINK_FLAGS];
+const CREATE_CHUNK = 50;
 
 function assertRecord(r: unknown, i: number): asserts r is SourceRecord {
   const o = r as Partial<SourceRecord> | null;
@@ -36,7 +43,15 @@ export async function loadSourceFile(input: string | SourceFile): Promise<Source
   const products = (parsed as SourceFile | null)?.products;
   if (!Array.isArray(products)) throw new Error("Extract file has no `products` array.");
   products.forEach((p, i) => assertRecord(p, i));
-  return products as SourceRecord[];
+  // the Race Dynamics extract stores each distinct description once and refers to it by hash
+  const shared = (parsed as { descriptions?: Record<string, string> }).descriptions;
+  if (!shared) return products as SourceRecord[];
+  return (products as SourceRecord[]).map((p) => {
+    const ref = p.descriptionRef;
+    if (typeof ref !== "string") return p;
+    if (!(ref in shared)) throw new Error(`Description ${ref} of product ${p.sourceProductId} is missing from the extract file.`);
+    return { ...p, sourceDescriptionHtml: shared[ref] };
+  });
 }
 
 export async function countByStatus(db: Db, sourceId?: string): Promise<Counts> {
@@ -46,9 +61,12 @@ export async function countByStatus(db: Db, sourceId?: string): Promise<Counts> 
   return out;
 }
 
-export async function syncFromExtract(db: Db, input: string | SourceFile, userId?: string | null): Promise<SyncResult> {
+export async function syncFromExtract(db: PrismaClient, input: string | SourceFile, userId?: string | null, sourceKey: string = SOURCE_KEY): Promise<SyncResult> {
+  const def = getSourceDef(sourceKey);
   const records = await loadSourceFile(input);
-  const source = await ensureSource(db, userId);
+  const wrongHost = records.find((r) => new URL(r.sourceUrl).origin !== new URL(def.baseUrl).origin);
+  if (wrongHost) throw new Error(`The file does not belong to ${def.name}: it contains ${wrongHost.sourceUrl}`);
+  const source = await ensureSource(db, userId, def.key);
   const batch = await startBatch(db, "SYNC", { sourceId: source.id, userId, total: records.length });
   const logs: LogInput[] = [];
   const result: SyncResult = { batchId: batch.id, total: records.length, created: 0, updated: 0, conflicts: 0, duplicates: 0, invalid: 0, byStatus: {} };
@@ -58,10 +76,12 @@ export async function syncFromExtract(db: Db, input: string | SourceFile, userId
     const existing = new Map(existingRows.map((r) => [r.sourceProductId, r]));
     const dupIndex: DuplicateIndex = await loadDuplicateIndex(db);
 
+    const creates: Prisma.SourceProductCreateManyInput[] = [];
+
     for (const rec of records) {
       const pid = String(rec.sourceProductId);
       const row = existing.get(pid);
-      const ev = evaluateStaged(rec, source);
+      const ev = evaluateRecord(rec, source, row?.reviewFlags);
       const common = {
         handle: rec.handle,
         sourceUrl: rec.sourceUrl,
@@ -88,19 +108,22 @@ export async function syncFromExtract(db: Db, input: string | SourceFile, userId
             variants: { select: { sourceVariantId: true, title: true, sourcePrice: true, sourceCompareAtPrice: true } },
           },
         });
-        const conflict = product ? computeConflict(rec, row.title, product) : null;
+        // ECU listings carry Onespot's own copy and may have no source fields, so compare with the previous extraction;
+        // an earlier unreviewed change stays visible
+        const changes = def.kind === "ECU" ? ecuRecordChanges(row.data as unknown as SourceRecord, rec) : product ? computeConflict(rec, row.title, product) : null;
+        const conflict = changes ?? (def.kind === "ECU" ? row.conflict : null);
         await db.sourceProduct.update({
           where: { id: row.id },
           data: { ...common, conflict: conflict ? (conflict as unknown as Prisma.InputJsonValue) : Prisma.DbNull },
         });
         result.updated++;
-        if (conflict) {
+        if (changes) {
           result.conflicts++;
           logs.push({
             level: "WARN",
             action: "CONFLICT",
-            message: `Source changed after import: ${Object.keys(conflict).join(", ")}`,
-            data: conflict,
+            message: `Source changed after import: ${Object.keys(changes).join(", ")}`,
+            data: changes,
             productId: row.productId,
             sourceProductId: row.id,
             userId,
@@ -118,7 +141,7 @@ export async function syncFromExtract(db: Db, input: string | SourceFile, userId
 
       if (row?.status === "ARCHIVED") {
         status = "ARCHIVED"; // an admin skipped it; keep that decision
-      } else if (!preserved.includes("duplicate_resolved")) {
+      } else if (def.kind === "RETAIL" && !preserved.includes("duplicate_resolved")) {
         const dup = findDuplicateIn(dupIndex, {
           sourceUrl: rec.sourceUrl,
           sourceProductId: pid,
@@ -143,9 +166,14 @@ export async function syncFromExtract(db: Db, input: string | SourceFile, userId
         await db.sourceProduct.update({ where: { id: row.id }, data });
         result.updated++;
       } else {
-        await db.sourceProduct.create({ data: { ...data, sourceProductId: pid, sourceId: source.id } });
+        creates.push({ ...data, sourceProductId: pid, sourceId: source.id });
         result.created++;
       }
+    }
+    for (let i = 0; i < creates.length; i += CREATE_CHUNK) await db.sourceProduct.createMany({ data: creates.slice(i, i + CREATE_CHUNK) });
+    if (def.kind === "ECU") {
+      result.links = await linkOfficialRecords(db, source.id, { userId, batchId: batch.id });
+      result.duplicates = result.links.possibleDuplicates;
     }
 
     result.byStatus = await countByStatus(db, source.id);
@@ -176,7 +204,7 @@ export async function reevaluateStaged(db: Db, sourceId: string): Promise<number
   let changed = 0;
   for (const row of rows) {
     if (row.duplicateOfId && !row.reviewFlags.includes("duplicate_resolved")) continue; // keep duplicate review
-    const ev = evaluateStaged(row.data as unknown as SourceRecord, source);
+    const ev = evaluateRecord(row.data as unknown as SourceRecord, source, row.reviewFlags);
     if (ev.status !== row.status) {
       await db.sourceProduct.update({ where: { id: row.id }, data: { status: ev.status } });
       changed++;

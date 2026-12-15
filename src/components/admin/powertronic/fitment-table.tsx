@@ -37,6 +37,7 @@ import {
   type EcuGenerationStatusValue,
   type FitmentFilters,
 } from "@/validations/powertronic";
+import { STICKY_ACTIONS } from "../catalogue-ui";
 import { ActiveBadge, EmptyRow, Pill, TableCard } from "../common";
 import { Field } from "../form-bits";
 import { FitmentStatusPill, GenerationPill, ImageMatchPill, ListingStatusPill, Money, MrpVerificationPill } from "./ui";
@@ -376,10 +377,11 @@ export function FitmentTable({ rows, isAdmin, filters, total }: { rows: FitmentR
               <TableHead className="hidden xl:table-cell">Image</TableHead>
               <TableHead className="hidden 2xl:table-cell">Verified</TableHead>
               <TableHead>Flags</TableHead>
+              <TableHead className={STICKY_ACTIONS}>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.length === 0 && <EmptyRow colSpan={14} message="No records match. Clear the filters or import the PowerTRONIC CSV." />}
+            {rows.length === 0 && <EmptyRow colSpan={15} message="No records match. Clear the filters or import the PowerTRONIC CSV." />}
             {rows.map((r) => (
               <TableRow key={r.id} data-state={allMatching || sel.has(r.id) ? "selected" : undefined} className={r.isActive ? undefined : "opacity-70"}>
                 <TableCell>
@@ -446,6 +448,11 @@ export function FitmentTable({ rows, isAdmin, filters, total }: { rows: FitmentR
                     )}
                     {!r.isActive && <ActiveBadge active={false} />}
                   </div>
+                </TableCell>
+                <TableCell className={STICKY_ACTIONS}>
+                  <Link href={`/admin/powertronic/${r.id}`} className="text-xs font-medium text-brand hover:underline">
+                    Open
+                  </Link>
                 </TableCell>
               </TableRow>
             ))}
