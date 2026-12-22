@@ -25,6 +25,7 @@ import { finishBatch, startBatch, writeLogs, type LogInput } from "./catalogue/l
 import { ensureEcuCategory } from "./ecu-category";
 import { enforcePublishRules, nextAdminRef, type AutoUnpublished } from "./powertronic-gate";
 import { logPriceChanges } from "./pricing";
+import { errorText } from "./error-text";
 
 // ───────────────────────────────────────────── types
 
@@ -113,7 +114,7 @@ const OFFICIAL_DOMAINS = ["racedynamics.com", "powertronicecu.com"];
 
 // ───────────────────────────────────────────── small helpers
 
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const errMsg = errorText;
 const str = (v: unknown): string | null => (v === null || v === undefined || v === "" ? null : v instanceof Date ? v.toISOString() : Array.isArray(v) ? v.join(",") : String(v));
 const sameArr = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 const sameDate = (a: Date | null, b: Date | null) => (a ? a.getTime() : null) === (b ? b.getTime() : null);

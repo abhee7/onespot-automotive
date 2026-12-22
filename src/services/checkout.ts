@@ -24,6 +24,13 @@ export type PlacedOrder = {
 };
 
 export const MAX_PER_LINE = 10;
+/** Real orders still waiting for payment that one phone number or email address may have open at once. */
+export const MAX_OPEN_UNPAID = 3;
+
+/** The 10-digit mobile number, however it was typed (+91, spaces, dashes). */
+export function normalisePhone(phone: string): string {
+  return phone.replace(/\D/g, "").slice(-10);
+}
 
 export function lineKey(productId: string, variantId?: string | null): string {
   return variantId ? `${productId}::${variantId}` : productId;
@@ -146,6 +153,18 @@ export async function placeOrder(
   const c = customer;
 
   return client.$transaction(async (tx) => {
+    if (!isDemo) {
+      const phone = normalisePhone(c.phone);
+      const open = await tx.order.findMany({
+        where: { isDemo: false, paymentStatus: "UNPAID", status: { notIn: ["CANCELLED", "DELIVERED"] }, OR: [{ shipEmail: c.email }, { shipPhone: { endsWith: phone.slice(-4) } }] },
+        select: { shipEmail: true, shipPhone: true },
+        take: 50,
+      });
+      const mine = open.filter((o) => o.shipEmail === c.email || normalisePhone(o.shipPhone) === phone);
+      if (mine.length >= MAX_OPEN_UNPAID) {
+        throw new CheckoutError(`You already have ${mine.length} orders waiting for payment. Please contact us to complete or cancel them before placing another.`);
+      }
+    }
     const resolved = await resolveCart(tx, items);
     for (const r of resolved) {
       if (!r.available) throw new CheckoutError(r.reason ?? "Some items in your cart are no longer available.");
@@ -171,9 +190,11 @@ export async function placeOrder(
     const shippingFee = shippingFor(subtotal, shipping);
     const total = subtotal + shippingFee;
 
+    // an existing customer keeps the stored name and phone: anyone can type any email address here, and the order
+    // itself keeps what was typed (shipName / shipPhone)
     const cust = await tx.customer.upsert({
       where: { email: c.email },
-      update: { name: c.name, phone: c.phone },
+      update: {},
       create: { name: c.name, email: c.email, phone: c.phone },
     });
     const hasAddress = await tx.address.findFirst({

@@ -6,7 +6,7 @@ import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
 import { formatDateTime, formatINR } from "@/lib/format";
 import { listOrders } from "@/services/admin/orders";
 
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Orders" };
 
 export default async function OrdersPage({ searchParams }: PageProps<"/admin/orders">) {
-  await requireUser();
+  await requirePermission("orders.view");
   const sp = await searchParams;
   const { items, page, pageCount, total } = await listOrders(sp);
   return (

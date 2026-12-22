@@ -41,6 +41,7 @@ import { STICKY_ACTIONS } from "../catalogue-ui";
 import { ActiveBadge, EmptyRow, Pill, TableCard } from "../common";
 import { Field } from "../form-bits";
 import { FitmentStatusPill, GenerationPill, ImageMatchPill, ListingStatusPill, Money, MrpVerificationPill } from "./ui";
+import { runConfirmed } from "../reauth";
 
 export type FitmentRow = {
   id: string;
@@ -149,7 +150,7 @@ export function FitmentTable({ rows, isAdmin, filters, total }: { rows: FitmentR
     setRunning(true);
     setErr(null);
     try {
-      const r = await fn();
+      const r = await runConfirmed(() => fn());
       if (!r.ok) {
         const fe = r.fieldErrors ? Object.values(r.fieldErrors).flat().filter(Boolean)[0] : undefined;
         setErr(fe ?? r.error);

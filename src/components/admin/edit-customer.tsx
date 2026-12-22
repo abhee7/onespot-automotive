@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { customerSchema, type CustomerInput } from "@/validations/admin";
 import { Field, applyServerErrors } from "./form-bits";
 import { FormDialog } from "./form-dialog";
+import { runConfirmed } from "./reauth";
 
 export function EditCustomerButton({ id, initial }: { id: string; initial: CustomerInput }) {
   const router = useRouter();
@@ -29,7 +30,7 @@ export function EditCustomerButton({ id, initial }: { id: string; initial: Custo
   const submit = handleSubmit(async (values) => {
     setSaving(true);
     try {
-      const res = await updateCustomerAction(id, values);
+      const res = await runConfirmed(() => updateCustomerAction(id, values));
       if (res.ok) {
         toast.success("Customer updated");
         setOpen(false);

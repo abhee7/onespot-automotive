@@ -107,7 +107,7 @@ function table(model: Model) {
   };
 }
 const db = h.db as unknown as PrismaClient;
-Object.assign(h.db, Object.fromEntries(MODELS.map((m) => [m, table(m)])), { $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(h.db) });
+Object.assign(h.db, Object.fromEntries(MODELS.map((m) => [m, table(m)])), { $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(h.db), $queryRaw: async () => [] });
 
 // ───────────────────────── seed
 const ADMIN: Actor = { id: "admin1", role: "ADMIN" };

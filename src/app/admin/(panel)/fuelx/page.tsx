@@ -6,7 +6,8 @@ import { FilterBar } from "@/components/admin/filter-bar";
 import { FuelxTable, type FuelxRow } from "@/components/admin/fuelx/fuelx-table";
 import { IMAGE_STATE_LABEL, TabLinks } from "@/components/admin/fuelx/ui";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { EVIDENCE_KINDS, EVIDENCE_LABEL } from "@/lib/ecu/evidence";
 import { FUELX, LINES } from "@/lib/ecu/families";
@@ -37,7 +38,7 @@ function Kpi({ label, value, sub, href, icon: Icon, tone }: { label: string; val
 const options = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
 
 export default async function FuelxListPage({ searchParams }: PageProps<"/admin/fuelx">) {
-  const user = await requireUser();
+  const user = await requirePermission("catalogue.view");
   const sp = await searchParams;
   const filters = parseFuelxFilters((k) => first(sp[k]));
   const [list, k, manufacturers] = await Promise.all([listFuelx(db, filters, pageParam(sp.page)), getFuelxCounts(db), listFuelxManufacturers(db)]);
@@ -120,7 +121,7 @@ export default async function FuelxListPage({ searchParams }: PageProps<"/admin/
           ]}
         />
         {/* keyed by the filters so a filter or page change clears the selection */}
-        <FuelxTable key={`${key}|${list.page}`} rows={rows} isAdmin={user.role === "ADMIN"} filters={filters} total={list.total} />
+        <FuelxTable key={`${key}|${list.page}`} rows={rows} isAdmin={can(user.role, "catalogue.approve")} filters={filters} total={list.total} />
         <TableCard className="mt-3">
           <Pagination basePath="/admin/fuelx" params={sp} page={list.page} pageCount={list.pageCount} total={list.total} />
         </TableCard>

@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { approveSourcePriceDef } from "./approve-price-bulk";
 import { BulkActions, type BulkActionDef, type BulkOutcome } from "./bulk-actions";
+import { runConfirmed } from "./reauth";
 import type { SourceKey } from "@/services/admin/catalogue/sources";
 import { FlagPills, ProductStatusPill, STICKY_ACTIONS, StagedStatusPill, priceRange } from "./catalogue-ui";
 import { EmptyRow, Pill, TableCard, Thumb } from "./common";
@@ -33,7 +34,9 @@ export type StagedRow = {
 
 const fail = (error: string): BulkOutcome => ({ ok: 0, failed: 0, summary: error, error });
 
-export function CatalogueTable({ source, rows, cloudinary, readyCount, isAdmin = false }: { source: SourceKey; rows: StagedRow[]; cloudinary: boolean; readyCount: number; isAdmin?: boolean }) {
+export type CatalogueRights = { approve: boolean; import: boolean; publish: boolean };
+
+export function CatalogueTable({ source, rows, cloudinary, readyCount, rights }: { source: SourceKey; rows: StagedRow[]; cloudinary: boolean; readyCount: number; rights: CatalogueRights }) {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const ids = rows.map((r) => r.id);
   const allOn = ids.length > 0 && ids.every((i) => sel.has(i));
@@ -64,7 +67,7 @@ export function CatalogueTable({ source, rows, cloudinary, readyCount, isAdmin =
       confirmTitle: `${meta.label} ${productIds.length} product${productIds.length === 1 ? "" : "s"}?`,
       confirmBody: meta.body,
       run: async () => {
-        const r = await meta.fn(productIds);
+        const r = await runConfirmed(async () => await meta.fn(productIds));
         if (!r.ok) return fail(r.error);
         if ("published" in r.data) {
           const d = r.data;
@@ -81,7 +84,7 @@ export function CatalogueTable({ source, rows, cloudinary, readyCount, isAdmin =
     };
   };
 
-  const actions: BulkActionDef[] = [
+  const importing: BulkActionDef[] = [
     {
       key: "import-selected",
       label: "Import selected",
@@ -90,7 +93,7 @@ export function CatalogueTable({ source, rows, cloudinary, readyCount, isAdmin =
       disabled: sel.size === 0,
       confirmTitle: `Import ${sel.size} staged product${sel.size === 1 ? "" : "s"}?`,
       confirmBody: "Creates DRAFT Onespot products (price 0, not approved, images kept as source references). Nothing is published. Rows that are not importable are skipped and reported.",
-      run: async () => importOutcome(await importSelectedAction([...sel])),
+      run: async () => importOutcome(await runConfirmed(() => importSelectedAction([...sel]))),
     },
     {
       key: "import-all",
@@ -100,12 +103,10 @@ export function CatalogueTable({ source, rows, cloudinary, readyCount, isAdmin =
       disabledReason: "No rows are in the Ready to import state.",
       confirmTitle: `Import all ${readyCount} ready products?`,
       confirmBody: "Imports every staged row currently marked Ready to import as DRAFT products. Nothing is published and no prices are copied.",
-      run: async () => importOutcome(await importAllReadyAction(source)),
+      run: async () => importOutcome(await runConfirmed(() => importAllReadyAction(source))),
     },
-    ...[approveSourcePriceDef(productIds, isAdmin)].filter((a): a is BulkActionDef => a !== null),
-    lifecycle("publish"),
-    lifecycle("unpublish"),
-    lifecycle("archive"),
+  ];
+  const uploading: BulkActionDef[] = [
     {
       key: "upload-images",
       label: "Upload authorised images",
@@ -115,7 +116,7 @@ export function CatalogueTable({ source, rows, cloudinary, readyCount, isAdmin =
       confirmTitle: productIds.length ? `Upload authorised images for ${productIds.length} product${productIds.length === 1 ? "" : "s"}?` : "Upload all authorised images?",
       confirmBody: "Copies images whose rights are confirmed (Authorized – not uploaded) to Onespot's Cloudinary storage, one at a time. Only images from a source you have authorised are uploaded. With no rows selected this covers every authorised manufacturer, not only the one shown here.",
       run: async () => {
-        const r = await uploadImagesAction(productIds.length ? productIds : "all");
+        const r = await runConfirmed(() => uploadImagesAction(productIds.length ? productIds : "all"));
         if (!r.ok) return fail(r.error);
         const d = r.data;
         return {
@@ -126,6 +127,12 @@ export function CatalogueTable({ source, rows, cloudinary, readyCount, isAdmin =
         };
       },
     },
+  ];
+  const actions: BulkActionDef[] = [
+    ...(rights.import ? importing : []),
+    ...[approveSourcePriceDef(productIds, rights.approve)].filter((a): a is BulkActionDef => a !== null),
+    ...(rights.publish ? [lifecycle("publish"), lifecycle("unpublish"), lifecycle("archive")] : []),
+    ...(rights.import ? uploading : []),
   ];
 
   return (

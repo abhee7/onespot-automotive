@@ -4,13 +4,23 @@ import { z } from "zod";
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const ALLOWED_IMAGE_HOSTS = ["images.unsplash.com", "res.cloudinary.com"];
 
+export const MAX_MONEY = 10_000_000;
+export const MAX_STOCK = 1_000_000;
+const MAX_URL = 2000;
+/** Only the store's own Cloudinary cloud, and only stored uploads: other clouds and the fetch proxy can show any site's photo. */
+const CLOUDINARY_PREFIX = "/pcacozen/image/upload/";
+
 export function isAllowedImageUrl(value: string): boolean {
   const v = value.trim();
+  if (v.length > MAX_URL) return false;
   // local files: admin uploads and bundled brand/site assets under /public/images
-  if (v.startsWith("/uploads/") || v.startsWith("/images/")) return !v.includes("..") && !v.includes("\\") && !v.includes("//");
+  // plain characters only: an encoded dot or slash (/uploads/%2e%2e/admin) would be resolved by the browser to another page
+  if (v.startsWith("/uploads/") || v.startsWith("/images/")) return /^\/(uploads|images)\/[A-Za-z0-9._/-]+$/.test(v) && !v.includes("..") && !v.includes("//");
   try {
     const u = new URL(v);
-    return u.protocol === "https:" && ALLOWED_IMAGE_HOSTS.includes(u.hostname);
+    if (u.protocol !== "https:" || !ALLOWED_IMAGE_HOSTS.includes(u.hostname) || u.username || u.password || u.port) return false;
+    // no encoded characters, and no fetch transformations (l_fetch:, u_fetch:), which pull a photo from any other site
+    return u.hostname !== "res.cloudinary.com" || (u.pathname.startsWith(CLOUDINARY_PREFIX) && !u.pathname.includes("%") && !/fetch:/i.test(u.pathname));
   } catch {
     return false;
   }
@@ -18,8 +28,10 @@ export function isAllowedImageUrl(value: string): boolean {
 
 const IMG_MSG = "Use an uploaded image (/uploads/…), or an images.unsplash.com / res.cloudinary.com URL";
 const num = (label = "a number") => z.number({ error: `Enter ${label}` });
-const intMin0 = (label?: string) => num(label).int("Whole numbers only").min(0, "Cannot be negative");
-const nullableInt = z.number({ error: "Enter a number" }).int("Whole numbers only").min(0, "Cannot be negative").nullable();
+const intMin0 = (label: string, max: number) => num(label).int("Whole numbers only").min(0, "Cannot be negative").max(max, `At most ${max.toLocaleString("en-IN")}`);
+const nullableInt = (max: number) => intMin0("a number", max).nullable();
+const sortOrder = z.number({ error: "Enter a number" }).int("Whole numbers only").min(-9999, "Too small").max(9999, "At most 9999");
+const id = z.string().trim().max(64);
 const text = (max: number) => z.string().trim().max(max, `Max ${max} characters`);
 const reqText = (max: number, label = "This field") =>
   z.string().trim().min(1, `${label} is required`).max(max, `Max ${max} characters`);
@@ -29,6 +41,7 @@ const optionalImage = z.string().trim().refine((v) => v === "" || isAllowedImage
 const optionalHttps = z
   .string()
   .trim()
+  .max(500, "Max 500 characters")
   .refine((v) => {
     if (v === "") return true;
     try {
@@ -40,42 +53,25 @@ const optionalHttps = z
 const optionalEmail = z
   .string()
   .trim()
+  .max(254, "Max 254 characters")
   .refine((v) => v === "" || z.email().safeParse(v).success, "Enter a valid email address");
 
 export const imageItemSchema = z.object({ url: imageUrl, alt: text(160) });
-
-// ───────────────────────── auth
-export const loginSchema = z.object({
-  email: z.string().trim().min(1, "Email is required").max(200),
-  password: z.string().min(1, "Password is required").max(200),
-  next: z.string().max(500).optional(),
-});
-export type LoginInput = z.infer<typeof loginSchema>;
-
-export const passwordChangeSchema = z
-  .object({
-    currentPassword: z.string().min(1, "Enter your current password").max(200),
-    newPassword: z.string().min(10, "At least 10 characters").max(200),
-    confirmPassword: z.string().max(200),
-  })
-  .refine((v) => v.newPassword === v.confirmPassword, { path: ["confirmPassword"], message: "Passwords do not match" })
-  .refine((v) => v.newPassword !== v.currentPassword, { path: ["newPassword"], message: "Choose a different password" });
-export type PasswordChangeInput = z.infer<typeof passwordChangeSchema>;
 
 // ───────────────────────── catalogue
 export const specRowSchema = z.object({ label: reqText(80, "Label"), value: reqText(200, "Value") });
 /** Product image row. Existing rows carry their id (only alt text and order are editable); new rows need an allowed URL. */
 export const productImageSchema = z
-  .object({ id: z.string().optional(), url: z.string().trim().min(1, "Image is required"), alt: text(160), permission: z.string().optional() })
+  .object({ id: id.optional(), url: z.string().trim().min(1, "Image is required").max(MAX_URL), alt: text(160), permission: z.string().max(40).optional() })
   .refine((v) => !!v.id || isAllowedImageUrl(v.url), { path: ["url"], message: IMG_MSG });
 
 export const compatRowSchema = z.object({
-  id: z.string().optional(),
+  id: id.optional(),
   source: z.enum(["MANUAL", "IMPORTED"]).optional(),
-  evidence: z.string().nullable().optional(),
-  motorcycleId: z.string().min(1, "Choose a motorcycle"),
-  yearFrom: nullableInt,
-  yearTo: nullableInt,
+  evidence: z.string().max(5000).nullable().optional(),
+  motorcycleId: id.min(1, "Choose a motorcycle"),
+  yearFrom: nullableInt(2100),
+  yearTo: nullableInt(2100),
   notes: text(300),
   verified: z.boolean(),
 });
@@ -85,12 +81,12 @@ export const productSchema = z
     name: reqText(160, "Name"),
     slug,
     sku: z.string().trim().min(1, "SKU is required").max(60).regex(/^[A-Za-z0-9._-]+$/, "Letters, numbers, . _ - only"),
-    categoryId: z.string().min(1, "Choose a category"),
-    brandId: z.string(), // "" = none
-    price: intMin0("a price"),
-    compareAtPrice: nullableInt,
-    stock: intMin0("stock quantity"),
-    lowStockThreshold: intMin0("a threshold"),
+    categoryId: id.min(1, "Choose a category"),
+    brandId: id, // "" = none
+    price: intMin0("a price", MAX_MONEY),
+    compareAtPrice: nullableInt(MAX_MONEY),
+    stock: intMin0("stock quantity", MAX_STOCK),
+    lowStockThreshold: intMin0("a threshold", MAX_STOCK),
     shortDescription: reqText(300, "Short description"),
     description: reqText(8000, "Description"),
     specs: z.array(specRowSchema).max(40),
@@ -113,13 +109,13 @@ export type ProductInput = z.infer<typeof productSchema>;
 
 /** Variant fields that are NOT prices (prices go through setPriceAction so they are logged). */
 export const variantRowSchema = z.object({
-  id: z.string().optional(), // absent = new variant
+  id: id.optional(), // absent = new variant
   title: reqText(160, "Variant title"),
   sku: z.string().trim().max(60).regex(/^[A-Za-z0-9._-]*$/, "Letters, numbers, . _ - only"),
   options: z.record(z.string().trim().min(1).max(60), z.string().trim().min(1).max(120)),
-  stock: intMin0("stock quantity"),
+  stock: intMin0("stock quantity", MAX_STOCK),
   /** Existing variants: the stock the editor was loaded with. It tells an edited stock field from one that is merely old. */
-  openedStock: z.number().int().optional(),
+  openedStock: z.number().int().min(-2_000_000_000).max(2_000_000_000).optional(),
   isActive: z.boolean(),
 });
 export const saveVariantsSchema = z.object({
@@ -134,7 +130,7 @@ export const categorySchema = z.object({
   tagline: text(160),
   description: text(1000),
   imageUrl: optionalImage,
-  sortOrder: z.number({ error: "Enter a number" }).int(),
+  sortOrder,
   isActive: z.boolean(),
   /** "" = main category */
   parentId: z.string().trim().max(64),
@@ -159,14 +155,14 @@ export const motorcycleBrandSchema = z.object({
   name: reqText(80, "Name"),
   slug,
   country: text(80),
-  sortOrder: z.number({ error: "Enter a number" }).int(),
+  sortOrder,
   isActive: z.boolean(),
 });
 export type MotorcycleBrandInput = z.infer<typeof motorcycleBrandSchema>;
 
 export const motorcycleSchema = z
   .object({
-    brandId: z.string().min(1, "Choose a brand"),
+    brandId: id.min(1, "Choose a brand"),
     model: reqText(80, "Model"),
     modelSlug: slug,
     yearFrom: z.number({ error: "Enter a year" }).int().min(1950, "Not before 1950").max(CURRENT_YEAR + 1, `Not after ${CURRENT_YEAR + 1}`),
@@ -176,12 +172,13 @@ export const motorcycleSchema = z
     imageUrl: optionalImage,
     isActive: z.boolean(),
   })
-  .refine((v) => v.yearTo == null || v.yearTo >= v.yearFrom, { path: ["yearTo"], message: "Must be the same or after the start year" });export type MotorcycleInput = z.infer<typeof motorcycleSchema>;
+  .refine((v) => v.yearTo == null || v.yearTo >= v.yearFrom, { path: ["yearTo"], message: "Must be the same or after the start year" });
+export type MotorcycleInput = z.infer<typeof motorcycleSchema>;
 
 // ───────────────────────── inventory
 export const stockAdjustSchema = z
   .object({
-    productId: z.string().min(1),
+    productId: id.min(1),
     /** Required when the product has more than one variant; a single variant is used automatically. */
     variantId: z.string().min(1).max(64).optional(),
     mode: z.enum(["delta", "set"]),
@@ -197,8 +194,32 @@ export type StockAdjustInput = z.infer<typeof stockAdjustSchema>;
 export const ORDER_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
 /** Payment is arranged outside the site; staff record the outcome. Demo orders have no payment. */
 export const PAYMENT_STATUSES = ["UNPAID", "PAID", "REFUNDED"] as const;
-export const paymentStatusSchema = z.object({ orderId: z.string().min(1), paymentStatus: z.enum(PAYMENT_STATUSES) });
-export const orderStatusSchema = z.object({ orderId: z.string().min(1), status: z.enum(ORDER_STATUSES) });
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+/**
+ * Where an order may go next. Forward steps may be skipped and a step back is allowed before delivery. A delivered order can
+ * only go back to shipped (a mis-click); a cancelled one never reopens: its stock was already returned.
+ */
+export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  PENDING: ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"],
+  CONFIRMED: ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"],
+  PROCESSING: ["CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"],
+  SHIPPED: ["PROCESSING", "DELIVERED", "CANCELLED"],
+  DELIVERED: ["SHIPPED"],
+  CANCELLED: [],
+};
+
+/** Payment changes staff may record. A refund is only for a paid order; undoing a refund puts it back to paid. */
+export const PAYMENT_TRANSITIONS: Record<string, readonly PaymentStatus[] | undefined> = {
+  UNPAID: ["PAID"],
+  PAID: ["UNPAID", "REFUNDED"],
+  REFUNDED: ["PAID"],
+};
+export const isRefundChange = (from: string, to: string) => from === "REFUNDED" || to === "REFUNDED";
+
+export const paymentStatusSchema = z.object({ orderId: id.min(1), paymentStatus: z.enum(PAYMENT_STATUSES) });
+export const orderStatusSchema = z.object({ orderId: id.min(1), status: z.enum(ORDER_STATUSES) });
 
 export const customerSchema = z.object({
   name: reqText(120, "Name"),
@@ -225,16 +246,16 @@ export const modificationSchema = z.object({
   description: reqText(8000, "Description"),
   coverImage: imageUrl,
   partsUsed: z.array(z.string().trim().min(1).max(160)).max(40),
-  durationDays: nullableInt,
+  durationDays: nullableInt(3650),
   isFeatured: z.boolean(),
   isPublished: z.boolean(),
-  sortOrder: z.number({ error: "Enter a number" }).int(),
+  sortOrder,
   images: z.array(imageItemSchema).max(20),
 });
 export type ModificationInput = z.infer<typeof modificationSchema>;
 
 export const reviewSchema = z.object({
-  productId: z.string(), // "" = general review
+  productId: id, // "" = general review
   authorName: reqText(80, "Author name"),
   authorCity: text(80),
   rating: z.number({ error: "Choose a rating" }).int().min(1, "Rating is 1–5").max(5, "Rating is 1–5"),
@@ -265,8 +286,8 @@ export const settingsSchema = z.object({
   youtubeUrl: optionalHttps,
   announcement: text(200),
   announcementEnabled: z.boolean(),
-  shippingFlatFee: intMin0("a fee"),
-  freeShippingThreshold: intMin0("a threshold"),
+  shippingFlatFee: intMin0("a fee", 100_000),
+  freeShippingThreshold: intMin0("a threshold", MAX_MONEY),
   demoMode: z.boolean(),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;

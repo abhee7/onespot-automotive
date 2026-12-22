@@ -8,7 +8,8 @@ const h = vi.hoisted(() => ({ cats: [] as Cat[], own: {} as Record<string, numbe
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/auth/guards", () => ({ requireRole: async () => ({ id: "u1", role: "ADMIN" }) }));
+vi.mock("@/lib/auth/guards", () => ({ requirePermission: async () => ({ id: "u1", role: "ADMIN" }) }));
+vi.mock("@/lib/audit", () => ({ audit: async () => {}, reportError: async () => "Something went wrong." }));
 vi.mock("@/lib/db", () => {
   const counts = (c: Cat) => ({ ...c, _count: { products: h.own[c.id] ?? 0, children: h.cats.filter((x) => x.parentId === c.id).length } });
   const find = (w: Record<string, unknown> = {}) => h.cats.filter((c) => Object.entries(w).every(([k, v]) => (c as Record<string, unknown>)[k] === v));
@@ -37,7 +38,9 @@ vi.mock("@/lib/db", () => {
         },
         delete: async (a: Args) => {
           h.writes.push({ op: "delete" });
+          const gone = find(a.where)[0];
           h.cats = h.cats.filter((c) => c.id !== (a.where as { id: string }).id);
+          return gone;
         },
       },
       product: {
@@ -50,6 +53,7 @@ vi.mock("@/lib/db", () => {
       brand: { findMany: async () => [] },
       motorcycle: { findMany: async () => [] },
       review: { groupBy: async () => [] },
+      $transaction: async (fn: (tx: unknown) => unknown) => fn((await import("@/lib/db")).db),
     },
   };
 });

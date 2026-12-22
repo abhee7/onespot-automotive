@@ -8,7 +8,8 @@ import { DuplicateButtons, ImportButton } from "@/components/admin/staged-action
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
 import { getStaged } from "@/services/admin/catalogue/queries";
 import { htmlToText, parsePriceInr } from "@/services/admin/catalogue/normalise";
@@ -41,7 +42,8 @@ function KV({ k, children }: { k: string; children: React.ReactNode }) {
 const show = (v: unknown): string => (v == null ? "—" : typeof v === "string" ? v || "—" : JSON.stringify(v));
 
 export default async function StagedDetailPage({ params }: PageProps<"/admin/catalogue/[id]">) {
-  await requireUser();
+  const user = await requirePermission("catalogue.view");
+  const canImport = can(user.role, "catalogue.edit");
   const { id } = await params;
   const data = await getStaged(db, id);
   if (!data) notFound();
@@ -80,7 +82,7 @@ export default async function StagedDetailPage({ params }: PageProps<"/admin/cat
                 <Link href={`/admin/products/${product.id}`}>Open Onespot product</Link>
               </Button>
             ) : (
-              <ImportButton stagedId={staged.id} disabled={!importable} reason={`Only Ready to import or Failed rows can be imported (this one is ${staged.status}).`} />
+              canImport && <ImportButton stagedId={staged.id} disabled={!importable} reason={`Only Ready to import or Failed rows can be imported (this one is ${staged.status}).`} />
             )}
           </>
         }
@@ -108,7 +110,7 @@ export default async function StagedDetailPage({ params }: PageProps<"/admin/cat
               </span>
             </p>}
             <p className="text-xs text-text-muted">{!duplicate && "Linking is not possible here, because the matching record has no product of its own. "}Link keeps the Onespot product untouched and only fills in source provenance. Import as new creates a separate draft. Skip archives this staged row.</p>
-            <DuplicateButtons stagedId={staged.id} canLink={!!duplicate} />
+            {canImport ? <DuplicateButtons stagedId={staged.id} canLink={!!duplicate} /> : <p className="text-xs text-text-muted">An admin decides this.</p>}
           </div>
         </TableCard>
       )}

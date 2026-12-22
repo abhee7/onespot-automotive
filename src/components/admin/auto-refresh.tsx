@@ -6,6 +6,11 @@ import { Pause, Play, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
+// Polling counts as activity for the server session, so stop after this long without input. Otherwise an
+// unattended dashboard would never reach the 45 minute idle sign-out.
+const IDLE_MS = 15 * 60_000;
+const ACTIVITY = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const;
+
 type Signal = {
   /** A number that grows when something new arrives (e.g. total orders). */
   value: number;
@@ -17,7 +22,8 @@ type Signal = {
  * "Live" auto-refresh for admin pages (demo-friendly): re-fetches the server component data every
  * `intervalSec` seconds with router.refresh(), which keeps client state (filters, scroll) intact.
  * Skips a tick while the tab is hidden, a dialog/sheet is open, or the user is typing, and shows a
- * toast when a watched count increases (new order / enquiry from the storefront).
+ * toast when a watched count increases (new order / enquiry from the storefront). Stops after 15 minutes without
+ * pointer or keyboard input and starts again on the next input.
  */
 export function AutoRefresh({ intervalSec = 10, signals = [] }: { intervalSec?: number; signals?: Signal[] }) {
   const router = useRouter();
@@ -31,6 +37,30 @@ export function AutoRefresh({ intervalSec = 10, signals = [] }: { intervalSec?: 
   const [lastAt, setLastAt] = useState<number | null>(null);
   const [now, setNow] = useState<number | null>(null);
   const [refreshing, startRefresh] = useTransition();
+  const [idle, setIdle] = useState(false);
+  const lastInput = useRef(0);
+  const idleRef = useRef(false);
+
+  useEffect(() => {
+    lastInput.current = Date.now();
+    let last = 0;
+    const onInput = () => {
+      const t = Date.now();
+      if (t - last < 1000) return;
+      last = t;
+      lastInput.current = t;
+      if (idleRef.current) {
+        idleRef.current = false;
+        setIdle(false);
+        startRefresh(() => routerRef.current.refresh());
+        setLastAt(t);
+      }
+    };
+    for (const e of ACTIVITY) window.addEventListener(e, onInput, { passive: true });
+    return () => {
+      for (const e of ACTIVITY) window.removeEventListener(e, onInput);
+    };
+  }, []);
 
   // Announce increases in watched counts (skips the first render).
   const prev = useRef<number[] | null>(null);
@@ -60,6 +90,13 @@ export function AutoRefresh({ intervalSec = 10, signals = [] }: { intervalSec?: 
   useEffect(() => {
     if (paused) return;
     const id = setInterval(() => {
+      if (Date.now() - lastInput.current > IDLE_MS) {
+        if (!idleRef.current) {
+          idleRef.current = true;
+          setIdle(true);
+        }
+        return;
+      }
       if (document.hidden) return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const el = document.activeElement;
@@ -71,16 +108,17 @@ export function AutoRefresh({ intervalSec = 10, signals = [] }: { intervalSec?: 
   }, [paused, intervalSec]);
 
   const ago = lastAt && now ? Math.max(0, Math.round((now - lastAt) / 1000)) : null;
+  const stopped = paused || idle;
 
   return (
     <div className="flex items-center gap-1.5 rounded-full bg-surface py-1 pl-3 pr-1 text-xs shadow-[var(--admin-shadow)]" aria-live="polite">
       <span className="relative flex size-2" aria-hidden="true">
-        {!paused && <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />}
-        <span className={cn("relative inline-flex size-2 rounded-full", paused ? "bg-text-muted" : "bg-success")} />
+        {!stopped && <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />}
+        <span className={cn("relative inline-flex size-2 rounded-full", stopped ? "bg-text-muted" : "bg-success")} />
       </span>
-      <span className="font-semibold text-text">{paused ? "Paused" : "Live"}</span>
+      <span className="font-semibold text-text">{paused ? "Paused" : idle ? "Idle" : "Live"}</span>
       <span className="hidden text-text-muted sm:inline">
-        {paused ? "auto-refresh off" : ago == null ? `every ${intervalSec}s` : `updated ${ago}s ago`}
+        {paused ? "auto-refresh off" : idle ? "resumes when you are back" : ago == null ? `every ${intervalSec}s` : `updated ${ago}s ago`}
       </span>
       <button
         type="button"

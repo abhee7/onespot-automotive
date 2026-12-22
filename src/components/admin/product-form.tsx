@@ -19,6 +19,11 @@ import { ChipInput, Field, Section, StringListEditor, applyServerErrors, nullabl
 import { CompatibilityPicker, type BikeOption } from "./compat-picker";
 import { ImageListEditor } from "./image-tools";
 import { UploadImagesButton } from "./product-panels";
+import { runConfirmed } from "./reauth";
+
+/** What this person may change; controls they may not use are disabled but still send the stored value. */
+export type ProductRights = { content: boolean; edit: boolean; stock: boolean; publish: boolean; /** PowerTRONIC or FuelX listing without approver rights */ locked: boolean; /** may mark fitment verified */ verify?: boolean };
+const ALL_RIGHTS: ProductRights = { content: true, edit: true, stock: true, publish: true, locked: false };
 
 type Options = {
   categories: { id: string; name: string }[];
@@ -68,6 +73,7 @@ export function ProductForm({
   panels,
   imageUpload,
   stockFromVariants = false,
+  rights = ALL_RIGHTS,
 }: {
   initial?: ProductInput & { id: string };
   options: Options;
@@ -75,7 +81,16 @@ export function ProductForm({
   imageUpload?: { authorized: number; cloudinary: boolean };
   /** The product has variants: stock is edited per variant, so the stock field is shown read-only. */
   stockFromVariants?: boolean;
+  rights?: ProductRights;
 }) {
+  const may = {
+    content: rights.content && !rights.locked,
+    edit: rights.edit && !rights.locked,
+    threshold: rights.edit,
+    stock: rights.stock,
+    active: rights.publish && !rights.locked,
+  };
+  const canSave = rights.content || rights.edit || rights.stock || rights.publish;
   const router = useRouter();
   const id = initial?.id;
   const [saving, setSaving] = useState(false);
@@ -108,7 +123,7 @@ export function ProductForm({
     const v = getValues(field).trim();
     if (!v) return;
     try {
-      const r = await checkProductUniqueAction(field, v, id);
+      const r = await runConfirmed(() => checkProductUniqueAction(field, v, id));
       if (!r.available) setError(field, { type: "server", message: `This ${field === "sku" ? "SKU" : "slug"} is already used by another product` });
       else if (errors[field]?.type === "server") clearErrors(field);
     } catch {
@@ -120,7 +135,7 @@ export function ProductForm({
     async (values) => {
       setSaving(true);
       try {
-        const res = id ? await updateProductAction(id, values, openedStock) : await createProductAction(values);
+        const res = await runConfirmed(() => (id ? updateProductAction(id, values, openedStock) : createProductAction(values)));
         if (res.ok) {
           toast.success(id ? "Product saved" : "Product created as a Draft — set pricing and publish from the product page");
           if (id) {
@@ -155,6 +170,7 @@ export function ProductForm({
             <Field label="Product name" htmlFor="name" required error={errors.name?.message}>
               <Input
                 id="name"
+                readOnly={!may.content}
                 {...nameReg}
                 onChange={(e) => {
                   void nameReg.onChange(e);
@@ -167,6 +183,7 @@ export function ProductForm({
               <Field label="Slug (URL)" htmlFor="slug" required error={errors.slug?.message} hint="Auto-generated from the name; editable.">
                 <Input
                   id="slug"
+                  readOnly={!may.edit}
                   {...register("slug", {
                     onChange: () => setSlugTouched(true),
                     onBlur: () => checkUnique("slug"),
@@ -175,27 +192,31 @@ export function ProductForm({
                 />
               </Field>
               <Field label="SKU" htmlFor="sku" required error={errors.sku?.message}>
-                <Input id="sku" {...register("sku", { onBlur: () => checkUnique("sku") })} aria-invalid={!!errors.sku} />
+                <Input id="sku" readOnly={!may.edit} {...register("sku", { onBlur: () => checkUnique("sku") })} aria-invalid={!!errors.sku} />
               </Field>
             </div>
             <Field label="Short description" htmlFor="shortDescription" required error={errors.shortDescription?.message}>
-              <Textarea id="shortDescription" rows={2} {...register("shortDescription")} aria-invalid={!!errors.shortDescription} />
+              <Textarea id="shortDescription" readOnly={!may.content} rows={2} {...register("shortDescription")} aria-invalid={!!errors.shortDescription} />
             </Field>
             <Field label="Full description" htmlFor="description" required error={errors.description?.message}>
-              <Textarea id="description" rows={7} {...register("description")} aria-invalid={!!errors.description} />
+              <Textarea id="description" readOnly={!may.content} rows={7} {...register("description")} aria-invalid={!!errors.description} />
             </Field>
+            {rights.locked && <p className="text-xs text-text-muted">This is a PowerTRONIC or FuelX listing: its texts, images and fitment follow the motorcycle record and only an admin changes them here.</p>}
+            {!rights.locked && !rights.content && <p className="text-xs text-text-muted">Your role can see these details but not change them.</p>}
           </Section>
 
           {panels?.afterBasic}
 
           <Section title="Images" description="The first image is the primary image shown in listings. Only images uploaded to Onespot storage are shown on the storefront.">
-            <Controller control={control} name="images" render={({ field }) => <ImageListEditor value={field.value} onChange={field.onChange} folder="products" max={40} />} />
-            {id && imageUpload && <UploadImagesButton productId={id} authorized={imageUpload.authorized} cloudinary={imageUpload.cloudinary} />}
+            <fieldset disabled={!may.content} className="min-w-0 disabled:opacity-70">
+              <Controller control={control} name="images" render={({ field }) => <ImageListEditor value={field.value} onChange={field.onChange} folder="products" max={40} />} />
+            </fieldset>
+            {id && imageUpload && may.content && <UploadImagesButton productId={id} authorized={imageUpload.authorized} cloudinary={imageUpload.cloudinary} />}
             {errors.images && <p className="text-xs text-danger">Check the image URLs — {(errors.images as { message?: string }).message ?? "one or more images are invalid"}.</p>}
           </Section>
 
           <Section title="Specifications" description="Label / value rows shown on the product page.">
-            <div className="space-y-2">
+            <fieldset disabled={!may.content} className="min-w-0 space-y-2 disabled:opacity-70">
               {specs.fields.map((f, i) => (
                 <div key={f.id} className="flex gap-2">
                   <Input placeholder="Label (e.g. Material)" aria-label={`Spec ${i + 1} label`} {...register(`specs.${i}.label`)} aria-invalid={!!errors.specs?.[i]?.label} />
@@ -209,20 +230,24 @@ export function ProductForm({
               <Button type="button" variant="outline" size="sm" onClick={() => specs.append({ label: "", value: "" })}>
                 <Plus /> Add spec
               </Button>
-            </div>
+            </fieldset>
           </Section>
 
           <Section title="Features & tags">
+            <fieldset disabled={!may.content} className="min-w-0 space-y-4 disabled:opacity-70">
             <Field label="Key features">
               <Controller control={control} name="features" render={({ field }) => <StringListEditor value={field.value} onChange={field.onChange} placeholder="e.g. DOT-certified shell" addLabel="Add feature" />} />
             </Field>
             <Field label="Tags" hint="Press Enter to add.">
               <Controller control={control} name="tags" render={({ field }) => <ChipInput value={field.value} onChange={field.onChange} />} />
             </Field>
+            </fieldset>
           </Section>
 
           <Section title="Compatible motorcycles" description="Imported rows show their source evidence and must be verified by an admin. New manual rows are saved unverified unless you tick Verified fit. Leave years blank for all years of a model.">
-            <Controller control={control} name="compatibility" render={({ field }) => <CompatibilityPicker value={field.value} onChange={field.onChange} bikes={options.motorcycles} />} />
+            <fieldset disabled={!may.edit} className="min-w-0 disabled:opacity-70">
+              <Controller control={control} name="compatibility" render={({ field }) => <CompatibilityPicker value={field.value} onChange={field.onChange} bikes={options.motorcycles} canVerify={rights.verify ?? true} />} />
+            </fieldset>
             {errors.compatibility?.message && <p className="text-xs text-danger">{errors.compatibility.message}</p>}
             {options.motorcycles.length === 0 && (
               <p className="text-xs text-text-muted">
@@ -242,7 +267,7 @@ export function ProductForm({
                   <span>
                     Active <span className="block text-xs text-text-muted">Visible on the storefront</span>
                   </span>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  <Switch checked={field.value} onCheckedChange={field.onChange} disabled={!may.active} aria-label="Active" />
                 </label>
               )}
             />
@@ -254,13 +279,14 @@ export function ProductForm({
                   <span>
                     Featured <span className="block text-xs text-text-muted">Shown in featured sections</span>
                   </span>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  <Switch checked={field.value} onCheckedChange={field.onChange} disabled={!may.threshold} aria-label="Featured" />
                 </label>
               )}
             />
           </Section>
 
           <Section title="Organisation">
+            <fieldset disabled={!may.edit} className="min-w-0 space-y-4 disabled:opacity-70">
             <Field label="Category" required error={errors.categoryId?.message}>
               <Controller
                 control={control}
@@ -302,6 +328,7 @@ export function ProductForm({
                 )}
               />
             </Field>
+            </fieldset>
           </Section>
 
           {id ? (
@@ -329,11 +356,11 @@ export function ProductForm({
               </Field>
             ) : (
               <Field label="Stock quantity" htmlFor="stock" required error={errors.stock?.message} hint={id ? "Changing this writes an inventory log entry." : undefined}>
-                <Input id="stock" type="number" min={0} inputMode="numeric" {...register("stock", numberField)} aria-invalid={!!errors.stock} />
+                <Input id="stock" type="number" min={0} inputMode="numeric" readOnly={!may.stock} {...register("stock", numberField)} aria-invalid={!!errors.stock} />
               </Field>
             )}
             <Field label="Low-stock threshold" htmlFor="lowStockThreshold" required error={errors.lowStockThreshold?.message}>
-              <Input id="lowStockThreshold" type="number" min={0} inputMode="numeric" {...register("lowStockThreshold", numberField)} aria-invalid={!!errors.lowStockThreshold} />
+              <Input id="lowStockThreshold" type="number" min={0} inputMode="numeric" readOnly={!may.threshold} {...register("lowStockThreshold", numberField)} aria-invalid={!!errors.lowStockThreshold} />
             </Field>
           </Section>
           {panels?.side}
@@ -346,7 +373,7 @@ export function ProductForm({
         <Button asChild variant="ghost">
           <Link href="/admin/products">Cancel</Link>
         </Button>
-        <Button type="button" variant="brand" disabled={saving} onClick={() => void onSubmit()}>
+        <Button type="button" variant="brand" disabled={saving || !canSave} onClick={() => void onSubmit()}>
           {saving && <Loader2 className="animate-spin" />} {id ? "Save changes" : "Create product"}
         </Button>
       </div>

@@ -16,6 +16,7 @@ import { slugify } from "@/lib/format";
 import { modificationSchema, type ModificationInput } from "@/validations/admin";
 import { Field, Section, StringListEditor, applyServerErrors, nullableNumberField, numberField } from "./form-bits";
 import { ImageListEditor, ImageUrlField } from "./image-tools";
+import { runConfirmed } from "./reauth";
 
 const EMPTY: ModificationInput = {
   title: "",
@@ -53,7 +54,7 @@ export function ModificationForm({ initial }: { initial?: ModificationInput & { 
     async (values) => {
       setSaving(true);
       try {
-        const res = await saveModificationAction(id, values);
+        const res = await runConfirmed(() => saveModificationAction(id, values));
         if (res.ok) {
           toast.success(id ? "Modification saved" : "Modification created");
           router.push("/admin/modifications");

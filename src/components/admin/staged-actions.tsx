@@ -6,6 +6,7 @@ import { Download, Link2, Loader2, SkipForward, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { importSelectedAction, resolveDuplicateAction } from "@/actions/admin/catalogue";
 import { Button } from "@/components/ui/button";
+import { runConfirmed } from "./reauth";
 
 export function ImportButton({ stagedId, disabled, reason }: { stagedId: string; disabled?: boolean; reason?: string }) {
   const router = useRouter();
@@ -13,7 +14,7 @@ export function ImportButton({ stagedId, disabled, reason }: { stagedId: string;
   async function run() {
     setBusy(true);
     try {
-      const r = await importSelectedAction([stagedId]);
+      const r = await runConfirmed(() => importSelectedAction([stagedId]));
       if (!r.ok) toast.error(r.error);
       else if (r.data.imported > 0) toast.success(`Imported as a DRAFT product (${r.data.variants} variants, ${r.data.images} images, ${r.data.fitment} fitment rows)`);
       else toast.error(r.data.errors[0]?.error ?? "Nothing was imported — this row is not importable in its current state.");
@@ -37,7 +38,7 @@ export function DuplicateButtons({ stagedId, canLink }: { stagedId: string; canL
   async function run(action: "link" | "import_as_new" | "skip") {
     setBusy(action);
     try {
-      const r = await resolveDuplicateAction(stagedId, action);
+      const r = await runConfirmed(() => resolveDuplicateAction(stagedId, action));
       if (r.ok) toast.success(r.data.message);
       else toast.error(r.error);
       router.refresh();

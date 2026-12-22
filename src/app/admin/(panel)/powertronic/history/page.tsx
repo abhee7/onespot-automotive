@@ -5,7 +5,7 @@ import { EmptyRow, PageHeader, Pill } from "@/components/admin/common";
 import { FamilyTabs } from "@/components/admin/fuelx/ui";
 import { Panel, PowertronicNav, changeFieldLabel, formatChangeValue } from "@/components/admin/powertronic/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,7 @@ const FEEDS = [
 ] as const;
 
 export default async function PowertronicHistoryPage({ searchParams }: PageProps<"/admin/powertronic/history">) {
-  await requireUser();
+  await requirePermission("catalogue.view");
   const sp = await searchParams;
   const batchId = first(sp.batch);
   const feedParam = first(sp.feed);

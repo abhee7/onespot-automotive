@@ -6,14 +6,21 @@ const h = vi.hoisted(() => ({ role: "ADMIN", product: null as unknown, deleted: 
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/auth/guards", () => ({ requireRole: async () => ({ id: "u1", role: h.role }) }));
-vi.mock("@/lib/db", () => ({
-  db: {
+vi.mock("@/lib/auth/guards", () => ({ requirePermission: async () => ({ id: "u1", role: h.role }), recentlyAuthenticated: async () => true }));
+vi.mock("@/lib/audit", () => ({ audit: async () => {}, reportError: async () => "Something went wrong." }));
+vi.mock("@/lib/rate-limit", () => ({ hitLimit: async () => ({ limited: false, count: 1, retryAfterSec: 1 }), limitKey: (...p: string[]) => p.join(":") }));
+vi.mock("@/lib/db", () => {
+  const none = { count: async () => 0 };
+  const db = {
     product: { findUnique: async () => h.product, delete: async () => void h.deleted++ },
     performanceFitment: { findFirst: async () => (h.product as P | null)?.powertronicListing ?? null },
-    $transaction: async (fn: (tx: unknown) => unknown) => fn({}),
-  },
-}));
+    priceChangeLog: none,
+    inventoryLog: none,
+    orderItem: none,
+    $transaction: async (fn: (tx: unknown) => unknown) => fn(db),
+  };
+  return { db };
+});
 vi.mock("@/services/admin/pricing", async (original) => ({ ...(await original<object>()), setOnespotPrice: async () => (h.priced++, { ok: true, changes: 1 }) }));
 vi.mock("@/services/admin/powertronic-gate", async (original) => ({ ...(await original<object>()), enforcePublishRules: async (_tx: unknown, ids: string[]) => (h.enforced.push(...ids), []) }));
 

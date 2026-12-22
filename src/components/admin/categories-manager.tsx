@@ -21,6 +21,7 @@ import { ConfirmDelete } from "./confirm-delete";
 import { Field, applyServerErrors, numberField } from "./form-bits";
 import { FormDialog } from "./form-dialog";
 import { ImageUrlField } from "./image-tools";
+import { runConfirmed } from "./reauth";
 
 type Item = CategoryInput & { id: string; parentName: string | null; products: number; childProducts: number; children: number };
 const EMPTY: CategoryInput = { name: "", slug: "", tagline: "", description: "", imageUrl: "", sortOrder: 0, isActive: true, parentId: "" };
@@ -63,7 +64,7 @@ export function CategoriesManager({ items }: { items: Item[] }) {
   const submit = handleSubmit(async (values) => {
     setSaving(true);
     try {
-      const res = await saveCategoryAction(editing?.id ?? null, values);
+      const res = await runConfirmed(() => saveCategoryAction(editing?.id ?? null, values));
       if (res.ok) {
         toast.success(editing ? "Category updated" : "Category created");
         setOpen(false);

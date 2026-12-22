@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getStoreSettings } from "@/lib/settings";
+import { reportError } from "@/lib/audit";
 import { clientIp, overLimit } from "@/lib/rate-limit";
-import { CheckoutError, placeOrder, resolveCart, mergeItems, type PlacedOrder as PlacedOrderDTO } from "@/services/checkout";
+import { CheckoutError, normalisePhone, placeOrder, resolveCart, mergeItems, type PlacedOrder as PlacedOrderDTO } from "@/services/checkout";
 import { publicProductWhere } from "@/services/visibility";
 import { cartItemsSchema, checkoutSchema, enquirySchema } from "@/validations/storefront";
 import type { ActionResult } from "@/types";
@@ -12,6 +13,7 @@ import type { ActionResult } from "@/types";
 export type PlacedOrder = PlacedOrderDTO;
 
 const TEN_MIN = 10 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
 
 /**
  * Checkout. Never takes payment: StoreSetting.demoMode decides whether this is a demo or a real order, and `shownAsDemo`
@@ -32,8 +34,13 @@ export async function placeOrderAction(
   }
   const items = cartItemsSchema.safeParse(rawItems);
   if (!items.success) return { ok: false, error: items.error.issues[0]?.message ?? "Invalid cart" };
-  if (overLimit(`order:${await clientIp()}`, 8, TEN_MIN)) {
+  if (await overLimit("order", await clientIp(), 8, TEN_MIN)) {
     return { ok: false, error: "Too many orders from this device. Please wait a few minutes and try again." };
+  }
+  // the same person from many devices: both counters are counted, even when the first one is already over
+  const [byPhone, byEmail] = await Promise.all([overLimit("order-phone", normalisePhone(customer.data.phone), 5, HOUR), overLimit("order-email", customer.data.email, 5, HOUR)]);
+  if (byPhone || byEmail) {
+    return { ok: false, error: "Several orders were placed with these contact details in the last hour. Please wait a while, or message us on WhatsApp." };
   }
 
   const settings = await getStoreSettings();
@@ -47,7 +54,7 @@ export async function placeOrderAction(
     return { ok: true, data };
   } catch (e) {
     if (e instanceof CheckoutError) return { ok: false, error: e.message };
-    console.error("placeOrderAction failed", e);
+    await reportError("placeOrderAction", e);
     return { ok: false, error: "We couldn't place your order right now. Please try again." };
   }
 }
@@ -67,6 +74,7 @@ export type ValidatedLine = {
 export async function validateCart(rawItems: unknown): Promise<ActionResult<{ lines: ValidatedLine[] }>> {
   const parsed = cartItemsSchema.safeParse(rawItems);
   if (!parsed.success) return { ok: true, data: { lines: [] } };
+  if (await overLimit("cart", await clientIp(), 60, TEN_MIN)) return { ok: false, error: "Too many requests. Please wait a few minutes and try again." };
   const resolved = await resolveCart(db, mergeItems(parsed.data));
   return {
     ok: true,
@@ -94,7 +102,7 @@ export async function submitEnquiry(raw: unknown): Promise<ActionResult> {
   if (!d.email && !d.phone) {
     return { ok: false, error: "Add an email or phone number so we can reply.", fieldErrors: { email: ["Email or phone is required"] } };
   }
-  if (overLimit(`enquiry:${await clientIp()}`, 6, TEN_MIN)) {
+  if (await overLimit("enquiry", await clientIp(), 6, TEN_MIN)) {
     return { ok: false, error: "You've sent several messages already. Please wait a few minutes, or reach us on WhatsApp." };
   }
   let productId: string | null = null;
@@ -120,7 +128,7 @@ export async function submitEnquiry(raw: unknown): Promise<ActionResult> {
     revalidatePath("/admin", "layout");
     return { ok: true };
   } catch (e) {
-    console.error("submitEnquiry failed", e);
+    await reportError("submitEnquiry", e);
     return { ok: false, error: "We couldn't send your message right now. Please try again." };
   }
 }
@@ -129,7 +137,7 @@ export async function submitEnquiry(raw: unknown): Promise<ActionResult> {
 export async function logWhatsAppEnquiry(productId: string): Promise<void> {
   if (typeof productId !== "string" || productId.length > 50) return;
   // silent cap: analytics-style log, never worth an error for the visitor
-  if (overLimit(`wa:${await clientIp()}`, 20, TEN_MIN)) return;
+  if (await overLimit("wa", await clientIp(), 20, TEN_MIN)) return;
   const p = await db.product.findFirst({ where: { ...publicProductWhere, id: productId }, select: { id: true, name: true } });
   if (!p) return;
   await db.enquiry.create({

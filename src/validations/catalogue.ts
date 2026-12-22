@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { getSourceDef, isSourceKey, SOURCE_KEYS } from "@/services/admin/catalogue/sources";
 import { SOURCE_KEY } from "@/services/admin/catalogue/types";
+import { MAX_MONEY } from "./admin";
 
 const id = z.string().trim().min(1).max(64);
-const money = z.number().int().min(0).max(100_000_000);
+const money = z.number().int().min(0).max(MAX_MONEY);
 
 export const idListSchema = z.array(id).min(1, "Select at least one item").max(500);
 

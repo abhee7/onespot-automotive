@@ -6,7 +6,8 @@ import { FuelxPermissionButton, UploadLineButton } from "@/components/admin/fuel
 import { FamilyTabs } from "@/components/admin/fuelx/ui";
 import { Panel } from "@/components/admin/powertronic/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { LINES } from "@/lib/ecu/families";
 import { formatDateTime } from "@/lib/format";
@@ -16,8 +17,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "FuelX images" };
 
 export default async function FuelxImagesPage() {
-  const user = await requireUser();
-  const isAdmin = user.role === "ADMIN";
+  const user = await requirePermission("catalogue.view");
+  const isAdmin = can(user.role, "catalogue.approve");
   const { source, lines } = await getFuelxImageState(db);
   const authorized = !!source?.imagesAuthorized;
 

@@ -6,7 +6,8 @@ import { FilterBar } from "@/components/admin/filter-bar";
 import { FitmentTable, type FitmentRow } from "@/components/admin/powertronic/fitment-table";
 import { PowertronicNav } from "@/components/admin/powertronic/ui";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { FITMENT_SOURCE_LABEL, FITMENT_SOURCE_TYPES, FITMENT_STATUSES, FITMENT_STATUS_LABEL } from "@/lib/powertronic/constants";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ function Kpi({ label, value, sub, href, icon: Icon, tone }: { label: string; val
 }
 
 export default async function PowertronicListPage({ searchParams }: PageProps<"/admin/powertronic">) {
-  const user = await requireUser();
+  const user = await requirePermission("catalogue.view");
   const sp = await searchParams;
   const filters = parseFitmentFilters((k) => first(sp[k]));
   const [list, manufacturers] = await Promise.all([listFitments(db, filters, pageParam(sp.page)), listFitmentManufacturerOptions(db)]);
@@ -85,23 +86,27 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
         description="Race Dynamics PowerTRONIC ECU fitment records and their motorcycle-specific listing products. Unverified records are shown to customers as “to be confirmed”; the Onespot price, its approval and publishing live on each listing product."
         actions={
           <>
-            <Button asChild variant="brand" size="sm">
-              <Link href="/admin/powertronic/new">
-                <Plus /> Add motorcycle record
-              </Link>
-            </Button>
-            {user.role === "ADMIN" && (
+            {can(user.role, "catalogue.edit") && (
+              <Button asChild variant="brand" size="sm">
+                <Link href="/admin/powertronic/new">
+                  <Plus /> Add motorcycle record
+                </Link>
+              </Button>
+            )}
+            {can(user.role, "catalogue.import") && (
               <Button asChild variant="outline" size="sm">
                 <Link href="/admin/powertronic/import">
                   <Upload /> Import &amp; sync
                 </Link>
               </Button>
             )}
-            <Button asChild variant="outline" size="sm">
-              <a href={exportHref} download>
-                <Download /> Export CSV
-              </a>
-            </Button>
+            {can(user.role, "catalogue.export") && (
+              <Button asChild variant="outline" size="sm">
+                <a href={exportHref} download>
+                  <Download /> Export CSV
+                </a>
+              </Button>
+            )}
             <Button asChild variant="ghost" size="sm">
               <Link href="/admin/powertronic/history">
                 <History /> Import history
@@ -178,7 +183,7 @@ export default async function PowertronicListPage({ searchParams }: PageProps<"/
           ]}
         />
         {/* keyed by the query so a filter/page change clears the selection */}
-        <FitmentTable key={`${exportQs}|${list.page}`} rows={rows} isAdmin={user.role === "ADMIN"} filters={filters} total={list.total} />
+        <FitmentTable key={`${exportQs}|${list.page}`} rows={rows} isAdmin={can(user.role, "catalogue.approve")} filters={filters} total={list.total} />
         <TableCard className="mt-3">
           <Pagination basePath="/admin/powertronic" params={sp} page={list.page} pageCount={list.pageCount} total={list.total} />
         </TableCard>

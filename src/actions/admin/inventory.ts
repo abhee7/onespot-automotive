@@ -1,14 +1,15 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { requireRole } from "@/lib/auth/guards";
+import { audit } from "@/lib/audit";
+import { requirePermission } from "@/lib/auth/guards";
 import { syncVariantProductStock, variantLogNote } from "@/services/stock";
 import { stockAdjustSchema, type StockAdjustInput } from "@/validations/admin";
 import { fail, nn, zodFail, type AdminResult } from "./result";
 import { revalidateAdmin, revalidateStore } from "./revalidate";
 
 export async function adjustStockAction(input: StockAdjustInput): Promise<AdminResult<{ newStock: number }>> {
-  const me = await requireRole(["ADMIN", "STAFF"]);
+  const me = await requirePermission("inventory.edit");
   const parsed = stockAdjustSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const d = parsed.data;
@@ -38,6 +39,7 @@ export async function adjustStockAction(input: StockAdjustInput): Promise<AdminR
         await tx.inventoryLog.create({
           data: { productId: d.productId, change: target - current, previousStock: current, newStock: target, reason: d.reason, note: variantLogNote(v.title, d.note), userId: me.id },
         });
+        await audit({ action: "STOCK_ADJUST", actor: me, entity: "Product", entityId: d.productId, summary: `Variant stock ${current} to ${target} (${d.reason})`, data: { variantId: v.id, stockFrom: current, stockTo: target, reason: d.reason } }, tx);
         return target;
       }
 
@@ -55,6 +57,7 @@ export async function adjustStockAction(input: StockAdjustInput): Promise<AdminR
           userId: me.id,
         },
       });
+      await audit({ action: "STOCK_ADJUST", actor: me, entity: "Product", entityId: d.productId, summary: `Stock ${p.stock} to ${target} (${d.reason})`, data: { stockFrom: p.stock, stockTo: target, reason: d.reason } }, tx);
       return target;
     });
     revalidateAdmin("/admin", "/admin/inventory", "/admin/products", `/admin/products/${d.productId}`);

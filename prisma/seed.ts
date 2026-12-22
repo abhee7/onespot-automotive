@@ -1,49 +1,59 @@
 // Onespot Automotive — NON-DESTRUCTIVE bootstrap seed.
-// Upserts structural reference data only: store settings, the first admin/staff users (only if missing),
+// Upserts structural reference data only: store settings, the first admin/staff users (only while there is no admin),
 // categories, motorcycle brands/models and the "brands we deal in". It never deletes rows and never
 // creates demo products, customers, orders, enquiries, reviews or modifications.
 // Run: npm run db:seed   (safe to re-run; safe against production)
+// No password is ever written here: accounts get one from the environment, or a random one on this computer only.
 import "dotenv/config";
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { ADMIN_ROLES } from "../src/lib/auth/permissions";
+import { passwordProblem } from "../src/lib/auth/password-policy";
 import { ensureEcuCategory } from "../src/services/admin/ecu-category";
+import { cliDatabase } from "../scripts/security/db-target";
 import { categories, dealtBrands, motorcycleBrands, motorcycles } from "./seed-data";
 
-const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set");
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+const target = cliDatabase();
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
+/** Printed once at the end, and only for a database on this computer. */
+const generated: { email: string; password: string }[] = [];
 
-async function ensureUser(email: string, name: string, role: "ADMIN" | "STAFF", password: string | undefined) {
-  const existing = await db.user.findUnique({ where: { email } });
-  if (existing) return "kept";
-  if (!password) return "skipped (no password env)";
-  await db.user.create({ data: { email, name, role, passwordHash: await bcrypt.hash(password, 12) } });
-  return "created";
+/**
+ * Creates a first account. The password comes from the environment, or on this computer only a random one is made.
+ * On a remote database without a password in the environment nothing is created.
+ */
+async function createFirstUser(email: string, name: string, role: "SUPER_ADMIN" | "STAFF", fromEnv: string | undefined) {
+  if (await db.user.findUnique({ where: { email }, select: { id: true } })) return "kept (email already used)";
+  let password = fromEnv;
+  if (!password) {
+    if (!target.isLocal) return "skipped (set a password in the environment)";
+    password = randomBytes(18).toString("base64url");
+    generated.push({ email, password });
+  }
+  const problem = passwordProblem(password, [email.split("@")[0], name]);
+  if (problem) return `skipped (password refused: ${problem})`;
+  await db.user.create({ data: { email, name, role, passwordHash: await bcrypt.hash(password, 12), passwordChangedAt: new Date() } });
+  return `created as ${role}`;
 }
 
 async function main() {
-  console.log(`Seeding (non-destructive) → ${new URL(url!).host}`);
+  console.log(`Seeding (non-destructive) → ${target.host}${target.isLocal ? " (this computer)" : ""}`);
 
   await db.storeSetting.upsert({ where: { id: "default" }, update: {}, create: { id: "default" } });
 
-  // well-known fallback passwords are only ever used against a local database (never trust NODE_ENV alone)
-  const host = new URL(url!).hostname;
-  const isProd = process.env.NODE_ENV === "production" || !["localhost", "127.0.0.1", "::1", "[::1]"].includes(host);
-  const admin = await ensureUser(
-    (process.env.SEED_ADMIN_EMAIL || "admin@onespot.demo").toLowerCase(),
-    "Admin",
-    "ADMIN",
-    process.env.SEED_ADMIN_PASSWORD || (isProd ? undefined : "OnespotDemo@2026"),
-  );
-  const staff = await ensureUser(
-    "staff@onespot.demo",
-    "Staff",
-    "STAFF",
-    process.env.SEED_STAFF_PASSWORD || (isProd ? undefined : "OnespotStaff@2026"),
-  );
+  // Accounts only on a fresh database: once any admin exists, nobody is added and nothing about anyone changes.
+  // The first admin is the Super Admin; on an existing database use scripts/admin-account.ts make-super instead.
+  const admins = await db.user.count({ where: { role: { in: [...ADMIN_ROLES] } } });
+  const users = admins
+    ? { admin: "kept (an admin already exists)", staff: "kept (an admin already exists)" }
+    : {
+        admin: await createFirstUser((process.env.SEED_ADMIN_EMAIL || "admin@onespot.demo").toLowerCase(), "Admin", "SUPER_ADMIN", process.env.SEED_ADMIN_PASSWORD),
+        staff: await createFirstUser("staff@onespot.demo", "Staff", "STAFF", process.env.SEED_STAFF_PASSWORD),
+      };
 
   // main categories first, so a subcategory always finds its parent; existing rows keep their admin edits and parent
   for (const { parentSlug, ...c } of [...categories].sort((a, b) => Number(!!a.parentSlug) - Number(!!b.parentSlug))) {
@@ -83,7 +93,7 @@ async function main() {
   }
 
   console.log("✓ Seed complete", {
-    users: { admin, staff },
+    users,
     categories: await db.category.count(),
     motorcycleBrands: await db.motorcycleBrand.count(),
     motorcycles: await db.motorcycle.count(),
@@ -91,6 +101,11 @@ async function main() {
     brandLogoFiles: logos,
     products: await db.product.count(),
   });
+  if (generated.length && target.isLocal) {
+    console.log("\nNew local sign-ins (shown once, not stored anywhere; change them after signing in):");
+    for (const g of generated) console.log(`  ${g.email}  ${g.password}`);
+    console.log("Two-factor sign-in is set up at the first sign-in.");
+  }
 }
 
 main()

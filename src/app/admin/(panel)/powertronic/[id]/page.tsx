@@ -21,7 +21,8 @@ import {
   sourceLabel,
 } from "@/components/admin/powertronic/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { provesCompatibility } from "@/lib/ecu/evidence";
 import { formatDateTime, formatINR } from "@/lib/format";
@@ -68,7 +69,7 @@ function PdfText({ label, printed, display }: { label: string; printed: string |
 }
 
 export default async function FitmentDetailPage({ params }: PageProps<"/admin/powertronic/[id]">) {
-  const user = await requireUser();
+  const user = await requirePermission("catalogue.view");
   const { id } = await params;
   const [detail, options] = await Promise.all([getFitmentDetail(db, id), getFitmentFormOptions(db)]);
   if (!detail) notFound();
@@ -76,7 +77,7 @@ export default async function FitmentDetailPage({ params }: PageProps<"/admin/po
   if (f.productLine !== "POWERTRONIC") redirect(`/admin/fuelx/${f.id}`); // FuelX records have their own page and actions
   const [evidence, duplicates] = await Promise.all([listEvidence(db, f.id), duplicatesOf(db, f.id, "powertronic")]);
   const openDuplicates = duplicates.filter((d) => !d.reviewed).length;
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = can(user.role, "catalogue.approve");
   const l = f.listingProduct;
 
   const side = (

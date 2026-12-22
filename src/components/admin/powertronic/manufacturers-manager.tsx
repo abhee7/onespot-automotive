@@ -14,10 +14,11 @@ import { ActiveBadge, EmptyRow, TableCard } from "../common";
 import { ConfirmDelete } from "../confirm-delete";
 import { Field } from "../form-bits";
 import { FormDialog } from "../form-dialog";
+import { runConfirmed } from "../reauth";
 
 export type ManufacturerRow = { id: string; name: string; slug: string; isActive: boolean; motorcycles: number; fitmentsAll: number; records: number; verified: number };
 
-export function ManufacturersManager({ items }: { items: ManufacturerRow[] }) {
+export function ManufacturersManager({ items, canDelete = true }: { items: ManufacturerRow[]; canDelete?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ManufacturerRow | null>(null);
@@ -37,7 +38,7 @@ export function ManufacturersManager({ items }: { items: ManufacturerRow[] }) {
     setSaving(true);
     setError(null);
     try {
-      const r = editing ? await renameManufacturerAction(editing.id, name) : await createManufacturerAction(name);
+      const r = editing ? await runConfirmed(() => renameManufacturerAction(editing.id, name)) : await runConfirmed(() => createManufacturerAction(name));
       if (!r.ok) {
         setError(r.fieldErrors?.name?.[0] ?? r.error);
         return;
@@ -110,12 +111,14 @@ export function ManufacturersManager({ items }: { items: ManufacturerRow[] }) {
                           <Trash2 />
                         </Button>
                       ) : (
-                        <ConfirmDelete
-                          action={deleteManufacturerAction.bind(null, m.id)}
-                          title={`Delete manufacturer “${m.name}”?`}
-                          description="It has no motorcycles and no fitment records. This cannot be undone."
-                          successMessage="Manufacturer deleted"
-                        />
+                        canDelete && (
+                          <ConfirmDelete
+                            action={deleteManufacturerAction.bind(null, m.id)}
+                            title={`Delete manufacturer “${m.name}”?`}
+                            description="It has no motorcycles and no fitment records. This cannot be undone."
+                            successMessage="Manufacturer deleted"
+                          />
+                        )
                       )}
                     </div>
                   </TableCell>

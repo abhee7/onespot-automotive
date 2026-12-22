@@ -6,14 +6,14 @@ import { ActiveBadge, EmptyRow, PageHeader, Pill, TableCard, Thumb } from "@/com
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
 import { listModifications } from "@/services/admin/content";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Modifications" };
 
 export default async function ModificationsPage() {
-  await requireUser();
+  await requirePermission("content.edit");
   const items = await listModifications();
   return (
     <>

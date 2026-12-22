@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { stockAdjustSchema, type StockAdjustInput } from "@/validations/admin";
 import { Field, applyServerErrors, numberField } from "./form-bits";
 import { FormDialog } from "./form-dialog";
+import { runConfirmed } from "./reauth";
 
 type VariantStock = { id: string; title: string; stock: number; isActive: boolean };
 
@@ -52,7 +53,7 @@ export function AdjustStockButton({ product }: { product: { id: string; name: st
   const submit = handleSubmit(async (values) => {
     setSaving(true);
     try {
-      const res = await adjustStockAction(values);
+      const res = await runConfirmed(() => adjustStockAction(values));
       if (res.ok) {
         toast.success(`${label}: stock updated to ${res.data.newStock}`);
         setOpen(false);

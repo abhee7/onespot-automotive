@@ -290,7 +290,8 @@ export type FitmentFilters = z.infer<typeof fitmentFilterSchema>;
 export function parseFitmentFilters(get: (k: string) => string | undefined): FitmentFilters {
   const out: Record<string, string> = {};
   for (const k of Object.keys(fitmentFilterSchema.shape) as (keyof FitmentFilters)[]) {
-    const raw = get(k);
+    // control characters (a NUL byte makes Postgres refuse the whole query) are never part of a real filter
+    const raw = get(k)?.replace(/[\u0000-\u001f\u007f]/g, "").trim();
     if (!raw) continue;
     const r = fitmentFilterSchema.shape[k].safeParse(raw);
     if (r.success && r.data !== undefined) out[k] = r.data;
@@ -387,11 +388,16 @@ export type BulkPublishInput = z.infer<typeof bulkPublishSchema>;
 export const manufacturerSchema = z.object({ name: z.string().trim().min(2, "Enter the manufacturer name").max(80) });
 export type ManufacturerInput = z.infer<typeof manufacturerSchema>;
 
+/** Server actions accept 1 MB bodies, so the CSV stays below that with room for the rest of the request. */
+export const MAX_CSV_BYTES = 900 * 1024;
+const CSV_TOO_LARGE = "The CSV is too large (900 KB max). Split it into smaller files.";
+
 export const csvImportSchema = z.object({
   csv: z
     .string()
     .min(1, "Paste CSV text or choose a file")
-    .max(5_000_000, "The CSV is too large (5 MB max)"),
+    .max(MAX_CSV_BYTES, CSV_TOO_LARGE)
+    .refine((s) => new TextEncoder().encode(s).length <= MAX_CSV_BYTES, CSV_TOO_LARGE),
   /** import rows even when the database record changed after the export */
   overwriteNewer: z.boolean().default(false),
 });

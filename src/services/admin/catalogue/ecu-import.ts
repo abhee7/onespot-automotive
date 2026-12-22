@@ -12,6 +12,7 @@ import { isEcuRecord, mapEcuRecord, showsAnotherMotorcycle, type EcuRecord } fro
 import type { LogInput } from "./logs";
 import { uniqueSlug } from "./normalise";
 import type { SourceRecord } from "./types";
+import { errorText } from "../error-text";
 
 export const NEW_PT_REF_FROM = 1001;
 /** refs from here up are reserved for records an admin adds by hand */
@@ -29,7 +30,7 @@ export type EcuImportOutcome = {
 type Maker = { id: string; name: string; slug: string };
 type Work = { staged: SourceProduct; rec: EcuRecord };
 
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const errMsg = errorText;
 
 /** The hidden products that own all fitments of one FuelX line. Created once; never renamed or re-described. */
 export async function ensureFuelxFamilies(db: PrismaClient, categoryId: string): Promise<Record<FuelxLine, string>> {

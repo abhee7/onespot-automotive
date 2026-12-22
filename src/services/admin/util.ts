@@ -6,7 +6,7 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 
 export function first(v: string | string[] | undefined): string | undefined {
   const s = Array.isArray(v) ? v[0] : v;
-  return s && s.trim() !== "" ? s.trim() : undefined;
+  return s && s.trim() !== "" ? s.trim().slice(0, 200) : undefined;
 }
 
 export function pageParam(v: string | string[] | undefined): number {

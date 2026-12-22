@@ -22,6 +22,7 @@ import { Field } from "../form-bits";
 import { FormDialog } from "../form-dialog";
 import { FitmentStatusPill, ListingStatusPill, Money } from "../powertronic/ui";
 import { EvidencePill, ImageStatePill, LinePill, type IMAGE_STATE_LABEL } from "./ui";
+import { runConfirmed } from "../reauth";
 
 export type FuelxRow = {
   id: string;
@@ -121,7 +122,7 @@ export function FuelxTable({ rows, isAdmin, filters, total }: { rows: FuelxRow[]
     setRunning(true);
     setError(null);
     try {
-      const r = await bulkFuelxAction({ ...(all ? { match: { filters, expected: total } } : { ids: [...sel] }), op: o, note: note.trim() });
+      const r = await runConfirmed(() => bulkFuelxAction({ ...(all ? { match: { filters, expected: total } } : { ids: [...sel] }), op: o, note: note.trim() }));
       if (!r.ok) {
         setError(Object.values(r.fieldErrors ?? {}).flat().find(Boolean) ?? r.error);
         return;

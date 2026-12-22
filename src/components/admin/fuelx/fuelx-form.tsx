@@ -18,6 +18,7 @@ import { Field, Section } from "../form-bits";
 import { EvidenceFields } from "./evidence-panel";
 
 
+import { runConfirmed } from "../reauth";
 const NEW = "__new";
 
 function YearHint({ label, saved }: { label: string; saved: string }) {
@@ -60,7 +61,7 @@ export function FuelxForm({ id, initial, manufacturers, lockBike = false }: { id
     setFormError(null);
     setSaving(true);
     try {
-      const r = await saveFuelxRecordAction(id, input);
+      const r = await runConfirmed(() => saveFuelxRecordAction(id, input));
       if (!r.ok) {
         setErrors(Object.fromEntries(Object.entries(r.fieldErrors ?? {}).flatMap(([k, m]) => (m?.[0] ? [[k, m[0]]] : []))));
         setFormError({ message: r.error, duplicateId: "duplicateId" in r ? r.duplicateId : undefined });

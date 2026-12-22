@@ -12,6 +12,7 @@
   Package,
   PackageSearch,
   Settings,
+  ShieldCheck,
   ShoppingCart,
   Star,
   Tag,
@@ -20,55 +21,60 @@
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import type { Permission } from "@/lib/auth/permissions";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon; adminOnly?: boolean };
+/** `permission` is the one the page itself checks; the item is hidden without it. Null: every signed-in admin. */
+export type NavItem = { href: string; label: string; icon: LucideIcon; permission: Permission | null };
 export type NavGroup = { label: string; items: NavItem[] };
 
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Overview",
-    items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard }],
+    items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard, permission: "dashboard.view" }],
   },
   {
     label: "Catalogue",
     items: [
-      { href: "/admin/products", label: "Products", icon: Package },
-      { href: "/admin/catalogue", label: "Catalogue import", icon: PackageSearch },
-      { href: "/admin/categories", label: "Categories", icon: Layers },
-      { href: "/admin/brands", label: "Brands", icon: Tag },
-      { href: "/admin/motorcycles", label: "Motorcycles", icon: Bike },
-      { href: "/admin/inventory", label: "Inventory", icon: Warehouse },
+      { href: "/admin/products", label: "Products", icon: Package, permission: "products.view" },
+      { href: "/admin/catalogue", label: "Catalogue import", icon: PackageSearch, permission: "catalogue.view" },
+      { href: "/admin/categories", label: "Categories", icon: Layers, permission: "taxonomy.edit" },
+      { href: "/admin/brands", label: "Brands", icon: Tag, permission: "taxonomy.edit" },
+      { href: "/admin/motorcycles", label: "Motorcycles", icon: Bike, permission: "taxonomy.edit" },
+      { href: "/admin/inventory", label: "Inventory", icon: Warehouse, permission: "inventory.view" },
     ],
   },
   {
     label: "ECU & Fuel Management",
     items: [
-      { href: "/admin/powertronic", label: "PowerTRONIC", icon: Cpu },
-      { href: "/admin/fuelx", label: "FuelX", icon: Fuel },
-      { href: "/admin/fuelx/images", label: "Official images", icon: Images },
-      { href: "/admin/fuelx/duplicates", label: "Duplicates", icon: Copy },
-      { href: "/admin/fuelx/history", label: "Import history", icon: History },
+      { href: "/admin/powertronic", label: "PowerTRONIC", icon: Cpu, permission: "catalogue.view" },
+      { href: "/admin/fuelx", label: "FuelX", icon: Fuel, permission: "catalogue.view" },
+      { href: "/admin/fuelx/images", label: "Official images", icon: Images, permission: "catalogue.view" },
+      { href: "/admin/fuelx/duplicates", label: "Duplicates", icon: Copy, permission: "catalogue.view" },
+      { href: "/admin/fuelx/history", label: "Import history", icon: History, permission: "catalogue.view" },
     ],
   },
   {
     label: "Sales",
     items: [
-      { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
-      { href: "/admin/customers", label: "Customers", icon: Users },
-      { href: "/admin/enquiries", label: "Enquiries", icon: MessageSquare },
+      { href: "/admin/orders", label: "Orders", icon: ShoppingCart, permission: "orders.view" },
+      { href: "/admin/customers", label: "Customers", icon: Users, permission: "customers.view" },
+      { href: "/admin/enquiries", label: "Enquiries", icon: MessageSquare, permission: "enquiries.manage" },
     ],
   },
   {
     label: "Content",
     items: [
-      { href: "/admin/modifications", label: "Modifications", icon: Wrench },
-      { href: "/admin/reviews", label: "Reviews", icon: Star },
-      { href: "/admin/media", label: "Media library", icon: ImageIcon },
+      { href: "/admin/modifications", label: "Modifications", icon: Wrench, permission: "content.edit" },
+      { href: "/admin/reviews", label: "Reviews", icon: Star, permission: "reviews.manage" },
+      { href: "/admin/media", label: "Media library", icon: ImageIcon, permission: "media.view" },
     ],
   },
   {
     label: "System",
-    items: [{ href: "/admin/settings", label: "Settings", icon: Settings, adminOnly: true }],
+    items: [
+      { href: "/admin/settings", label: "Settings", icon: Settings, permission: "settings.edit" },
+      { href: "/admin/settings/security", label: "Security", icon: ShieldCheck, permission: null },
+    ],
   },
 ];
 
@@ -80,4 +86,3 @@ export function matchNav(pathname: string): NavItem | undefined {
     (a, b) => b.href.length - a.href.length,
   )[0];
 }
-

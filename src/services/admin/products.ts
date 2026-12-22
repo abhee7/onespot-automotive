@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { canPublishProduct } from "./catalogue/publish";
@@ -39,7 +39,7 @@ export async function listProducts(sp: SearchParams) {
   if (bike) {
     // same year rule as the storefront; inactive motorcycles are included here
     const fit: Prisma.CompatibilityWhereInput = { motorcycle: { slug: bike } };
-    if (Number.isFinite(yearRaw)) fit.AND = [fitsYearWhere(yearRaw)];
+    if (yearRaw >= 1900 && yearRaw <= 2100) fit.AND = [fitsYearWhere(yearRaw)];
     where.compatibility = { some: fit };
   }
 
@@ -138,14 +138,17 @@ export async function getProductForEdit(id: string): Promise<(ProductInput & { i
   };
 }
 
-/** Extra, serialisable data for the edit page panels (status/publish, pricing, variants, provenance). */
-export async function getProductPanels(id: string) {
+/**
+ * Extra, serialisable data for the edit page panels (status/publish, pricing, variants, provenance).
+ * Without `showCost` the purchase cost never leaves the server, not even as a history row.
+ */
+export async function getProductPanels(id: string, { showCost }: { showCost: boolean }) {
   const p = await db.product.findUnique({
     where: { id },
     include: {
       variants: { orderBy: { position: "asc" } },
       images: { select: { permission: true } },
-      priceChanges: { orderBy: { createdAt: "desc" }, take: 30, include: { user: { select: { name: true } }, variant: { select: { title: true } } } },
+      priceChanges: { ...(showCost ? {} : { where: { field: { not: "purchaseCost" } } }), orderBy: { createdAt: "desc" }, take: 30, include: { user: { select: { name: true } }, variant: { select: { title: true } } } },
       sourceRecord: { select: { id: true, status: true } },
     },
   });
@@ -156,7 +159,7 @@ export async function getProductPanels(id: string) {
     status: p.status as "DRAFT" | "NEEDS_REVIEW" | "PUBLISHED" | "ARCHIVED",
     price: p.price,
     compareAtPrice: p.compareAtPrice,
-    purchaseCost: p.purchaseCost,
+    purchaseCost: showCost ? p.purchaseCost : null,
     gstRatePercent: p.gstRatePercent,
     priceApproved: p.priceApproved,
     check,

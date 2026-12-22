@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ConfirmActionDialog } from "./images-actions";
 import { uploadErrorLines } from "./images-ui";
+import { runConfirmed } from "../reauth";
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "ok" | "warn" | "bad" }) {
   const color = tone === "ok" ? "text-success" : tone === "warn" ? "text-warning" : tone === "bad" ? "text-danger" : "";
@@ -32,7 +33,7 @@ export function UploadAllAuthorisedButton({ count }: { count: number }) {
     setError(null);
     start(async () => {
       try {
-        const r = await uploadImagesAction("all");
+        const r = await runConfirmed(() => uploadImagesAction("all"));
         if (!r.ok) {
           setError(r.error);
           toast.error(r.error);
@@ -109,7 +110,7 @@ export function ImportManifestButton() {
     setError(null);
     start(async () => {
       try {
-        const r = await importManifestAction(dryRun);
+        const r = await runConfirmed(() => importManifestAction(dryRun));
         if (!r.ok) {
           setError(r.error);
           if (!dryRun) toast.error(r.error);

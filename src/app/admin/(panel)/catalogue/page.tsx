@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, ExternalLink, XCircle } from "lucide-react";
 import { AuthorizationDialog, SyncAndExport } from "@/components/admin/catalogue-header-actions";
-import { CatalogueTable } from "@/components/admin/catalogue-table";
+import { CatalogueTable, type CatalogueRights } from "@/components/admin/catalogue-table";
 import { flagLabel, STAGED_STATUS_LABEL, STICKY_ACTIONS } from "@/components/admin/catalogue-ui";
 import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { EmptyRow, PageHeader, Pagination, Pill, TableCard } from "@/components/admin/common";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getCatalogueSummary, listBatches, listLogs, listStaged } from "@/services/admin/catalogue/queries";
@@ -36,7 +37,7 @@ function href(params: Record<string, string | undefined>) {
 const srcParam = (s: SourceKey) => (s === SOURCE_KEY ? undefined : s);
 
 export default async function CataloguePage({ searchParams }: PageProps<"/admin/catalogue">) {
-  const user = await requireUser();
+  const user = await requirePermission("catalogue.view");
   const sp = await searchParams;
   const view = first(sp.view) === "batches" ? "batches" : first(sp.view) === "log" ? "log" : "staged";
   const source = sourceFromParam(first(sp.source));
@@ -62,7 +63,7 @@ export default async function CataloguePage({ searchParams }: PageProps<"/admin/
         actions={
           <>
             <AutoRefresh intervalSec={15} />
-            <SyncAndExport key={source} source={source} status={exportStatus} />
+            <SyncAndExport key={source} source={source} status={exportStatus} canSync={can(user.role, "catalogue.edit")} canExport={can(user.role, "catalogue.export")} />
           </>
         }
       />
@@ -81,7 +82,7 @@ export default async function CataloguePage({ searchParams }: PageProps<"/admin/
         ))}
       </nav>
 
-      <SourceCard source={source} summary={summary} isAdmin={user.role === "ADMIN"} />
+      <SourceCard source={source} summary={summary} isAdmin={can(user.role, "catalogue.approve")} />
 
       <div className="flex gap-1 border-b border-border" role="navigation" aria-label="Catalogue views">
         {viewLink("staged", `Staged products (${summary.totalStaged})`)}
@@ -89,7 +90,7 @@ export default async function CataloguePage({ searchParams }: PageProps<"/admin/
         {viewLink("log", "Activity log")}
       </div>
 
-      {view === "batches" ? <BatchesView source={source} /> : view === "log" ? <LogView source={source} sp={sp} /> : <StagedView source={source} sp={sp} summary={summary} tab={tab} isAdmin={user.role === "ADMIN"} />}
+      {view === "batches" ? <BatchesView source={source} /> : view === "log" ? <LogView source={source} sp={sp} /> : <StagedView source={source} sp={sp} summary={summary} tab={tab} rights={{ approve: can(user.role, "catalogue.approve"), import: can(user.role, "catalogue.edit"), publish: can(user.role, "products.publish") }} />}
     </div>
   );
 }
@@ -175,7 +176,7 @@ function SourceCard({ source, summary, isAdmin }: { source: SourceKey; summary: 
   );
 }
 
-async function StagedView({ source, sp, summary, tab, isAdmin }: { source: SourceKey; sp: Record<string, string | string[] | undefined>; summary: Summary; tab: string; isAdmin: boolean }) {
+async function StagedView({ source, sp, summary, tab, rights }: { source: SourceKey; sp: Record<string, string | string[] | undefined>; summary: Summary; tab: string; rights: CatalogueRights }) {
   const isStatus = ALL_STATUSES.includes(tab);
   const page = Number.parseInt(first(sp.page) ?? "1", 10) || 1;
   const list = await listStaged(db, {
@@ -236,7 +237,7 @@ async function StagedView({ source, sp, summary, tab, isAdmin }: { source: Sourc
         searchPlaceholder="Search title, handle or source ID…"
         filters={[{ name: "flag", label: "Flag", options: flags.map((f) => ({ value: f, label: flagLabel(f) })) }]}
       />
-      <CatalogueTable key={source} source={source} rows={rows} cloudinary={isCloudinaryConfigured()} readyCount={summary.byStatus.READY_TO_IMPORT ?? 0} isAdmin={isAdmin} />
+      <CatalogueTable key={source} source={source} rows={rows} cloudinary={isCloudinaryConfigured()} readyCount={summary.byStatus.READY_TO_IMPORT ?? 0} rights={rights} />
       <TableCard>
         <Pagination basePath="/admin/catalogue" params={sp} page={list.page} pageCount={list.pages} total={list.total} />
       </TableCard>

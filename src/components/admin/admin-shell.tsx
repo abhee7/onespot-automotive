@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ChevronDown, ExternalLink, LogOut, Menu, Moon, Sun } from "lucide-react";
+import { ChevronDown, ExternalLink, LogOut, Menu, Moon, ShieldCheck, Sun } from "lucide-react";
 import { logoutAction } from "@/actions/admin/auth";
+import { ROLE_LABELS } from "@/lib/auth/permissions";
 import { LogoBadge } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,8 @@ import { matchNav } from "./nav-config";
 import { SidebarNav } from "./sidebar-nav";
 
 type ShellUser = { name: string; email: string; role: string };
+
+const roleLabel = (role: string) => ROLE_LABELS[role as keyof typeof ROLE_LABELS] ?? role;
 
 const initialsOf = (name: string) =>
   name
@@ -51,7 +54,7 @@ function SidebarProfile({ user }: { user: ShellUser }) {
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">{initialsOf(user.name)}</span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-text">{user.name}</p>
-        <p className="text-xs capitalize text-text-muted">{user.role.toLowerCase()}</p>
+        <p className="text-xs text-text-muted">{roleLabel(user.role)}</p>
       </div>
       <Button
         variant="ghost"
@@ -144,10 +147,15 @@ export function AdminShell({ user, demo, children }: { user: ShellUser; demo: bo
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
                     <span className="block truncate text-xs font-normal text-text-muted">{user.email}</span>
-                    <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-wide text-brand">{user.role}</span>
+                    <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-wide text-brand">{roleLabel(user.role)}</span>
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/admin/settings/security">
+                    <ShieldCheck /> Security and password
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild className="sm:hidden">
                   <Link href="/" target="_blank" rel="noopener">
                     <ExternalLink /> View store

@@ -28,7 +28,7 @@ describe("links rendered from admin input", () => {
 
 describe("image host allow-list", () => {
   it("accepts uploads, bundled assets and the two allowed hosts over https", () => {
-    for (const u of ["/uploads/a.jpg", "/images/brand/x.png", "https://res.cloudinary.com/onespot/image/upload/v1/a.jpg", "https://images.unsplash.com/photo-1"]) expect(isAllowedImageUrl(u)).toBe(true);
+    for (const u of ["/uploads/a.jpg", "/images/brand/x.png", "https://res.cloudinary.com/pcacozen/image/upload/v1/a.jpg", "https://images.unsplash.com/photo-1"]) expect(isAllowedImageUrl(u)).toBe(true);
   });
 
   it("rejects other hosts, look-alikes, http, traversal and script URLs", () => {
@@ -42,9 +42,20 @@ describe("image host allow-list", () => {
     expect(productImageSchema.safeParse({ url, alt: "" }).success).toBe(false);
   });
 
-  // BUG (validations/admin.ts:7-17): any Cloudinary account passes, including its fetch proxy for arbitrary sites.
-  it.fails("BUG: a third-party photo cannot be published through Cloudinary's fetch proxy", () => {
+  // only the store's own cloud, and only its stored uploads
+  it("a third-party photo cannot be published through Cloudinary's fetch proxy or another cloud", () => {
     expect(isAllowedImageUrl("https://res.cloudinary.com/demo/image/fetch/https://racedynamics.com/x.jpg")).toBe(false);
+    expect(isAllowedImageUrl("https://res.cloudinary.com/pcacozen/image/fetch/https://racedynamics.com/x.jpg")).toBe(false);
+    expect(isAllowedImageUrl("https://res.cloudinary.com/demo/image/upload/v1/a.jpg")).toBe(false);
+    expect(isAllowedImageUrl("https://res.cloudinary.com/pcacozen/image/upload/%2e%2e/%2e%2e/demo/image/fetch/x.jpg")).toBe(false);
+    // fetch transformations inside the store's own upload path (pentest F7)
+    expect(isAllowedImageUrl("https://res.cloudinary.com/pcacozen/image/upload/l_fetch:aHR0cHM6Ly9ldmlsLmV4YW1wbGUveC5qcGc=/x.jpg")).toBe(false);
+    expect(isAllowedImageUrl("https://res.cloudinary.com/pcacozen/image/upload/u_FETCH:aHR0cHM6Ly9ldmlsLmV4YW1wbGU=/x.jpg")).toBe(false);
+  });
+
+  it("a local image path cannot point at another page through encoded characters (pentest F7)", () => {
+    for (const u of ["/uploads/%2e%2e/admin/settings", "/uploads/..%2fadmin", "/images/a b.png", "/uploads/x.png?y=1", "/uploads/x#y"]) expect(isAllowedImageUrl(u), u).toBe(false);
+    expect(isAllowedImageUrl("/uploads/2026/12/a-b_c.webp")).toBe(true);
   });
 });
 
@@ -76,7 +87,7 @@ describe("remote image download guard", () => {
   });
 
   // BUG, low (url-safety.ts): equivalent spellings of loopback are not recognised.
-  it.fails.each(["https://localhost./a", "https://[::]/a", "https://[::ffff:127.0.0.1]/a"])("BUG: blocks %s", (u) => {
+  it.each(["https://localhost./a", "https://[::]/a", "https://[::ffff:127.0.0.1]/a"])("blocks %s", (u) => {
     expect(blocked(u)).toBe(true);
   });
 });

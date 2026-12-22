@@ -3,14 +3,14 @@ import { PageHeader, Pagination } from "@/components/admin/common";
 import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { EnquiryList } from "@/components/admin/enquiry-list";
 import { FilterBar } from "@/components/admin/filter-bar";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
 import { listEnquiries } from "@/services/admin/enquiries";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Enquiries" };
 
 export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/enquiries">) {
-  await requireUser();
+  await requirePermission("enquiries.manage");
   const sp = await searchParams;
   const { items, page, pageCount, total } = await listEnquiries(sp);
   const rows = items.map((e) => ({

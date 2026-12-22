@@ -5,7 +5,7 @@ import { EmptyRow, PageHeader, Pill } from "@/components/admin/common";
 import { FamilyTabs } from "@/components/admin/fuelx/ui";
 import { Panel, changeFieldLabel, formatChangeValue } from "@/components/admin/powertronic/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { LINES } from "@/lib/ecu/families";
 import { formatDateTime } from "@/lib/format";
@@ -29,7 +29,7 @@ const FEEDS = [
 ] as const;
 
 export default async function FuelxHistoryPage({ searchParams }: PageProps<"/admin/fuelx/history">) {
-  await requireUser();
+  await requirePermission("catalogue.view");
   const sp = await searchParams;
   const batchId = first(sp.batch);
   const feed = FEEDS.find((f) => f.key === first(sp.feed))?.key ?? "all";

@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { connection } from "next/server";
 
-export default function NotFound() {
+export default async function NotFound() {
+  // rendered per request: a page built in advance has no nonce, and the browser would refuse its scripts
+  await connection();
   return (
     <main className="flex min-h-[80vh] flex-1 items-center justify-center px-6 py-24">
       <div className="max-w-xl text-center">

@@ -394,13 +394,14 @@ const priceSelect = {
 } satisfies Prisma.ProductSelect;
 
 export async function getProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
-  const perPage = Math.min(Math.max(filters.perPage ?? 12, 1), 48);
-  const page = Math.max(filters.page ?? 1, 1);
+  const perPage = Math.min(Math.max(Math.trunc(filters.perPage ?? 12) || 12, 1), 48);
+  // a huge or odd page number from the address bar shows an empty page instead of failing
+  const page = Math.min(Math.max(Math.trunc(filters.page ?? 1) || 1, 1), 1000);
 
   const and: Prisma.ProductWhereInput[] = [];
 
   if (filters.q?.trim()) {
-    const q = filters.q.trim();
+    const q = filters.q.trim().slice(0, 100);
     and.push({
       OR: [
         { name: { contains: q, mode: "insensitive" } },
@@ -425,7 +426,10 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   };
   if (filters.availability === "in-stock") and.push(inStock);
   if (filters.availability === "out-of-stock") and.push({ NOT: inStock });
-  if (filters.bike) and.push({ compatibility: { some: fitmentWhere(filters.bike, filters.year) } });
+  if (filters.bike) {
+    const year = filters.year != null && Number.isInteger(filters.year) && filters.year >= 1900 && filters.year <= 2100 ? filters.year : undefined;
+    and.push({ compatibility: { some: fitmentWhere(filters.bike, year) } });
+  }
 
   const where: Prisma.ProductWhereInput = { ...publicProductWhere, ...(and.length ? { AND: and } : {}) };
 

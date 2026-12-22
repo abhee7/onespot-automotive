@@ -15,8 +15,13 @@ datasource db {
 // ─────────────────────────────────────────────── Enums
 
 enum Role {
+  SUPER_ADMIN
   ADMIN
-  STAFF
+  STAFF // the original general staff role; the roles below are narrower
+  INVENTORY_MANAGER
+  ORDER_MANAGER
+  CONTENT_MANAGER
+  SUPPORT
   CUSTOMER
 }
 
@@ -133,6 +138,92 @@ model User {
   fitmentsVerified  PerformanceFitment[]       @relation("FitmentVerifiedBy")
   fitmentChanges    PerformanceFitmentChange[]
   evidenceChecked   FitmentEvidence[]          @relation("EvidenceCheckedBy")
+
+  passwordChangedAt DateTime?
+  mfaSecret         String? // authenticator secret, AES-256-GCM encrypted (src/lib/auth/crypto.ts)
+  mfaPendingSecret  String? // same, while the authenticator is being set up
+  mfaEnabledAt      DateTime?
+  mfaLastStep       Int? // last accepted code, so it cannot be used twice
+  sessions          AdminSession[]
+  recoveryCodes     MfaRecoveryCode[]
+  resetTokens       PasswordResetToken[]
+}
+
+/// One signed-in admin browser. The signed cookie only names the row; the row decides whether it is still valid.
+model AdminSession {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now())
+  lastSeenAt    DateTime  @default(now())
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  revokedReason String?
+  ip            String?
+  userAgent     String?
+  mfaAt         DateTime? // second factor passed in this session
+  reauthAt      DateTime? // last time the person confirmed who they are, for high-risk actions
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model MfaRecoveryCode {
+  id        String    @id @default(cuid())
+  codeHash  String    @unique
+  createdAt DateTime  @default(now())
+  usedAt    DateTime?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Append-only: a database trigger refuses UPDATE, DELETE and TRUNCATE. No foreign keys, so nothing can cascade into it.
+model AuditLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  severity  String   @default("INFO") // INFO | WARNING | ALERT
+  action    String // e.g. LOGIN, ORDER_PAYMENT, ROLE_CHANGE
+  result    String   @default("SUCCESS") // SUCCESS | FAILURE | DENIED
+  actorId   String?
+  actorRole String?
+  entity    String?
+  entityId  String?
+  summary   String?
+  data      Json? // safe metadata only: never passwords, codes, tokens or customer details
+  ip        String?
+  requestId String?
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([entity, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([severity, createdAt])
+}
+
+/// Shared rate-limit counters, used when Redis is not configured. Every server instance sees the same numbers.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }
 
 // ─────────────────────────────────────────────── Catalogue
@@ -605,7 +696,7 @@ model InventoryLog {
   createdAt     DateTime        @default(now())
 
   productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   userId    String?
   user      User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
   orderId   String?
@@ -769,7 +860,7 @@ model PriceChangeLog {
   createdAt DateTime @default(now())
 
   productId String
-  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
   variantId String?
   variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
   userId    String?

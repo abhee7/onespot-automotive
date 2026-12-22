@@ -12,6 +12,7 @@ import { ensureSource } from "./source";
 import { getSourceDef } from "./sources";
 import { SOURCE_KEY, type Counts, type Db, type SourceFile, type SourceRecord } from "./types";
 import type { PrismaClient } from "../../../generated/prisma/client";
+import { errorText } from "../error-text";
 
 export type SyncResult = {
   batchId: string;
@@ -188,7 +189,7 @@ export async function syncFromExtract(db: PrismaClient, input: string | SourceFi
     await finishBatch(db, batch.id, { succeeded: records.length, failed: 0, processed: records.length });
     return result;
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
+    const message = errorText(e);
     await writeLog(db, { level: "ERROR", action: "SYNC", message: `Sync failed: ${message}`, userId, batchId: batch.id });
     await finishBatch(db, batch.id, { succeeded: 0, failed: records.length, notes: message.slice(0, 500) });
     throw e;

@@ -28,6 +28,8 @@ import { Pill } from "../common";
 import { Field } from "../form-bits";
 import { ListingStatusPill, Panel } from "./ui";
 
+import { ConfirmDialog } from "../confirm-dialog";
+import { runConfirmed } from "../reauth";
 type Autos = { autoUnpublished: { reason: string }[] };
 function warnAuto(d: Autos) {
   for (const u of d.autoUnpublished) toast.warning(`Listing moved back to draft: ${u.reason}`);
@@ -64,7 +66,7 @@ export function GenerationEditor({ fitmentId, initial }: { fitmentId: string; in
     if (Object.keys(e).length) return;
     setSaving(true);
     try {
-      const r = await saveGenerationAction(fitmentId, { generationStatus: status, sourceUrls: list, notes: notes.trim(), officialProductUrl: productUrl.trim(), changeNote: changeNote.trim() });
+      const r = await runConfirmed(() => saveGenerationAction(fitmentId, { generationStatus: status, sourceUrls: list, notes: notes.trim(), officialProductUrl: productUrl.trim(), changeNote: changeNote.trim() }));
       if (!r.ok) {
         const fe: Record<string, string> = {};
         for (const [k, v] of Object.entries(r.fieldErrors ?? {})) if (v?.[0]) fe[k] = v[0];
@@ -177,7 +179,7 @@ function CreateDraftListing({ fitmentId }: { fitmentId: string }) {
   async function run() {
     setBusy(true);
     try {
-      const r = await createFuelxListingAction(fitmentId);
+      const r = await runConfirmed(() => createFuelxListingAction(fitmentId));
       if (r.ok) toast.success(`Draft listing ${r.data.sku} created. It has no price and is not published.`);
       else toast.error(r.error);
       router.refresh();
@@ -221,6 +223,8 @@ export function ListingPanel({
   const [busy, setBusy] = useState<null | "price" | "approve" | "publish">(null);
   const [err, setErr] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string[] | null>(null);
+  const [ask, setAsk] = useState<{ title: string; description: string; label: string; danger?: boolean; go: () => void } | null>(null);
+  const brand = family === "fuelx" ? "FuelX" : "PowerTRONIC";
 
   if (!listing && family === "fuelx") {
     return (
@@ -258,7 +262,7 @@ export function ListingPanel({
     setErr(null);
     setBlocked(null);
     try {
-      const r = await fn();
+      const r = await runConfirmed(() => fn());
       if (!r.ok) {
         const fe = r.fieldErrors ? Object.values(r.fieldErrors).flat().filter(Boolean)[0] : undefined;
         if (r.reasons?.length) setBlocked(r.reasons);
@@ -282,7 +286,13 @@ export function ListingPanel({
     const v = price.trim();
     const num = v === "" ? null : Number(v);
     if (num !== null && (!Number.isInteger(num) || num < 1)) return setErr("Enter a whole number of rupees (at least ₹1), or leave empty to clear the price.");
-    void act("price", () => actions.price(fitmentId, { price: num, approve: num !== null && approve, note: note.trim() }), num === null ? "Onespot price cleared" : "Onespot price saved");
+    const go = () => void act("price", () => actions.price(fitmentId, { price: num, approve: num !== null && approve, note: note.trim() }), num === null ? "Onespot price cleared" : "Onespot price saved");
+    if (num !== null && approve)
+      setAsk({ title: `Set and approve ${formatINR(num)}?`, description: `The ${brand} listing gets the Onespot price ${formatINR(num)}, approved at once. If it is published, customers pay this price straight away.`, label: "Save and approve", go });
+    else go();
+  }
+  function confirmThen(title: string, description: string, label: string, go: () => void, danger?: boolean) {
+    setAsk({ title, description, label, danger, go });
   }
 
   const published = listing.status === "PUBLISHED";
@@ -350,7 +360,14 @@ export function ListingPanel({
                     variant="outline"
                     size="sm"
                     disabled={!!busy || !(listing.price > 0)}
-                    onClick={() => void act("approve", () => actions.approve(fitmentId, { approved: true, note: note.trim() }), "Price approved")}
+                    onClick={() =>
+                      confirmThen(
+                        `Approve ${formatINR(listing.price)}?`,
+                        `Customers pay ${formatINR(listing.price)} for this ${brand} listing once it is published.`,
+                        "Approve price",
+                        () => void act("approve", () => actions.approve(fitmentId, { approved: true, note: note.trim() }), "Price approved"),
+                      )
+                    }
                   >
                     {busy === "approve" ? <Loader2 className="animate-spin" /> : <BadgeCheck />} Approve {listing.price > 0 ? formatINR(listing.price) : "price"}
                   </Button>
@@ -403,11 +420,26 @@ export function ListingPanel({
           {canPublish && (
             <div className="flex flex-wrap gap-2">
               {published ? (
-                <Button type="button" variant="destructive" size="sm" disabled={!!busy} onClick={() => void act("publish", () => actions.publish(fitmentId, { publish: false, note: "" }), "Listing unpublished")}>
+                <Button type="button" variant="destructive" size="sm" disabled={!!busy} onClick={() =>
+                    confirmThen(
+                      "Unpublish this listing?",
+                      `“${listing.name}” disappears from the store and customers can no longer order it.`,
+                      "Unpublish",
+                      () => void act("publish", () => actions.publish(fitmentId, { publish: false, note: "" }), "Listing unpublished"),
+                      true,
+                    )
+                  }>
                   {busy === "publish" ? <Loader2 className="animate-spin" /> : <GlobeLock />} Unpublish
                 </Button>
               ) : (
-                <Button type="button" variant="brand" size="sm" disabled={!!busy || !publish.ok} onClick={() => void act("publish", () => actions.publish(fitmentId, { publish: true, note: "" }), "Listing published")}>
+                <Button type="button" variant="brand" size="sm" disabled={!!busy || !publish.ok} onClick={() =>
+                    confirmThen(
+                      "Publish this listing?",
+                      `“${listing.name}” becomes visible on the store at ${listing.price > 0 ? formatINR(listing.price) : "its approved price"} and customers can order it.`,
+                      "Publish",
+                      () => void act("publish", () => actions.publish(fitmentId, { publish: true, note: "" }), "Listing published"),
+                    )
+                  }>
                   {busy === "publish" ? <Loader2 className="animate-spin" /> : <Globe />} Publish
                 </Button>
               )}
@@ -420,6 +452,19 @@ export function ListingPanel({
           </p>
         )}
       </div>
+      <ConfirmDialog
+        open={!!ask}
+        onOpenChange={(o) => !o && setAsk(null)}
+        title={ask?.title ?? ""}
+        description={ask?.description ?? ""}
+        confirmLabel={ask?.label ?? "Confirm"}
+        danger={ask?.danger}
+        onConfirm={() => {
+          const go = ask?.go;
+          setAsk(null);
+          go?.();
+        }}
+      />
     </Panel>
   );
 }

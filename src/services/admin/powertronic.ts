@@ -5,6 +5,7 @@ import "server-only";
 // (price / priceApproved / status). Listing price changes also write PriceChangeLog rows.
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { Role } from "@/generated/prisma/enums";
+import { can } from "@/lib/auth/permissions";
 import { slugify } from "@/lib/format";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
 import { fitmentKey, parseYearLabel } from "@/lib/powertronic/years";
@@ -341,9 +342,11 @@ export type SaveFitmentResult =
 
 const DEDUPE_MSG = "A record for this model and year label already exists";
 export const PRICE_ADMIN_ONLY = "Only an admin can change the Onespot price, price approval or MRP confirmation.";
+export const VERIFY_ADMIN_ONLY = "Only an admin can set \"Officially verified\" or change the proof or motorcycle of a verified record. Nothing was changed.";
+const canApprove = (actor: Actor) => can(actor.role, "catalogue.approve");
 
 export async function saveFitment(db: Db, id: string | null, input: FitmentInput, actor: Actor): Promise<SaveFitmentResult> {
-  const isAdmin = actor.role === "ADMIN";
+  const isAdmin = canApprove(actor);
   const productId = await requirePowertronicProductId(db);
 
   const manufacturer = await db.motorcycleBrand.findUnique({ where: { id: input.manufacturerId }, select: { id: true, name: true, slug: true } });
@@ -395,7 +398,20 @@ export async function saveFitment(db: Db, id: string | null, input: FitmentInput
       ? null // a changed MRP is no longer confirmed
       : (cur?.mrpConfirmedAt ?? null);
 
-  // ── verification
+  // ── verification: setting it or changing a verified record is an approver's decision, as for FuelX. Moving a
+  // record away from verified (e.g. to Discontinued) only takes it off sale, so that stays open to editors.
+  if (!isAdmin && cur) {
+    const wasVerified = cur.status === "OFFICIALLY_VERIFIED";
+    const proofOrBike =
+      input.sourceType !== cur.sourceType ||
+      (input.sourceUrl || null) !== cur.sourceUrl ||
+      (input.sourceRef || null) !== cur.sourceRef ||
+      input.lastVerifiedAt !== toDateInput(cur.lastVerifiedAt) ||
+      wanted !== bike(cur) ||
+      input.manufacturerId !== cur.manufacturerId;
+    const staysVerified = input.status === "OFFICIALLY_VERIFIED";
+    if ((staysVerified && !wasVerified) || (wasVerified && staysVerified && proofOrBike)) return { ok: false, error: VERIFY_ADMIN_ONLY };
+  } else if (!isAdmin && input.status === "OFFICIALLY_VERIFIED") return { ok: false, error: VERIFY_ADMIN_ONLY };
   const becameVerified = input.status === "OFFICIALLY_VERIFIED" && cur?.status !== "OFFICIALLY_VERIFIED";
   const curDate = toDateInput(cur?.lastVerifiedAt);
   let lastVerifiedAt: Date | null;
@@ -562,7 +578,7 @@ function nextPrice(cur: { price: number; priceApproved: boolean }, price: number
 }
 
 function requireAdmin(actor: Actor): { ok: false; error: string } | null {
-  return actor.role === "ADMIN" ? null : { ok: false, error: PRICE_ADMIN_ONLY };
+  return canApprove(actor) ? null : { ok: false, error: PRICE_ADMIN_ONLY };
 }
 
 /** ADMIN only. */
@@ -704,7 +720,8 @@ export async function bulkSetStatus(db: Db, ids: string[], input: BulkStatusInpu
   const now = new Date();
   const verified = input.status === "OFFICIALLY_VERIFIED";
   const note = `Bulk status → ${input.status}${input.note ? `: ${input.note}` : ""}`;
-  return runBulk(db, ids, actor, note, (tx, r) => {
+  return runBulk(db, ids, actor, note, async (tx, r) => {
+    if (!canApprove(actor) && (verified || r.status === "OFFICIALLY_VERIFIED")) return { skip: VERIFY_ADMIN_ONLY };
     const changes: ChangeRow[] = [];
     const data: Prisma.PerformanceFitmentUpdateInput = { status: input.status };
     diff("status", r.status, input.status, changes);
@@ -740,7 +757,7 @@ export async function bulkSetGeneration(db: Db, ids: string[], input: BulkGenera
 
 /** ADMIN only. Writes the listing product price; a changed price loses its approval unless `approve` is set. */
 export async function bulkSetPrice(db: Db, ids: string[], input: BulkPriceInput, actor: Actor): Promise<BulkResult> {
-  if (actor.role !== "ADMIN") throw new Error(PRICE_ADMIN_ONLY);
+  if (!canApprove(actor)) throw new Error(PRICE_ADMIN_ONLY);
   const note = `Bulk price → ${input.price === null ? "cleared" : `₹${input.price}`}${input.approve ? " (approved)" : ""}${input.note ? `: ${input.note}` : ""}`;
   return runBulk(db, ids, actor, note, async (tx, r) => {
     if (!r.listingProduct) return { skip: NO_LISTING };
@@ -751,7 +768,7 @@ export async function bulkSetPrice(db: Db, ids: string[], input: BulkPriceInput,
 
 /** ADMIN only. Listings without an Onespot price cannot be approved. */
 export async function bulkApprovePrice(db: Db, ids: string[], input: BulkApproveInput, actor: Actor): Promise<BulkResult> {
-  if (actor.role !== "ADMIN") throw new Error(PRICE_ADMIN_ONLY);
+  if (!canApprove(actor)) throw new Error(PRICE_ADMIN_ONLY);
   const note = `Bulk ${input.approved ? "approve" : "unapprove"} price${input.note ? `: ${input.note}` : ""}`;
   return runBulk(db, ids, actor, note, async (tx, r) => {
     const l = r.listingProduct;

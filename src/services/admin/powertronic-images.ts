@@ -27,6 +27,7 @@ import {
 } from "../../validations/powertronic-images";
 import { finishBatch, startBatch, writeLog, writeLogs, type LogInput } from "./catalogue/logs";
 import { cloudinaryConfigured, uploadFromUrl } from "./storage";
+import { errorText } from "./error-text";
 
 export type PtImageRow = {
   id: string;
@@ -60,7 +61,7 @@ if (CATALOGUE_SKUS.length !== PT_SKUS.length || CATALOGUE_SKUS.some((s) => !PT_S
 const UPLOAD_GAP_MS = 500;
 const MAX_UPLOAD_IDS = 200;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const errMsg = errorText;
 
 type PtProduct = { id: string; sku: string; name: string; slug: string };
 

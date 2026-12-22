@@ -12,8 +12,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ProgressBar } from "./bulk-actions";
+import { runConfirmed } from "./reauth";
 
-export function SyncAndExport({ source, status }: { source: SourceKey; status?: string }) {
+export function SyncAndExport({ source, status, canSync = true, canExport = true }: { source: SourceKey; status?: string; canSync?: boolean; canExport?: boolean }) {
   const router = useRouter();
   const [syncing, setSyncing] = useState(false);
   const [result, setResult] = useState<string | null>(null);
@@ -24,7 +25,7 @@ export function SyncAndExport({ source, status }: { source: SourceKey; status?: 
     setSyncing(true);
     setResult(null);
     try {
-      const r = await syncAction(source);
+      const r = await runConfirmed(() => syncAction(source));
       if (r.ok) {
         const d = r.data;
         const msg = `Synced ${d.total} products: ${d.created} new, ${d.updated} updated, ${d.conflicts} conflicts, ${d.links ? d.links.possibleDuplicates : d.duplicates} possible duplicates, ${d.invalid} invalid`;
@@ -45,9 +46,12 @@ export function SyncAndExport({ source, status }: { source: SourceKey; status?: 
 
   return (
     <>
-      <Button size="sm" variant="brand" onClick={sync} disabled={syncing}>
-        {syncing ? <Loader2 className="animate-spin" /> : <RefreshCw />} Sync from extract
-      </Button>
+      {canSync && (
+        <Button size="sm" variant="brand" onClick={sync} disabled={syncing}>
+          {syncing ? <Loader2 className="animate-spin" /> : <RefreshCw />} Sync from extract
+        </Button>
+      )}
+      {canExport && (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="sm" variant="outline">
@@ -72,6 +76,7 @@ export function SyncAndExport({ source, status }: { source: SourceKey; status?: 
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      )}
       {(syncing || result) && (
         <div className="w-full basis-full space-y-1 rounded-lg bg-card/70 p-2 text-xs" aria-live="polite">
           <ProgressBar running={syncing} ok={1} label="Sync progress" />
@@ -95,7 +100,7 @@ export function AuthorizationDialog({ source, noteRequired, imagesAuthorized, de
     setSaving(true);
     setError(null);
     try {
-      const r = await updateAuthorizationAction({ sourceKey: source, imagesAuthorized: imgs, descriptionsAuthorized: desc, note: text.trim() || null });
+      const r = await runConfirmed(() => updateAuthorizationAction({ sourceKey: source, imagesAuthorized: imgs, descriptionsAuthorized: desc, note: text.trim() || null }));
       if (r.ok) {
         toast.success(r.data.message);
         setOpen(false);

@@ -1,6 +1,7 @@
 # Demo Data Cleanup — Record
 
-**Date:** 30 Nov 2026 · **Script:** `scripts/cleanup-demo.ts` (dry-run by default, `--apply` to delete, one transaction)
+**Date:** 30 Nov 2026 · **Script:** `scripts/cleanup-demo.ts` (dry-run by default, `--apply` to delete, one transaction;
+since Dec 2026 a database that is not on this computer also needs `--allow-remote`)
 
 ## Backups (taken first)
 | Environment | File (git-ignored `backups/`) | Size |
@@ -9,6 +10,10 @@
 | Production Neon (`eu-west-2`) | `production-neon-<stamp>.dump` | 145 KB |
 
 Restore: `pg_restore --clean --no-owner --no-privileges -d "<DATABASE_URL_UNPOOLED>" backups/<file>.dump`
+
+For any future cleanup, take the backup with `scripts/security/backup-encrypt.ps1` instead (encrypted, connection string
+kept out of the command line, decryption checked) and prove it restores with `scripts/security/restore-test.ps1` on
+this computer before deleting anything. Backup files (`*.dump`, `*.gpg`, `*.sql.gz`) are git-ignored wherever they are.
 
 ## Selection rule
 Flag-based only — never by name or guess: `isSample` on Customer / Enquiry / Review / Product / Brand / Modification,
@@ -38,8 +43,9 @@ images — these are site imagery, not product photos) · every non-sample recor
 
 ## Repository changes
 - Deleted demo seed datasets: `prisma/seed-data/{products,products-bike-specific,brands,reviews,modifications,customers,orders,enquiries}.ts`.
-- `prisma/seed.ts` is now a **non-destructive bootstrap** (upserts settings, first users if missing, categories,
-  motorcycles, real brands; never deletes, never creates demo data).
+- `prisma/seed.ts` is now a **non-destructive bootstrap** (upserts settings, categories, motorcycles, real brands; never
+  deletes, never creates demo data). Since Dec 2026 it creates accounts only on a database with no admin yet, with no
+  built-in passwords (random ones are printed once, locally only), and the first account is the Super Admin.
 - Storefront: no fake fallbacks; empty catalogue shows *"Products are being updated. Check back soon."*
 
 ## Retained historical demo data

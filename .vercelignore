@@ -11,3 +11,7 @@ skills-lock.json
 public/uploads/*
 !public/uploads/.gitkeep
 backups
+*.dump
+*.sql.gz
+*.key
+*.gpg

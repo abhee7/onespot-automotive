@@ -6,7 +6,8 @@ import { DuplicateReviewButton } from "@/components/admin/fuelx/record-actions";
 import { FamilyTabs, LinePill } from "@/components/admin/fuelx/ui";
 import { FitmentStatusPill, ListingStatusPill } from "@/components/admin/powertronic/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { listDuplicatePairs } from "@/services/admin/fuelx";
@@ -36,8 +37,8 @@ function RecordCell({ r, base }: { r: Pair["a"]; base: string }) {
 }
 
 export default async function DuplicatesPage({ searchParams }: PageProps<"/admin/fuelx/duplicates">) {
-  const user = await requireUser();
-  const isAdmin = user.role === "ADMIN";
+  const user = await requirePermission("catalogue.view");
+  const isAdmin = can(user.role, "catalogue.approve");
   const family = first((await searchParams).family) === "powertronic" ? "powertronic" : "fuelx";
   const pairs = await listDuplicatePairs(db, family);
   const open = pairs.filter((p) => !p.reviewed);

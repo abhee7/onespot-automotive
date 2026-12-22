@@ -1,14 +1,18 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { requireRole } from "@/lib/auth/guards";
+import { audit } from "@/lib/audit";
+import { recentlyAuthenticated, requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { syncVariantProductStock, variantLogNote } from "@/services/stock";
-import { orderStatusSchema, paymentStatusSchema } from "@/validations/admin";
-import { fail, zodFail, type AdminResult } from "./result";
+import { ORDER_TRANSITIONS, PAYMENT_TRANSITIONS, isRefundChange, orderStatusSchema, paymentStatusSchema } from "@/validations/admin";
+import { fail, needsReauth, zodFail, type AdminResult } from "./result";
 import { revalidateAdmin, revalidateStore } from "./revalidate";
 
+const CHANGED = "This order was changed by someone else a moment ago, so nothing was saved. Refresh the page and try again.";
+
 export async function updateOrderStatusAction(input: { orderId: string; status: string }): Promise<AdminResult> {
-  const me = await requireRole(["ADMIN", "STAFF"]);
+  const me = await requirePermission("orders.update");
   const parsed = orderStatusSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
   const { orderId, status } = parsed.data;
@@ -19,6 +23,7 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
       if (!order) return "NOT_FOUND" as const;
       if (order.status === status) return "SAME" as const;
       if (order.status === "CANCELLED") return "LOCKED" as const;
+      if (!ORDER_TRANSITIONS[order.status].includes(status)) return "NOT_ALLOWED" as const;
 
       // Claim the change first: of two requests that read the same status only one still matches here (the other waits
       // for the row, then counts 0), so stock can never be returned twice.
@@ -47,12 +52,17 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
           }
         }
       }
+      await audit(
+        { action: "ORDER_STATUS", actor: me, entity: "Order", entityId: orderId, summary: `Order ${order.orderNumber}: ${order.status} to ${status}`, data: { from: order.status, to: status } },
+        tx,
+      );
       return "OK" as const;
     });
 
     if (result === "NOT_FOUND") return fail("Order not found.");
     if (result === "LOCKED") return fail("A cancelled order cannot be reopened — its stock has already been returned to inventory.");
-    if (result === "CHANGED") return fail("This order was changed by someone else a moment ago, so nothing was saved. Refresh the page and try again.");
+    if (result === "NOT_ALLOWED") return fail("An order cannot go back to that status. A delivered order can only be set back to shipped.");
+    if (result === "CHANGED") return fail(CHANGED);
     if (result === "SAME") return { ok: true };
   } catch {
     return fail("Could not update the order status.");
@@ -62,15 +72,51 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
   return { ok: true };
 }
 
-/** Records a payment arranged outside the site. Takes no money itself, and demo orders are refused. */
+/**
+ * Records a payment arranged outside the site. Takes no money itself, and demo orders are refused.
+ * A refund, or undoing one, needs payments.refund and a fresh confirmation of who is signed in (`reauth: true`).
+ */
 export async function updatePaymentStatusAction(input: { orderId: string; paymentStatus: string }): Promise<AdminResult> {
-  await requireRole(["ADMIN", "STAFF"]);
-  const parsed = paymentStatusSchema.safeParse(input);
-  if (!parsed.success) return zodFail(parsed.error);
-  const { orderId, paymentStatus } = parsed.data;
+  const pre = paymentStatusSchema.safeParse(input);
+  const me = await requirePermission(pre.success && pre.data.paymentStatus === "REFUNDED" ? "payments.refund" : "payments.record");
+  if (!pre.success) return zodFail(pre.error);
+  const { orderId, paymentStatus } = pre.data;
+  if (paymentStatus === "REFUNDED" && !(await recentlyAuthenticated())) return needsReauth();
   try {
-    const { count } = await db.order.updateMany({ where: { id: orderId, isDemo: false }, data: { paymentStatus } });
-    if (count !== 1) return fail("Order not found, or it is a demo order without a payment.");
+    const result = await db.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({ where: { id: orderId }, select: { orderNumber: true, isDemo: true, status: true, paymentStatus: true } });
+      if (!order || order.isDemo) return "NOT_FOUND" as const;
+      const from = order.paymentStatus;
+      if (from === paymentStatus) return "SAME" as const;
+      if (!PAYMENT_TRANSITIONS[from]?.includes(paymentStatus)) return paymentStatus === "REFUNDED" ? ("NOT_PAID" as const) : ("NOT_ALLOWED" as const);
+      if (paymentStatus === "PAID" && order.status === "CANCELLED") return "CANCELLED" as const;
+      if (isRefundChange(from, paymentStatus)) {
+        if (!can(me.role, "payments.refund")) return "DENIED" as const;
+        if (paymentStatus !== "REFUNDED" && !(await recentlyAuthenticated())) return "REAUTH" as const;
+      }
+      const { count } = await tx.order.updateMany({ where: { id: orderId, isDemo: false, paymentStatus: from }, data: { paymentStatus } });
+      if (count !== 1) return "CHANGED" as const;
+      await audit(
+        {
+          action: paymentStatus === "REFUNDED" ? "ORDER_REFUND" : "ORDER_PAYMENT",
+          actor: me,
+          severity: isRefundChange(from, paymentStatus) ? "WARNING" : "INFO",
+          entity: "Order",
+          entityId: orderId,
+          summary: `Order ${order.orderNumber}: payment ${from} to ${paymentStatus}`,
+          data: { from, to: paymentStatus },
+        },
+        tx,
+      );
+      return "OK" as const;
+    });
+    if (result === "NOT_FOUND") return fail("Order not found, or it is a demo order without a payment.");
+    if (result === "NOT_PAID") return fail("Only a paid order can be refunded.");
+    if (result === "NOT_ALLOWED") return fail("The payment cannot be changed that way.");
+    if (result === "CANCELLED") return fail("A cancelled order cannot be marked as paid. Record a refund instead if money came back.");
+    if (result === "DENIED") return fail("Your account cannot change a refunded payment.");
+    if (result === "REAUTH") return needsReauth();
+    if (result === "CHANGED") return fail(CHANGED);
   } catch {
     return fail("Could not update the payment.");
   }

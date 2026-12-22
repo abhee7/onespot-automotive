@@ -5,6 +5,7 @@ import "server-only";
 // approval and the publish state live on the listing Product; publishing uses the shared gate (powertronic-gate.ts).
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { Role } from "@/generated/prisma/enums";
+import { can } from "@/lib/auth/permissions";
 import { EVIDENCE_LABEL, isOfficialPage, provesCompatibility, supportsLine } from "@/lib/ecu/evidence";
 import { FUELX, isFuelxLine, LINES, RACE_DYNAMICS, type FuelxLine, type ProductLine } from "@/lib/ecu/families";
 import { FITMENT_STATUS_LABEL } from "@/lib/powertronic/constants";
@@ -50,7 +51,8 @@ const NOT_FOUND = "Record not found.";
 const NO_LISTING = "This record has no listing yet. Create the draft listing first.";
 export const FUELX_ADMIN_ONLY = "Only an admin can change prices, approval, verification, publishing or archiving.";
 const fail = (error: string, fieldErrors?: Record<string, string[]>): Fail => ({ ok: false, error, fieldErrors });
-const denied = (actor: Actor): Fail | null => (actor.role === "ADMIN" ? null : fail(FUELX_ADMIN_ONLY));
+const isApprover = (actor: Actor) => can(actor.role, "catalogue.approve");
+const denied = (actor: Actor): Fail | null => (isApprover(actor) ? null : fail(FUELX_ADMIN_ONLY));
 
 // ─────────────────────────────── Change log
 
@@ -335,7 +337,7 @@ export async function saveFuelxRecord(db: Db, id: string | null, input: FuelxRec
 
   const bike: BikeFields = { modelName: input.modelName, variant: input.variant || null, yearLabel: years.label };
   const bikeChanged = !!cur && (cur.manufacturerId !== maker.id || cur.modelName !== bike.modelName || cur.variant !== bike.variant || cur.yearLabel !== bike.yearLabel);
-  if (cur && bikeChanged && cur.status === "OFFICIALLY_VERIFIED" && actor.role !== "ADMIN") {
+  if (cur && bikeChanged && cur.status === "OFFICIALLY_VERIFIED" && !isApprover(actor)) {
     return fail("This record is officially verified, so only an admin can change its motorcycle, configuration or years.");
   }
 
@@ -502,7 +504,7 @@ const PROOF_ORDER = ["PRODUCT_PAGE", "MANUFACTURER_CONFIRMATION", "INSTALLATION_
 async function applyStatus(tx: Tx, r: OpRow, status: FuelxStatusInput["status"], actor: Actor, note: string | null): Promise<Outcome> {
   if (r.status === status) return { changes: 0 };
   // setting AND removing a verification are both the admin's decision
-  if ((status === "OFFICIALLY_VERIFIED" || r.status === "OFFICIALLY_VERIFIED") && actor.role !== "ADMIN") return { skip: FUELX_ADMIN_ONLY };
+  if ((status === "OFFICIALLY_VERIFIED" || r.status === "OFFICIALLY_VERIFIED") && !isApprover(actor)) return { skip: FUELX_ADMIN_ONLY };
   const changes: ChangeRow[] = [];
   const data: Prisma.PerformanceFitmentUpdateInput = { status, onespotEditedAt: new Date() };
   diff("status", r.status, status, changes);
@@ -571,7 +573,7 @@ async function applyPublish(tx: Tx, r: OpRow, publish: boolean, actor: Actor, no
 
 function applyOp(tx: Tx, r: OpRow, op: Op, actor: Actor, note: string | null): Promise<Outcome> | Outcome {
   if (op.kind === "status") return applyStatus(tx, r, op.status, actor, note);
-  if (actor.role !== "ADMIN") return { skip: FUELX_ADMIN_ONLY };
+  if (!isApprover(actor)) return { skip: FUELX_ADMIN_ONLY };
   const l = r.listingProduct;
   switch (op.kind) {
     case "price": {

@@ -5,18 +5,33 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { changePasswordAction } from "@/actions/admin/auth";
 import { saveSettingsAction } from "@/actions/admin/settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { passwordChangeSchema, settingsSchema, type PasswordChangeInput, type SettingsInput } from "@/validations/admin";
+import { formatINR } from "@/lib/format";
+import { settingsSchema, type SettingsInput } from "@/validations/admin";
+import { ConfirmDialog } from "./confirm-dialog";
 import { Field, Section, applyServerErrors, numberField } from "./form-bits";
 import { ImageUrlField } from "./image-tools";
+import { runConfirmed } from "./reauth";
 
-export function SettingsForm({ initial }: { initial: SettingsInput }) {
+/** What a save changes that customers feel straight away; these are confirmed first. */
+function riskyChanges(saved: SettingsInput, next: SettingsInput): string[] {
+  const out: string[] = [];
+  if (saved.demoMode !== next.demoMode)
+    out.push(next.demoMode ? "The checkout becomes a demo again: customers can no longer place real orders." : "Customers can place real orders. You must arrange payment and delivery for each one.");
+  if (saved.shippingFlatFee !== next.shippingFlatFee) out.push(`Flat shipping fee changes from ${formatINR(saved.shippingFlatFee)} to ${formatINR(next.shippingFlatFee)}.`);
+  if (saved.freeShippingThreshold !== next.freeShippingThreshold)
+    out.push(`Free shipping starts at ${formatINR(next.freeShippingThreshold)} instead of ${formatINR(saved.freeShippingThreshold)}.`);
+  return out;
+}
+
+export function SettingsForm({ initial, canPayments = true }: { initial: SettingsInput; canPayments?: boolean }) {
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(initial);
+  const [confirm, setConfirm] = useState<{ values: SettingsInput; changes: string[] } | null>(null);
   const {
     register,
     control,
@@ -26,23 +41,31 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
     formState: { errors, isDirty },
   } = useForm<SettingsInput>({ resolver: zodResolver(settingsSchema), defaultValues: initial });
 
-  const onSubmit = handleSubmit(
-    async (values) => {
-      setSaving(true);
-      try {
-        const res = await saveSettingsAction(values);
-        if (res.ok) {
-          toast.success("Settings saved — storefront updated");
-          reset(values);
-        } else {
-          toast.error(res.error);
-          applyServerErrors(setError, res.fieldErrors);
-        }
-      } catch {
-        toast.error("Something went wrong. Please try again.");
-      } finally {
-        setSaving(false);
+  async function save(values: SettingsInput) {
+    setConfirm(null);
+    setSaving(true);
+    try {
+      const res = await runConfirmed(() => saveSettingsAction(values));
+      if (res.ok) {
+        toast.success("Settings saved — storefront updated");
+        reset(values);
+        setSaved(values);
+      } else {
+        toast.error(res.error);
+        applyServerErrors(setError, res.fieldErrors);
       }
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const onSubmit = handleSubmit(
+    (values) => {
+      const changes = riskyChanges(saved, values);
+      if (changes.length) setConfirm({ values, changes });
+      else void save(values);
     },
     () => toast.error("Please fix the highlighted fields."),
   );
@@ -143,10 +166,11 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
                   On: customers place real orders and you arrange payment with them. Off: the checkout is a demo and says nothing will be shipped.
                 </span>
               </span>
-              <Switch checked={!field.value} onCheckedChange={(on) => field.onChange(!on)} />
+              <Switch checked={!field.value} onCheckedChange={(on) => field.onChange(!on)} disabled={!canPayments} aria-label="Take real orders" />
             </label>
           )}
         />
+        {!canPayments && <p className="text-xs text-text-muted">Only a Super Admin or Admin can change this.</p>}
       </Section>
 
       <Section title="Shipping (₹)">
@@ -166,52 +190,24 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
           {saving && <Loader2 className="animate-spin" />} Save settings
         </Button>
       </div>
-    </form>
-  );
-}
-
-export function PasswordForm() {
-  const [saving, setSaving] = useState(false);
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setError,
-    formState: { errors },
-  } = useForm<PasswordChangeInput>({ resolver: zodResolver(passwordChangeSchema), defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" } });
-
-  const onSubmit = handleSubmit(async (values) => {
-    setSaving(true);
-    try {
-      const res = await changePasswordAction(values);
-      if (res.ok) {
-        toast.success("Password changed");
-        reset();
-      } else {
-        toast.error(res.error);
-        applyServerErrors(setError, res.fieldErrors);
-      }
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setSaving(false);
-    }
-  });
-
-  return (
-    <form method="post" onSubmit={onSubmit} noValidate className="space-y-4">
-      <Field label="Current password" htmlFor="currentPassword" error={errors.currentPassword?.message}>
-        <Input id="currentPassword" type="password" autoComplete="current-password" {...register("currentPassword")} aria-invalid={!!errors.currentPassword} />
-      </Field>
-      <Field label="New password" htmlFor="newPassword" error={errors.newPassword?.message} hint="At least 10 characters.">
-        <Input id="newPassword" type="password" autoComplete="new-password" {...register("newPassword")} aria-invalid={!!errors.newPassword} />
-      </Field>
-      <Field label="Confirm new password" htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
-        <Input id="confirmPassword" type="password" autoComplete="new-password" {...register("confirmPassword")} aria-invalid={!!errors.confirmPassword} />
-      </Field>
-      <Button type="submit" variant="secondary" disabled={saving}>
-        {saving && <Loader2 className="animate-spin" />} Change password
-      </Button>
+      <ConfirmDialog
+        open={!!confirm}
+        onOpenChange={(o) => !o && setConfirm(null)}
+        title="Save these changes?"
+        description={
+          <>
+            <span className="block">This affects customers as soon as you save:</span>
+            <ul className="list-disc space-y-1 pl-5 text-left">
+              {confirm?.changes.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </>
+        }
+        confirmLabel="Save settings"
+        busy={saving}
+        onConfirm={() => confirm && void save(confirm.values)}
+      />
     </form>
   );
 }

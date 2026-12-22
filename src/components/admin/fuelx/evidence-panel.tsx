@@ -19,6 +19,7 @@ import { Field } from "../form-bits";
 import { FormDialog } from "../form-dialog";
 import { Panel } from "../powertronic/ui";
 import { EvidencePill } from "./ui";
+import { runConfirmed } from "../reauth";
 
 export type EvidenceRow = { id: string; kind: string; url: string | null; title: string | null; quote: string | null; generation: string | null; yearsText: string | null; checkedAt: string; checkedBy: string | null };
 type Errors = Partial<Record<"kind" | "url" | "quote" | "title" | "yearsText", string>>;
@@ -99,7 +100,7 @@ export function EvidencePanel({ group, line, fitmentId, evidence, proven }: { gr
     if (Object.keys(found).length) return;
     setSaving(true);
     try {
-      const r = await addEvidenceAction(group, fitmentId, draft);
+      const r = await runConfirmed(() => addEvidenceAction(group, fitmentId, draft));
       if (!r.ok) {
         setErrors(Object.fromEntries(Object.entries(r.fieldErrors ?? {}).map(([k, v]) => [k, v?.[0]])));
         toast.error(r.error);

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { CategoriesManager } from "@/components/admin/categories-manager";
 import { PageHeader } from "@/components/admin/common";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
 import { listCategories } from "@/services/admin/taxonomy";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Categories" };
 
 export default async function CategoriesPage() {
-  await requireUser();
+  await requirePermission("taxonomy.edit");
   const items = await listCategories();
   return (
     <>

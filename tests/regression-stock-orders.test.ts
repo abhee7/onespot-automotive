@@ -8,12 +8,14 @@ type StockWrite = number | { increment: number } | undefined;
 
 const h = vi.hoisted(() => ({
   db: {} as Record<string, unknown>,
-  requireRole: vi.fn(async () => ({ id: "admin1", role: "ADMIN" })),
+  requirePermission: vi.fn(async () => ({ id: "admin1", role: "ADMIN" })),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: h.db }));
-vi.mock("@/lib/auth/guards", () => ({ requireRole: h.requireRole }));
+vi.mock("@/lib/auth/guards", () => ({ requirePermission: h.requirePermission, recentlyAuthenticated: async () => true }));
+vi.mock("@/lib/audit", () => ({ audit: vi.fn(async () => {}), reportError: vi.fn(async () => "Something went wrong."), errorLabel: () => "error" }));
+vi.mock("@/lib/rate-limit", () => ({ hitLimit: async () => ({ limited: false, count: 1, retryAfterSec: 1 }), limitKey: (...p: string[]) => p.join(":"), overLimit: async () => false, clientIp: async () => "ip" }));
 
 import { adjustStockAction } from "@/actions/admin/inventory";
 import { updateOrderStatusAction } from "@/actions/admin/orders";
@@ -69,7 +71,9 @@ beforeEach(() => {
     },
     product: {
       findUnique: async () => {
-        const snapshot = structuredClone({ ...state.product, name: "Brake lever", powertronicListing: null, compatibility: [], variants: state.variants, _count: { variants: state.variants.length } });
+        // what the product form below was loaded with
+        const stored = { name: "Brake lever", slug: "brake-lever", sku: "BL-1", categoryId: "c1", brandId: null, price: 1000, compareAtPrice: null, lowStockThreshold: 2, shortDescription: "Short", description: "Long", specs: [], features: [], tags: [], isFeatured: false, isActive: true, images: [] };
+        const snapshot = structuredClone({ ...stored, ...state.product, powertronicListing: null, compatibility: [], variants: state.variants, _count: { variants: state.variants.length } });
         await interleave();
         return snapshot;
       },

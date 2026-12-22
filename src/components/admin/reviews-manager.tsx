@@ -20,6 +20,7 @@ import { EmptyRow, Pill, TableCard } from "./common";
 import { ConfirmDelete } from "./confirm-delete";
 import { Field, applyServerErrors } from "./form-bits";
 import { FormDialog } from "./form-dialog";
+import { runConfirmed } from "./reauth";
 
 export type ReviewRow = ReviewInput & { id: string; productName: string | null; createdAt: Date };
 
@@ -62,7 +63,7 @@ export function ReviewsManager({ items, products }: { items: ReviewRow[]; produc
   const submit = handleSubmit(async (values) => {
     setSaving(true);
     try {
-      const res = await saveReviewAction(editing?.id ?? null, values);
+      const res = await runConfirmed(() => saveReviewAction(editing?.id ?? null, values));
       if (res.ok) {
         toast.success(editing ? "Review updated" : "Review created");
         setOpen(false);

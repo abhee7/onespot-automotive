@@ -7,6 +7,7 @@ import { setFitmentVerifiedAction } from "@/actions/admin/catalogue";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Pill } from "./common";
+import { runConfirmed } from "./reauth";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -28,7 +29,7 @@ export type CompatRow = {
 const range = (from: number, to: number | null) => `${from}–${to ?? "present"}`;
 const newRow = (id: string): CompatRow => ({ motorcycleId: id, yearFrom: null, yearTo: null, notes: "", verified: false });
 
-export function CompatibilityPicker({ value, onChange, bikes }: { value: CompatRow[]; onChange: (v: CompatRow[]) => void; bikes: BikeOption[] }) {
+export function CompatibilityPicker({ value, onChange, bikes, canVerify = true }: { value: CompatRow[]; onChange: (v: CompatRow[]) => void; bikes: BikeOption[]; /** may mark fitment verified */ canVerify?: boolean }) {
   const [q, setQ] = useState("");
   const selected = useMemo(() => new Set(value.map((v) => v.motorcycleId)), [value]);
   const byId = useMemo(() => new Map(bikes.map((b) => [b.id, b])), [bikes]);
@@ -60,7 +61,7 @@ export function CompatibilityPicker({ value, onChange, bikes }: { value: CompatR
     if (!row.id) return;
     patch(row.motorcycleId, { verified: next });
     try {
-      const r = await setFitmentVerifiedAction(row.id, next);
+      const r = await runConfirmed(() => setFitmentVerifiedAction(row.id!, next));
       if (r.ok) toast.success(next ? "Fitment verified" : "Fitment marked unverified");
       else {
         toast.error(r.error);
@@ -148,11 +149,11 @@ export function CompatibilityPicker({ value, onChange, bikes }: { value: CompatR
                 <Input placeholder="Notes (optional)" aria-label={`${m.model} notes`} value={row.notes} onChange={(e) => patch(row.motorcycleId, { notes: e.target.value })} />
                 {row.id ? (
                   <label className="flex items-center gap-2 text-xs text-text-muted">
-                    <Switch size="sm" checked={row.verified} aria-label={`${m.model} verified`} onCheckedChange={(v) => void setVerified(row, v)} /> Verified
+                    <Switch size="sm" checked={row.verified} disabled={!canVerify} aria-label={`${m.model} verified`} onCheckedChange={(v) => void setVerified(row, v)} /> Verified
                   </label>
                 ) : (
                   <label className="flex items-center gap-2 text-xs text-text-muted">
-                    <Checkbox checked={row.verified} onCheckedChange={(v) => patch(row.motorcycleId, { verified: v === true })} /> Verified fit
+                    <Checkbox checked={row.verified} disabled={!canVerify} onCheckedChange={(v) => patch(row.motorcycleId, { verified: v === true })} /> Verified fit
                   </label>
                 )}
               </div>

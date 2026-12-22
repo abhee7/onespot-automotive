@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { PageHeader, Pill } from "@/components/admin/common";
 import { Section } from "@/components/admin/form-bits";
-import { PasswordForm, SettingsForm } from "@/components/admin/settings-forms";
-import { requireRole } from "@/lib/auth/guards";
+import { SettingsForm } from "@/components/admin/settings-forms";
+import { Button } from "@/components/ui/button";
+import { requirePermission } from "@/lib/auth/guards";
+import { ROLE_LABELS, can } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
 import { getAccountInfo, getSettingsForEdit } from "@/services/admin/content";
 
@@ -10,13 +14,13 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const user = await requireRole(["ADMIN"]); // STAFF are redirected to /admin?denied=1
+  const user = await requirePermission("settings.edit");
   const [settings, account] = await Promise.all([getSettingsForEdit(), getAccountInfo(user.id)]);
   return (
     <>
       <PageHeader title="Settings" description="Store profile, contact details and shipping. Saving updates the whole storefront." />
       <div className="grid gap-5 2xl:grid-cols-[1fr_380px]">
-        <SettingsForm initial={settings} />
+        <SettingsForm initial={settings} canPayments={can(user.role, "settings.payments")} />
         <div className="space-y-5 2xl:order-last">
           <Section title="Account">
             <dl className="space-y-2 text-sm">
@@ -31,7 +35,7 @@ export default async function SettingsPage() {
               <div>
                 <dt className="text-xs text-text-muted">Role</dt>
                 <dd>
-                  <Pill tone="orange">{account?.role}</Pill>
+                  <Pill tone="orange">{ROLE_LABELS[user.role]}</Pill>
                 </dd>
               </div>
               <div>
@@ -40,8 +44,13 @@ export default async function SettingsPage() {
               </div>
             </dl>
           </Section>
-          <Section title="Change password">
-            <PasswordForm />
+          <Section title="Password and two-factor sign-in">
+            <p className="text-sm text-text-muted">Change your password, manage two-factor sign-in and see where you are signed in.</p>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/settings/security">
+                <ShieldCheck /> Open Security
+              </Link>
+            </Button>
           </Section>
         </div>
       </div>

@@ -7,6 +7,7 @@ import { classifyOfficialUrl, provenGenerations, type EvidenceKind } from "../..
 import { appendEvidenceNote, EVIDENCE_NOTE_PREFIX, formatZodIssues } from "../../validations/powertronic-matching";
 import { finishBatch, startBatch, writeLogs } from "./catalogue/logs";
 import { enforcePublishRules, familyProductId, type AutoUnpublished } from "./powertronic-gate";
+import { errorText } from "./error-text";
 
 const researchSchema = z.object({
   generatedAt: z.string().refine((s) => !Number.isNaN(Date.parse(s)), "Not a date"),
@@ -152,7 +153,7 @@ export async function backfillPowertronicEvidence(db: PrismaClient, file: unknow
       });
       report.evidenceCreated += w.create.length;
     } catch (e) {
-      report.errors.push({ ref: w.ref, error: e instanceof Error ? e.message : String(e) });
+      report.errors.push({ ref: w.ref, error: errorText(e) });
     }
   }
   await writeLogs(db, [

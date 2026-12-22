@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,7 +9,8 @@ import { Loader2 } from "lucide-react";
 import { loginAction } from "@/actions/admin/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { loginSchema, type LoginInput } from "@/validations/admin";
+import { loginSchema, type LoginInput } from "@/validations/security";
+import { FormError } from "./auth-card";
 import { Field } from "./form-bits";
 
 export function LoginForm({ next }: { next?: string }) {
@@ -24,8 +27,9 @@ export function LoginForm({ next }: { next?: string }) {
     start(async () => {
       try {
         const res = await loginAction({ ...values, next });
-        if (res && !res.ok) setError(res.error); // success redirects server-side
-      } catch {
+        if (!res.ok) setError(res.error); // success redirects on the server
+      } catch (e) {
+        unstable_rethrow(e);
         setError("Could not sign in. Please try again.");
       }
     });
@@ -39,14 +43,15 @@ export function LoginForm({ next }: { next?: string }) {
       <Field label="Password" htmlFor="password" error={errors.password?.message}>
         <Input id="password" type="password" autoComplete="current-password" {...register("password")} aria-invalid={!!errors.password} />
       </Field>
-      {error && (
-        <p role="alert" className="rounded-sm border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
-          {error}
-        </p>
-      )}
+      <FormError>{error}</FormError>
       <Button type="submit" variant="brand" size="lg" className="w-full" disabled={pending}>
         {pending && <Loader2 className="animate-spin" />} Sign in
       </Button>
+      <p className="text-center text-sm">
+        <Link href="/admin/forgot" className="text-brand hover:underline">
+          Forgot password?
+        </Link>
+      </p>
     </form>
   );
 }

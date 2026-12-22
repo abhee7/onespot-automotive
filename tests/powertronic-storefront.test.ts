@@ -137,26 +137,26 @@ describe("compatibility status", () => {
 describe("listing gallery fallback", () => {
   const img = (url: string, permission = "UPLOADED", ecuGeneration: string | null = null) => ({ url, alt: url, permission, ecuGeneration });
   const family = [
-    img("https://res.cloudinary.com/x/v3-a.jpg", "UPLOADED", "V3"),
-    img("https://res.cloudinary.com/x/v4-a.jpg", "UPLOADED", "V4"),
-    img("https://res.cloudinary.com/x/generic.jpg", "UPLOADED", null),
-    img("https://res.cloudinary.com/x/v3-pending.jpg", "AWAITING_PERMISSION", "V3"),
+    img("https://res.cloudinary.com/pcacozen/image/upload/v3-a.jpg", "UPLOADED", "V3"),
+    img("https://res.cloudinary.com/pcacozen/image/upload/v4-a.jpg", "UPLOADED", "V4"),
+    img("https://res.cloudinary.com/pcacozen/image/upload/generic.jpg", "UPLOADED", null),
+    img("https://res.cloudinary.com/pcacozen/image/upload/v3-pending.jpg", "AWAITING_PERMISSION", "V3"),
     img("https://racedynamics.com/v3-hotlink.jpg", "UPLOADED", "V3"),
   ];
   const pick = (own: ReturnType<typeof img>[], generation: "V3" | "V4" | null) =>
     selectListingGallery({ own, family, generation, isAllowedUrl: isAllowedImageUrl });
 
   it("prefers the listing's own UPLOADED images", () => {
-    const r = pick([img("https://res.cloudinary.com/x/own.jpg"), img("https://res.cloudinary.com/x/own-src.jpg", "SOURCE_REFERENCE")], "V3");
+    const r = pick([img("https://res.cloudinary.com/pcacozen/image/upload/own.jpg"), img("https://res.cloudinary.com/pcacozen/image/upload/own-src.jpg", "SOURCE_REFERENCE")], "V3");
     expect(r.source).toBe("own");
-    expect(r.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/x/own.jpg"]);
+    expect(r.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/pcacozen/image/upload/own.jpg"]);
   });
   it("falls back to family images of the same verified generation only", () => {
     const v3 = pick([], "V3");
     expect(v3.source).toBe("family");
-    expect(v3.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/x/v3-a.jpg"]);
+    expect(v3.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/pcacozen/image/upload/v3-a.jpg"]);
     const v4 = pick([], "V4");
-    expect(v4.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/x/v4-a.jpg"]);
+    expect(v4.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/pcacozen/image/upload/v4-a.jpg"]);
   });
   it("never shows V4 photos for a V3 bike", () => {
     expect(pick([], "V3").images.some((i) => i.ecuGeneration !== "V3")).toBe(false);
@@ -165,7 +165,7 @@ describe("listing gallery fallback", () => {
     expect(pick([], null)).toEqual({ images: [], source: "none" });
   });
   it("ignores own images that are not UPLOADED and falls back", () => {
-    const r = pick([img("https://res.cloudinary.com/x/own.jpg", "AUTHORIZED")], "V4");
+    const r = pick([img("https://res.cloudinary.com/pcacozen/image/upload/own.jpg", "AUTHORIZED")], "V4");
     expect(r.source).toBe("family");
   });
   it("drops third-party URLs even when mis-flagged UPLOADED", () => {

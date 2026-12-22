@@ -1,6 +1,6 @@
 // Regression net for cart re-pricing and checkout. Stateful fake client: no database, no network.
 import { describe, expect, it } from "vitest";
-import { CheckoutError, mergeItems, placeOrder, resolveCart, type CartInputItem } from "@/services/checkout";
+import { CheckoutError, MAX_OPEN_UNPAID, mergeItems, normalisePhone, placeOrder, resolveCart, type CartInputItem } from "@/services/checkout";
 import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from "@/services/visibility";
 import { cartItemsSchema, type CheckoutInput } from "@/validations/storefront";
 
@@ -13,7 +13,7 @@ const variant = (over: Partial<Variant> = {}): Variant => ({ id: "v1", title: "B
 
 /** In-memory shop. `visible` stands for "matches publicProductWhere"; the filter itself is asserted separately. */
 function shop(seed: Product[]) {
-  const state = { products: structuredClone(seed), orders: [] as Record<string, unknown>[], logs: [] as Record<string, unknown>[] };
+  const state = { products: structuredClone(seed), orders: [] as Record<string, unknown>[], logs: [] as Record<string, unknown>[], upserts: [] as Record<string, unknown>[] };
   const queries: Record<string, unknown>[] = [];
   /** runs just before the stock decrement, to simulate another customer getting there first */
   const hooks: { beforeDecrement?: () => void } = {};
@@ -52,9 +52,16 @@ function shop(seed: Product[]) {
       },
       findUniqueOrThrow: async (q: { where: { id: string } }) => ({ stock: allVariants().find((x) => x.id === q.where.id)!.stock }),
     },
-    customer: { upsert: async () => ({ id: "c1" }) },
+    customer: { upsert: async (q: Record<string, unknown>) => (state.upserts.push(q), { id: "c1" }) },
     address: { findFirst: async () => ({ id: "a1" }) },
     order: {
+      // open unpaid real orders of this email or phone (status is PENDING unless a test set it)
+      findMany: async (q: { where: { OR: [{ shipEmail: string }, { shipPhone: { endsWith: string } }] } }) =>
+        state.orders.filter(
+          (o) =>
+            !o.isDemo && o.paymentStatus === "UNPAID" && !["CANCELLED", "DELIVERED"].includes((o.status as string) ?? "PENDING") &&
+            (o.shipEmail === q.where.OR[0].shipEmail || String(o.shipPhone).endsWith(q.where.OR[1].shipPhone.endsWith)),
+        ),
       create: async (q: { data: Record<string, unknown> }) => {
         state.orders.push(q.data);
         return { id: "o1", orderNumber: q.data.orderNumber };
@@ -69,7 +76,7 @@ function shop(seed: Product[]) {
   // a transaction: any throw restores the state, as Postgres would
   const client = {
     $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => {
-      const before = structuredClone({ products: state.products, orders: state.orders, logs: state.logs });
+      const before = structuredClone({ products: state.products, orders: state.orders, logs: state.logs, upserts: state.upserts });
       try {
         return await fn(tx);
       } catch (e) {
@@ -83,8 +90,8 @@ function shop(seed: Product[]) {
     queries,
     hooks,
     resolve: (items: CartInputItem[]) => resolveCart(tx as unknown as Parameters<typeof resolveCart>[0], items),
-    order: (items: CartInputItem[], shipping = { shippingFlatFee: 99, freeShippingThreshold: 5000 }, isDemo = true) =>
-      placeOrder(client as unknown as Parameters<typeof placeOrder>[0], CUSTOMER, items, shipping, isDemo),
+    order: (items: CartInputItem[], shipping = { shippingFlatFee: 99, freeShippingThreshold: 5000 }, isDemo = true, customer = CUSTOMER) =>
+      placeOrder(client as unknown as Parameters<typeof placeOrder>[0], customer, items, shipping, isDemo),
   };
 }
 
@@ -214,6 +221,31 @@ describe("demo and real orders", () => {
     expect(s.state.logs[0].note).toMatch(/^Order OSA-/);
     expect(s.state.products[0].stock).toBe(3);
     await expect(s.order([{ productId: "p1", quantity: 4 }], undefined, false)).rejects.toThrow("Only 3");
+  });
+});
+
+describe("contact details from an anonymous checkout", () => {
+  it("never overwrites the name or phone of an existing customer; the order keeps what was typed", async () => {
+    const s = shop([product()]);
+    await s.order([{ productId: "p1", quantity: 1 }], undefined, false, { ...CUSTOMER, name: "Someone Else", phone: "+91 91234 56789" });
+    expect(s.state.upserts[0]).toMatchObject({ where: { email: CUSTOMER.email }, update: {}, create: { name: "Someone Else" } });
+    expect(s.state.orders[0]).toMatchObject({ shipName: "Someone Else", shipPhone: "+91 91234 56789" });
+  });
+
+  it(`caps open unpaid real orders at ${MAX_OPEN_UNPAID} per email and per phone, however the phone is typed`, async () => {
+    const s = shop([product({ stock: 50 })]);
+    for (let i = 0; i < MAX_OPEN_UNPAID; i++) await s.order([{ productId: "p1", quantity: 1 }], undefined, false);
+    await expect(s.order([{ productId: "p1", quantity: 1 }], undefined, false)).rejects.toThrow("waiting for payment");
+    await expect(s.order([{ productId: "p1", quantity: 1 }], undefined, false, { ...CUSTOMER, email: "other@example.test", phone: "+91 98765-43210" })).rejects.toThrow(CheckoutError);
+    expect(s.state.orders).toHaveLength(MAX_OPEN_UNPAID);
+    // demo orders are never capped, and a paid or cancelled order no longer counts
+    await expect(s.order([{ productId: "p1", quantity: 1 }])).resolves.toMatchObject({ isDemo: true });
+    s.state.orders[0].paymentStatus = "PAID";
+    await expect(s.order([{ productId: "p1", quantity: 1 }], undefined, false)).resolves.toMatchObject({ isDemo: false });
+  });
+
+  it("reads a phone number the same way however it was typed", () => {
+    for (const p of ["9876543210", "+91 98765 43210", "+91-98765-43210", "919876543210"]) expect(normalisePhone(p)).toBe("9876543210");
   });
 });
 

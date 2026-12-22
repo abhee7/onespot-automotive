@@ -17,6 +17,7 @@ import { PERMISSION_NOTE_MIN, PERMISSION_NOTE_MSG } from "@/validations/catalogu
 import { Field } from "../form-bits";
 import { FormDialog } from "../form-dialog";
 import { Panel } from "../powertronic/ui";
+import { runConfirmed } from "../reauth";
 
 type Result = { ok: true; data?: unknown } | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
 
@@ -27,7 +28,7 @@ function useRun() {
   async function run(fn: () => Promise<Result>, done: string): Promise<string | null> {
     setBusy(true);
     try {
-      const r = await fn();
+      const r = await runConfirmed(() => fn());
       if (!r.ok) {
         const msg = Object.values(r.fieldErrors ?? {}).flat().find(Boolean) ?? r.error;
         toast.error(msg);
@@ -240,7 +241,7 @@ export function UploadLineButton({ line, count, disabledReason }: { line: FuelxL
   async function upload() {
     setBusy(true);
     try {
-      const r = await uploadFuelxImagesAction(line);
+      const r = await runConfirmed(() => uploadFuelxImagesAction(line));
       if (!r.ok) toast.error(r.error);
       else {
         const d = r.data;

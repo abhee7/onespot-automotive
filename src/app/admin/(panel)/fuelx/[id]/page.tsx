@@ -10,7 +10,8 @@ import { FuelxCrumb, ImageStatePill, LinePill } from "@/components/admin/fuelx/u
 import { ListingPanel } from "@/components/admin/powertronic/record-panels";
 import { FitmentStatusPill, ListingStatusPill, Money, Panel, changeFieldLabel, formatChangeValue, sourceLabel } from "@/components/admin/powertronic/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { LINES } from "@/lib/ecu/families";
 import { formatDateTime } from "@/lib/format";
@@ -35,12 +36,12 @@ const External = ({ href }: { href: string }) => (
 );
 
 export default async function FuelxDetailPage({ params }: PageProps<"/admin/fuelx/[id]">) {
-  const user = await requireUser();
+  const user = await requirePermission("catalogue.view");
   const { id } = await params;
   const [detail, manufacturers] = await Promise.all([getFuelxDetail(db, id), listAllManufacturers(db)]);
   if (!detail) notFound();
   const { fitment: f, evidence, proven, publish, duplicates, priceLog } = detail;
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = can(user.role, "catalogue.approve");
   const l = f.listingProduct;
   const version = f.updatedAt.toISOString();
 

@@ -8,6 +8,7 @@ import { finishBatch, startBatch, writeLog, writeLogs, type LogInput } from "./l
 import { mapSourceToProduct, PRODUCT_REVIEW_FLAGS, uniqueSlug } from "./normalise";
 import { SOURCE_KEY, type SourceRecord } from "./types";
 import type { PrismaClient } from "../../../generated/prisma/client";
+import { errorText } from "../error-text";
 
 export type ImportResult = {
   batchId: string;
@@ -203,7 +204,7 @@ export async function importSelected(db: PrismaClient, stagedIds: string[], user
         ...item.logs,
       ]);
     } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
+      const message = errorText(e);
       res.failed++;
       res.errors.push({ stagedId: staged.id, title: staged.title, error: message });
       await db.sourceProduct.update({ where: { id: staged.id }, data: { status: "FAILED", error: message.slice(0, 1000) } });
@@ -231,7 +232,7 @@ export async function importSelected(db: PrismaClient, stagedIds: string[], user
         ...r.logs,
       ]);
     } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
+      const message = errorText(e);
       res.failed += group.length;
       for (const s of group) res.errors.push({ stagedId: s.id, title: s.title, error: message });
       await writeLog(db, { level: "ERROR", action: "IMPORT", message: `Import of ${group.length} ${source.name} rows stopped: ${message}`.slice(0, 1000), userId, batchId: batch.id });

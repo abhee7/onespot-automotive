@@ -43,6 +43,7 @@ import {
   specsEqual,
 } from "./powertronic-builders";
 import { enforcePublishRules, familyProductId, type AutoUnpublished } from "./powertronic-gate";
+import { errorText } from "./error-text";
 
 // Callers may keep importing the builders and the publish gate from here.
 export * from "./powertronic-builders";
@@ -55,7 +56,7 @@ export {
   type PublishabilityListing,
 } from "./powertronic-gate";
 
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const errMsg = errorText;
 const str = (v: unknown): string | null => (v === null || v === undefined || v === "" ? null : v instanceof Date ? v.toISOString() : Array.isArray(v) ? v.join(" | ") : String(v));
 const EDITED_DURING_RUN = "was changed in the admin while this was running — not touched, run it again";
 

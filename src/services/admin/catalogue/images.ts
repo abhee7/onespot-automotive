@@ -2,6 +2,7 @@ import "server-only";
 // Copies AUTHORIZED source images into Onespot's Cloudinary storage. Sequential and polite (500 ms apart).
 // No local-file fallback and no hotlinking: without Cloudinary the call returns a clear error.
 // The same photo is stored once: rows with the same source address, or the same file content, share one Cloudinary asset.
+import { errorText } from "@/services/admin/error-text";
 import type { PrismaClient } from "../../../generated/prisma/client";
 import { LINES } from "../../../lib/ecu/families";
 import { cloudinaryConfigured, downloadRemoteImage, storeRemoteImage } from "../storage";
@@ -97,7 +98,7 @@ export async function uploadAuthorizedImages(db: PrismaClient, productIds: strin
         })),
       );
     } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
+      const message = errorText(e); // no database or driver details on the admin screen
       for (const img of rows) errors.push({ imageId: img.id, error: message });
       await writeLog(db, { level: "ERROR", action: "IMAGE_UPLOAD", message: `Image upload failed: ${message}`, data: { imageIds: rows.map((r) => r.id), sourceUrl: origin }, productId: head.productId, userId, batchId: batch.id });
     }

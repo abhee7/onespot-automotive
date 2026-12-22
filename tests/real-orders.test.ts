@@ -3,27 +3,32 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   demoMode: false,
-  orders: [] as { id: string; isDemo: boolean; paymentStatus: string }[],
+  orders: [] as { id: string; orderNumber: string; isDemo: boolean; status: string; paymentStatus: string }[],
+  recent: true,
   placeOrder: vi.fn(async (...args: unknown[]) => ({ orderNumber: "OSA-1", isDemo: args[4] })),
-  requireRole: vi.fn(async () => ({ id: "u1", role: "ADMIN" })),
+  requirePermission: vi.fn(async (permission: string) => ({ id: "u1", role: permission && "ADMIN" })),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/rate-limit", () => ({ clientIp: async () => "test", overLimit: () => false }));
+vi.mock("@/lib/rate-limit", () => ({ clientIp: async () => "test", overLimit: async () => false }));
+vi.mock("@/lib/audit", () => ({ audit: vi.fn(async () => {}), reportError: vi.fn(async () => "Something went wrong.") }));
 vi.mock("@/lib/settings", () => ({ getStoreSettings: async () => ({ demoMode: h.demoMode, shippingFlatFee: 149, freeShippingThreshold: 4999 }) }));
-vi.mock("@/lib/auth/guards", () => ({ requireRole: h.requireRole }));
-vi.mock("@/services/checkout", () => ({ CheckoutError: class extends Error {}, placeOrder: h.placeOrder, resolveCart: vi.fn(), mergeItems: vi.fn() }));
-vi.mock("@/lib/db", () => ({
-  db: {
+vi.mock("@/lib/auth/guards", () => ({ requirePermission: h.requirePermission, recentlyAuthenticated: async () => h.recent }));
+vi.mock("@/services/checkout", () => ({ CheckoutError: class extends Error {}, placeOrder: h.placeOrder, resolveCart: vi.fn(), mergeItems: vi.fn(), normalisePhone: (p: string) => p }));
+vi.mock("@/lib/db", () => {
+  const db = {
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(db),
     order: {
-      updateMany: async (q: { where: { id: string; isDemo: boolean }; data: { paymentStatus: string } }) => {
-        const found = h.orders.filter((o) => o.id === q.where.id && o.isDemo === q.where.isDemo);
+      findUnique: async (q: { where: { id: string } }) => structuredClone(h.orders.find((o) => o.id === q.where.id) ?? null),
+      updateMany: async (q: { where: { id: string; isDemo: boolean; paymentStatus: string }; data: { paymentStatus: string } }) => {
+        const found = h.orders.filter((o) => o.id === q.where.id && o.isDemo === q.where.isDemo && o.paymentStatus === q.where.paymentStatus);
         found.forEach((o) => Object.assign(o, q.data));
         return { count: found.length };
       },
     },
-  },
-}));
+  };
+  return { db };
+});
 
 import { updatePaymentStatusAction } from "@/actions/admin/orders";
 import { placeOrderAction } from "@/actions/storefront";
@@ -33,10 +38,12 @@ const ITEMS = [{ productId: "p1", variantId: null, quantity: 1 }];
 
 beforeEach(() => {
   h.demoMode = false;
+  h.recent = true;
   h.placeOrder.mockClear();
+  h.requirePermission.mockClear();
   h.orders = [
-    { id: "real", isDemo: false, paymentStatus: "UNPAID" },
-    { id: "demo", isDemo: true, paymentStatus: "DEMO_UNPAID" },
+    { id: "real", orderNumber: "OSA-1", isDemo: false, status: "CONFIRMED", paymentStatus: "UNPAID" },
+    { id: "demo", orderNumber: "OSA-2", isDemo: true, status: "CONFIRMED", paymentStatus: "DEMO_UNPAID" },
   ];
 });
 
@@ -67,8 +74,30 @@ describe("updatePaymentStatusAction", () => {
     expect(h.orders.map((o) => o.paymentStatus)).toEqual(["UNPAID", "DEMO_UNPAID"]);
   });
 
+  it("refunds only a paid order, with payments.refund and a fresh confirmation", async () => {
+    expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "REFUNDED" })).toMatchObject({ ok: false, error: "Only a paid order can be refunded." });
+    expect(h.requirePermission).toHaveBeenLastCalledWith("payments.refund");
+    await updatePaymentStatusAction({ orderId: "real", paymentStatus: "PAID" });
+    expect(h.requirePermission).toHaveBeenLastCalledWith("payments.record");
+    h.recent = false;
+    expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "REFUNDED" })).toMatchObject({ ok: false, reauth: true });
+    expect(h.orders[0].paymentStatus).toBe("PAID");
+    h.recent = true;
+    expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "REFUNDED" })).toEqual({ ok: true });
+    expect(h.orders[0].paymentStatus).toBe("REFUNDED");
+    // undoing a refund needs the same confirmation
+    h.recent = false;
+    expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "PAID" })).toMatchObject({ reauth: true });
+  });
+
+  it("does not mark a cancelled order as paid", async () => {
+    h.orders[0].status = "CANCELLED";
+    expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "PAID" })).toMatchObject({ ok: false, error: expect.stringContaining("cancelled") });
+    expect(h.orders[0].paymentStatus).toBe("UNPAID");
+  });
+
   it("needs a signed-in admin or staff member", async () => {
-    h.requireRole.mockRejectedValueOnce(new Error("redirect"));
+    h.requirePermission.mockRejectedValueOnce(new Error("redirect"));
     await expect(updatePaymentStatusAction({ orderId: "real", paymentStatus: "PAID" })).rejects.toThrow();
     expect(h.orders[0].paymentStatus).toBe("UNPAID");
   });
