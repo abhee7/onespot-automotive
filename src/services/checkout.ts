@@ -1,10 +1,13 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { shippingFor, type ShippingRule } from "@/lib/shipping";
+import { isSuppliedToOrder } from "@/lib/supply";
 import type { CheckoutInput } from "@/validations/storefront";
+import { variantStockTotal } from "./stock";
 import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from "./visibility";
 
 // Checkout core. Deliberately free of Next.js / `server-only` imports so the server action and
-// scripts/tests share one implementation. Never takes payment: orders are DEMO orders.
+// scripts/tests share one implementation. Never takes payment: an order is either a demo or a real order whose payment the
+// owner arranges with the customer afterwards (StoreSetting.demoMode decides).
 
 export class CheckoutError extends Error {}
 
@@ -17,9 +20,17 @@ export type PlacedOrder = {
   shippingFee: number;
   itemCount: number;
   email: string;
+  isDemo: boolean;
 };
 
 export const MAX_PER_LINE = 10;
+/** Real orders still waiting for payment that one phone number or email address may have open at once. */
+export const MAX_OPEN_UNPAID = 3;
+
+/** The 10-digit mobile number, however it was typed (+91, spaces, dashes). */
+export function normalisePhone(phone: string): string {
+  return phone.replace(/\D/g, "").slice(-10);
+}
 
 export function lineKey(productId: string, variantId?: string | null): string {
   return variantId ? `${productId}::${variantId}` : productId;
@@ -60,6 +71,8 @@ export type ResolvedLine = {
   unitPrice: number;
   /** Stock of the variant when a variant is used, else of the product. */
   stock: number;
+  /** Can be ordered without stock; nothing is deducted for it. */
+  toOrder: boolean;
   quantity: number;
   /** false when the product/variant is not public, not purchasable or needs an option choice. */
   available: boolean;
@@ -78,6 +91,7 @@ export async function resolveCart(client: Pick<Prisma.TransactionClient, "produc
     include: {
       images: { where: publicImageWhere, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
       variants: { where: purchasableVariantWhere, orderBy: [{ position: "asc" }, { price: "asc" }] },
+      powertronicListing: { select: { id: true } },
     },
   });
   const byId = new Map(products.map((p) => [p.id, p]));
@@ -92,13 +106,15 @@ export async function resolveCart(client: Pick<Prisma.TransactionClient, "produc
       imageUrl: null,
       unitPrice: 0,
       stock: 0,
+      toOrder: false,
       quantity: i.quantity,
       available: false,
       reason: "Some items in your cart are no longer available. Please review your cart.",
     });
     const p = byId.get(i.productId);
     if (!p) return gone("Unavailable item");
-    const base = { productId: p.id, name: p.name, imageUrl: p.images[0]?.url ?? null, quantity: i.quantity };
+    const total = p.variants.length ? variantStockTotal(p.variants) : p.stock;
+    const base = { productId: p.id, name: p.name, imageUrl: p.images[0]?.url ?? null, quantity: i.quantity, toOrder: isSuppliedToOrder(p, total) };
 
     if (i.variantId) {
       const v = p.variants.find((x) => x.id === i.variantId);
@@ -122,24 +138,38 @@ export async function resolveCart(client: Pick<Prisma.TransactionClient, "produc
 }
 
 /**
- * Places a DEMO order in one transaction: re-prices from the DB, rejects non-public items, checks stock at
+ * Places an order (demo or real, unpaid either way) in one transaction: re-prices from the DB, rejects non-public items, checks stock at
  * variant (or product) level and decrements it atomically, snapshotting variantId / variantTitle on each line.
+ * Supplied-to-order lines skip the stock check and the deduction, and are marked so a cancellation returns nothing.
  */
 export async function placeOrder(
   client: Pick<PrismaClient, "$transaction">,
   customer: CheckoutInput,
   rawItems: CartInputItem[],
   shipping: ShippingRule,
+  isDemo: boolean,
 ): Promise<PlacedOrder> {
   const items = mergeItems(rawItems);
   const c = customer;
 
   return client.$transaction(async (tx) => {
+    if (!isDemo) {
+      const phone = normalisePhone(c.phone);
+      const open = await tx.order.findMany({
+        where: { isDemo: false, paymentStatus: "UNPAID", status: { notIn: ["CANCELLED", "DELIVERED"] }, OR: [{ shipEmail: c.email }, { shipPhone: { endsWith: phone.slice(-4) } }] },
+        select: { shipEmail: true, shipPhone: true },
+        take: 50,
+      });
+      const mine = open.filter((o) => o.shipEmail === c.email || normalisePhone(o.shipPhone) === phone);
+      if (mine.length >= MAX_OPEN_UNPAID) {
+        throw new CheckoutError(`You already have ${mine.length} orders waiting for payment. Please contact us to complete or cancel them before placing another.`);
+      }
+    }
     const resolved = await resolveCart(tx, items);
     for (const r of resolved) {
       if (!r.available) throw new CheckoutError(r.reason ?? "Some items in your cart are no longer available.");
       const label = r.variantTitle ? `${r.name} (${r.variantTitle})` : r.name;
-      if (r.stock < r.quantity) {
+      if (!r.toOrder && r.stock < r.quantity) {
         throw new CheckoutError(r.stock <= 0 ? `${label} is out of stock.` : `Only ${r.stock} × ${label} left in stock.`);
       }
     }
@@ -154,14 +184,17 @@ export async function placeOrder(
       unitPrice: r.unitPrice,
       quantity: r.quantity,
       lineTotal: r.unitPrice * r.quantity,
+      suppliedToOrder: r.toOrder,
     }));
     const subtotal = lines.reduce((n, l) => n + l.lineTotal, 0);
     const shippingFee = shippingFor(subtotal, shipping);
     const total = subtotal + shippingFee;
 
+    // an existing customer keeps the stored name and phone: anyone can type any email address here, and the order
+    // itself keeps what was typed (shipName / shipPhone)
     const cust = await tx.customer.upsert({
       where: { email: c.email },
-      update: { name: c.name, phone: c.phone },
+      update: {},
       create: { name: c.name, email: c.email, phone: c.phone },
     });
     const hasAddress = await tx.address.findFirst({
@@ -189,7 +222,9 @@ export async function placeOrder(
         shippingFee,
         total,
         notes: c.notes || null,
-        isDemo: true,
+        isDemo,
+        paymentStatus: isDemo ? "DEMO_UNPAID" : "UNPAID",
+        paymentMethod: isDemo ? "DEMO" : "OFFLINE",
         shipName: c.name,
         shipPhone: c.phone,
         shipEmail: c.email,
@@ -205,6 +240,11 @@ export async function placeOrder(
     // decrement stock atomically (variant when used, else product) + inventory log
     for (const l of lines) {
       const label = l.variantTitle ? `${l.productName} (${l.variantTitle})` : l.productName;
+      if (l.suppliedToOrder) {
+        // nothing in stock to deduct, so there is no inventory movement either
+        await tx.product.update({ where: { id: l.productId }, data: { salesCount: { increment: l.quantity } } });
+        continue;
+      }
       let after: number;
       if (l.variantId) {
         const updated = await tx.productVariant.updateMany({
@@ -231,7 +271,7 @@ export async function placeOrder(
           previousStock: after + l.quantity,
           newStock: after,
           reason: "SALE",
-          note: `Demo order ${created.orderNumber}${l.variantTitle ? ` · ${l.variantTitle}` : ""}`,
+          note: `${isDemo ? "Demo order" : "Order"} ${created.orderNumber}${l.variantTitle ? ` · ${l.variantTitle}` : ""}`,
         },
       });
     }
@@ -243,6 +283,7 @@ export async function placeOrder(
       shippingFee,
       itemCount: lines.reduce((n, l) => n + l.quantity, 0),
       email: c.email,
+      isDemo,
     };
   });
 }

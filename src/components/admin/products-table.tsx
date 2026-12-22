@@ -15,6 +15,9 @@ import { BulkActions, type BulkActionDef, type BulkOutcome } from "./bulk-action
 import { ProductStatusPill } from "./catalogue-ui";
 import { ActiveBadge, EmptyRow, Pill, StockBadge, TableCard, Thumb } from "./common";
 import { ConfirmDelete } from "./confirm-delete";
+import { runConfirmed } from "./reauth";
+
+export type ProductTableRights = { approve: boolean; publish: boolean; remove: boolean };
 
 export type ProductRow = {
   id: string;
@@ -34,11 +37,13 @@ export type ProductRow = {
   source: string | null;
   image: string | null;
   imageAlt: string;
+  /** PowerTRONIC or FuelX listing: switching it on or off is confirmed first */
+  listing?: "PowerTRONIC" | "FuelX" | null;
 };
 
 const err = (error: string): BulkOutcome => ({ ok: 0, failed: 0, summary: error, error });
 
-export function ProductsTable({ rows, isAdmin = false }: { rows: ProductRow[]; isAdmin?: boolean }) {
+export function ProductsTable({ rows, rights }: { rows: ProductRow[]; rights: ProductTableRights }) {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const ids = rows.map((r) => r.id);
   const allOn = ids.length > 0 && ids.every((i) => sel.has(i));
@@ -60,13 +65,12 @@ export function ProductsTable({ rows, isAdmin = false }: { rows: ProductRow[]; i
     confirmTitle: `${label} ${n} product${n === 1 ? "" : "s"}?`,
     confirmBody: body,
     run: async () => {
-      const r = await fn(chosen);
+      const r = await runConfirmed(() => fn(chosen));
       return r.ok ? { ok: r.data.count, failed: 0, summary: `${r.data.count} product${r.data.count === 1 ? "" : "s"} updated` } : err(r.error);
     },
   });
 
-  const actions: BulkActionDef[] = [
-    ...[approveSourcePriceDef(chosen, isAdmin)].filter((a): a is BulkActionDef => a !== null),
+  const publishing: BulkActionDef[] = [
     {
       key: "publish",
       label: "Publish",
@@ -76,7 +80,7 @@ export function ProductsTable({ rows, isAdmin = false }: { rows: ProductRow[]; i
       confirmTitle: `Publish ${n} product${n === 1 ? "" : "s"}?`,
       confirmBody: "Each product must have an approved price, an uploaded image, a description and a category. Products that fail the checklist are skipped and listed.",
       run: async () => {
-        const r = await publishAction(chosen);
+        const r = await runConfirmed(() => publishAction(chosen));
         if (!r.ok) return err(r.error);
         return {
           ok: r.data.published,
@@ -90,16 +94,18 @@ export function ProductsTable({ rows, isAdmin = false }: { rows: ProductRow[]; i
     simple("unpublish", "Unpublish", <EyeOff />, unpublishAction, "Moves the selected products back to Draft and removes them from the storefront."),
     simple("archive", "Archive", <Archive />, archiveAction, "Archives the selected products (inactive, removed from the storefront)."),
   ];
+  const actions: BulkActionDef[] = [...[approveSourcePriceDef(chosen, rights.approve)].filter((a): a is BulkActionDef => a !== null), ...(rights.publish ? publishing : [])];
+  const selectable = actions.length > 0;
 
   return (
     <div className="space-y-3">
-      <BulkActions actions={actions} selected={n} />
+      {selectable && <BulkActions actions={actions} selected={n} />}
       <TableCard>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead className="w-10">
-                <Checkbox aria-label="Select all on this page" checked={allOn} onCheckedChange={(v) => setSel(v === true ? new Set([...sel, ...ids]) : new Set([...sel].filter((i) => !ids.includes(i))))} />
+                {selectable && <Checkbox aria-label="Select all on this page" checked={allOn} onCheckedChange={(v) => setSel(v === true ? new Set([...sel, ...ids]) : new Set([...sel].filter((i) => !ids.includes(i))))} />}
               </TableHead>
               <TableHead className="w-14" />
               <TableHead>Product</TableHead>
@@ -120,7 +126,7 @@ export function ProductsTable({ rows, isAdmin = false }: { rows: ProductRow[]; i
               return (
                 <TableRow key={p.id} data-state={sel.has(p.id) ? "selected" : undefined}>
                   <TableCell>
-                    <Checkbox aria-label={`Select ${p.name}`} checked={sel.has(p.id)} onCheckedChange={() => toggle(p.id)} />
+                    {selectable && <Checkbox aria-label={`Select ${p.name}`} checked={sel.has(p.id)} onCheckedChange={() => toggle(p.id)} />}
                   </TableCell>
                   <TableCell>
                     <Thumb src={p.image} alt={p.imageAlt} />
@@ -160,7 +166,24 @@ export function ProductsTable({ rows, isAdmin = false }: { rows: ProductRow[]; i
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <ActionSwitch checked={p.isActive} label={`Toggle ${p.name} active`} action={(next) => toggleProductActiveAction(p.id, next)} onMessage="Product activated" offMessage="Product deactivated" />
+                      {rights.publish && (
+                        <ActionSwitch
+                          checked={p.isActive}
+                          label={`Toggle ${p.name} active`}
+                          action={(next) => toggleProductActiveAction(p.id, next)}
+                          onMessage="Product activated"
+                          offMessage="Product deactivated"
+                          disabled={!!p.listing && !rights.approve}
+                          confirm={
+                            p.listing
+                              ? {
+                                  on: { title: `Show this ${p.listing} listing?`, description: `“${p.name}” becomes visible to customers again if it is published.` },
+                                  off: { title: `Hide this ${p.listing} listing?`, description: `Customers can no longer see or order “${p.name}” until it is switched on again.` },
+                                }
+                              : undefined
+                          }
+                        />
+                      )}
                       <ActiveBadge active={p.isActive} />
                     </div>
                   </TableCell>
@@ -171,12 +194,14 @@ export function ProductsTable({ rows, isAdmin = false }: { rows: ProductRow[]; i
                           <Pencil />
                         </Link>
                       </Button>
+                      {rights.remove && (
                       <ConfirmDelete
                         action={() => deleteProductAction(p.id)}
                         title={`Delete “${p.name}”?`}
                         description="This permanently removes the product, its images, compatibility and reviews from the store. Past orders keep their line items. This cannot be undone."
                         successMessage="Product deleted"
                       />
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

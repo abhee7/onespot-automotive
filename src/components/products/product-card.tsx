@@ -12,6 +12,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { discountPercent, imageUrl } from "@/lib/format";
 import { useCart } from "@/lib/stores/cart";
 import { useWishlist } from "@/lib/stores/wishlist";
+import { SUPPLIED_TO_ORDER } from "@/lib/supply";
 import { cn } from "@/lib/utils";
 import type { ProductCardDTO } from "@/types";
 
@@ -25,7 +26,9 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   const openCart = useCart((s) => s.open);
 
   const multi = (product.variantCount ?? 0) > 1;
-  const out = product.stock <= 0;
+  // ECU / FuelX listings are ordered from the product page, where the customer confirms the motorcycle
+  const toOrder = product.toOrder === true;
+  const out = product.stock <= 0 && !toOrder;
   const pct = discountPercent(product.price, product.compareAtPrice);
   const isWished = hydrated && wishlisted;
 
@@ -107,7 +110,15 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         </button>
 
         <div className="absolute inset-x-0 bottom-0 z-10 p-3 md:translate-y-full md:opacity-0 md:transition md:duration-300 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:group-hover:translate-y-0 md:group-hover:opacity-100">
-          {multi && !out ? (
+          {toOrder ? (
+            <Link
+              href={`/products/${product.slug}`}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-white font-heading text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-brand"
+            >
+              <ShoppingBag className="size-4" />
+              View and order
+            </Link>
+          ) : multi && !out ? (
             <Link
               href={`/products/${product.slug}`}
               className="flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-white font-heading text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-brand"
@@ -154,7 +165,11 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           ) : (
             <Price price={product.price} compareAtPrice={product.compareAtPrice} />
           )}
-          <StockBadge stock={product.stock} lowStockThreshold={product.lowStockThreshold} hideInStock />
+          {toOrder ? (
+            <span className="font-heading text-[11px] font-medium uppercase tracking-[0.14em] text-text-muted">{SUPPLIED_TO_ORDER}</span>
+          ) : (
+            <StockBadge stock={product.stock} lowStockThreshold={product.lowStockThreshold} hideInStock />
+          )}
         </div>
       </div>
     </article>

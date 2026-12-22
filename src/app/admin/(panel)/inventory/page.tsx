@@ -5,7 +5,8 @@ import { ActiveBadge, EmptyRow, PageHeader, Pill, StockBadge, TableCard, Thumb }
 import { FilterBar } from "@/components/admin/filter-bar";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { listInventory, listInventoryLogs } from "@/services/admin/inventory";
@@ -20,7 +21,9 @@ const STICKY_ACTIONS = "sticky right-0 z-10 bg-card text-right shadow-[-8px_0_8p
 const REASON_TONE ={ INITIAL: "gray", RESTOCK: "green", SALE: "blue", ADJUSTMENT: "amber", RETURN: "violet", CANCELLATION: "orange" } as const;
 
 export default async function InventoryPage({ searchParams }: PageProps<"/admin/inventory">) {
-  await requireUser();
+  const user = await requirePermission("inventory.view");
+  const canAdjust = can(user.role, "inventory.edit");
+  const canOrders = can(user.role, "orders.view");
   const sp = await searchParams;
   const tab = first(sp.tab) === "log" ? "log" : "stock";
   const low = first(sp.low) === "1";
@@ -51,12 +54,12 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
         {tabLink("log", "Inventory log")}
       </div>
 
-      {tab === "stock" ? <StockTab q={q} low={low} lowHref={lowHref} sp={sp} /> : <LogTab />}
+      {tab === "stock" ? <StockTab q={q} low={low} lowHref={lowHref} sp={sp} canAdjust={canAdjust} /> : <LogTab canOrders={canOrders} />}
     </>
   );
 }
 
-async function StockTab({ low, lowHref, sp }: { q?: string; low: boolean; lowHref: string; sp: SearchParams }) {
+async function StockTab({ low, lowHref, sp, canAdjust }: { q?: string; low: boolean; lowHref: string; sp: SearchParams; canAdjust: boolean }) {
   const items = await listInventory(sp);
   return (
     <>
@@ -110,7 +113,7 @@ async function StockTab({ low, lowHref, sp }: { q?: string; low: boolean; lowHre
                   <StockBadge stock={p.stock} threshold={p.lowStockThreshold} />
                 </TableCell>
                 <TableCell className={STICKY_ACTIONS}>
-                  <AdjustStockButton product={{ id: p.id, name: p.name, sku: p.sku, stock: p.stock, variants: p.variants }} />
+                  {canAdjust ? <AdjustStockButton product={{ id: p.id, name: p.name, sku: p.sku, stock: p.stock, variants: p.variants }} /> : <span className="text-xs text-text-muted">View only</span>}
                 </TableCell>
               </TableRow>
             ))}
@@ -121,7 +124,7 @@ async function StockTab({ low, lowHref, sp }: { q?: string; low: boolean; lowHre
   );
 }
 
-async function LogTab() {
+async function LogTab({ canOrders }: { canOrders: boolean }) {
   const logs = await listInventoryLogs();
   return (
     <TableCard>
@@ -158,9 +161,13 @@ async function LogTab() {
               <TableCell className="text-text-muted">{l.userName ?? "System"}</TableCell>
               <TableCell>
                 {l.order ? (
-                  <Link href={`/admin/orders/${l.order.id}`} className="text-brand hover:underline">
-                    {l.order.orderNumber}
-                  </Link>
+                  canOrders ? (
+                    <Link href={`/admin/orders/${l.order.id}`} className="text-brand hover:underline">
+                      {l.order.orderNumber}
+                    </Link>
+                  ) : (
+                    <span>{l.order.orderNumber}</span>
+                  )
                 ) : (
                   <span className="text-text-muted">—</span>
                 )}

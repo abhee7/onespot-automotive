@@ -11,6 +11,7 @@ import { applyMatchingAction, applyPdfProvenanceAction, syncListingsAction } fro
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TableCard } from "../common";
+import { runConfirmed } from "../reauth";
 
 type Stat = { label: string; value: number; tone?: "ok" | "warn" | "bad" };
 type Summary = { batchId: string | null; dryRun: boolean; stats: Stat[]; details: { title: string; items: string[]; tone?: "warn" | "bad" }[] };
@@ -28,7 +29,7 @@ const TOOLS: ToolDef[] = [
       "Creates or refreshes one DRAFT listing product per fitment (name, specs, tags, PDF MRP as source price) and links it. Never changes a listing's Onespot price, approval or publish state; admin-edited listings are skipped.",
     applyLabel: "Sync listings",
     run: async (dryRun) => {
-      const r = await syncListingsAction(dryRun);
+      const r = await runConfirmed(() => syncListingsAction(dryRun));
       if (!r.ok) return r;
       const d = r.data;
       return {
@@ -59,7 +60,7 @@ const TOOLS: ToolDef[] = [
       "Reads data/powertronic-2026-products.json and records the PDF file, page, extraction date, currency and the exact printed manufacturer / model / year text. Never changes the reference MRP or the display names; differences are reported.",
     applyLabel: "Apply PDF provenance",
     run: async (dryRun) => {
-      const r = await applyPdfProvenanceAction(dryRun);
+      const r = await runConfirmed(() => applyPdfProvenanceAction(dryRun));
       if (!r.ok) return r;
       const d = r.data;
       return {
@@ -93,7 +94,7 @@ const TOOLS: ToolDef[] = [
     applyLabel: "Apply official matching",
     after: "Next: run “Sync product listings” so listing names, specs and tags pick up the verified V3 / V4 generations.",
     run: async (dryRun) => {
-      const r = await applyMatchingAction(dryRun);
+      const r = await runConfirmed(() => applyMatchingAction(dryRun));
       if (!r.ok) return r;
       const d = r.data;
       return {

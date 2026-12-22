@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { reportError } from "@/lib/audit";
 import { clientIp, overLimit } from "@/lib/rate-limit";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
 import { installationEnquirySchema } from "@/components/powertronic/installation-schema";
@@ -18,7 +19,7 @@ export async function submitPowertronicEnquiry(raw: unknown): Promise<ActionResu
   const d = parsed.data;
   // Honeypot: bots fill every field. Pretend success, store nothing.
   if (d.website) return { ok: true };
-  if (overLimit(`pt-enquiry:${await clientIp()}`, 5, TEN_MIN)) {
+  if (await overLimit("pt-enquiry", await clientIp(), 5, TEN_MIN)) {
     return { ok: false, error: "You've sent several enquiries already. Please wait a few minutes, or reach us on WhatsApp." };
   }
   try {
@@ -42,7 +43,7 @@ export async function submitPowertronicEnquiry(raw: unknown): Promise<ActionResu
     revalidatePath("/admin", "layout");
     return { ok: true };
   } catch (e) {
-    console.error("submitPowertronicEnquiry failed", e);
+    await reportError("submitPowertronicEnquiry", e);
     return { ok: false, error: "We couldn't send your enquiry right now. Please try again or message us on WhatsApp." };
   }
 }

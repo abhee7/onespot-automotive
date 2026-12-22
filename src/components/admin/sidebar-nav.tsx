@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { can } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 import { NAV_GROUPS, matchNav } from "./nav-config";
 
@@ -12,7 +13,7 @@ export function SidebarNav({ role, onNavigate }: { role: string; onNavigate?: ()
   return (
     <nav aria-label="Admin" className="flex-1 overflow-y-auto px-6 pb-6">
       {NAV_GROUPS.map((group) => {
-        const items = group.items.filter((i) => !i.adminOnly || role === "ADMIN");
+        const items = group.items.filter((i) => !i.permission || can(role, i.permission));
         if (!items.length) return null;
         return (
           <div key={group.label}>

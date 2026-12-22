@@ -6,8 +6,8 @@ import { getStoreSettings } from "@/lib/settings";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Checkout (demo)",
-  description: "Demo checkout for Onespot Automotive. No payment is taken.",
+  title: "Checkout",
+  description: "Place your order with Onespot Automotive. No online payment is taken.",
 };
 
 export default async function CheckoutPage() {
@@ -15,12 +15,12 @@ export default async function CheckoutPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Demo checkout"
+        eyebrow={settings.demoMode ? "Demo checkout" : "Your order"}
         title="Checkout"
         breadcrumbs={[{ label: "Cart", href: "/cart" }, { label: "Checkout" }]}
       />
       <section aria-label="Checkout" className="container-x py-12 sm:py-16">
-        <CheckoutView freeShippingThreshold={settings.freeShippingThreshold} shippingFlatFee={settings.shippingFlatFee} />
+        <CheckoutView freeShippingThreshold={settings.freeShippingThreshold} shippingFlatFee={settings.shippingFlatFee} demo={settings.demoMode} />
       </section>
     </>
   );

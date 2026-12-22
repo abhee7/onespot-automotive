@@ -7,25 +7,38 @@ never print secrets in reports.
 ## Variables in use today
 | Variable | Required | Where it comes from | Notes |
 |---|---|---|---|
-| `DATABASE_URL` | yes | Neon (via Vercel Storage integration) / local Postgres | pooled URL used by the app |
-| `DATABASE_URL_UNPOOLED` | prod | Neon integration | direct URL; preferred by Prisma CLI, seed, cleanup and import scripts |
-| `AUTH_SECRET` | yes | generate (48 random bytes hex) | set as a **Sensitive** variable; separate values per environment |
-| `NEXT_PUBLIC_SITE_URL` | recommended | your domain | defaults to Vercel production domain |
+| `DATABASE_URL` | yes | Neon (via Vercel Storage integration) / local Postgres | pooled URL used by the app. For a remote database it must be encrypted: the app **refuses** `sslmode=disable`, `sslmode=no-verify` or `ssl=false`, and warns when `sslmode` is missing. Use `sslmode=verify-full` (Neon's `sslmode=require` also works: the current driver checks the certificate for it too) |
+| `DATABASE_URL_UNPOOLED` | prod | Neon integration | direct URL; preferred by Prisma CLI, seed, cleanup, import and account scripts |
+| `AUTH_SECRET` | yes | generate (48 random bytes hex) | signs the session cookie. Set as a **Sensitive** variable; separate values per environment. Changing it signs everyone out |
+| `MFA_ENCRYPTION_KEY` | **yes in production** | generate like `AUTH_SECRET` (at least 32 characters) | encrypts stored authenticator secrets. Without it they are encrypted with a key derived from `AUTH_SECRET`, so changing `AUTH_SECRET` would then also break everyone's authenticator. Never change it casually: a new value means every admin sets up their authenticator again |
+| `NEXT_PUBLIC_SITE_URL` | recommended | your domain | defaults to Vercel production domain; used in password-reset emails |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | no | business | Admin → Settings value wins |
-| `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` | **yes for product images** | Cloudinary dashboard → Settings → API keys | without them imported products cannot be published (no Onespot-hosted images) |
-| `SEED_ADMIN_EMAIL/PASSWORD`, `SEED_STAFF_PASSWORD` | first run | you choose | only used when the user does not exist yet; production logins are kept in the git-ignored `.env.vercel-admin` |
-| `SHOW_DEMO_CREDENTIALS` | no | — | `true` shows the demo login box |
+| `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` | **yes for product images** | Cloudinary dashboard → Settings → API keys | without them imported products cannot be published (no Onespot-hosted images). The cloud name is also read **at build time**: the site then only shows Cloudinary images from this account |
+| `RESEND_API_KEY`, `EMAIL_FROM` | no | Resend dashboard (verified sending domain) | sends "Forgot password" links and security alerts. Without them nothing is emailed; a Super Admin creates reset links instead |
+| `SECURITY_ALERT_EMAIL` | no | you choose | receives alerts: a new Super Admin, two-factor switched off or reset, recovery code used, repeated failed sign-ins. Needs the two Resend values |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | no | Upstash console → Redis → REST API | shared rate-limit counters. Without them the database keeps the counters (works, slightly slower); a Redis outage falls back to the database |
+| `TRUST_PROXY` | no | — | `true` only when the app runs behind your own proxy that overwrites `X-Forwarded-For` / `X-Real-IP`. Not needed on Vercel |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD` | first run only | you choose | used only on a database with no admin yet; the first account becomes Super Admin. Locally they may be empty (random passwords are printed once). On a remote database nothing is created without them |
 
-Vercel system variables used automatically: `VERCEL`, `VERCEL_URL`, `NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL`.
+Vercel system variables used automatically: `VERCEL`, `VERCEL_ENV` (database migrations run only when it is
+`production`), `VERCEL_URL`, `NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL`.
+
+Removed: `SHOW_DEMO_CREDENTIALS` (the sign-in page no longer shows sample logins).
+
+## Variables used only by scripts on your computer (never on Vercel)
+| Variable | Used by |
+|---|---|
+| `BACKUP_DATABASE_URL` | `scripts/security/backup-encrypt.ps1` — set in the PowerShell window, removed afterwards |
+| `RESTORE_DATABASE_URL` | `scripts/security/restore-test.ps1` — must point to PostgreSQL on this computer |
 
 ## Reserved for planned integrations (not implemented yet)
-`RAZORPAY_*`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `SHIPROCKET_*`, `UPSTASH_REDIS_REST_*`, `RESEND_API_KEY`, `EMAIL_FROM`,
-`SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `BUSINESS_*`. Setting them currently has no effect — see
-`docs/PRODUCTION_DEPLOYMENT.md` → *Integration roadmap*.
+`RAZORPAY_*`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `SHIPROCKET_*`, `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `BUSINESS_*`.
+Setting them currently has no effect — see `docs/PRODUCTION_DEPLOYMENT.md` → *Integration roadmap*.
 
 ## Setting a variable on Vercel (CLI)
 ```powershell
+npx vercel env add MFA_ENCRYPTION_KEY --environment production --sensitive
 npx vercel env add CLOUDINARY_CLOUD_NAME --environment production --value "<value>" --yes
-npx vercel env add CLOUDINARY_API_SECRET --environment production --value "<value>" --sensitive --yes
 ```
-Redeploy afterwards (`npx vercel deploy --prod`) — environment changes apply to new deployments only.
+Type secret values at the prompt rather than on the command line, so they do not end up in your shell history.
+Redeploy afterwards (`npx vercel deploy --prod`, with approval) — environment changes apply to new deployments only.

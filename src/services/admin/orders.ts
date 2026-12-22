@@ -55,3 +55,19 @@ export async function getOrder(id: string) {
     },
   });
 }
+
+export type OrderHistoryEntry = { id: string; createdAt: Date; summary: string; actorName: string | null };
+
+/** Status and payment changes of one order, oldest first, from the audit log. */
+export async function getOrderHistory(orderId: string): Promise<OrderHistoryEntry[]> {
+  const rows = await db.auditLog.findMany({
+    where: { entity: "Order", entityId: orderId, action: { in: ["ORDER_STATUS", "ORDER_PAYMENT", "ORDER_REFUND"] } },
+    orderBy: { createdAt: "asc" },
+    take: 200,
+    select: { id: true, createdAt: true, summary: true, actorId: true },
+  });
+  const ids = [...new Set(rows.flatMap((r) => (r.actorId ? [r.actorId] : [])))];
+  const users = ids.length ? await db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }) : [];
+  const names = new Map(users.map((u) => [u.id, u.name]));
+  return rows.map((r) => ({ id: r.id, createdAt: r.createdAt, summary: r.summary ?? "", actorName: r.actorId ? (names.get(r.actorId) ?? "Removed account") : null }));
+}

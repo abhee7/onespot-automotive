@@ -12,11 +12,21 @@ export const invalidId = () => fail(INVALID_ID);
 
 export type AdminResult<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : { data: T }))
-  | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
+  | {
+      ok: false;
+      error: string;
+      fieldErrors?: Record<string, string[] | undefined>;
+      /** Refused because stock moved since the form was opened: the stored stock now, by product or variant id. */
+      stockNow?: Record<string, number>;
+      /** High-risk action refused until the person confirms who they are (see useConfirmedAction). */
+      reauth?: true;
+    };
 
 export function fail(error: string, fieldErrors?: Record<string, string[] | undefined>): { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> } {
   return { ok: false, error, fieldErrors };
 }
+
+export const needsReauth = () => ({ ok: false as const, error: "Please confirm it is you, then try again.", reauth: true as const });
 
 export function zodFail(err: z.ZodError) {
   const fieldErrors: Record<string, string[]> = {};

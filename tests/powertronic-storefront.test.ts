@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ECU_CATEGORY } from "@/lib/ecu/families";
 import {
   FITMENT_STATUSES,
   GENERATION_STATUSES,
@@ -99,15 +100,34 @@ describe("ECU generation visibility", () => {
     ];
     expect(generationNeutralSpecs(specs).map((s) => s.label)).toEqual(["Pre-loaded maps", "Type"]);
   });
+  it("keeps the motorcycle row when V3 is part of the bike's own name", () => {
+    const specs = [
+      { label: "Motorcycle", value: "Yamaha R15 V3" },
+      { label: "Model", value: "PowerTRONIC V4" },
+      { label: "Model years", value: "2018–2021" },
+    ];
+    expect(generationNeutralSpecs(specs).map((s) => s.value)).toEqual(["Yamaha R15 V3", "2018–2021"]);
+  });
 });
 
 describe("compatibility status", () => {
   it("only officially verified fitments read Compatible", () => {
     for (const status of FITMENT_STATUSES) {
       const v = customerFitmentView({ status, isActive: true });
-      expect(v.label === "Compatible").toBe(status === "OFFICIALLY_VERIFIED");
+      expect(v.label === "Officially verified compatible").toBe(status === "OFFICIALLY_VERIFIED");
     }
     expect(customerFitmentView({ status: "OFFICIALLY_VERIFIED", isActive: false }).visible).toBe(false);
+  });
+  it("a listed bike whose ECU generation still needs confirmation is to be confirmed, not compatible", () => {
+    const f = { status: "OFFICIALLY_VERIFIED", isActive: true } as const;
+    expect(customerFitmentView({ ...f, generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION" })).toMatchObject({ label: "Compatibility needs confirmation", confirmed: false, available: true, tone: "pending" });
+    for (const generationStatus of ["V3_VERIFIED", "V4_VERIFIED", "MULTIPLE_VERSIONS"]) expect(customerFitmentView({ ...f, generationStatus }).label).toBe("Officially verified compatible");
+    // FuelX has no generations
+    expect(customerFitmentView({ ...f, generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION", productLine: "FUELX_LITE" }).label).toBe("Officially verified compatible");
+    expect(customerFitmentView({ ...f, status: "DISCONTINUED", generationStatus: "NEEDS_MANUFACTURER_CONFIRMATION" }).available).toBe(false);
+  });
+  it("uses the same category as the product families", () => {
+    expect([POWERTRONIC.categoryName, POWERTRONIC.categorySlug]).toEqual([ECU_CATEGORY.name, ECU_CATEGORY.slug]);
   });
   it("keeps the exact not-found message", () => {
     expect(POWERTRONIC.notFoundMessage).toBe("Can't find your motorcycle? Contact Onespot Automotive for compatibility assistance.");
@@ -117,26 +137,26 @@ describe("compatibility status", () => {
 describe("listing gallery fallback", () => {
   const img = (url: string, permission = "UPLOADED", ecuGeneration: string | null = null) => ({ url, alt: url, permission, ecuGeneration });
   const family = [
-    img("https://res.cloudinary.com/x/v3-a.jpg", "UPLOADED", "V3"),
-    img("https://res.cloudinary.com/x/v4-a.jpg", "UPLOADED", "V4"),
-    img("https://res.cloudinary.com/x/generic.jpg", "UPLOADED", null),
-    img("https://res.cloudinary.com/x/v3-pending.jpg", "AWAITING_PERMISSION", "V3"),
+    img("https://res.cloudinary.com/pcacozen/image/upload/v3-a.jpg", "UPLOADED", "V3"),
+    img("https://res.cloudinary.com/pcacozen/image/upload/v4-a.jpg", "UPLOADED", "V4"),
+    img("https://res.cloudinary.com/pcacozen/image/upload/generic.jpg", "UPLOADED", null),
+    img("https://res.cloudinary.com/pcacozen/image/upload/v3-pending.jpg", "AWAITING_PERMISSION", "V3"),
     img("https://racedynamics.com/v3-hotlink.jpg", "UPLOADED", "V3"),
   ];
   const pick = (own: ReturnType<typeof img>[], generation: "V3" | "V4" | null) =>
     selectListingGallery({ own, family, generation, isAllowedUrl: isAllowedImageUrl });
 
   it("prefers the listing's own UPLOADED images", () => {
-    const r = pick([img("https://res.cloudinary.com/x/own.jpg"), img("https://res.cloudinary.com/x/own-src.jpg", "SOURCE_REFERENCE")], "V3");
+    const r = pick([img("https://res.cloudinary.com/pcacozen/image/upload/own.jpg"), img("https://res.cloudinary.com/pcacozen/image/upload/own-src.jpg", "SOURCE_REFERENCE")], "V3");
     expect(r.source).toBe("own");
-    expect(r.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/x/own.jpg"]);
+    expect(r.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/pcacozen/image/upload/own.jpg"]);
   });
   it("falls back to family images of the same verified generation only", () => {
     const v3 = pick([], "V3");
     expect(v3.source).toBe("family");
-    expect(v3.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/x/v3-a.jpg"]);
+    expect(v3.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/pcacozen/image/upload/v3-a.jpg"]);
     const v4 = pick([], "V4");
-    expect(v4.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/x/v4-a.jpg"]);
+    expect(v4.images.map((i) => i.url)).toEqual(["https://res.cloudinary.com/pcacozen/image/upload/v4-a.jpg"]);
   });
   it("never shows V4 photos for a V3 bike", () => {
     expect(pick([], "V3").images.some((i) => i.ecuGeneration !== "V3")).toBe(false);
@@ -145,7 +165,7 @@ describe("listing gallery fallback", () => {
     expect(pick([], null)).toEqual({ images: [], source: "none" });
   });
   it("ignores own images that are not UPLOADED and falls back", () => {
-    const r = pick([img("https://res.cloudinary.com/x/own.jpg", "AUTHORIZED")], "V4");
+    const r = pick([img("https://res.cloudinary.com/pcacozen/image/upload/own.jpg", "AUTHORIZED")], "V4");
     expect(r.source).toBe("family");
   });
   it("drops third-party URLs even when mis-flagged UPLOADED", () => {

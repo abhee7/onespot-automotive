@@ -18,6 +18,7 @@ import { ENQUIRY_STATUSES, enquiryUpdateSchema, type EnquiryUpdateInput } from "
 import { EmptyRow, EnquiryStatusBadge, EnquiryTypeBadge, Pill, TableCard } from "./common";
 import { ConfirmDelete } from "./confirm-delete";
 import { Field, applyServerErrors } from "./form-bits";
+import { runConfirmed } from "./reauth";
 
 export type EnquiryRowData = {
   id: string;
@@ -56,7 +57,7 @@ function DetailSheet({ enquiry, onClose }: { enquiry: EnquiryRowData | null; onC
     if (!enquiry) return;
     setSaving(true);
     try {
-      const res = await updateEnquiryAction(enquiry.id, values);
+      const res = await runConfirmed(() => updateEnquiryAction(enquiry.id, values));
       if (res.ok) {
         toast.success("Enquiry updated");
         router.refresh();

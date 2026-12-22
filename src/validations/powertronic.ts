@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { EcuGenerationStatus, ImageMatchStatus, MrpVerification, ProductStatus } from "@/generated/prisma/enums";
 import { FITMENT_SOURCE_TYPES, FITMENT_STATUSES } from "@/lib/powertronic/constants";
 import { parseYearLabel } from "@/lib/powertronic/years";
+import { isGenerationProofUrl } from "./powertronic-matching";
 
 const id = z.string().trim().min(1).max(64);
 /** Largest number of records one bulk action (incl. "select all matching") may touch. */
@@ -114,14 +115,15 @@ const CONFIRMATION_NOTE_MSG = "Describe the manufacturer confirmation (who, when
 // ─────────────────────────────── ECU generation evidence (single record and bulk share one rule)
 
 export const GENERATION_URLS_MAX = 10;
-export const GENERATION_PROOF_MSG = "V3 / V4 / multiple versions needs at least one official https source URL on powertronicecu.com or racedynamics.com";
+export const GENERATION_PROOF_MSG = "V3 / V4 / multiple versions needs at least one official https source URL on powertronicecu.com or racedynamics.com: a product page, manual or other specific page. The homepage or a calibration map alone is not proof";
 
 export type GenerationIssue = { path: "sourceUrls" | "notes"; message: string };
 
 /**
  * The generation-evidence rule (pure, unit-tested):
  * - every source URL must be a full https:// URL (at most 10);
- * - V3_VERIFIED, V4_VERIFIED and MULTIPLE_VERSIONS need at least one official URL (isOfficialSourceUrl);
+ * - V3_VERIFIED, V4_VERIFIED and MULTIPLE_VERSIONS need at least one official page that is not just a calibration map
+ *   (isGenerationProofUrl);
  * - NOT_FOUND_ON_OFFICIAL_SITE needs at least one URL (the page that was checked);
  * - every status needs notes (what was checked / why) — NEEDS_MANUFACTURER_CONFIRMATION included.
  */
@@ -131,7 +133,7 @@ export function generationEvidenceIssues(v: { status: string; sourceUrls: string
   if (urls.length > GENERATION_URLS_MAX) issues.push({ path: "sourceUrls", message: `At most ${GENERATION_URLS_MAX} source URLs` });
   const bad = urls.find((u) => !isHttpsUrl(u) || u.length > 500);
   if (bad) issues.push({ path: "sourceUrls", message: `Not a full https:// URL: ${bad.slice(0, 80)}` });
-  if (needsOfficialGenerationProof(v.status) && !urls.some((u) => isOfficialSourceUrl(u))) issues.push({ path: "sourceUrls", message: GENERATION_PROOF_MSG });
+  if (needsOfficialGenerationProof(v.status) && !urls.some(isGenerationProofUrl)) issues.push({ path: "sourceUrls", message: GENERATION_PROOF_MSG });
   if (v.status === "NOT_FOUND_ON_OFFICIAL_SITE" && urls.length === 0) issues.push({ path: "sourceUrls", message: "Add the official page(s) you checked" });
   if (!v.notes.trim()) {
     issues.push({
@@ -288,7 +290,8 @@ export type FitmentFilters = z.infer<typeof fitmentFilterSchema>;
 export function parseFitmentFilters(get: (k: string) => string | undefined): FitmentFilters {
   const out: Record<string, string> = {};
   for (const k of Object.keys(fitmentFilterSchema.shape) as (keyof FitmentFilters)[]) {
-    const raw = get(k);
+    // control characters (a NUL byte makes Postgres refuse the whole query) are never part of a real filter
+    const raw = get(k)?.replace(/[\u0000-\u001f\u007f]/g, "").trim();
     if (!raw) continue;
     const r = fitmentFilterSchema.shape[k].safeParse(raw);
     if (r.success && r.data !== undefined) out[k] = r.data;
@@ -385,9 +388,16 @@ export type BulkPublishInput = z.infer<typeof bulkPublishSchema>;
 export const manufacturerSchema = z.object({ name: z.string().trim().min(2, "Enter the manufacturer name").max(80) });
 export type ManufacturerInput = z.infer<typeof manufacturerSchema>;
 
+/** Server actions accept 1 MB bodies, so the CSV stays below that with room for the rest of the request. */
+export const MAX_CSV_BYTES = 900 * 1024;
+const CSV_TOO_LARGE = "The CSV is too large (900 KB max). Split it into smaller files.";
+
 export const csvImportSchema = z.object({
   csv: z
     .string()
     .min(1, "Paste CSV text or choose a file")
-    .max(5_000_000, "The CSV is too large (5 MB max)"),
+    .max(MAX_CSV_BYTES, CSV_TOO_LARGE)
+    .refine((s) => new TextEncoder().encode(s).length <= MAX_CSV_BYTES, CSV_TOO_LARGE),
+  /** import rows even when the database record changed after the export */
+  overwriteNewer: z.boolean().default(false),
 });

@@ -1,16 +1,18 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { FUELX } from "@/lib/ecu/families";
 import { absoluteUrl } from "@/lib/site";
 import { getSitemapProducts } from "@/services/catalog";
+import { publicCategoryWhere } from "@/services/catalog-filters";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticRoutes = ["/", "/shop", "/categories", "/modifications", "/our-work", "/about", "/contact", "/powertronic", "/brands/race-dynamics/powertronic"];
+  const staticRoutes = ["/", "/shop", "/categories", "/modifications", "/our-work", "/about", "/contact", "/powertronic", "/brands/race-dynamics/powertronic", FUELX.listPath];
   try {
     const [products, categories, mods] = await Promise.all([
       getSitemapProducts(), // public products only (published, approved, priced)
-      db.category.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
+      db.category.findMany({ where: publicCategoryWhere, select: { slug: true, updatedAt: true } }),
       db.modification.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
     ]);
     return [

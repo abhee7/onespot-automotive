@@ -3,6 +3,8 @@ import type { SeedCategory } from "./types";
 const img = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1600&q=80`;
 
+// "ECU & Fuel Management" is not listed here: prisma/seed.ts adds it through ensureEcuCategory(), which converts the
+// older "Performance Electronics" row (and keeps its products) instead of creating a second category.
 export const categories: SeedCategory[] = [
   {
     name: "Helmets",

@@ -50,6 +50,11 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
                 PowerTRONIC by motorcycle
               </Link>
             </li>
+            <li>
+              <Link href="/brands/race-dynamics/fuelx" className={linkCls}>
+                FuelX by motorcycle
+              </Link>
+            </li>
           </ul>
         </nav>
 
@@ -106,7 +111,7 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
           <p>
             &copy; {new Date().getFullYear()} {settings.businessName}. All rights reserved.
           </p>
-          <p className="font-heading uppercase tracking-[0.14em]">Demo checkout — payments not live</p>
+          <p className="font-heading uppercase tracking-[0.14em]">{settings.demoMode ? "Demo checkout — payments not live" : "Pay after we confirm your order"}</p>
         </div>
       </div>
     </footer>

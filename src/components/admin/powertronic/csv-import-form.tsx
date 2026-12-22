@@ -7,13 +7,19 @@ import { CheckCircle2, FileUp, Loader2, ShieldCheck, Upload, XCircle } from "luc
 import { toast } from "sonner";
 import { importCsvAction } from "@/actions/admin/powertronic";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import type { ImportReport } from "@/services/admin/powertronic-import";
 import { TableCard } from "../common";
 import { Field } from "../form-bits";
+import { ConfirmDialog } from "../confirm-dialog";
+import { runConfirmed } from "../reauth";
 
-const MAX_BYTES = 5_000_000;
+// Server actions accept at most 1 MB per request, so the CSV has to stay a little under that.
+const MAX_BYTES = 900 * 1024;
+const TOO_BIG = "The CSV is larger than 900 KB. Split it into smaller files and import them one by one.";
+const byteSize = (text: string) => new TextEncoder().encode(text).length;
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "ok" | "warn" | "bad" }) {
   const color = tone === "ok" ? "text-success" : tone === "warn" ? "text-warning" : tone === "bad" ? "text-danger" : "";
@@ -30,30 +36,44 @@ export function CsvImportForm() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [csv, setCsv] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
+  const [overwriteNewer, setOverwriteNewer] = useState(false);
   const [busy, setBusy] = useState<null | "check" | "import">(null);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
+  // The text and setting that last passed "Check without importing"
+  const [checked, setChecked] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
 
   async function onFile(f: File | undefined) {
     setError(null);
     setReport(null);
     if (!f) return;
-    if (f.size > MAX_BYTES) return setError("The file is larger than 5 MB.");
+    if (f.size > MAX_BYTES) return setError(TOO_BIG);
     setCsv(await f.text());
     setFileName(f.name);
   }
 
+  const checkKey = `${overwriteNewer ? 1 : 0}:${csv}`;
+
+  function startImport() {
+    if (checked !== checkKey || overwriteNewer) setAsking(true);
+    else void run(false);
+  }
+
   async function run(dryRun: boolean) {
+    if (byteSize(csv) > MAX_BYTES) return setError(TOO_BIG);
+    setAsking(false);
     setBusy(dryRun ? "check" : "import");
     setError(null);
     try {
-      const r = await importCsvAction(csv, dryRun);
+      const r = await runConfirmed(() => importCsvAction(csv, dryRun, overwriteNewer));
       if (!r.ok) {
         setError(r.fieldErrors?.csv?.[0] ?? r.error);
         return;
       }
       setReport(r.data);
       const d = r.data;
+      if (dryRun) setChecked(d.failed.length ? null : checkKey);
       const msg = `${dryRun ? "Check" : "Import"}: ${d.created} new, ${d.updated} updated, ${d.unchanged} unchanged, ${d.failed.length} failed`;
       if (d.failed.length) toast.warning(msg);
       else toast.success(msg);
@@ -75,7 +95,7 @@ export function CsvImportForm() {
           </Button>
           <span className="text-sm text-text-muted">{fileName ? `${fileName} · ${csv.length.toLocaleString("en-IN")} characters` : "…or paste CSV text below"}</span>
         </div>
-        <Field label="CSV text" htmlFor="csv-text" hint="Use the columns from Export CSV. Rows with an id update that record; rows without an id create new records. Columns you leave out are not changed.">
+        <Field label="CSV text" htmlFor="csv-text" hint="Use the columns from Export CSV. Rows with an id update that record; rows without an id create new records. Columns you leave out are not changed. Keep the updated_at column: it stops an old file from undoing newer edits.">
           <Textarea
             id="csv-text"
             rows={10}
@@ -94,15 +114,37 @@ export function CsvImportForm() {
             {error}
           </p>
         )}
+        <label className="flex items-start gap-2 text-sm">
+          <Checkbox className="mt-0.5" checked={overwriteNewer} onCheckedChange={(v) => setOverwriteNewer(v === true)} />
+          <span>
+            Overwrite newer records
+            <span className="block text-text-muted">Also import rows whose record was changed after the file was exported. Those newer changes are replaced.</span>
+          </span>
+        </label>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" disabled={!csv.trim() || !!busy} onClick={() => void run(true)}>
             {busy === "check" ? <Loader2 className="animate-spin" /> : <ShieldCheck />} Check without importing
           </Button>
-          <Button type="button" variant="brand" disabled={!csv.trim() || !!busy} onClick={() => void run(false)}>
+          <Button type="button" variant="brand" disabled={!csv.trim() || !!busy} onClick={startImport}>
             {busy === "import" ? <Loader2 className="animate-spin" /> : <Upload />} Import
           </Button>
         </div>
       </TableCard>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={overwriteNewer ? "Import and overwrite newer records?" : "Import without checking first?"}
+        description={
+          <>
+            {checked !== checkKey && <span className="block">This file has not passed “Check without importing”. Rows are written straight away, and rows with errors are skipped.</span>}
+            {overwriteNewer && <span className="block">Records changed after this file was exported are replaced by the file. Those newer edits are lost.</span>}
+            <span className="block">Every change is logged in the history.</span>
+          </>
+        }
+        confirmLabel={overwriteNewer ? "Import and overwrite" : "Import now"}
+        danger={overwriteNewer}
+        onConfirm={() => void run(false)}
+      />
 
       {report && (
         <TableCard className="space-y-4 p-5">
@@ -123,6 +165,18 @@ export function CsvImportForm() {
             <Stat label="Skipped (admin-edited)" value={report.skippedEdited} tone={report.skippedEdited ? "warn" : undefined} />
             <Stat label="Failed" value={report.failed.length} tone={report.failed.length ? "bad" : undefined} />
           </div>
+          {report.autoUnpublished.length > 0 && (
+            <div className="text-sm text-warning">
+              <p className="font-medium">Taken off sale, because the new data does not pass the publish check:</p>
+              <ul className="list-disc space-y-0.5 pl-5">
+                {report.autoUnpublished.map((u) => (
+                  <li key={u.id}>
+                    {u.label}: {u.reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {report.warnings.length > 0 && (
             <ul className="list-disc space-y-0.5 pl-5 text-sm text-warning">
               {report.warnings.map((w, i) => (

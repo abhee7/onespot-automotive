@@ -10,7 +10,8 @@ export async function getStagedRowExtras(ids: string[], productIds: string[]) {
       ? db.$queryRaw<{ id: string; thumb: string | null; fitment: number }[]>(Prisma.sql`
           SELECT "id",
                  data->'images'->0->>'url' AS thumb,
-                 CASE WHEN jsonb_typeof(data->'compatibility') = 'array' THEN jsonb_array_length(data->'compatibility') ELSE 0 END AS fitment
+                 CASE WHEN jsonb_typeof(data->'fitment') = 'object' THEN (CASE WHEN data->'fitment'->>'model' IS NULL THEN 0 ELSE 1 END)
+                      WHEN jsonb_typeof(data->'compatibility') = 'array' THEN jsonb_array_length(data->'compatibility') ELSE 0 END AS fitment
           FROM "SourceProduct" WHERE "id" IN (${Prisma.join(ids)})`)
       : Promise.resolve([]),
     productIds.length ? db.product.findMany({ where: { id: { in: productIds } }, select: { id: true, name: true, status: true } }) : Promise.resolve([]),
@@ -21,8 +22,10 @@ export async function getStagedRowExtras(ids: string[], productIds: string[]) {
   };
 }
 
-export async function listReviewFlags(): Promise<string[]> {
-  const rows = await db.$queryRaw<{ f: string }[]>(Prisma.sql`SELECT DISTINCT unnest("reviewFlags") AS f FROM "SourceProduct" ORDER BY 1`);
+/** Flags used by the staged rows of one manufacturer. */
+export async function listReviewFlags(sourceKey: string): Promise<string[]> {
+  const rows = await db.$queryRaw<{ f: string }[]>(Prisma.sql`
+    SELECT DISTINCT unnest(p."reviewFlags") AS f FROM "SourceProduct" p JOIN "CatalogueSource" s ON s."id" = p."sourceId" WHERE s."key" = ${sourceKey} ORDER BY 1`);
   return rows.map((r) => r.f);
 }
 

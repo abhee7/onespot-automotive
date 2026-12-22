@@ -38,9 +38,13 @@ compatible-product counts) · categories · brands · inventory with low-stock a
 customers with order history · enquiries · modifications (CRUD + gallery) · reviews moderation · media library
 (Cloudinary or local uploads) · store settings (business info, WhatsApp, social, shipping, announcement).
 
-**Security**: signed HTTP-only session cookies (jose/HS256) · bcrypt password hashes · `src/proxy.ts` guards
-`/admin` · every admin server action and API route re-checks the role server-side · Zod validation on all inputs ·
-prices and stock always recomputed on the server.
+**Security**: admin roles with a permission per action (Super Admin, Admin, Staff, Inventory / Order / Content Manager,
+Support) · two-factor sign-in (authenticator app + one-time recovery codes), required for every role that sees customers
+or money · server-side sessions that can be ended per device · bcrypt password hashes and a password policy · rate limits
+shared by all servers · append-only audit log with email alerts · per-request content security policy with a nonce and
+browser security headers · checked image uploads (real type, size, pixels, hidden code, camera/GPS data removed) ·
+image downloads only from allowed supplier sites · Zod validation on all inputs · prices and stock always recomputed on
+the server. Details: `docs/ADMIN_GUIDE.md` → *Security*.
 
 ## Tech stack
 
@@ -60,15 +64,17 @@ npx tsx scripts/catalogue-sync.ts --import-ready   # stage the supplier catalogu
 npm run dev                     # http://localhost:3000
 ```
 
-### Demo accounts (created by the seed)
+### First sign-in (local)
 
-| Role  | Email                | Password            |
-|-------|----------------------|---------------------|
-| Admin | `admin@onespot.demo` | value of `SEED_ADMIN_PASSWORD` (default `OnespotDemo@2026`) |
-| Staff | `staff@onespot.demo` | `OnespotStaff@2026` |
+On an empty database the seed creates two accounts: `SEED_ADMIN_EMAIL` (default `admin@onespot.demo`) as **Super
+Admin**, and `staff@onespot.demo` as Staff. There are no built-in passwords: set `SEED_ADMIN_PASSWORD` /
+`SEED_STAFF_PASSWORD`, or leave them empty and the seed makes random ones and prints them **once**, in your own
+terminal, for a database on this computer only. At the first sign-in you set up two-factor sign-in with an authenticator
+app. Once any admin exists the seed never adds or changes accounts.
 
-Staff can manage catalogue, inventory, orders and enquiries; only Admins can change store settings.
-**Change these passwords before any public deployment.**
+On an existing database, make yourself Super Admin with
+`npx tsx --conditions=react-server scripts/admin-account.ts make-super --email you@example.com --apply`
+(see `docs/ADMIN_GUIDE.md` → *Security*).
 
 ## Environment variables
 
@@ -79,7 +85,11 @@ Staff can manage catalogue, inventory, orders and enquiries; only Admins can cha
 | `NEXT_PUBLIC_SITE_URL` | prod | Public URL, used in WhatsApp product links & metadata |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | no | Fallback WhatsApp number (digits, country code first). The number saved in **Admin → Settings** takes precedence |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | no | Enables Cloudinary uploads. Without them, uploads go to `public/uploads` (local dev only) |
-| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | no | Credentials for the seeded admin |
+| `MFA_ENCRYPTION_KEY` | prod | Encrypts stored authenticator secrets (32+ characters) |
+| `RESEND_API_KEY` / `EMAIL_FROM` | no | Sends password-reset links and security alerts |
+| `SECURITY_ALERT_EMAIL` | no | Where security alerts go |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | no | Shared rate-limit counters (else the database keeps them) |
+| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` / `SEED_STAFF_PASSWORD` | no | First accounts on an empty database only |
 
 See `.env.example`.
 
@@ -93,11 +103,14 @@ See `.env.example`.
 | `npm run typecheck` | Route type generation + `tsc --noEmit` |
 | `npm run db:migrate` | Create/apply a migration in development |
 | `npm run db:deploy` | Apply migrations (production) |
-| `npm run db:seed` | Non-destructive bootstrap (never deletes; creates first users only if missing) |
+| `npm run db:seed` | Non-destructive bootstrap (never deletes; creates the first users only while there is no admin) |
+| `npm run db:reset` | Erase and rebuild the **local** database (refuses any database not on this computer) |
+| `npm run admin:account -- <list\|make-super\|reset-link\|reset-mfa> --email …` | Administrator accounts from the command line (dry run unless `--apply`) |
+| `scripts/security/backup-encrypt.ps1` / `restore-test.ps1` | Encrypted backup, and a restore test on this computer |
 | `npm test` | Unit tests (vitest) — import pipeline, fitment normaliser, pricing/publish rules |
 | `npx tsx scripts/red-rooster/extract.ts` | Re-extract the supplier's public catalogue → `data/red-rooster-products.{json,csv}` |
 | `npx tsx scripts/catalogue-sync.ts [--import-ready]` | Sync the extract into staging; optionally import READY rows as drafts |
-| `npx tsx scripts/cleanup-demo.ts [--apply]` | Flag-based demo-data removal (dry run by default; back up first) |
+| `npx tsx scripts/cleanup-demo.ts [--apply]` | Flag-based demo-data removal (dry run by default; back up first; `--allow-remote` for a remote database) |
 | `npm run db:sync-brands` | Upsert "Brands we deal in" + attach logos found in `public/images/brands/` (non-destructive) — see `docs/BRAND-LOGOS.md` |
 
 ## Project structure
@@ -122,9 +135,8 @@ docs/              PROJECT_AUDIT, ARCHITECTURE, DATABASE_MIGRATION, ADMIN_GUIDE,
 ## Live demo
 
 **https://onespot-automotive.vercel.app** — Vercel project `abhee7s-projects/onespot-automotive`, functions in `lhr1`
-(London, next to the Neon database in `eu-west-2`). Production admin passwords are random and stored only in the
-git-ignored local file `.env.vercel-admin`; the login page's demo-credentials box is hidden in production
-(`SHOW_DEMO_CREDENTIALS=true` re-enables it). Redeploy with `npx vercel deploy --prod`.
+(London, next to the Neon database in `eu-west-2`). There is no demo-credentials box any more; each person has their
+own account and two-factor sign-in. Redeploy with `npx vercel deploy --prod` (only with the owner's approval).
 
 Notes from the first deploy:
 - When connecting the Neon store, leave the **environment variable prefix empty** and include Development, so the app
@@ -136,12 +148,14 @@ Notes from the first deploy:
 
 1. Create a hosted PostgreSQL database (Neon, Supabase or Prisma Postgres) and copy its connection string.
 2. Import the repository in Vercel. Framework preset: **Next.js**.
-3. Set environment variables: `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, and optionally
-   `NEXT_PUBLIC_WHATSAPP_NUMBER` and the three `CLOUDINARY_*` keys (recommended: Vercel's filesystem is read-only,
-   so local uploads do not persist).
-4. Set the **Build Command** to `npm run vercel-build` (runs `prisma generate`, `prisma migrate deploy`, `next build`).
-5. Seed once from your machine against the production database: `DATABASE_URL=… npm run db:seed`.
-6. Sign in at `/admin/login` and change the demo passwords and store settings.
+3. Set environment variables: `DATABASE_URL`, `AUTH_SECRET`, `MFA_ENCRYPTION_KEY`, `NEXT_PUBLIC_SITE_URL`, the three
+   `CLOUDINARY_*` keys (Vercel's filesystem is read-only, so local uploads do not persist), and optionally
+   `NEXT_PUBLIC_WHATSAPP_NUMBER`, `RESEND_API_KEY` / `EMAIL_FROM`, `SECURITY_ALERT_EMAIL` (`docs/ENVIRONMENT_SETUP.md`).
+4. Set the **Build Command** to `npm run vercel-build` (`prisma generate`, then `prisma migrate deploy` **only for the
+   production deployment**, then `next build`; preview builds never change the database).
+5. Seed once from your machine against the production database with `SEED_ADMIN_PASSWORD` set (nothing is created
+   without it on a remote database).
+6. Sign in at `/admin/login`, set up two-factor sign-in, then review the store settings.
 
 ## Before going live (replace demo content)
 

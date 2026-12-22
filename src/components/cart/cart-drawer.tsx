@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatINR, imageUrl } from "@/lib/format";
 import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
+import { SUPPLIED_TO_ORDER } from "@/lib/supply";
 
 type CartDrawerProps = { freeShippingThreshold: number; shippingFlatFee: number };
 
@@ -99,6 +100,7 @@ export function CartDrawer({ freeShippingThreshold, shippingFlatFee }: CartDrawe
                     </div>
                     {variantLabel(l.variantTitle) && <p className="mt-0.5 text-xs text-white/80">{variantLabel(l.variantTitle)}</p>}
                     <p className="mt-0.5 text-xs text-text-muted">{formatINR(l.price)}</p>
+                    {l.toOrder && <p className="mt-1 text-xs text-text-muted">{SUPPLIED_TO_ORDER}</p>}
                     <div className="mt-auto flex items-center justify-between pt-3">
                       <div className="inline-flex items-center rounded-sm border border-line" role="group" aria-label={`Quantity for ${l.name}`}>
                         <button
@@ -134,7 +136,7 @@ export function CartDrawer({ freeShippingThreshold, shippingFlatFee }: CartDrawe
                 <span className="font-heading text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">Subtotal</span>
                 <span className="font-heading text-xl font-bold tabular-nums">{formatINR(subtotal)}</span>
               </div>
-              <p className="text-xs text-text-muted">Shipping and totals are confirmed at checkout. Demo mode — no payment is taken.</p>
+              <p className="text-xs text-text-muted">Shipping and totals are confirmed at checkout. No online payment is taken.</p>
               <div className="grid grid-cols-2 gap-3">
                 <Button asChild variant="outline" size="lg" onClick={() => setOpen(false)}>
                   <Link href="/cart">View cart</Link>

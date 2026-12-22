@@ -8,12 +8,13 @@ type AddInput = Pick<ProductCardDTO, "id" | "slug" | "name" | "sku" | "price" | 
   image: string | null;
   variantId?: string | null;
   variantTitle?: string | null;
+  toOrder?: boolean;
 };
 
 type CartState = {
   lines: CartLine[];
   isOpen: boolean;
-  /** Adds (or increments) a product line, keyed by product + variant. Returns the resulting quantity (capped at stock). */
+  /** Adds (or increments) a product line, keyed by product + variant. Returns the resulting quantity (capped at stock, unless supplied to order). */
   add: (p: AddInput, quantity?: number) => number;
   /** `key` is `lineKey(line)`. */
   setQuantity: (key: string, quantity: number) => void;
@@ -24,7 +25,12 @@ type CartState = {
   setOpen: (open: boolean) => void;
 };
 
-const MAX_PER_LINE = 10;
+export const MAX_PER_LINE = 10;
+
+/** How many of a line can be bought: its stock, or the per-order limit when it is supplied to order. */
+export function lineLimit(p: { stock: number; toOrder?: boolean }): number {
+  return p.toOrder ? MAX_PER_LINE : Math.max(0, Math.min(p.stock, MAX_PER_LINE));
+}
 
 /** Cart lines are unique per product + variant. */
 export function lineKey(l: { productId: string; variantId?: string | null }): string {
@@ -43,7 +49,7 @@ export const useCart = create<CartState>()(
       lines: [],
       isOpen: false,
       add: (p, quantity = 1) => {
-        const max = Math.max(0, Math.min(p.stock, MAX_PER_LINE));
+        const max = lineLimit(p);
         if (max === 0) return 0;
         const variantId = p.variantId ?? null;
         const key = lineKey({ productId: p.id, variantId });
@@ -53,7 +59,7 @@ export const useCart = create<CartState>()(
           lines: existing
             ? s.lines.map((l) =>
                 lineKey(l) === key
-                  ? { ...l, quantity: nextQty, price: p.price, compareAtPrice: p.compareAtPrice, maxQuantity: max }
+                  ? { ...l, quantity: nextQty, price: p.price, compareAtPrice: p.compareAtPrice, maxQuantity: max, toOrder: p.toOrder === true }
                   : l,
               )
             : [
@@ -70,6 +76,7 @@ export const useCart = create<CartState>()(
                   image: p.image,
                   quantity: nextQty,
                   maxQuantity: max,
+                  toOrder: p.toOrder === true,
                 },
               ],
         }));

@@ -27,6 +27,7 @@ import {
 } from "../../validations/powertronic-images";
 import { finishBatch, startBatch, writeLog, writeLogs, type LogInput } from "./catalogue/logs";
 import { cloudinaryConfigured, uploadFromUrl } from "./storage";
+import { errorText } from "./error-text";
 
 export type PtImageRow = {
   id: string;
@@ -60,7 +61,7 @@ if (CATALOGUE_SKUS.length !== PT_SKUS.length || CATALOGUE_SKUS.some((s) => !PT_S
 const UPLOAD_GAP_MS = 500;
 const MAX_UPLOAD_IDS = 200;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const errMsg = errorText;
 
 type PtProduct = { id: string; sku: string; name: string; slug: string };
 
@@ -75,6 +76,13 @@ async function ptImage(db: PrismaClient, imageId: string) {
   const img = await db.productImage.findUnique({ where: { id: imageId }, include: { product: { select: { id: true, sku: true, slug: true, name: true } } } });
   if (!img || !img.product.sku || !PT_SKUS.includes(img.product.sku)) return null;
   return img;
+}
+
+/** Cloudinary folder (under "onespot/") for new official photos. Photos stored earlier keep their address. */
+export function powertronicFolder(sku: string | null, generation: string | null): string {
+  if (sku === "RD-PT-QUICKSHIFTER") return "powertronic/quickshifter";
+  if (sku === "RD-PT-MAP-SWITCH") return "powertronic/dual-map-switch";
+  return generation === "V3" ? "powertronic/ecu-v3" : generation === "V4" ? "powertronic/ecu-v4" : "powertronic/ecu";
 }
 
 const NOT_PT = "Image not found, or it does not belong to a Race Dynamics PowerTRONIC product.";
@@ -352,11 +360,11 @@ export async function uploadAuthorizedPowertronicImages(
     if (fetched) await sleep(UPLOAD_GAP_MS);
     fetched = true;
     try {
-      const stored = await uploadFromUrl(origin, `products/${img.product.slug}`);
+      const stored = await uploadFromUrl(origin, powertronicFolder(img.product.sku, img.ecuGeneration));
       // only if still AUTHORIZED: a revoke during the upload wins
       const r = await db.productImage.updateMany({
         where: { id: img.id, permission: "AUTHORIZED" },
-        data: { url: stored.url, publicId: stored.publicId, width: stored.width ?? img.width, height: stored.height ?? img.height, permission: "UPLOADED" },
+        data: { url: stored.url, publicId: stored.publicId, width: stored.width ?? img.width, height: stored.height ?? img.height, format: stored.format, bytes: stored.bytes, contentHash: stored.contentHash, permission: "UPLOADED" },
       });
       if (r.count === 0) throw new Error(`Permission changed during the upload; Cloudinary copy ${stored.publicId} was not attached`);
       uploaded++;

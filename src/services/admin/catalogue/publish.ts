@@ -1,13 +1,20 @@
 // Publishing gates and lifecycle. Storefront revalidation is done by the server actions (Next-only).
 import type { PrismaClient } from "../../../generated/prisma/client";
+import { FAMILY_PRODUCT_BLOCKED, getPublishCheck, isFamilySku, setProductStatus } from "../powertronic-gate";
 import { canPublish } from "../pricing";
 import { finishBatch, startBatch, writeLogs, type LogInput } from "./logs";
 import type { Db } from "./types";
 
+/**
+ * Publish check for any product. A motorcycle-specific ECU listing also has to pass the rules of its fitment (verified
+ * compatibility and generation, not a duplicate); the hidden family products are never published.
+ */
 export async function canPublishProduct(db: Db, productId: string): Promise<{ ok: boolean; missing: string[] }> {
   const p = await db.product.findUnique({
     where: { id: productId },
     select: {
+      sku: true,
+      powertronicListing: { select: { id: true } },
       status: true,
       price: true,
       priceApproved: true,
@@ -18,8 +25,15 @@ export async function canPublishProduct(db: Db, productId: string): Promise<{ ok
     },
   });
   if (!p) return { ok: false, missing: ["Product not found"] };
+  if (isFamilySku(p.sku)) return { ok: false, missing: [FAMILY_PRODUCT_BLOCKED] };
+  if (p.powertronicListing) {
+    const r = await getPublishCheck(db, p.powertronicListing.id);
+    return { ok: r.ok, missing: r.reasons };
+  }
   return canPublish(p);
 }
+
+const statusSelect = { id: true, sku: true, name: true, status: true, powertronicListing: { select: { id: true } } } as const;
 
 export type PublishResult = { batchId: string; published: number; blocked: { productId: string; name: string; missing: string[] }[] };
 
@@ -29,17 +43,17 @@ export async function publishProducts(db: PrismaClient, ids: string[], userId?: 
   const logs: LogInput[] = [];
   let published = 0;
   for (const id of [...new Set(ids)]) {
-    const check = await canPublishProduct(db, id);
-    const prod = await db.product.findUnique({ where: { id }, select: { name: true } });
+    const prod = await db.product.findUnique({ where: { id }, select: statusSelect });
+    const check = await db.$transaction(async (tx) => {
+      const c = await canPublishProduct(tx, id);
+      if (c.ok && prod) await setProductStatus(tx, prod, "PUBLISHED", prod.powertronicListing?.id ?? null, { userId: userId ?? null, note: "Published on the Products screen", batchId: batch.id });
+      return c;
+    });
     if (!check.ok) {
       blocked.push({ productId: id, name: prod?.name ?? id, missing: check.missing });
       logs.push({ level: "WARN", action: "PUBLISH", message: `Publish blocked: ${check.missing.join("; ")}`, productId: id, userId, batchId: batch.id });
       continue;
     }
-    await db.$transaction(async (tx) => {
-      await tx.product.update({ where: { id }, data: { status: "PUBLISHED", publishedAt: new Date(), isActive: true } });
-      await tx.sourceProduct.updateMany({ where: { productId: id }, data: { status: "PUBLISHED" } });
-    });
     published++;
     logs.push({ action: "PUBLISH", message: "Published", productId: id, userId, batchId: batch.id });
   }
@@ -53,17 +67,10 @@ async function setLifecycle(db: PrismaClient, ids: string[], userId: string | nu
   const logs: LogInput[] = [];
   let done = 0;
   for (const id of [...new Set(ids)]) {
-    const p = await db.product.findUnique({ where: { id }, select: { status: true } });
+    const p = await db.product.findUnique({ where: { id }, select: statusSelect });
     if (!p) continue;
-    await db.$transaction(async (tx) => {
-      if (kind === "UNPUBLISH") {
-        await tx.product.update({ where: { id }, data: { status: "DRAFT", publishedAt: null } });
-        await tx.sourceProduct.updateMany({ where: { productId: id, status: "PUBLISHED" }, data: { status: "IMPORTED" } });
-      } else {
-        await tx.product.update({ where: { id }, data: { status: "ARCHIVED", publishedAt: null, isActive: false } });
-        await tx.sourceProduct.updateMany({ where: { productId: id, status: "PUBLISHED" }, data: { status: "IMPORTED" } });
-      }
-    });
+    const to = kind === "UNPUBLISH" ? "DRAFT" : "ARCHIVED";
+    await db.$transaction((tx) => setProductStatus(tx, p, to, p.powertronicListing?.id ?? null, { userId: userId ?? null, note: `${kind === "UNPUBLISH" ? "Unpublished" : "Archived"} on the Products screen`, batchId: batch.id }));
     done++;
     logs.push({ action: kind, message: kind === "UNPUBLISH" ? "Unpublished (back to DRAFT)" : "Archived", productId: id, userId, batchId: batch.id, data: { from: p.status } });
   }

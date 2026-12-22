@@ -10,7 +10,7 @@ import { ShopBrowser } from "@/components/shop/shop-browser";
 import { imageUrl } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
-import { getBikeBrands, getBikeCategoryFacets, getBikeSelection } from "@/services/catalog";
+import { countProductsForBike, getBikeBrands, getBikeCategoryFacets, getBikeSelection } from "@/services/catalog";
 import { getFitmentsForMotorcycle } from "@/services/powertronic";
 
 export const dynamic = "force-dynamic";
@@ -36,13 +36,13 @@ export default async function BikeListingPage({
   const sel = await getBikeSelection(brand, model, Number(year));
   if (!sel) notFound();
 
-  const [brands, facets, settings, powertronic] = await Promise.all([
+  const [brands, facets, total, settings, powertronic] = await Promise.all([
     getBikeBrands(),
     getBikeCategoryFacets(sel.model.slug, sel.year),
+    countProductsForBike(sel.model.slug, sel.year),
     getStoreSettings(),
     getFitmentsForMotorcycle(sel.model.slug, sel.year),
   ]);
-  const total = facets.reduce((n, f) => n + f.count, 0);
   const label = `${sel.brand.name} ${sel.model.model} ${sel.year}`;
   const basePath = `/shop-by-bike/${sel.brand.slug}/${sel.model.modelSlug}/${sel.year}`;
 

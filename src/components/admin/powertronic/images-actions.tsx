@@ -23,6 +23,7 @@ import { Field } from "../form-bits";
 import { FormDialog } from "../form-dialog";
 import { PT_IMAGE_ALT_MAX, PT_PERMISSION_NOTE_MAX, PT_PERMISSION_NOTE_MIN, type ProductImageTypeValue } from "@/validations/powertronic-images";
 import { IMAGE_TYPES, IMAGE_TYPE_LABEL, uploadErrorLines } from "./images-ui";
+import { runConfirmed } from "../reauth";
 
 export type ImageActionRow = {
   id: string;
@@ -51,7 +52,7 @@ function useRowAction() {
     setDone(null);
     start(async () => {
       try {
-        const r = await fn();
+        const r = await runConfirmed(() => fn());
         if (r.ok) {
           const msg = typeof opts.success === "function" ? opts.success(r as Extract<AdminResult<T>, { ok: true }>) : opts.success;
           toast.success(msg);
@@ -327,7 +328,7 @@ export function ImageRowActions({ image, isAdmin, canEdit }: { image: ImageActio
           a.run(
             "upload",
             async () => {
-              const r = await uploadImagesAction([image.id]);
+              const r = await runConfirmed(() => uploadImagesAction([image.id]));
               if (r.ok && r.data.uploaded < 1) {
                 const lines = uploadErrorLines(r.data.errors);
                 return { ok: false as const, error: `Upload failed: ${lines.join("; ") || "the image was not uploaded."}` };

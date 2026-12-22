@@ -3,6 +3,7 @@
  *
  *   npx tsx scripts/cleanup-demo.ts            # dry run — prints what would be removed
  *   npx tsx scripts/cleanup-demo.ts --apply    # deletes, in one transaction
+ *   (a database that is not on this computer also needs --allow-remote)
  *
  * Selection rules (never by name/guess):
  *   - Customer.isSample, Enquiry.isSample, Review.isSample, Product.isSample, Brand.isSample, Modification.isSample
@@ -16,11 +17,15 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { cliDatabase } from "./security/db-target";
 
 const APPLY = process.argv.includes("--apply");
-const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set");
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+const target = cliDatabase();
+if (APPLY && !target.isLocal && !process.argv.includes("--allow-remote")) {
+  console.error(`Refusing to delete on ${target.host}, which is not this computer. Take a backup, then add --allow-remote.`);
+  process.exit(2);
+}
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
 
 const DEMO_MEDIA_FOLDERS = ["products", "modifications", "gallery"];
 
@@ -41,7 +46,7 @@ async function plan() {
 }
 
 async function main() {
-  const host = new URL(url!).host;
+  const host = target.host;
   const { sampleCustomerIds, counts } = await plan();
   console.log(`Target database host: ${host}`);
   console.log(`Mode: ${APPLY ? "APPLY" : "DRY RUN"}`);

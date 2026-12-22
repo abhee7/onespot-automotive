@@ -5,7 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import { EnquiryStatusBadge, EnquiryTypeBadge, OrderStatusBadge, PageHeader, Pill, TableCard } from "@/components/admin/common";
 import { EditCustomerButton } from "@/components/admin/edit-customer";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { formatDate, formatDateTime, formatINR } from "@/lib/format";
 import { getCustomer } from "@/services/admin/customers";
 
@@ -24,7 +25,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export default async function CustomerDetailPage({ params }: PageProps<"/admin/customers/[id]">) {
-  await requireUser();
+  const user = await requirePermission("customers.view");
   const { id } = await params;
   const c = await getCustomer(id);
   if (!c) notFound();
@@ -38,7 +39,7 @@ export default async function CustomerDetailPage({ params }: PageProps<"/admin/c
         actions={
           <>
             {c.isSample && <Pill tone="gray">Sample customer</Pill>}
-            <EditCustomerButton id={c.id} initial={{ name: c.name, phone: c.phone ?? "", notes: c.notes ?? "" }} />
+            {can(user.role, "customers.edit") && <EditCustomerButton id={c.id} initial={{ name: c.name, phone: c.phone ?? "", notes: c.notes ?? "" }} />}
             <Button asChild variant="outline" size="sm">
               <Link href="/admin/customers">
                 <ArrowLeft /> Customers

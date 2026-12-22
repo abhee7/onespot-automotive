@@ -7,8 +7,9 @@ export const POWERTRONIC = {
   productName: "PowerTRONIC ECU",
   brandName: "Race Dynamics",
   brandSlug: "race-dynamics",
-  categoryName: "Performance Electronics",
-  categorySlug: "performance-electronics",
+  /** same values as ECU_CATEGORY in lib/ecu/families.ts (which imports this file, so they cannot be read from there) */
+  categoryName: "ECU & Fuel Management",
+  categorySlug: "ecu-fuel-management",
   pagePath: "/powertronic",
   /** The PowerTRONIC collection: every motorcycle-specific listing, filterable. */
   listPath: "/brands/race-dynamics/powertronic",
@@ -72,17 +73,35 @@ export type CustomerFitmentView = {
 
 /**
  * What a customer may be told about one fitment record. Unverified records are never presented as
- * compatible; discontinued / unsupported records are never presented as available.
+ * compatible; discontinued / unsupported records are never presented as available. A PowerTRONIC whose V3 / V4
+ * generation still needs the manufacturer's confirmation is "To be confirmed" too: which unit fits is not settled.
+ * (FuelX has no generations, so pass `productLine` for other product lines.)
  */
-export function customerFitmentView(f: { status: FitmentStatusValue; isActive: boolean; lastVerifiedAt?: Date | string | null }): CustomerFitmentView {
+export function customerFitmentView(f: {
+  status: FitmentStatusValue;
+  isActive: boolean;
+  lastVerifiedAt?: Date | string | null;
+  generationStatus?: string | null;
+  productLine?: string;
+}): CustomerFitmentView {
   if (!f.isActive) return { visible: false, confirmed: false, available: false, label: "", explanation: "", tone: "unavailable" };
   switch (f.status) {
     case "OFFICIALLY_VERIFIED":
+      if (f.generationStatus === "NEEDS_MANUFACTURER_CONFIRMATION" && (f.productLine ?? "POWERTRONIC") === "POWERTRONIC") {
+        return {
+          visible: true,
+          confirmed: false,
+          available: true,
+          label: "Compatibility needs confirmation",
+          explanation: "Race Dynamics lists this motorcycle, but the right ECU version for it has not been confirmed yet. Our team will confirm the exact unit for your bike before you order.",
+          tone: "pending",
+        };
+      }
       return {
         visible: true,
         confirmed: true,
         available: true,
-        label: "Compatible",
+        label: "Officially verified compatible",
         explanation: "Listed by Race Dynamics for this motorcycle. We still confirm your exact bike before installation.",
         tone: "verified",
       };
@@ -109,7 +128,7 @@ export function customerFitmentView(f: { status: FitmentStatusValue; isActive: b
         visible: true,
         confirmed: false,
         available: true,
-        label: "To be confirmed",
+        label: "Compatibility needs confirmation",
         explanation:
           "This motorcycle is on our PowerTRONIC reference list, but compatibility has not been confirmed with Race Dynamics yet. Our team will confirm the exact fitment for your bike before you order.",
         tone: "pending",
@@ -181,10 +200,12 @@ export function generationLabel(g: EcuGeneration | null): string {
 /**
  * Spec rows that name an ECU generation (e.g. "Product: PowerTRONIC V4", "ECU generation: V3") are dropped from a
  * listing page; the listing's own verified generation is shown in their place, so a V3 bike is never described as V4.
+ * The row that names the motorcycle stays: "Yamaha R15 V3" is the bike's own name.
  */
 export function generationNeutralSpecs<T extends { label: string; value: string }>(specs: readonly T[]): T[] {
   const names = /\bV\s?[34]\b|generation/i;
-  return specs.filter((s) => !names.test(s.label) && !names.test(s.value));
+  const bikeRow = (s: T) => /^(motorcycle|bike|model)\b/i.test(s.label.trim()) && !/powertronic|\becu\b/i.test(s.value);
+  return specs.filter((s) => !names.test(s.label) && (bikeRow(s) || !names.test(s.value)));
 }
 
 // ───────────────────────── Listing gallery

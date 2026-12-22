@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getStoreSettings } from "@/lib/settings";
+import { reportError } from "@/lib/audit";
 import { clientIp, overLimit } from "@/lib/rate-limit";
-import { CheckoutError, placeOrder, resolveCart, mergeItems, type PlacedOrder as PlacedOrderDTO } from "@/services/checkout";
+import { CheckoutError, normalisePhone, placeOrder, resolveCart, mergeItems, type PlacedOrder as PlacedOrderDTO } from "@/services/checkout";
 import { publicProductWhere } from "@/services/visibility";
 import { cartItemsSchema, checkoutSchema, enquirySchema } from "@/validations/storefront";
 import type { ActionResult } from "@/types";
@@ -12,16 +13,20 @@ import type { ActionResult } from "@/types";
 export type PlacedOrder = PlacedOrderDTO;
 
 const TEN_MIN = 10 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
 
 /**
- * DEMO checkout. Never takes payment. Prices, stock and shipping are recomputed
+ * Checkout. Never takes payment: StoreSetting.demoMode decides whether this is a demo or a real order, and `shownAsDemo`
+ * is what the customer's page said, so nobody places a real order on a page that called it a demo (or the reverse).
+ * Prices, stock and shipping are recomputed
  * on the server from the database — client-supplied prices are ignored. Items are
  * `{ productId, variantId?, quantity }`; non-public products/variants are rejected and stock is
  * checked and decremented at variant level when a variant is used (see services/checkout.ts).
  */
-export async function placeDemoOrder(
+export async function placeOrderAction(
   rawCustomer: unknown,
   rawItems: unknown,
+  shownAsDemo: unknown,
 ): Promise<ActionResult<PlacedOrder>> {
   const customer = checkoutSchema.safeParse(rawCustomer);
   if (!customer.success) {
@@ -29,19 +34,27 @@ export async function placeDemoOrder(
   }
   const items = cartItemsSchema.safeParse(rawItems);
   if (!items.success) return { ok: false, error: items.error.issues[0]?.message ?? "Invalid cart" };
-  if (overLimit(`order:${await clientIp()}`, 8, TEN_MIN)) {
+  if (await overLimit("order", await clientIp(), 8, TEN_MIN)) {
     return { ok: false, error: "Too many orders from this device. Please wait a few minutes and try again." };
+  }
+  // the same person from many devices: both counters are counted, even when the first one is already over
+  const [byPhone, byEmail] = await Promise.all([overLimit("order-phone", normalisePhone(customer.data.phone), 5, HOUR), overLimit("order-email", customer.data.email, 5, HOUR)]);
+  if (byPhone || byEmail) {
+    return { ok: false, error: "Several orders were placed with these contact details in the last hour. Please wait a while, or message us on WhatsApp." };
   }
 
   const settings = await getStoreSettings();
+  if (shownAsDemo !== settings.demoMode) {
+    return { ok: false, error: "Our checkout has just changed. Please reload this page and place your order again." };
+  }
 
   try {
-    const data = await placeOrder(db, customer.data, items.data, settings);
+    const data = await placeOrder(db, customer.data, items.data, settings, settings.demoMode);
     revalidatePath("/admin", "layout");
     return { ok: true, data };
   } catch (e) {
     if (e instanceof CheckoutError) return { ok: false, error: e.message };
-    console.error("placeDemoOrder failed", e);
+    await reportError("placeOrderAction", e);
     return { ok: false, error: "We couldn't place your order right now. Please try again." };
   }
 }
@@ -52,6 +65,7 @@ export type ValidatedLine = {
   variantTitle: string | null;
   price: number;
   stock: number;
+  toOrder: boolean;
   available: boolean;
   name: string;
 };
@@ -60,6 +74,7 @@ export type ValidatedLine = {
 export async function validateCart(rawItems: unknown): Promise<ActionResult<{ lines: ValidatedLine[] }>> {
   const parsed = cartItemsSchema.safeParse(rawItems);
   if (!parsed.success) return { ok: true, data: { lines: [] } };
+  if (await overLimit("cart", await clientIp(), 60, TEN_MIN)) return { ok: false, error: "Too many requests. Please wait a few minutes and try again." };
   const resolved = await resolveCart(db, mergeItems(parsed.data));
   return {
     ok: true,
@@ -70,7 +85,8 @@ export async function validateCart(rawItems: unknown): Promise<ActionResult<{ li
         variantTitle: r.variantTitle,
         price: r.unitPrice,
         stock: r.stock,
-        available: r.available && r.stock > 0,
+        toOrder: r.toOrder,
+        available: r.available && (r.toOrder || r.stock > 0),
         name: r.name,
       })),
     },
@@ -86,7 +102,7 @@ export async function submitEnquiry(raw: unknown): Promise<ActionResult> {
   if (!d.email && !d.phone) {
     return { ok: false, error: "Add an email or phone number so we can reply.", fieldErrors: { email: ["Email or phone is required"] } };
   }
-  if (overLimit(`enquiry:${await clientIp()}`, 6, TEN_MIN)) {
+  if (await overLimit("enquiry", await clientIp(), 6, TEN_MIN)) {
     return { ok: false, error: "You've sent several messages already. Please wait a few minutes, or reach us on WhatsApp." };
   }
   let productId: string | null = null;
@@ -112,7 +128,7 @@ export async function submitEnquiry(raw: unknown): Promise<ActionResult> {
     revalidatePath("/admin", "layout");
     return { ok: true };
   } catch (e) {
-    console.error("submitEnquiry failed", e);
+    await reportError("submitEnquiry", e);
     return { ok: false, error: "We couldn't send your message right now. Please try again." };
   }
 }
@@ -121,7 +137,7 @@ export async function submitEnquiry(raw: unknown): Promise<ActionResult> {
 export async function logWhatsAppEnquiry(productId: string): Promise<void> {
   if (typeof productId !== "string" || productId.length > 50) return;
   // silent cap: analytics-style log, never worth an error for the visitor
-  if (overLimit(`wa:${await clientIp()}`, 20, TEN_MIN)) return;
+  if (await overLimit("wa", await clientIp(), 20, TEN_MIN)) return;
   const p = await db.product.findFirst({ where: { ...publicProductWhere, id: productId }, select: { id: true, name: true } });
   if (!p) return;
   await db.enquiry.create({

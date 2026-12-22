@@ -15,7 +15,11 @@ import { Thumb } from "./common";
 export type ImageItem = { url: string; alt: string; id?: string; permission?: string };
 type MediaItem = Awaited<ReturnType<typeof listMediaAction>>[number];
 
+/** Same limit as the upload route; checked here too so a large file is refused before it is sent. */
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+
 export async function uploadImage(file: File, folder: string, alt?: string): Promise<{ id: string; url: string }> {
+  if (file.size > MAX_IMAGE_BYTES) throw new Error("The file is larger than 4 MB.");
   const fd = new FormData();
   fd.set("file", file);
   fd.set("folder", folder);
@@ -185,7 +189,7 @@ export function AddImageControls({
           <Plus /> Add URL
         </Button>
       </div>
-      <p className="text-[11px] text-text-muted">JPEG, PNG, WebP or AVIF · max 5 MB.</p>
+      <p className="text-[11px] text-text-muted">JPEG, PNG, WebP or AVIF · max 4 MB.</p>
       <MediaPickerDialog open={pickerOpen} onOpenChange={setPickerOpen} onPick={onAdd} />
     </div>
   );

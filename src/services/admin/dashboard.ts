@@ -1,5 +1,6 @@
-﻿import "server-only";
+import "server-only";
 import { db } from "@/lib/db";
+import { getStoreSettings } from "@/lib/settings";
 import { daysAgo } from "./util";
 
 const dayKey = (d: Date) =>
@@ -7,8 +8,12 @@ const dayKey = (d: Date) =>
 
 export async function getOverview() {
   // only live (published) products: imported drafts have no Onespot stock yet
-  const lowWhere = { status: "PUBLISHED" as const, stock: { lte: db.product.fields.lowStockThreshold } };
+  // supplied-to-order listings (lib/supply) are meant to have none, so they are not a warning
+  const lowWhere = { status: "PUBLISHED" as const, stock: { lte: db.product.fields.lowStockThreshold }, NOT: { powertronicListing: { isNot: null }, stock: { lte: 0 } } };
   const since = daysAgo(89);
+  // once the store takes real orders, demo orders no longer count
+  const { demoMode } = await getStoreSettings();
+  const counted = demoMode ? {} : { isDemo: false };
 
   const [
     productCount,
@@ -29,20 +34,21 @@ export async function getOverview() {
     recentActivity,
   ] = await Promise.all([
     db.product.count(),
-    db.order.count(),
+    db.order.count({ where: counted }),
     db.customer.count(),
     db.enquiry.count(),
     db.enquiry.count({ where: { status: "NEW" } }),
-    db.order.aggregate({ _sum: { total: true }, where: { status: { not: "CANCELLED" } } }),
+    db.order.aggregate({ _sum: { total: true }, where: { ...counted, status: { not: "CANCELLED" } } }),
     db.product.count({ where: { isActive: true, ...lowWhere } }),
     db.order.findMany({
+      where: counted,
       orderBy: { createdAt: "desc" },
       take: 8,
       select: { id: true, orderNumber: true, status: true, total: true, createdAt: true, shipName: true },
     }),
     db.orderItem.groupBy({
       by: ["productId"],
-      where: { productId: { not: null }, order: { status: { not: "CANCELLED" } } },
+      where: { productId: { not: null }, order: { ...counted, status: { not: "CANCELLED" } } },
       _sum: { quantity: true },
       orderBy: { _sum: { quantity: "desc" } },
       take: 5,
@@ -59,7 +65,7 @@ export async function getOverview() {
       select: { id: true, name: true, sku: true, stock: true, lowStockThreshold: true },
     }),
     db.order.findMany({
-      where: { createdAt: { gte: since }, status: { not: "CANCELLED" } },
+      where: { ...counted, createdAt: { gte: since }, status: { not: "CANCELLED" } },
       select: { createdAt: true, total: true },
     }),
     db.product.count({ where: { status: { in: ["NEEDS_REVIEW", "DRAFT"] } } }),
@@ -91,6 +97,7 @@ export async function getOverview() {
   const series = [...buckets.entries()].map(([date, v]) => ({ date, ...v }));
 
   return {
+    demoMode,
     counts: {
       products: productCount,
       orders: orderCount,

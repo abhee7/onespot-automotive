@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/admin/common";
 import { CsvImportForm } from "@/components/admin/powertronic/csv-import-form";
 import { ListingTools } from "@/components/admin/powertronic/listing-tools";
 import { Panel, PowertronicNav } from "@/components/admin/powertronic/ui";
-import { requireRole } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
 import { FITMENT_CSV_COLUMNS, FITMENT_CSV_READ_ONLY_COLUMNS } from "@/lib/powertronic/csv";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "PowerTRONIC import & sync" };
 
 export default async function PowertronicImportPage() {
   // A CSV can change Onespot prices and price approval, and the listing tools create products — ADMIN only.
-  await requireRole(["ADMIN"]);
+  await requirePermission("catalogue.import");
   return (
     <>
       <PageHeader

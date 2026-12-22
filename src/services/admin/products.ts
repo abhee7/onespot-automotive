@@ -1,8 +1,9 @@
-﻿import "server-only";
+import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { canPublishProduct } from "./catalogue/publish";
 import { cloudinaryConfigured } from "./storage";
+import { adminCategoryScope, categoryPath, categoryTree, fitsYearWhere } from "@/services/catalog-filters";
 import type { ProductInput } from "@/validations/admin";
 import { first, pageMeta, pageParam, type SearchParams } from "./util";
 
@@ -23,7 +24,7 @@ export async function listProducts(sp: SearchParams) {
       { slug: { contains: q, mode: "insensitive" } },
     ];
   }
-  if (category) where.categoryId = category;
+  if (category) where.category = adminCategoryScope(category);
   if (brand) where.brandId = brand === "none" ? null : brand;
   if (status === "active") where.isActive = true;
   if (status === "inactive") where.isActive = false;
@@ -36,14 +37,9 @@ export async function listProducts(sp: SearchParams) {
   if (stock === "in") where.stock = { gt: db.product.fields.lowStockThreshold };
 
   if (bike) {
-    // same semantics as the storefront fitmentWhere: null year bounds inherit the model range
+    // same year rule as the storefront; inactive motorcycles are included here
     const fit: Prisma.CompatibilityWhereInput = { motorcycle: { slug: bike } };
-    if (Number.isFinite(yearRaw)) {
-      fit.AND = [
-        { OR: [{ yearFrom: null }, { yearFrom: { lte: yearRaw } }] },
-        { OR: [{ yearTo: null }, { yearTo: { gte: yearRaw } }] },
-      ];
-    }
+    if (yearRaw >= 1900 && yearRaw <= 2100) fit.AND = [fitsYearWhere(yearRaw)];
     where.compatibility = { some: fit };
   }
 
@@ -79,8 +75,8 @@ export async function listProducts(sp: SearchParams) {
 }
 
 export async function getProductOptions() {
-  const [categories, brands, bikes] = await Promise.all([
-    db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
+  const [categoryRows, brands, bikes] = await Promise.all([
+    db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, parentId: true } }),
     db.brand.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.motorcycle.findMany({
       orderBy: [{ brand: { sortOrder: "asc" } }, { brand: { name: "asc" } }, { model: "asc" }],
@@ -88,8 +84,14 @@ export async function getProductOptions() {
     }),
   ]);
   const motorcycles = bikes.map((m) => ({ id: m.id, slug: m.slug, brandId: m.brandId, brandName: m.brand.name, model: m.model, yearFrom: m.yearFrom, yearTo: m.yearTo }));
+  // subcategories follow their main category and read "Parent › Child"
+  const categories = categoryTree(categoryRows).flatMap(({ row, children }) => [
+    { id: row.id, name: row.name },
+    ...children.map((c) => ({ id: c.id, name: categoryPath(c.name, row.name) })),
+  ]);
   return { categories, brands, motorcycles };
 }
+
 export async function getProductForEdit(id: string): Promise<(ProductInput & { id: string }) | null> {
   const p = await db.product.findUnique({
     where: { id },
@@ -136,14 +138,17 @@ export async function getProductForEdit(id: string): Promise<(ProductInput & { i
   };
 }
 
-/** Extra, serialisable data for the edit page panels (status/publish, pricing, variants, provenance). */
-export async function getProductPanels(id: string) {
+/**
+ * Extra, serialisable data for the edit page panels (status/publish, pricing, variants, provenance).
+ * Without `showCost` the purchase cost never leaves the server, not even as a history row.
+ */
+export async function getProductPanels(id: string, { showCost }: { showCost: boolean }) {
   const p = await db.product.findUnique({
     where: { id },
     include: {
       variants: { orderBy: { position: "asc" } },
       images: { select: { permission: true } },
-      priceChanges: { orderBy: { createdAt: "desc" }, take: 30, include: { user: { select: { name: true } }, variant: { select: { title: true } } } },
+      priceChanges: { ...(showCost ? {} : { where: { field: { not: "purchaseCost" } } }), orderBy: { createdAt: "desc" }, take: 30, include: { user: { select: { name: true } }, variant: { select: { title: true } } } },
       sourceRecord: { select: { id: true, status: true } },
     },
   });
@@ -154,7 +159,7 @@ export async function getProductPanels(id: string) {
     status: p.status as "DRAFT" | "NEEDS_REVIEW" | "PUBLISHED" | "ARCHIVED",
     price: p.price,
     compareAtPrice: p.compareAtPrice,
-    purchaseCost: p.purchaseCost,
+    purchaseCost: showCost ? p.purchaseCost : null,
     gstRatePercent: p.gstRatePercent,
     priceApproved: p.priceApproved,
     check,

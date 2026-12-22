@@ -1,12 +1,14 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { categoryTree } from "@/services/catalog-filters";
 
+/** Main categories in display order, each followed by its subcategories. */
 export async function listCategories() {
   const rows = await db.category.findMany({
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     include: { _count: { select: { products: true } } },
   });
-  return rows.map((c) => ({
+  const toItem = (c: (typeof rows)[number], children: typeof rows, parentName: string | null) => ({
     id: c.id,
     name: c.name,
     slug: c.slug,
@@ -15,8 +17,14 @@ export async function listCategories() {
     imageUrl: c.imageUrl ?? "",
     sortOrder: c.sortOrder,
     isActive: c.isActive,
+    parentId: c.parentId ?? "",
+    parentName,
+    /** products directly in this category */
     products: c._count.products,
-  }));
+    childProducts: children.reduce((n, s) => n + s._count.products, 0),
+    children: children.length,
+  });
+  return categoryTree(rows).flatMap(({ row, children }) => [toItem(row, children, null), ...children.map((s) => toItem(s, [], row.name))]);
 }
 
 export async function listBrands() {

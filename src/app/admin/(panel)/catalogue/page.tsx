@@ -2,19 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, ExternalLink, XCircle } from "lucide-react";
 import { AuthorizationDialog, SyncAndExport } from "@/components/admin/catalogue-header-actions";
-import { CatalogueTable } from "@/components/admin/catalogue-table";
-import { STAGED_STATUS_LABEL } from "@/components/admin/catalogue-ui";
+import { CatalogueTable, type CatalogueRights } from "@/components/admin/catalogue-table";
+import { flagLabel, STAGED_STATUS_LABEL, STICKY_ACTIONS } from "@/components/admin/catalogue-ui";
 import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { EmptyRow, PageHeader, Pagination, Pill, TableCard } from "@/components/admin/common";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getCatalogueSummary, listBatches, listLogs, listStaged } from "@/services/admin/catalogue/queries";
+import { CATALOGUE_SOURCES, getSourceDef, SOURCE_KEYS, type SourceKey } from "@/services/admin/catalogue/sources";
+import { SOURCE_KEY } from "@/services/admin/catalogue/types";
 import { getStagedRowExtras, isCloudinaryConfigured, listReviewFlags } from "@/services/admin/catalogue-view";
 import { first } from "@/services/admin/util";
+import { sourceFromParam } from "@/validations/catalogue";
 import type { CatalogueImportStatus } from "@/generated/prisma/enums";
 
 export const dynamic = "force-dynamic";
@@ -29,16 +33,19 @@ function href(params: Record<string, string | undefined>) {
   const qs = sp.toString();
   return qs ? `/admin/catalogue?${qs}` : "/admin/catalogue";
 }
+/** the default manufacturer keeps its short address */
+const srcParam = (s: SourceKey) => (s === SOURCE_KEY ? undefined : s);
 
 export default async function CataloguePage({ searchParams }: PageProps<"/admin/catalogue">) {
-  const user = await requireUser();
+  const user = await requirePermission("catalogue.view");
   const sp = await searchParams;
   const view = first(sp.view) === "batches" ? "batches" : first(sp.view) === "log" ? "log" : "staged";
-  const summary = await getCatalogueSummary(db);
+  const source = sourceFromParam(first(sp.source));
+  const summary = await getCatalogueSummary(db, source);
 
   const viewLink = (v: string, label: string) => (
     <Link
-      href={href({ view: v === "staged" ? undefined : v })}
+      href={href({ source: srcParam(source), view: v === "staged" ? undefined : v })}
       className={cn("border-b-2 px-3 py-2 text-sm font-medium", view === v ? "border-brand text-foreground" : "border-transparent text-text-muted hover:text-foreground")}
     >
       {label}
@@ -56,12 +63,26 @@ export default async function CataloguePage({ searchParams }: PageProps<"/admin/
         actions={
           <>
             <AutoRefresh intervalSec={15} />
-            <SyncAndExport status={exportStatus} />
+            <SyncAndExport key={source} source={source} status={exportStatus} canSync={can(user.role, "catalogue.edit")} canExport={can(user.role, "catalogue.export")} />
           </>
         }
       />
 
-      <SourceCard summary={summary} isAdmin={user.role === "ADMIN"} />
+      <nav className="flex flex-wrap items-center gap-2 text-sm" aria-label="Manufacturer">
+        <span className="text-text-muted">Manufacturer:</span>
+        {SOURCE_KEYS.map((k) => (
+          <Link
+            key={k}
+            href={href({ source: srcParam(k), view: view === "staged" ? undefined : view })}
+            aria-current={k === source ? "page" : undefined}
+            className={cn("rounded-full border px-3 py-1.5 font-medium", k === source ? "border-brand bg-brand text-white" : "border-line bg-card text-text-muted hover:border-brand hover:text-brand")}
+          >
+            {CATALOGUE_SOURCES[k].name}
+          </Link>
+        ))}
+      </nav>
+
+      <SourceCard source={source} summary={summary} isAdmin={can(user.role, "catalogue.approve")} />
 
       <div className="flex gap-1 border-b border-border" role="navigation" aria-label="Catalogue views">
         {viewLink("staged", `Staged products (${summary.totalStaged})`)}
@@ -69,15 +90,21 @@ export default async function CataloguePage({ searchParams }: PageProps<"/admin/
         {viewLink("log", "Activity log")}
       </div>
 
-      {view === "batches" ? <BatchesView /> : view === "log" ? <LogView sp={sp} /> : <StagedView sp={sp} summary={summary} tab={tab} isAdmin={user.role === "ADMIN"} />}
+      {view === "batches" ? <BatchesView source={source} /> : view === "log" ? <LogView source={source} sp={sp} /> : <StagedView source={source} sp={sp} summary={summary} tab={tab} rights={{ approve: can(user.role, "catalogue.approve"), import: can(user.role, "catalogue.edit"), publish: can(user.role, "products.publish") }} />}
     </div>
   );
 }
 
 type Summary = Awaited<ReturnType<typeof getCatalogueSummary>>;
 
-function SourceCard({ summary, isAdmin }: { summary: Summary; isAdmin: boolean }) {
+function SourceCard({ source, summary, isAdmin }: { source: SourceKey; summary: Summary; isAdmin: boolean }) {
   const s = summary.source;
+  const isEcu = getSourceDef(source).kind === "ECU";
+  const linkCount = (flag: string, n: number) => (
+    <Link href={href({ source: srcParam(source), flag })} className="font-bold text-brand hover:underline">
+      {n}
+    </Link>
+  );
   const b = summary.lastBatch;
   const yesNo = (v: boolean) => (v ? <Pill tone="green"><CheckCircle2 className="size-3" /> Authorised</Pill> : <Pill tone="amber"><XCircle className="size-3" /> Not authorised</Pill>);
   return (
@@ -109,6 +136,12 @@ function SourceCard({ summary, isAdmin }: { summary: Summary; isAdmin: boolean }
           <p>
             Duplicates to resolve: <b>{summary.duplicates}</b>
           </p>
+          {isEcu && (
+            <p>
+              Compared with Onespot: {linkCount("linked_existing_listing", summary.links.linked)} linked · {linkCount("covered_by_fitments", summary.links.covered)} covered ·{" "}
+              {linkCount("possible_duplicate", summary.duplicates)} possible duplicates · <b>{summary.links.newKits}</b> new
+            </p>
+          )}
           <p>
             Re-sync conflicts: <b>{summary.conflicts}</b>
           </p>
@@ -123,7 +156,7 @@ function SourceCard({ summary, isAdmin }: { summary: Summary; isAdmin: boolean }
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Authorisation</p>
             {isAdmin && s ? (
-              <AuthorizationDialog imagesAuthorized={s.imagesAuthorized} descriptionsAuthorized={s.descriptionsAuthorized} note={s.authorizationNote ?? ""} />
+              <AuthorizationDialog source={source} noteRequired={isEcu} imagesAuthorized={s.imagesAuthorized} descriptionsAuthorized={s.descriptionsAuthorized} note={s.authorizationNote ?? ""} />
             ) : (
               !isAdmin && <span className="text-xs text-text-muted">Read-only · Admin can edit</span>
             )}
@@ -131,7 +164,7 @@ function SourceCard({ summary, isAdmin }: { summary: Summary; isAdmin: boolean }
           {s ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <span>Images</span> {yesNo(s.imagesAuthorized)} <span>Descriptions</span> {yesNo(s.descriptionsAuthorized)}
+                <span>{isEcu ? "FuelX images" : "Images"}</span> {yesNo(s.imagesAuthorized)} <span>Descriptions</span> {yesNo(s.descriptionsAuthorized)}
               </div>
               <p className="text-text-muted">{s.authorizationNote ? s.authorizationNote : "No authorisation note recorded."}</p>
               <p className="text-xs text-text-muted">{s.authorizedAt ? `Recorded ${formatDateTime(s.authorizedAt)}` : "No authorisation recorded yet."}</p>
@@ -143,10 +176,11 @@ function SourceCard({ summary, isAdmin }: { summary: Summary; isAdmin: boolean }
   );
 }
 
-async function StagedView({ sp, summary, tab, isAdmin }: { sp: Record<string, string | string[] | undefined>; summary: Summary; tab: string; isAdmin: boolean }) {
+async function StagedView({ source, sp, summary, tab, rights }: { source: SourceKey; sp: Record<string, string | string[] | undefined>; summary: Summary; tab: string; rights: CatalogueRights }) {
   const isStatus = ALL_STATUSES.includes(tab);
   const page = Number.parseInt(first(sp.page) ?? "1", 10) || 1;
   const list = await listStaged(db, {
+    sourceKey: source,
     status: isStatus ? (tab as CatalogueImportStatus) : undefined,
     duplicate: tab === "duplicates" ? true : undefined,
     q: first(sp.q),
@@ -158,7 +192,7 @@ async function StagedView({ sp, summary, tab, isAdmin }: { sp: Record<string, st
       list.items.map((i) => i.id),
       list.items.flatMap((i) => (i.productId ? [i.productId] : [])),
     ),
-    listReviewFlags(),
+    listReviewFlags(source),
   ]);
   const rows = list.items.map((r) => ({
     id: r.id,
@@ -182,7 +216,7 @@ async function StagedView({ sp, summary, tab, isAdmin }: { sp: Record<string, st
   const tabLink = (key: string, label: string, count?: number) => (
     <Link
       key={key}
-      href={href({ tab: key === "all" ? undefined : key })}
+      href={href({ source: srcParam(source), tab: key === "all" ? undefined : key })}
       className={cn("whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium", tab === key ? "bg-brand text-white" : "text-text-muted hover:bg-brand-soft hover:text-brand")}
     >
       {label}
@@ -199,10 +233,11 @@ async function StagedView({ sp, summary, tab, isAdmin }: { sp: Record<string, st
         {tabLink("ARCHIVED", "More · Archived", summary.byStatus.ARCHIVED ?? 0)}
       </div>
       <FilterBar
+        keep={["source", "tab"]}
         searchPlaceholder="Search title, handle or source ID…"
-        filters={[{ name: "flag", label: "Flag", options: flags.map((f) => ({ value: f, label: f.replace(/_/g, " ") })) }]}
+        filters={[{ name: "flag", label: "Flag", options: flags.map((f) => ({ value: f, label: flagLabel(f) })) }]}
       />
-      <CatalogueTable rows={rows} cloudinary={isCloudinaryConfigured()} readyCount={summary.byStatus.READY_TO_IMPORT ?? 0} isAdmin={isAdmin} />
+      <CatalogueTable key={source} source={source} rows={rows} cloudinary={isCloudinaryConfigured()} readyCount={summary.byStatus.READY_TO_IMPORT ?? 0} rights={rights} />
       <TableCard>
         <Pagination basePath="/admin/catalogue" params={sp} page={list.page} pageCount={list.pages} total={list.total} />
       </TableCard>
@@ -210,8 +245,8 @@ async function StagedView({ sp, summary, tab, isAdmin }: { sp: Record<string, st
   );
 }
 
-async function BatchesView() {
-  const batches = await listBatches(db, 100);
+async function BatchesView({ source }: { source: SourceKey }) {
+  const batches = await listBatches(db, 100, source);
   const tone = (s: string) => (s === "COMPLETED" ? "green" : s === "FAILED" ? "red" : s === "PARTIAL" ? "amber" : "blue");
   return (
     <TableCard>
@@ -227,7 +262,7 @@ async function BatchesView() {
             <TableHead>User</TableHead>
             <TableHead>Started</TableHead>
             <TableHead>Notes</TableHead>
-            <TableHead />
+            <TableHead className={STICKY_ACTIONS}>Log</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -245,8 +280,8 @@ async function BatchesView() {
               <TableCell className="text-text-muted">{b.user?.name ?? "—"}</TableCell>
               <TableCell className="whitespace-nowrap text-text-muted">{formatDateTime(b.startedAt)}</TableCell>
               <TableCell className="max-w-48 truncate text-text-muted">{b.notes ?? ""}</TableCell>
-              <TableCell>
-                <Link href={href({ view: "log", batch: b.id })} className="text-xs text-brand hover:underline">
+              <TableCell className={STICKY_ACTIONS}>
+                <Link href={href({ source: srcParam(source), view: "log", batch: b.id })} className="text-xs text-brand hover:underline">
                   View log
                 </Link>
               </TableCell>
@@ -258,15 +293,16 @@ async function BatchesView() {
   );
 }
 
-async function LogView({ sp }: { sp: Record<string, string | string[] | undefined> }) {
+async function LogView({ source, sp }: { source: SourceKey; sp: Record<string, string | string[] | undefined> }) {
   const lvl = first(sp.level);
   const level = lvl === "INFO" || lvl === "WARN" || lvl === "ERROR" ? lvl : undefined;
   const batchId = first(sp.batch);
   const page = Number.parseInt(first(sp.page) ?? "1", 10) || 1;
-  const [logs, batches] = await Promise.all([listLogs(db, { level, batchId, page }), listBatches(db, 50)]);
+  const [logs, batches] = await Promise.all([listLogs(db, { sourceKey: source, level, batchId, page }), listBatches(db, 50, source)]);
   return (
     <>
       <FilterBar
+        keep={["source", "tab"]}
         hideSearch
         filters={[
           { name: "level", label: "Level", options: ["INFO", "WARN", "ERROR"].map((l) => ({ value: l, label: l })) },
@@ -281,7 +317,7 @@ async function LogView({ sp }: { sp: Record<string, string | string[] | undefine
               <TableHead>Level</TableHead>
               <TableHead>Action</TableHead>
               <TableHead>Message</TableHead>
-              <TableHead />
+              <TableHead className={STICKY_ACTIONS}>Open</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -294,7 +330,7 @@ async function LogView({ sp }: { sp: Record<string, string | string[] | undefine
                 </TableCell>
                 <TableCell className="font-medium">{l.action}</TableCell>
                 <TableCell className="max-w-xl whitespace-normal">{l.message}</TableCell>
-                <TableCell className="whitespace-nowrap">
+                <TableCell className={cn("whitespace-nowrap", STICKY_ACTIONS)}>
                   {l.sourceProductId && (
                     <Link href={`/admin/catalogue/${l.sourceProductId}`} className="mr-3 text-xs text-brand hover:underline">
                       Staged row

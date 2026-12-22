@@ -5,22 +5,27 @@
 // Rules:
 // - Source-document rows are never presented as verified; imports never touch status / price / verification
 //   fields of an existing row, and rows an admin edited (onespotEditedAt) are skipped entirely.
-// - Fitment rows are keyed by (productId, dedupeKey) where dedupeKey = fitmentKey(<MotorcycleBrand.slug>, model,
-//   variant, yearLabel). The manufacturer slug is the slug of the DATABASE row (e.g. "bmw-motorrad" for BMW).
+// - A dataset record belongs to the fitment with the same ref; only when the ref is unknown is it matched by
+//   manufacturer + model + variant + years. So a row an admin renamed, or whose manufacturer slug changed, is found
+//   again instead of being created twice. (dedupeKey, the database's own uniqueness key, contains the slug.)
 // - Every change writes a PerformanceFitmentChange; every run writes an ImportBatch (kind POWERTRONIC_IMPORT).
-import type { PerformanceFitment, PrismaClient } from "../../generated/prisma/client";
+import type { PerformanceFitment, Prisma, PrismaClient } from "../../generated/prisma/client";
 import { FITMENT_SOURCE_TYPES, FITMENT_STATUSES, POWERTRONIC, type FitmentSourceTypeValue, type FitmentStatusValue } from "../../lib/powertronic/constants";
 import { FITMENT_CSV_READ_ONLY_COLUMNS, parseFitmentCsv, splitCsvList, type FitmentCsvColumn, type FitmentCsvRow } from "../../lib/powertronic/csv";
 import { findDuplicateCandidates, fitmentKey, parseYearLabel } from "../../lib/powertronic/years";
 import {
   ECU_GENERATION_STATUSES,
+  isGenerationProofUrl,
   MRP_VERIFICATIONS,
   PROVEN_GENERATION_STATUSES,
   type EcuGenerationStatusValue,
   type MrpVerificationValue,
 } from "../../validations/powertronic-matching";
 import { finishBatch, startBatch, writeLogs, type LogInput } from "./catalogue/logs";
+import { ensureEcuCategory } from "./ecu-category";
+import { enforcePublishRules, nextAdminRef, type AutoUnpublished } from "./powertronic-gate";
 import { logPriceChanges } from "./pricing";
+import { errorText } from "./error-text";
 
 // ───────────────────────────────────────────── types
 
@@ -59,6 +64,8 @@ export type ImportReport = {
   linkedToMotorcycles: number;
   manufacturers: { created: string[]; reused: { name: string; as: string }[] };
   warnings: string[];
+  /** published listings taken off sale because the new data no longer allows them */
+  autoUnpublished: AutoUnpublished[];
 };
 
 export type CatalogResult = {
@@ -97,6 +104,7 @@ export type VerificationReport = {
   markedUnsupported: number;
   failed: ImportFailure[];
   byResult: Record<string, number>;
+  autoUnpublished: AutoUnpublished[];
 };
 
 type ChangeRow = { field: string; oldValue: string | null; newValue: string | null; note?: string };
@@ -106,11 +114,23 @@ const OFFICIAL_DOMAINS = ["racedynamics.com", "powertronicecu.com"];
 
 // ───────────────────────────────────────────── small helpers
 
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const errMsg = errorText;
 const str = (v: unknown): string | null => (v === null || v === undefined || v === "" ? null : v instanceof Date ? v.toISOString() : Array.isArray(v) ? v.join(",") : String(v));
 const sameArr = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 const sameDate = (a: Date | null, b: Date | null) => (a ? a.getTime() : null) === (b ? b.getTime() : null);
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** Identity of a bike record that survives a change of the manufacturer's slug. */
+const bikeKey = (manufacturerId: string, model: string, variant: string | null | undefined, yearLabel: string) => fitmentKey(manufacturerId, model, variant, yearLabel);
+const byBike = <T extends { manufacturerId: string; modelName: string; variant: string | null; yearLabel: string }>(rows: T[]) =>
+  new Map(rows.map((r) => [bikeKey(r.manufacturerId, r.modelName, r.variant, r.yearLabel), r]));
+
+const EDITED_DURING_RUN = "Changed in the admin while this import was running — not touched, run the import again";
+/** Writes a row only if nobody changed it since it was read; `onespotEditedAt: null` also keeps importers off admin-edited rows. */
+async function updateIfUnchanged(tx: Prisma.TransactionClient, where: { id: string; updatedAt: Date; onespotEditedAt?: null }, data: Prisma.PerformanceFitmentUncheckedUpdateManyInput) {
+  const { count } = await tx.performanceFitment.updateMany({ where, data });
+  if (count !== 1) throw new Error(EDITED_DURING_RUN);
+}
+
 const yesNoStr = (b: boolean) => (b ? "yes" : "no");
 
 export function slugifyManufacturer(name: string): string {
@@ -185,8 +205,8 @@ function accessoryMrp(dataset: PowertronicDataset | undefined, name: string): nu
 }
 
 /**
- * Creates (once) the Race Dynamics brand, the Performance Electronics category (INACTIVE: it would otherwise
- * show as an empty category in the storefront nav), the PowerTRONIC ECU product and its two accessories, all
+ * Creates (once) the Race Dynamics brand, the ECU & Fuel Management subcategory (INACTIVE until it has
+ * published products), the PowerTRONIC ECU product and its two accessories, all
  * DRAFT with price 0 / unapproved. Existing rows are never renamed or re-described; un-edited accessories only
  * get their source reference MRP refreshed.
  */
@@ -217,27 +237,10 @@ export async function ensurePowertronicCatalog(db: PrismaClient, opts: { dryRun?
     }
   }
 
-  let category = await db.category.findFirst({
-    where: { OR: [{ slug: POWERTRONIC.categorySlug }, { name: { equals: POWERTRONIC.categoryName, mode: "insensitive" } }] },
-    select: { id: true },
-  });
-  if (!category) {
-    created.push(`Category "${POWERTRONIC.categoryName}" (inactive)`);
-    if (!dry) {
-      const max = await db.category.aggregate({ _max: { sortOrder: true } });
-      category = await db.category.create({
-        data: {
-          name: POWERTRONIC.categoryName,
-          slug: POWERTRONIC.categorySlug,
-          // hidden until it has published products — an active empty category would show in the storefront nav
-          isActive: false,
-          sortOrder: (max._max.sortOrder ?? 0) + 1,
-        },
-        select: { id: true },
-      });
-    }
-  }
-
+  // hidden until it has published products: ensureEcuCategory never activates it here
+  let category = await ensureEcuCategory(db, { dryRun: true });
+  if (!category) created.push(`Category "${POWERTRONIC.categoryName}" (inactive)`);
+  if (!dry) category = await ensureEcuCategory(db);
   const products = [
     { sku: POWERTRONIC.productSku, slug: POWERTRONIC.productSlug, name: `Race Dynamics ${POWERTRONIC.productName}`, short: PRODUCT_SHORT, long: PRODUCT_LONG, sourcePrice: null as number | null },
     ...POWERTRONIC.accessories.map((a) => ({
@@ -341,8 +344,8 @@ async function resolveManufacturers(
 
 type Plan =
   | { kind: "create"; rec: DatasetRecord; data: CreateData }
-  | { kind: "update"; rec: DatasetRecord; id: string; data: Record<string, unknown>; changes: ChangeRow[] }
-  | { kind: "unchanged"; rec: DatasetRecord }
+  | { kind: "update"; rec: DatasetRecord; prev: PerformanceFitment; data: Record<string, unknown>; changes: ChangeRow[] }
+  | { kind: "unchanged"; rec: DatasetRecord; prev: PerformanceFitment }
   | { kind: "skippedEdited"; rec: DatasetRecord; id: string };
 
 type CreateData = {
@@ -364,8 +367,9 @@ type CreateData = {
 
 /**
  * Upserts one PerformanceFitment per dataset record. New rows start unverified with no Onespot price.
- * Existing rows: edited ones are skipped; others get only source-derived fields refreshed
- * (ref, years, referenceMrp, sourceRef, motorcycle link when `links` is given).
+ * Existing rows (matched by ref, then by bike): edited ones are skipped and never created again; others get only
+ * source-derived fields refreshed (bike name and years, ref, referenceMrp, sourceRef, motorcycle link when `links` is
+ * given). A record that was already verified is not turned into another bike: that is reported as a failure.
  */
 export async function importDataset(
   db: PrismaClient,
@@ -387,6 +391,7 @@ export async function importDataset(
     linkedToMotorcycles: 0,
     manufacturers: { created: [], reused: [] },
     warnings: [],
+    autoUnpublished: [],
   };
 
   const catalog = opts.catalog ?? (await ensurePowertronicCatalog(db, { dryRun: dry, dataset }));
@@ -411,7 +416,8 @@ export async function importDataset(
   for (const ref of linkByRef.keys()) if (!knownRefs.has(ref)) report.warnings.push(`Link file references unknown record ${ref}`);
 
   const existing: PerformanceFitment[] = catalog.productId ? await db.performanceFitment.findMany({ where: { productId: catalog.productId } }) : [];
-  const existingByKey = new Map(existing.map((f) => [f.dedupeKey, f]));
+  const existingByRef = new Map(existing.filter((f) => f.ref).map((f) => [f.ref as string, f]));
+  const existingByBike = byBike(existing);
   if (existing.length) {
     const extraSlugs = existing.map((f) => f.motorcycleId).filter((id): id is string => !!id && !slugById.has(id));
     if (extraSlugs.length) for (const m of await db.motorcycle.findMany({ where: { id: { in: extraSlugs } }, select: { id: true, slug: true } })) slugById.set(m.id, m.slug);
@@ -458,7 +464,11 @@ export async function importDataset(
 
       const status = (FITMENT_STATUSES as readonly string[]).includes(rec.status ?? "") ? (rec.status as FitmentStatusValue) : "NEEDS_VERIFICATION";
       const referenceMrp = rec.referenceMrp ?? null;
-      const prev = existingByKey.get(key);
+      const sameBike = man.id ? existingByBike.get(bikeKey(man.id, rec.model, rec.variant, rec.yearLabel)) : undefined;
+      const prev = existingByRef.get(rec.ref) ?? sameBike;
+      if (prev && sameBike && prev.id !== sameBike.id && !prev.onespotEditedAt) throw new Error(`This bike already exists as ${sameBike.ref ?? sameBike.id}, but ${rec.ref} is stored as ${prev.modelName} (${prev.yearLabel}) — correct one of the records in the admin`);
+      // the listing SKU is built from the ref, so a stored ref is never renumbered
+      if (prev && prev.ref && prev.ref !== rec.ref) throw new Error(`This bike already exists as ${prev.ref}`);
 
       if (!prev) {
         plans.push({
@@ -494,6 +504,18 @@ export async function importDataset(
         data[field] = newV;
         changes.push({ field, oldValue: oldS, newValue: newS });
       };
+      if (prev !== sameBike) {
+        // same ref, but the source now describes the bike differently
+        if (prev.status === "OFFICIALLY_VERIFIED" || (PROVEN_GENERATION_STATUSES as readonly string[]).includes(prev.generationStatus)) {
+          throw new Error(`${rec.ref} was verified as ${prev.modelName} (${prev.yearLabel}) but the source now says ${rec.model} (${rec.yearLabel}) — check it in the admin`);
+        }
+        const variant = rec.variant?.trim() || null;
+        diff("manufacturerId", prev.manufacturerId, man.id, prev.manufacturerId === man.id);
+        diff("modelName", prev.modelName, rec.model.trim(), prev.modelName === rec.model.trim());
+        diff("variant", prev.variant, variant, prev.variant === variant);
+        diff("yearLabel", prev.yearLabel, parsed.label, prev.yearLabel === parsed.label);
+      }
+      diff("dedupeKey", prev.dedupeKey, key, prev.dedupeKey === key);
       diff("ref", prev.ref, rec.ref, prev.ref === rec.ref);
       diff("yearFrom", prev.yearFrom, parsed.yearFrom, prev.yearFrom === parsed.yearFrom);
       diff("yearTo", prev.yearTo, parsed.yearTo, prev.yearTo === parsed.yearTo);
@@ -510,7 +532,7 @@ export async function importDataset(
           motorcycleId ? (slugById.get(motorcycleId) ?? motorcycleId) : null,
         );
       }
-      plans.push(changes.length ? { kind: "update", rec, id: prev.id, data, changes } : { kind: "unchanged", rec });
+      plans.push(changes.length ? { kind: "update", rec, prev, data, changes } : { kind: "unchanged", rec, prev });
     } catch (e) {
       report.failed.push({ ref: rec.ref, error: errMsg(e) });
     }
@@ -519,7 +541,7 @@ export async function importDataset(
   for (const p of plans) {
     if (p.kind === "create" && p.data.motorcycleId) report.linkedToMotorcycles++;
     if (p.kind === "update" || p.kind === "unchanged") {
-      const motorcycleId = p.kind === "update" && "motorcycleId" in p.data ? p.data.motorcycleId : existingByKey.get(fitmentKeyFor(p.rec, mans.map))?.motorcycleId;
+      const motorcycleId = p.kind === "update" && "motorcycleId" in p.data ? p.data.motorcycleId : p.prev.motorcycleId;
       if (motorcycleId) report.linkedToMotorcycles++;
     }
   }
@@ -557,13 +579,14 @@ export async function importDataset(
         log("INFO", "FITMENT_CREATE", `${p.rec.ref} ${man.name} ${p.data.modelName} (${p.data.yearLabel}) created`, { fitmentId: row.id, ref: p.rec.ref });
       } else if (p.kind === "update") {
         await db.$transaction(async (tx) => {
-          await tx.performanceFitment.update({ where: { id: p.id }, data: p.data });
+          await updateIfUnchanged(tx, { id: p.prev.id, updatedAt: p.prev.updatedAt, onespotEditedAt: null }, p.data);
           await tx.performanceFitmentChange.createMany({
-            data: p.changes.map((c) => ({ ...c, fitmentId: p.id, note: "Re-import from source document", batchId: batch.id, userId })),
+            data: p.changes.map((c) => ({ ...c, fitmentId: p.prev.id, note: "Re-import from source document", batchId: batch.id, userId })),
           });
+          report.autoUnpublished.push(...(await enforcePublishRules(tx, [p.prev.id], { userId, note: "source re-import", batchId: batch.id })));
         });
         report.updated++;
-        log("INFO", "FITMENT_UPDATE", `${p.rec.ref} updated: ${p.changes.map((c) => c.field).join(", ")}`, { fitmentId: p.id, ref: p.rec.ref, changes: p.changes });
+        log("INFO", "FITMENT_UPDATE", `${p.rec.ref} updated: ${p.changes.map((c) => c.field).join(", ")}`, { fitmentId: p.prev.id, ref: p.rec.ref, changes: p.changes });
       } else if (p.kind === "skippedEdited") {
         report.skippedEdited++;
         log("WARN", "FITMENT_SKIP_EDITED", `${p.rec.ref} skipped: edited by an admin`, { fitmentId: p.id, ref: p.rec.ref });
@@ -591,11 +614,6 @@ export async function importDataset(
   return report;
 }
 
-function fitmentKeyFor(rec: DatasetRecord, map: Map<string, ResolvedMan>): string {
-  const man = map.get(rec.manufacturerSlug);
-  return fitmentKey(man?.slug ?? rec.manufacturerSlug, rec.model, rec.variant, rec.yearLabel);
-}
-
 // ───────────────────────────────────────────── official verification (opt-in)
 
 const UNSUPPORTED_NOTE = /\b(unsupported|not supported|not currently supported|no longer (?:supported|offered|available|sold|listed)|discontinued)\b/i;
@@ -620,9 +638,9 @@ export async function applyOfficialVerification(
   if (!product) throw new Error("PowerTRONIC product not found — run the dataset import first");
   const mans = await db.motorcycleBrand.findMany({ select: { id: true, name: true, slug: true } });
   const rows = await db.performanceFitment.findMany({ where: { productId: product.id } });
-  const byKey = new Map(rows.map((r) => [r.dedupeKey, r]));
+  const byKey = byBike(rows);
 
-  const report: VerificationReport = { batchId: null, dryRun: dry, total: file.matches.length, updated: 0, unchanged: 0, skippedEdited: 0, verified: 0, markedUnsupported: 0, failed: [], byResult: {} };
+  const report: VerificationReport = { batchId: null, dryRun: dry, total: file.matches.length, updated: 0, unchanged: 0, skippedEdited: 0, verified: 0, markedUnsupported: 0, failed: [], byResult: {}, autoUnpublished: [] };
   const work: { row: PerformanceFitment; data: Record<string, unknown>; changes: ChangeRow[]; label: string }[] = [];
 
   file.matches.forEach((m, i) => {
@@ -631,7 +649,7 @@ export async function applyOfficialVerification(
     report.byResult[m.result] = (report.byResult[m.result] ?? 0) + 1;
     const man = matchManufacturer(mans, m.manufacturer);
     if (!man) return fail(`Unknown manufacturer "${m.manufacturer}"`);
-    const row = byKey.get(fitmentKey(man.slug, m.model, m.variant ?? null, m.yearLabel));
+    const row = byKey.get(bikeKey(man.id, m.model, m.variant, m.yearLabel));
     if (!row) return fail("No matching fitment record (manufacturer + model + year label)");
     if (row.onespotEditedAt) {
       report.skippedEdited++;
@@ -715,9 +733,9 @@ export async function applyOfficialVerification(
   report.batchId = batch.id;
   const logs: LogInput[] = [];
   // merge multiple matches for the same row into one update
-  const merged = new Map<string, { data: Record<string, unknown>; changes: ChangeRow[]; label: string }>();
+  const merged = new Map<string, { updatedAt: Date; data: Record<string, unknown>; changes: ChangeRow[]; label: string }>();
   for (const w of work) {
-    const cur = merged.get(w.row.id) ?? { data: {}, changes: [], label: w.label };
+    const cur = merged.get(w.row.id) ?? { updatedAt: w.row.updatedAt, data: {}, changes: [], label: w.label };
     Object.assign(cur.data, w.data);
     cur.changes.push(...w.changes);
     merged.set(w.row.id, cur);
@@ -725,8 +743,9 @@ export async function applyOfficialVerification(
   for (const [id, w] of merged) {
     try {
       await db.$transaction(async (tx) => {
-        await tx.performanceFitment.update({ where: { id }, data: w.data });
+        await updateIfUnchanged(tx, { id, updatedAt: w.updatedAt, onespotEditedAt: null }, w.data);
         await tx.performanceFitmentChange.createMany({ data: w.changes.map((c) => ({ ...c, fitmentId: id, note: OFFICIAL_NOTE, batchId: batch.id, userId })) });
+        report.autoUnpublished.push(...(await enforcePublishRules(tx, [id], { userId, note: "official verification", batchId: batch.id })));
       });
       report.updated++;
       logs.push({ action: "FITMENT_VERIFY", message: `${w.label}: ${w.changes.map((c) => `${c.field}=${c.newValue ?? "∅"}`).join("; ")}`.slice(0, 1000), data: { fitmentId: id }, productId: product.id, userId, batchId: batch.id });
@@ -870,8 +889,13 @@ type ListingPriceChange = {
  * onespot_price_inr / price_approved are written to the fitment's LISTING product (Product.price / priceApproved,
  * with PriceChangeLog rows) — never to the fitment. A price-only change does not mark the fitment as edited.
  * listing_sku, listing_status and pdf_*_text are export-only and ignored here.
+ *
+ * updated_at (the record's state at export time) guards against an old file: a row that would change a record edited
+ * since then is refused, unless `overwriteNewer` is set. A row without it is imported, with a warning.
+ * New records without a ref get the next PT-9xxx one. A published listing that no longer passes the publish gate is
+ * taken off sale.
  */
-export async function importFitmentCsv(db: PrismaClient, csvText: string, userId: string | null, opts: { dryRun?: boolean } = {}): Promise<ImportReport> {
+export async function importFitmentCsv(db: PrismaClient, csvText: string, userId: string | null, opts: { dryRun?: boolean; overwriteNewer?: boolean } = {}): Promise<ImportReport> {
   const dry = !!opts.dryRun;
   const { columns, unknownColumns, rows } = parseFitmentCsv(csvText);
   const readOnly = columns.filter((c) => (FITMENT_CSV_READ_ONLY_COLUMNS as readonly string[]).includes(c));
@@ -891,6 +915,7 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
       ...(unknownColumns.length ? [`Ignored unknown columns: ${unknownColumns.join(", ")}`] : []),
       ...(readOnly.length ? [`Export-only columns ignored: ${readOnly.join(", ")}`] : []),
     ],
+    autoUnpublished: [],
   };
   if (!columns.length) throw new Error("The CSV file is empty or has no recognised header row");
   const has = (c: FitmentCsvColumn) => columns.includes(c);
@@ -906,10 +931,12 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
   const motoSlugById = new Map(motos.map((m) => [m.id, m.slug]));
   const existing: PerformanceFitment[] = productId ? await db.performanceFitment.findMany({ where: { productId } }) : [];
   const byId = new Map(existing.map((f) => [f.id, f]));
-  const keyOwner = new Map(existing.map((f) => [f.dedupeKey, f.id as string]));
+  const keyOwner = new Map([...byBike(existing)].map(([k, f]) => [k, f.id as string]));
+  const refOwner = new Map(existing.filter((f) => f.ref).map((f) => [f.ref as string, f.id as string]));
+  let unguarded = 0;
   const listingIds = existing.map((f) => f.listingProductId).filter((x): x is string => !!x);
   const listings = listingIds.length
-    ? await db.product.findMany({ where: { id: { in: listingIds } }, select: { id: true, sku: true, status: true, price: true, priceApproved: true } })
+    ? await db.product.findMany({ where: { id: { in: listingIds } }, select: { id: true, sku: true, status: true, price: true, priceApproved: true, updatedAt: true } })
     : [];
   const listingById = new Map(listings.map((l) => [l.id, l]));
   const wantsPrice = has("onespot_price_inr") || has("price_approved");
@@ -923,6 +950,8 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
     /** false = only the listing price changed; the fitment row itself is not written */
     fitmentChanged: boolean;
     price?: ListingPriceChange;
+    /** updatedAt when read; the write is refused if it moved */
+    readAt?: Date;
   };
   const ops: Op[] = [];
   const now = new Date();
@@ -1067,11 +1096,12 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
         }
       }
       if (d.mrpConfirmedAt && d.referenceMrp === null) throw new Error("mrp_confirmed = yes requires a reference_mrp_inr");
-      if ((PROVEN_GENERATION_STATUSES as readonly string[]).includes(d.generationStatus) && !d.generationSourceUrls.some((u) => isOfficialUrl(u))) {
-        throw new Error(`generation_status ${d.generationStatus} needs at least one https generation_source_urls entry on racedynamics.com or powertronicecu.com`);
+      if ((PROVEN_GENERATION_STATUSES as readonly string[]).includes(d.generationStatus) && !d.generationSourceUrls.some(isGenerationProofUrl)) {
+        throw new Error(`generation_status ${d.generationStatus} needs at least one https generation_source_urls entry on racedynamics.com or powertronicecu.com that is a specific page and not only a calibration map`);
       }
       if (d.mrpVerification === "DIFFERS_FROM_OFFICIAL" && d.officialMrp === null) throw new Error("mrp_verification DIFFERS_FROM_OFFICIAL requires official_mrp_inr");
-      if (d.mrpVerification === "PDF_ONLY" && d.officialMrp !== null) throw new Error("official_mrp_inr must be empty when mrp_verification is PDF_ONLY");
+      // bikes known only from the official store have no PDF MRP to compare with
+      if (d.mrpVerification === "PDF_ONLY" && d.officialMrp !== null && d.referenceMrp !== null) throw new Error("official_mrp_inr must be empty when mrp_verification is PDF_ONLY");
 
       // Onespot selling price lives on the listing product
       let price: ListingPriceChange | undefined;
@@ -1104,7 +1134,8 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
       const man = manById.get(d.manufacturerId);
       if (!man) throw new Error("manufacturer is required");
       d.dedupeKey = fitmentKey(man.slug, d.modelName, d.variant, d.yearLabel);
-      const owner = keyOwner.get(d.dedupeKey);
+      const key = bikeKey(man.id, d.modelName, d.variant, d.yearLabel);
+      const owner = keyOwner.get(key);
       if (owner && owner !== prev?.id) {
         const other = byId.get(owner);
         throw new Error(
@@ -1114,9 +1145,13 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
         );
       }
 
+      const refTaken = d.ref ? refOwner.get(d.ref) : undefined;
+      if (refTaken && refTaken !== prev?.id) throw new Error(`ref ${d.ref} is already used by another record`);
+
       if (!prev) {
+        if (d.ref) refOwner.set(d.ref, `new:${line}`);
         ops.push({ line, kind: "create", draft: d, fitmentChanged: true, changes: [{ field: "created", oldValue: null, newValue: `${man.name} ${d.modelName} (${d.yearLabel})` }] });
-        keyOwner.set(d.dedupeKey, `new:${line}`);
+        keyOwner.set(key, `new:${line}`);
         continue;
       }
       const changes: ChangeRow[] = [];
@@ -1140,16 +1175,33 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
         report.unchanged++;
         continue;
       }
-      if (prev.dedupeKey !== d.dedupeKey) {
-        keyOwner.delete(prev.dedupeKey);
-        keyOwner.set(d.dedupeKey, prev.id);
+      const exportedAt = has("updated_at") ? parseIsoDate(v("updated_at"), "updated_at") : null;
+      if (!exportedAt) unguarded++;
+      else if (!opts.overwriteNewer) {
+        const listing = price ? listingById.get(price.listingId) : undefined;
+        const newer = [prev.updatedAt, ...(listing ? [listing.updatedAt] : [])].find((d2) => d2 > exportedAt);
+        if (newer) {
+          throw new Error(
+            `The record changed on ${newer.toISOString()}, after this file was exported (updated_at ${exportedAt.toISOString()}). It would overwrite: ${changes.map((c) => c.field).join(", ")}. Export again, or tick "Overwrite newer records"`,
+          );
+        }
       }
-      ops.push({ line, kind: "update", id: prev.id, draft: d, changes, fitmentChanged, price });
+      const prevKey = bikeKey(prev.manufacturerId, prev.modelName, prev.variant, prev.yearLabel);
+      if (prevKey !== key) {
+        keyOwner.delete(prevKey);
+        keyOwner.set(key, prev.id);
+      }
+      if (prev.ref !== d.ref) {
+        if (prev.ref) refOwner.delete(prev.ref);
+        if (d.ref) refOwner.set(d.ref, prev.id);
+      }
+      ops.push({ line, kind: "update", id: prev.id, draft: d, changes, fitmentChanged, price, readAt: prev.updatedAt });
     } catch (e) {
       report.failed.push({ line, ref: values.ref || values.id || undefined, error: errMsg(e) });
     }
   }
 
+  if (unguarded) report.warnings.push(`${unguarded} changed row${unguarded === 1 ? " has" : "s have"} no updated_at, so it could not be checked whether the database is newer than this file`);
   for (const op of ops) if (op.draft.motorcycleId) report.linkedToMotorcycles++;
 
   if (dry) {
@@ -1166,17 +1218,24 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
         const generationTouched = op.changes.some((c) => c.field === "generationStatus" || c.field === "generationSourceUrls");
         const data = { ...op.draft, onespotEditedAt: now, ...(generationTouched ? { generationCheckedAt: now } : {}) };
         let fid: string;
-        if (op.kind === "create") fid = (await tx.performanceFitment.create({ data: { ...data, productId: productId as string }, select: { id: true } })).id;
-        else if (op.fitmentChanged) fid = (await tx.performanceFitment.update({ where: { id: op.id }, data, select: { id: true } })).id;
-        else fid = op.id as string; // price-only change: the fitment row is not touched
+        if (op.kind === "create") {
+          const ref = data.ref ?? (await nextAdminRef(tx, productId as string)); // a record without a ref could never get a listing
+          fid = (await tx.performanceFitment.create({ data: { ...data, ref, productId: productId as string }, select: { id: true } })).id;
+        } else {
+          fid = op.id as string;
+          // price-only change: the fitment row is not touched
+          if (op.fitmentChanged) await updateIfUnchanged(tx, { id: fid, updatedAt: op.readAt as Date }, data);
+        }
         if (op.price) {
           await logPriceChanges(tx, { productId: op.price.listingId, before: op.price.before, after: op.price.after, userId, note: `PowerTRONIC admin CSV import (line ${op.line})` });
-          await tx.product.update({ where: { id: op.price.listingId }, data: { price: op.price.after.price, priceApproved: op.price.after.priceApproved } });
+          const { count } = await tx.product.updateMany({ where: { id: op.price.listingId, price: op.price.before.price, priceApproved: op.price.before.priceApproved }, data: { price: op.price.after.price, priceApproved: op.price.after.priceApproved } });
+          if (count !== 1) throw new Error(EDITED_DURING_RUN);
         }
         const base = `Admin CSV import (line ${op.line})`;
         await tx.performanceFitmentChange.createMany({
           data: op.changes.map((c) => ({ field: c.field, oldValue: c.oldValue, newValue: c.newValue, fitmentId: fid, note: c.note ? `${base} — ${c.note}` : base, batchId: batch.id, userId })),
         });
+        if (op.kind === "update") report.autoUnpublished.push(...(await enforcePublishRules(tx, [fid], { userId, note: `CSV import, line ${op.line}`, batchId: batch.id })));
         return fid;
       });
       report[op.kind === "create" ? "created" : "updated"]++;
@@ -1195,7 +1254,8 @@ export async function importFitmentCsv(db: PrismaClient, csvText: string, userId
   for (const f of report.failed) logs.push({ level: "ERROR", action: "FITMENT_FAILED", message: `Line ${f.line}: ${f.error}`, data: f, productId, userId, batchId: batch.id });
   logs.push({
     action: "POWERTRONIC_IMPORT",
-    message: `Admin CSV import: ${report.created} created, ${report.updated} updated, ${report.unchanged} unchanged, ${report.failed.length} failed`,
+    message: `Admin CSV import: ${report.created} created, ${report.updated} updated, ${report.unchanged} unchanged, ${report.autoUnpublished.length} unpublished, ${report.failed.length} failed`,
+    data: { autoUnpublished: report.autoUnpublished },
     productId,
     userId,
     batchId: batch.id,

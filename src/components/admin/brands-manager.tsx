@@ -21,6 +21,7 @@ import { ConfirmDelete } from "./confirm-delete";
 import { Field, applyServerErrors } from "./form-bits";
 import { FormDialog } from "./form-dialog";
 import { ImageUrlField } from "./image-tools";
+import { runConfirmed } from "./reauth";
 
 type Item = BrandInput & { id: string; products: number };
 const EMPTY: BrandInput = { name: "", slug: "", description: "", logoUrl: "", website: "", country: "", sortOrder: 0, isSample: false, isActive: true };
@@ -34,7 +35,7 @@ function LogoTile({ src, name }: { src: string; name: string }) {
   );
 }
 
-export function BrandsManager({ items }: { items: Item[] }) {
+export function BrandsManager({ items, canDelete = true }: { items: Item[]; canDelete?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Item | null>(null);
@@ -65,7 +66,7 @@ export function BrandsManager({ items }: { items: Item[] }) {
   const submit = handleSubmit(async (values) => {
     setSaving(true);
     try {
-      const res = await saveBrandAction(editing?.id ?? null, values);
+      const res = await runConfirmed(() => saveBrandAction(editing?.id ?? null, values));
       if (res.ok) {
         toast.success(editing ? "Brand updated" : "Brand created");
         setOpen(false);
@@ -130,12 +131,14 @@ export function BrandsManager({ items }: { items: Item[] }) {
                     <Button variant="ghost" size="icon-sm" aria-label={`Edit ${b.name}`} onClick={() => openFor(b)}>
                       <Pencil />
                     </Button>
-                    <ConfirmDelete
-                      action={deleteBrandAction.bind(null, b.id)}
-                      title={`Delete brand “${b.name}”?`}
-                      description={b.products > 0 ? `${b.products} product(s) will be kept but will no longer have a brand. This cannot be undone.` : "This cannot be undone."}
-                      successMessage="Brand deleted"
-                    />
+                    {canDelete && (
+                      <ConfirmDelete
+                        action={deleteBrandAction.bind(null, b.id)}
+                        title={`Delete brand “${b.name}”?`}
+                        description={b.products > 0 ? `${b.products} product(s) will be kept but will no longer have a brand. This cannot be undone.` : "This cannot be undone."}
+                        successMessage="Brand deleted"
+                      />
+                    )}
                   </div>
                 </TableCell>
               </TableRow>

@@ -1,11 +1,14 @@
 // Import: READY_TO_IMPORT staged rows -> DRAFT / NEEDS_REVIEW Onespot products. Per-item transactions, resumable.
 import { Prisma } from "../../../generated/prisma/client";
 import type { SourceProduct } from "../../../generated/prisma/client";
+import { importEcuRecords } from "./ecu-import";
+import { getSourceDef } from "./sources";
 import { createCompatibility, resolveMotorcycles } from "./fitment-db";
 import { finishBatch, startBatch, writeLog, writeLogs, type LogInput } from "./logs";
 import { mapSourceToProduct, PRODUCT_REVIEW_FLAGS, uniqueSlug } from "./normalise";
-import type { SourceRecord } from "./types";
+import { SOURCE_KEY, type SourceRecord } from "./types";
 import type { PrismaClient } from "../../../generated/prisma/client";
+import { errorText } from "../error-text";
 
 export type ImportResult = {
   batchId: string;
@@ -166,6 +169,7 @@ export async function importSelected(db: PrismaClient, stagedIds: string[], user
   const batch = await startBatch(db, "IMPORT", { sourceId, userId, total: ids.length });
   const res: ImportResult = { batchId: batch.id, requested: ids.length, imported: 0, skipped: 0, failed: 0, variants: 0, images: 0, fitment: 0, motorcyclesCreatedInactive: 0, errors: [] };
 
+  const ecu = new Map<string, { source: (typeof rows)[number]["source"]; rows: typeof rows }>();
   for (const staged of rows) {
     // resumable: already imported rows are skipped; only READY rows are imported
     if (staged.productId && (staged.status === "IMPORTED" || staged.status === "PUBLISHED")) {
@@ -182,6 +186,12 @@ export async function importSelected(db: PrismaClient, stagedIds: string[], user
       await writeLog(db, { level: "WARN", action: "IMPORT", message: "Skipped: unresolved possible duplicate", sourceProductId: staged.id, userId, batchId: batch.id });
       continue;
     }
+    if (getSourceDef(staged.source.key).kind === "ECU") {
+      const group = ecu.get(staged.sourceId) ?? { source: staged.source, rows: [] };
+      group.rows.push(staged);
+      ecu.set(staged.sourceId, group);
+      continue;
+    }
     try {
       const item = await importOne(db, staged, staged.source, userId, batch.id);
       res.imported++;
@@ -194,11 +204,38 @@ export async function importSelected(db: PrismaClient, stagedIds: string[], user
         ...item.logs,
       ]);
     } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
+      const message = errorText(e);
       res.failed++;
       res.errors.push({ stagedId: staged.id, title: staged.title, error: message });
       await db.sourceProduct.update({ where: { id: staged.id }, data: { status: "FAILED", error: message.slice(0, 1000) } });
       await writeLog(db, { level: "ERROR", action: "IMPORT", message: `Import failed: ${message}`.slice(0, 1000), sourceProductId: staged.id, userId, batchId: batch.id });
+    }
+  }
+
+  // PowerTRONIC / FuelX rows: written in chunks (see ecu-import.ts), reported in the same batch
+  for (const { source, rows: group } of ecu.values()) {
+    try {
+      const r = await importEcuRecords(db, group, { source, userId: userId ?? null, batchId: batch.id });
+      res.imported += r.imported.length;
+      for (const i of r.imported) {
+        res.images += i.images;
+        res.fitment += i.fitment;
+      }
+      for (const f of r.failed) {
+        res.failed++;
+        res.errors.push(f);
+        await db.sourceProduct.update({ where: { id: f.stagedId }, data: { status: "FAILED", error: f.error.slice(0, 1000) } });
+      }
+      await writeLogs(db, [
+        ...r.imported.map((i) => ({ action: "IMPORT", message: `Imported as DRAFT (${i.images} images, ${i.fitment} fitment)`, productId: i.productId, sourceProductId: i.stagedId, userId, batchId: batch.id })),
+        ...r.failed.map((f) => ({ level: "ERROR" as const, action: "IMPORT", message: `Import failed: ${f.error}`, sourceProductId: f.stagedId, userId, batchId: batch.id })),
+        ...r.logs,
+      ]);
+    } catch (e) {
+      const message = errorText(e);
+      res.failed += group.length;
+      for (const s of group) res.errors.push({ stagedId: s.id, title: s.title, error: message });
+      await writeLog(db, { level: "ERROR", action: "IMPORT", message: `Import of ${group.length} ${source.name} rows stopped: ${message}`.slice(0, 1000), userId, batchId: batch.id });
     }
   }
 
@@ -211,9 +248,10 @@ export async function importSelected(db: PrismaClient, stagedIds: string[], user
   return res;
 }
 
-export async function importAllReady(db: PrismaClient, userId?: string | null): Promise<ImportResult> {
+/** `sourceKey` limits the run to one manufacturer; Red Rooster remains the default so existing callers import what they did before. */
+export async function importAllReady(db: PrismaClient, userId?: string | null, sourceKey: string = SOURCE_KEY, productTypes?: string[]): Promise<ImportResult> {
   const ready = await db.sourceProduct.findMany({
-    where: { status: "READY_TO_IMPORT", OR: [{ duplicateOfId: null }, { reviewFlags: { has: "duplicate_resolved" } }] },
+    where: { source: { key: getSourceDef(sourceKey).key }, status: "READY_TO_IMPORT", ...(productTypes ? { productType: { in: productTypes } } : {}), OR: [{ duplicateOfId: null }, { reviewFlags: { has: "duplicate_resolved" } }] },
     select: { id: true },
   });
   return importSelected(db, ready.map((r) => r.id), userId);

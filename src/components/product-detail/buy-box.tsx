@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, Minus, Plus, ShoppingBag, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { useCart } from "@/lib/stores/cart";
+import { lineLimit, MAX_PER_LINE, useCart } from "@/lib/stores/cart";
 import { useWishlist } from "@/lib/stores/wishlist";
 import { cn } from "@/lib/utils";
 import type { ProductCardDTO } from "@/types";
@@ -20,6 +20,7 @@ export type Purchase = {
   price: number;
   compareAtPrice: number | null;
   stock: number;
+  toOrder: boolean;
 };
 
 type Props = {
@@ -27,22 +28,33 @@ type Props = {
   purchase: Purchase;
   whatsappMessage: string;
   whatsappNumber: string | null;
+  /** Motorcycle this listing is for. When set, the customer must confirm it before the item can be added. */
+  confirmMotorcycle?: string;
 };
 
-export function BuyBox({ product, purchase, whatsappMessage, whatsappNumber }: Props) {
+export function BuyBox({ product, purchase, whatsappMessage, whatsappNumber, confirmMotorcycle }: Props) {
   const router = useRouter();
   const hydrated = useHydrated();
   const add = useCart((s) => s.add);
   const openCart = useCart((s) => s.open);
   const wished = useWishlist((s) => s.items.some((i) => i.id === product.id));
   const toggleWishlist = useWishlist((s) => s.toggle);
-  const max = Math.max(0, Math.min(purchase.stock, 10));
+  const max = lineLimit(purchase);
   const out = max === 0;
   const [qty, setQty] = useState(1);
+  const confirmId = useId();
+  const confirmRef = useRef<HTMLInputElement>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [confirmError, setConfirmError] = useState(false);
   const isWished = hydrated && wished;
   const quantity = Math.min(qty, Math.max(1, max));
 
   function addToCart(): number {
+    if (confirmMotorcycle && !confirmed) {
+      setConfirmError(true);
+      confirmRef.current?.focus();
+      return 0;
+    }
     const result = add(
       {
         id: product.id,
@@ -52,6 +64,7 @@ export function BuyBox({ product, purchase, whatsappMessage, whatsappNumber }: P
         price: purchase.price,
         compareAtPrice: purchase.compareAtPrice,
         stock: purchase.stock,
+        toOrder: purchase.toOrder,
         image: product.image?.url ?? null,
         variantId: purchase.variantId,
         variantTitle: purchase.variantTitle,
@@ -92,7 +105,35 @@ export function BuyBox({ product, purchase, whatsappMessage, whatsappNumber }: P
               <Plus className="size-4" />
             </button>
           </div>
-          {max < purchase.stock || purchase.stock > 10 ? <span className="text-xs text-text-muted">Max 10 per order</span> : null}
+          {purchase.toOrder || purchase.stock > MAX_PER_LINE ? <span className="text-xs text-text-muted">Max {MAX_PER_LINE} per order</span> : null}
+        </div>
+      )}
+
+      {confirmMotorcycle && !out && (
+        <div className={cn("rounded-md border p-4", confirmError ? "border-danger" : "border-line")}>
+          <label htmlFor={confirmId} className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+            <input
+              ref={confirmRef}
+              id={confirmId}
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => {
+                setConfirmed(e.target.checked);
+                if (e.target.checked) setConfirmError(false);
+              }}
+              aria-invalid={confirmError}
+              aria-describedby={confirmError ? `${confirmId}-error` : undefined}
+              className="mt-1 size-4 shrink-0 accent-brand"
+            />
+            <span>
+              My motorcycle matches this listing: <strong className="font-semibold">{confirmMotorcycle}</strong>
+            </span>
+          </label>
+          {confirmError && (
+            <p id={`${confirmId}-error`} role="alert" className="mt-2 pl-7 text-xs text-danger">
+              Confirm your motorcycle first, or message us if you are not sure.
+            </p>
+          )}
         </div>
       )}
 

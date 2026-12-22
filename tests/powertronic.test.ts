@@ -127,7 +127,7 @@ describe("PowerTRONIC CSV", () => {
 
   it("uses the contract column order", () => {
     expect(FITMENT_CSV_COLUMNS.join(",")).toBe(
-      "id,ref,manufacturer,model,variant,year_label,reference_mrp_inr,mrp_confirmed,pdf_file,pdf_page,pdf_manufacturer_text,pdf_model_text,pdf_year_text,mrp_verification,official_mrp_inr,generation_status,generation_source_urls,official_product_url,discrepancy_notes,status,source_type,source_ref,source_url,last_verified_at,active,admin_notes,motorcycle_slug,listing_sku,listing_status,onespot_price_inr,price_approved",
+      "id,ref,manufacturer,model,variant,year_label,reference_mrp_inr,mrp_confirmed,pdf_file,pdf_page,pdf_manufacturer_text,pdf_model_text,pdf_year_text,mrp_verification,official_mrp_inr,generation_status,generation_source_urls,official_product_url,discrepancy_notes,status,source_type,source_ref,source_url,last_verified_at,active,admin_notes,motorcycle_slug,listing_sku,listing_status,onespot_price_inr,price_approved,updated_at",
     );
   });
 
@@ -187,9 +187,10 @@ describe("PowerTRONIC CSV", () => {
       lastVerifiedAt: "2026-12-08T10:00:00.000Z",
       isActive: true,
       adminNotes: null,
+      updatedAt: new Date("2026-12-09T10:00:00Z"),
       manufacturer: { name: "Aprilia" },
       motorcycle: null,
-      listingProduct: { sku: "RD-PT-ECU-001", status: "DRAFT", price: 24000, priceApproved: true },
+      listingProduct: { sku: "RD-PT-ECU-001", status: "DRAFT", price: 24000, priceApproved: true, updatedAt: "2026-12-10T10:00:00.000Z" },
     });
     expect(rec).toMatchObject({
       manufacturer: "Aprilia",
@@ -207,6 +208,7 @@ describe("PowerTRONIC CSV", () => {
       active: "yes",
       last_verified_at: "2026-12-08T10:00:00.000Z",
       motorcycle_slug: "",
+      updated_at: "2026-12-10T10:00:00.000Z", // the later of record and listing
     });
     expect(Object.keys(rec)).toEqual([...FITMENT_CSV_COLUMNS]);
     expect(splitCsvList(rec.generation_source_urls)).toEqual(["https://powertronicecu.com/x", "https://racedynamics.com/y"]);

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { PageHeader } from "@/components/admin/common";
 import { ManufacturersManager } from "@/components/admin/powertronic/manufacturers-manager";
 import { PowertronicNav } from "@/components/admin/powertronic/ui";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { listPowertronicManufacturers } from "@/services/admin/powertronic";
 import { first } from "@/services/admin/util";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "PowerTRONIC manufacturers" };
 
 export default async function PowertronicManufacturersPage({ searchParams }: PageProps<"/admin/powertronic/manufacturers">) {
-  await requireUser();
+  const user = await requirePermission("catalogue.view");
   const sp = await searchParams;
   const all = first(sp.all) === "1";
   const items = await listPowertronicManufacturers(db, all);
@@ -29,7 +30,7 @@ export default async function PowertronicManufacturersPage({ searchParams }: Pag
           {all ? "Show only manufacturers with records" : "Show all manufacturers"}
         </Link>
       </p>
-      <ManufacturersManager items={items} />
+      <ManufacturersManager items={items} canDelete={can(user.role, "products.delete")} />
     </>
   );
 }

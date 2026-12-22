@@ -13,8 +13,10 @@ import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { MotorcycleOption } from "@/types";
 import { useShopNav } from "./shop-nav";
+import { toggleCategory } from "./shop-query";
 
-export type FilterOption = { slug: string; name: string; productCount: number };
+/** `parent` is the slug of the main category when the option is a subcategory. */
+export type FilterOption = { slug: string; name: string; productCount: number; parent?: string };
 
 export type FilterPanelProps = {
   categories: FilterOption[];
@@ -44,15 +46,17 @@ function CheckRow({
   count,
   checked,
   onChange,
+  nested,
 }: {
   id: string;
   label: string;
   count: number;
   checked: boolean;
   onChange: (v: boolean) => void;
+  nested?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-3 py-1.5">
+    <div className={cn("flex items-center gap-3 py-1.5", nested && "ml-2 border-l border-line pl-4")}>
       <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
       <Label htmlFor={id} className="flex flex-1 cursor-pointer items-center justify-between gap-2 text-sm font-normal">
         <span>{label}</span>
@@ -115,7 +119,8 @@ export function FilterPanel({ categories, brands, bikes, priceBounds, hideCatego
               label={c.name}
               count={c.productCount}
               checked={state.category.includes(c.slug)}
-              onChange={(on) => navigate({ category: toggle(state.category, c.slug, on) })}
+              onChange={(on) => navigate({ category: toggleCategory(categories, state.category, c.slug, on) })}
+              nested={!!c.parent}
             />
           ))}
         </Group>

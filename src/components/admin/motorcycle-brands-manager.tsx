@@ -17,11 +17,12 @@ import { ActiveBadge, EmptyRow, TableCard } from "./common";
 import { ConfirmDelete } from "./confirm-delete";
 import { Field, applyServerErrors, numberField } from "./form-bits";
 import { FormDialog } from "./form-dialog";
+import { runConfirmed } from "./reauth";
 
 type Item = MotorcycleBrandInput & { id: string; models: number };
 const EMPTY: MotorcycleBrandInput = { name: "", slug: "", country: "", sortOrder: 0, isActive: true };
 
-export function MotorcycleBrandsManager({ items }: { items: Item[] }) {
+export function MotorcycleBrandsManager({ items, canDelete = true }: { items: Item[]; canDelete?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Item | null>(null);
@@ -48,7 +49,7 @@ export function MotorcycleBrandsManager({ items }: { items: Item[] }) {
   const submit = handleSubmit(async (values) => {
     setSaving(true);
     try {
-      const res = await saveMotorcycleBrandAction(editing?.id ?? null, values);
+      const res = await runConfirmed(() => saveMotorcycleBrandAction(editing?.id ?? null, values));
       if (res.ok) {
         toast.success(editing ? "Brand updated" : "Brand created");
         setOpen(false);
@@ -101,12 +102,14 @@ export function MotorcycleBrandsManager({ items }: { items: Item[] }) {
                     <Button variant="ghost" size="icon-sm" aria-label={`Edit ${b.name}`} onClick={() => openFor(b)}>
                       <Pencil />
                     </Button>
-                    <ConfirmDelete
-                      action={deleteMotorcycleBrandAction.bind(null, b.id)}
-                      title={`Delete brand “${b.name}”?`}
-                      description={b.models > 0 ? `This brand has ${b.models} model(s) and cannot be deleted until they are removed.` : "This cannot be undone."}
-                      successMessage="Brand deleted"
-                    />
+                    {canDelete && (
+                      <ConfirmDelete
+                        action={deleteMotorcycleBrandAction.bind(null, b.id)}
+                        title={`Delete brand “${b.name}”?`}
+                        description={b.models > 0 ? `This brand has ${b.models} model(s) and cannot be deleted until they are removed.` : "This cannot be undone."}
+                        successMessage="Brand deleted"
+                      />
+                    )}
                   </div>
                 </TableCell>
               </TableRow>

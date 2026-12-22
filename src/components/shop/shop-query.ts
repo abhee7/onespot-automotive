@@ -98,4 +98,15 @@ export function hrefFor(basePath: string, state: UrlState): string {
   return `${basePath}${toQueryString(state)}`;
 }
 
+/**
+ * Ticks or unticks a category filter. A main category already includes its subcategories, so ticking one clears them,
+ * and ticking a subcategory narrows down from its main category.
+ */
+export function toggleCategory(options: { slug: string; parent?: string }[], selected: string[], slug: string, on: boolean): string[] {
+  const rest = selected.filter((s) => s !== slug);
+  if (!on) return rest;
+  const parentOf = new Map(options.map((o) => [o.slug, o.parent]));
+  return [...rest.filter((s) => s !== parentOf.get(slug) && parentOf.get(s) !== slug), slug];
+}
+
 export const EMPTY_STATE: UrlState = { category: [], brand: [] };

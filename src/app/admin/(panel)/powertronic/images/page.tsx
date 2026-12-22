@@ -3,11 +3,13 @@ import Link from "next/link";
 import { CloudUpload, Images, ShieldAlert, ShieldCheck } from "lucide-react";
 import { PageHeader, TableCard } from "@/components/admin/common";
 import { FilterBar } from "@/components/admin/filter-bar";
+import { FamilyTabs } from "@/components/admin/fuelx/ui";
 import { ImportManifestButton, UploadAllAuthorisedButton } from "@/components/admin/powertronic/images-header-actions";
 import { ImagesList, type ImageGroup } from "@/components/admin/powertronic/images-list";
 import { PT_PERMISSION_FILTERS, PT_PERMISSION_LABEL } from "@/components/admin/powertronic/images-ui";
 import { PowertronicNav } from "@/components/admin/powertronic/ui";
-import { requireRole } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
 import { cn } from "@/lib/utils";
@@ -47,10 +49,10 @@ function Kpi({ label, value, href, icon: Icon, tone, active }: { label: string; 
 }
 
 export default async function PowertronicImagesPage({ searchParams }: PageProps<"/admin/powertronic/images">) {
-  const user = await requireRole(["ADMIN", "STAFF"]);
-  const isAdmin = user.role === "ADMIN";
-  // Mirrors powertronic.ts: STAFF may edit non-price fields (here alt text, position, image type) but nothing permission-related.
-  const canEdit = true;
+  const user = await requirePermission("catalogue.view");
+  const isAdmin = can(user.role, "catalogue.approve");
+  // alt text, position and image type: catalogue editors; permission, upload, revoke, delete and import: approvers
+  const canEdit = can(user.role, "catalogue.edit");
 
   const sp = await searchParams;
   const all = await listPowertronicImages(db);
@@ -138,11 +140,14 @@ export default async function PowertronicImagesPage({ searchParams }: PageProps<
           ) : undefined
         }
       />
-      <PowertronicNav active="images" />
+      <div>
+        <FamilyTabs page="images" active="powertronic" />
+        <PowertronicNav active="images" />
+      </div>
 
       {!isAdmin && (
         <p role="status" className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-text-muted">
-          Read-only for staff: you can edit alt text, position and image type. Recording permission, uploading, revoking, deleting and importing are admin-only.
+          Your role can edit alt text, position and image type. Recording permission, uploading, revoking, deleting and importing are admin-only.
         </p>
       )}
 

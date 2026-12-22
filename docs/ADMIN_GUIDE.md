@@ -1,6 +1,10 @@
 # Admin Guide — Onespot Automotive
 
-Sign in at `/admin/login`. **Admin** = everything; **Staff** = everything except Settings and source authorisation.
+Sign in at `/admin/login` with your own account, then enter the 6-digit code from your authenticator app. Each person
+has one role; what each role may do is listed in **Settings → Security → Roles**. **Super Admin** = everything,
+including administrator accounts and the audit log; **Admin** = everything except those; **Staff** = the day-to-day
+work (catalogue, stock, orders, enquiries) without settings, price approval or imports; the narrower roles (Inventory,
+Order, Content Manager, Support) see only their part. See *Security* at the end of this guide.
 
 ## Daily workflow: from supplier catalogue to a published product
 
@@ -57,3 +61,65 @@ shipping rules; Admin only).
 - Supplier descriptions/photos are used under the authorisation recorded on the source card — keep the written
   permission on file. The website must not claim Onespot is an official dealer unless that is confirmed in writing.
 - The checkout is still **demo** (no payments) until Razorpay is integrated — see `docs/PRODUCTION_DEPLOYMENT.md`.
+
+## Security
+
+### Becoming the first Super Admin (owner, once)
+Nobody is Super Admin until you make yourself one. On your computer, with the production `DATABASE_URL_UNPOOLED` in
+`.env` (or set in the window), run:
+
+```powershell
+npx tsx --conditions=react-server scripts/admin-account.ts list                                  # who has access
+npx tsx --conditions=react-server scripts/admin-account.ts make-super --email you@example.com    # shows the plan only
+npx tsx --conditions=react-server scripts/admin-account.ts make-super --email you@example.com --apply --allow-remote
+```
+
+The tool shows the database host (never the full address), writes nothing without `--apply`, needs `--allow-remote` for
+a database that is not on your computer, signs the account out everywhere and records the change in the audit log.
+On a brand-new database the seed makes the first account Super Admin by itself.
+
+### Setting up two-factor sign-in
+Required for every role that can see customers, orders or money, and for anyone who manages accounts.
+1. Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 1Password, Authy …).
+2. Sign in with your password. The admin shows a QR code: scan it in the app (or type the key shown under it).
+3. Enter the 6-digit code from the app. Two-factor sign-in is now on.
+4. You are shown **10 recovery codes once**. Print them or save them in a password manager, away from your phone. Each
+   works one time instead of a code from the app.
+
+From then on every sign-in asks for the current code. A code works only once, so if it is refused, wait for the next.
+**Settings → Security → My account** shows your devices (sign out any you do not recognise), your sign-in history, and
+lets you change your password or make new recovery codes (the old ones stop working).
+
+### Lost or new phone
+- **You still have a recovery code:** sign in with a recovery code instead of the app code (this sends a security
+  alert), then make new recovery codes in Settings → Security → My account. To move the authenticator itself to the new
+  phone, ask a Super Admin to reset your two-factor sign-in (below); roles that must use two-factor cannot switch it off
+  themselves.
+- **No phone and no recovery codes:** another Super Admin opens **Settings → Security → Administrators**, chooses your
+  account and **Reset two-factor sign-in**. You set up a new authenticator at the next sign-in.
+- **You are the only Super Admin:** run
+  `npx tsx --conditions=react-server scripts/admin-account.ts reset-mfa --email you@example.com --apply --allow-remote`.
+
+### Forgotten password
+"Forgot password" on the sign-in page emails a link valid for 30 minutes (only when email is set up:
+`RESEND_API_KEY`, `EMAIL_FROM`). Otherwise a Super Admin creates a one-time link under **Administrators → Create a
+password link** (valid 2 hours; the set-up link for a new account lasts 24 hours), or the owner runs `scripts/admin-account.ts reset-link --email … --apply`. Setting a
+new password signs the account out everywhere; two-factor sign-in stays on. Passwords need 12 or more characters and
+must not be a common or published password: three or four unrelated words work well.
+
+### Adding staff
+Super Admins add people under **Settings → Security → Administrators** with the narrowest role that fits. The new
+person gets a one-time link to choose their password. Changing a role, disabling an account or resetting two-factor
+signs that person out everywhere. The last active Super Admin cannot be removed.
+
+### Audit log and alerts
+**Settings → Security → Audit log** (Super Admin) lists every sign-in, refusal and sensitive change with the time,
+the person and a reference number. Entries can never be edited or deleted. Serious events (new Super Admin, two-factor
+switched off or reset, recovery code used, repeated failed sign-ins) are also emailed to `SECURITY_ALERT_EMAIL` when
+email is set up. An error message in the admin shows a "Reference" — quote it when asking for help.
+
+### Images and uploads
+Uploads accept JPEG, PNG, WebP and AVIF up to 4 MB and 40 megapixels, one file at a time. The file must really be the
+image type its name says; files with hidden page or script code are refused, and camera details and GPS position are
+removed from JPEG photos before they are stored. Supplier photos are only ever copied from the supplier sites
+(cdn.shopify.com, powertronicecu.com, racedynamics.com).

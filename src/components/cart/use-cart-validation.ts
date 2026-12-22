@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { validateCart } from "@/actions/storefront";
 import { formatINR } from "@/lib/format";
-import { lineKey, useCart } from "@/lib/stores/cart";
+import { lineKey, lineLimit, useCart } from "@/lib/stores/cart";
 
 /** Re-prices the persisted cart against the database once after hydration and reports differences. */
 export function useCartValidation(enabled: boolean) {
@@ -29,9 +29,10 @@ export function useCartValidation(enabled: boolean) {
             continue;
           }
           const priceChanged = s.price !== line.price;
-          const stockShort = s.stock < line.quantity || s.stock < line.maxQuantity;
-          if (priceChanged || stockShort) {
-            const quantity = Math.min(line.quantity, s.stock, 10);
+          const limit = lineLimit(s);
+          const stockShort = limit < line.quantity || limit < line.maxQuantity;
+          if (priceChanged || stockShort || s.toOrder !== (line.toOrder === true)) {
+            const quantity = Math.min(line.quantity, limit);
             remove(key);
             add(
               {
@@ -44,6 +45,7 @@ export function useCartValidation(enabled: boolean) {
                 price: s.price,
                 compareAtPrice: line.compareAtPrice,
                 stock: s.stock,
+                toOrder: s.toOrder,
                 image: line.image,
               },
               quantity,

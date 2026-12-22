@@ -44,7 +44,11 @@ export const FLAG_LABEL: Record<string, string> = {
   fitment_unclear: "Fitment unclear",
   possible_duplicate: "Possible duplicate",
   duplicate_resolved: "Duplicate resolved",
+  link_checked: "Compared with Onespot",
+  linked_existing_listing: "Linked to existing listing",
+  covered_by_fitments: "Already covered",
 };
+const GREEN_FLAGS = ["duplicate_resolved", "link_checked", "linked_existing_listing", "covered_by_fitments"];
 export const flagLabel = (f: string) => FLAG_LABEL[f] ?? f.replace(/_/g, " ");
 
 export function FlagPills({ flags }: { flags: string[] }) {
@@ -52,13 +56,16 @@ export function FlagPills({ flags }: { flags: string[] }) {
   return (
     <div className="flex flex-wrap gap-1">
       {flags.map((f) => (
-        <Pill key={f} tone={f === "possible_duplicate" ? "orange" : f === "duplicate_resolved" ? "green" : "amber"} className="text-[11px]">
+        <Pill key={f} tone={f === "possible_duplicate" ? "orange" : GREEN_FLAGS.includes(f) ? "green" : "amber"} className="text-[11px]">
           {flagLabel(f)}
         </Pill>
       ))}
     </div>
   );
 }
+
+/** Keeps the action column of a wide table in view while the rest scrolls. Use on its head and its cells. */
+export const STICKY_ACTIONS = "sticky right-0 z-10 bg-card text-right shadow-[-8px_0_8px_-8px_rgb(0_0_0/0.15)]";
 
 export function priceRange(min: number | null, max: number | null): string {
   const f = (n: number) => `₹${n.toLocaleString("en-IN")}`;

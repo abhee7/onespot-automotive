@@ -14,8 +14,10 @@ import { Reveal } from "@/components/shared/reveal";
 import { discountPercent, imageUrl, stockState } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { absoluteUrl } from "@/lib/site";
+import { FuelxDetail } from "@/components/fuelx/fuelx-detail";
 import { PowertronicListingDetailView } from "@/components/powertronic/listing-detail";
 import { getBikeBrands, getProductBySlug } from "@/services/catalog";
+import { getFuelxListingDetail } from "@/services/fuelx";
 import { getPowertronicListingDetail } from "@/services/powertronic";
 import type { ProductCardDTO } from "@/types";
 
@@ -46,10 +48,11 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [settings, bikeBrands, powertronic] = await Promise.all([
+  const [settings, bikeBrands, powertronic, fuelx] = await Promise.all([
     getStoreSettings(),
     getBikeBrands(),
     getPowertronicListingDetail(product.id),
+    getFuelxListingDetail(product.id),
   ]);
 
   const url = absoluteUrl(`/products/${product.slug}`);
@@ -74,14 +77,16 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     isSample: product.isSample,
     image: powertronic ? (gallery[0] ?? null) : product.image,
     hoverImage: powertronic ? (gallery[1] ?? null) : product.hoverImage,
-    category: product.category,
+    category: { name: product.category.name, slug: product.category.slug },
     brand: product.brand,
     rating: product.rating,
     variantCount: product.variantCount,
     priceFrom: product.priceFrom,
     variantId: product.variantId,
     variantTitle: product.variantTitle,
+    toOrder: product.toOrder,
   };
+  const availability = `https://schema.org/${product.toOrder ? "BackOrder" : state === "out-of-stock" ? "OutOfStock" : "InStock"}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -91,7 +96,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     sku: product.sku,
     image: gallery.map((i) => imageUrl(i.url, 1200)),
     brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
-    category: product.category.name,
+    category: product.category.parent ? `${product.category.parent.name} > ${product.category.name}` : product.category.name,
     offers:
       product.variants.length > 1
         ? {
@@ -101,14 +106,14 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             lowPrice: Math.min(...prices),
             highPrice: Math.max(...prices),
             offerCount: product.variants.length,
-            availability: state === "out-of-stock" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+            availability,
           }
         : {
             "@type": "Offer",
             url,
             priceCurrency: "INR",
             price: product.price,
-            availability: state === "out-of-stock" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+            availability,
             itemCondition: "https://schema.org/NewCondition",
           },
   };
@@ -136,6 +141,18 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     );
   }
 
+  if (fuelx) {
+    return (
+      <>
+        {ldScript}
+        <FuelxDetail product={product} card={card} detail={fuelx} url={url} whatsappNumber={settings.whatsappNumber} />
+        <Suspense fallback={<RelatedSkeleton />}>
+          <RelatedProducts product={product} />
+        </Suspense>
+      </>
+    );
+  }
+
   return (
     <div className="pt-16 sm:pt-24">
       {ldScript}
@@ -143,6 +160,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         <Breadcrumbs
           items={[
             { label: "Shop", href: "/shop" },
+            ...(product.category.parent ? [{ label: product.category.parent.name, href: `/categories/${product.category.parent.slug}` }] : []),
             { label: product.category.name, href: `/categories/${product.category.slug}` },
             { label: product.name },
           ]}
@@ -192,7 +210,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
               </li>
               <li className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-                Demo checkout — no payment taken
+                {settings.demoMode ? "Demo checkout — no payment taken" : "No online payment: we confirm your order first"}
               </li>
             </ul>
           </div>

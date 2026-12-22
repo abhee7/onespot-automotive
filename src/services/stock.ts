@@ -9,8 +9,14 @@ export function variantStockTotal(variants: { stock: number; isActive: boolean }
   return variants.reduce((n, v) => (v.isActive ? n + Math.max(0, v.stock) : n), 0);
 }
 
-/** Recomputes Product.stock from its variants. Returns the new total, or null when the product has no variants. */
+/**
+ * Recomputes Product.stock from its variants. Returns the new total, or null when the product has no variants.
+ * The product row is locked before the variants are read: a checkout that sold another variant has then either committed
+ * (and is counted) or still has its own decrement of the total to come. NO KEY, so it does not block on the foreign-key
+ * locks a checkout already holds.
+ */
 export async function syncVariantProductStock(tx: Prisma.TransactionClient, productId: string): Promise<number | null> {
+  await tx.$queryRaw`SELECT id FROM "Product" WHERE id = ${productId} FOR NO KEY UPDATE`;
   const variants = await tx.productVariant.findMany({ where: { productId }, select: { stock: true, isActive: true } });
   if (variants.length === 0) return null;
   const total = variantStockTotal(variants);

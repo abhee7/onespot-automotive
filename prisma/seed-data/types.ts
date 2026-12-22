@@ -7,7 +7,8 @@ export type SeedCategory = {
   tagline: string; // <= 60 chars
   description: string; // 1–2 sentences
   imageUrl: string; // category banner photography (UI imagery, not product photos)
-  sortOrder: number;
+  sortOrder: number; // position among its siblings
+  parentSlug?: string; // main category this one belongs to (two levels at most); omit for a main category
 };
 
 /** Motorcycle manufacturer (real company — used only to describe fitment, never as a partner). */

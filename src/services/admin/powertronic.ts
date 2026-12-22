@@ -5,9 +5,10 @@ import "server-only";
 // (price / priceApproved / status). Listing price changes also write PriceChangeLog rows.
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { Role } from "@/generated/prisma/enums";
+import { can } from "@/lib/auth/permissions";
 import { slugify } from "@/lib/format";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
-import { findDuplicateCandidates, fitmentKey, parseYearLabel } from "@/lib/powertronic/years";
+import { fitmentKey, parseYearLabel } from "@/lib/powertronic/years";
 import type {
   BulkActiveInput,
   BulkApproveInput,
@@ -24,9 +25,11 @@ import type {
   ListingPublishInput,
 } from "@/validations/powertronic";
 import { BULK_MAX } from "@/validations/powertronic";
-import { canPublish, logPriceChanges } from "./pricing";
+import { logPriceChanges } from "./pricing";
+import { enforcePublishRules, findDuplicateCandidateFitmentIds, findOpenDuplicatePairs, getPublishCheck, nextAdminRef, publishCheckSelect, runPublishCheck, setProductStatus, type AutoUnpublished } from "./powertronic-gate";
 import { ensurePowertronicCatalog } from "./powertronic-import";
-import { checkListingPublishable, findDuplicateCandidateFitmentIds } from "./powertronic-listings";
+
+export { getPublishCheck, type AutoUnpublished, type PublishCheck } from "./powertronic-gate";
 
 type Db = PrismaClient;
 type Tx = Prisma.TransactionClient;
@@ -55,6 +58,9 @@ function fromDateInput(s: string, now: Date): Date {
 // ─────────────────────────────── Product
 
 /** Id of the PowerTRONIC ECU family product the fitments belong to (created on demand by the import service). */
+/** This service handles PowerTRONIC records only: a FuelX id is "not found" here (see ./fuelx). */
+const PT = { productLine: "POWERTRONIC" } as const;
+
 export async function findPowertronicProductId(db: Db): Promise<string | null> {
   const p = await db.product.findFirst({ where: { OR: [{ sku: POWERTRONIC.productSku }, { slug: POWERTRONIC.productSlug }] }, select: { id: true } });
   return p?.id ?? null;
@@ -75,11 +81,7 @@ export type DuplicateMap = Map<string, DuplicateRef[]>;
 
 /** Possible duplicates across all records of the product: same manufacturer + model + variant with overlapping years. */
 export async function getDuplicateMap(db: Db, productId: string, manufacturerId?: string): Promise<DuplicateMap> {
-  const rows = await db.performanceFitment.findMany({
-    where: { productId, ...(manufacturerId ? { manufacturerId } : {}) },
-    select: { id: true, modelName: true, variant: true, years: true, yearLabel: true, manufacturerId: true },
-  });
-  const pairs = findDuplicateCandidates(rows.map((r) => ({ id: r.id, manufacturer: r.manufacturerId, model: r.modelName, variant: r.variant, years: r.years, yearLabel: r.yearLabel })));
+  const pairs = await findOpenDuplicatePairs(db, productId, manufacturerId);
   const map: DuplicateMap = new Map();
   for (const p of pairs) {
     const [a, b] = p.ids;
@@ -186,7 +188,7 @@ export async function listFitmentsForExport(db: Db, f: FitmentFilters) {
   const dup = f.dup === "only" ? await getDuplicateMap(db, productId) : undefined;
   return db.performanceFitment.findMany({
     where: buildFitmentWhere(productId, f, dup ? [...dup.keys()] : undefined),
-    include: { manufacturer: true, motorcycle: true, listingProduct: { select: { sku: true, status: true, price: true, priceApproved: true } } },
+    include: { manufacturer: true, motorcycle: true, listingProduct: { select: { sku: true, status: true, price: true, priceApproved: true, updatedAt: true } } },
     orderBy: buildOrderBy(f),
   });
 }
@@ -229,102 +231,6 @@ export async function listFitmentManufacturerOptions(db: Db) {
     select: { id: true, name: true },
     orderBy: { name: "asc" },
   });
-}
-
-// ─────────────────────────────── Publish rules (Database agent's checkListingPublishable)
-
-/** What the publish rules look at: the fitment's status / generation / active flag and the listing product. */
-const publishCheckSelect = {
-  id: true,
-  productId: true,
-  modelName: true,
-  yearLabel: true,
-  status: true,
-  isActive: true,
-  generationStatus: true,
-  // Family product (RD-POWERTRONIC-ECU) photos: a listing with a verified V3/V4 generation shows the family's
-  // uploaded photos of that generation (selectListingGallery), so those count as the listing's image.
-  product: { select: { images: { where: { permission: "UPLOADED" }, select: { ecuGeneration: true } } } },
-  listingProduct: {
-    select: {
-      id: true,
-      sku: true,
-      status: true,
-      isActive: true,
-      price: true,
-      priceApproved: true,
-      description: true,
-      categoryId: true,
-      images: { select: { permission: true } },
-      variants: { select: { isActive: true, price: true } },
-    },
-  },
-} satisfies Prisma.PerformanceFitmentSelect;
-
-type PublishCheckRow = Prisma.PerformanceFitmentGetPayload<{ select: typeof publishCheckSelect }>;
-export type PublishCheck = { ok: boolean; reasons: string[] };
-
-/**
- * The publish rule as wired: checkListingPublishable (fitment officially verified — incl. manufacturer confirmation —,
- * generation V3/V4/multiple verified, listing price approved and > 0, fitment active, not a possible duplicate)
- * plus pricing.canPublish() for the generic product checks (not archived, uploaded image, description, category,
- * variant prices). Identical reasons from both are listed once.
- */
-function runPublishCheck(row: PublishCheckRow, dups: Set<string>): PublishCheck {
-  const l = row.listingProduct;
-  const r = checkListingPublishable(
-    { status: row.status, isActive: row.isActive, generationStatus: row.generationStatus, isDuplicateCandidate: dups.has(row.id) },
-    l ? { price: l.price, priceApproved: l.priceApproved } : null,
-  );
-  const reasons = new Set(r.reasons);
-  if (l) {
-    const gen = row.generationStatus === "V4_VERIFIED" ? "V4" : row.generationStatus === "V3_VERIFIED" ? "V3" : null;
-    const hasFamilyPhoto = !!gen && row.product.images.some((i) => i.ecuGeneration === gen);
-    // Same rule as the storefront gallery: the listing's own uploaded photos, else the family photos of its verified generation.
-    const images = hasFamilyPhoto ? [...l.images, { permission: "UPLOADED" as const }] : l.images;
-    for (const m of canPublish({ ...l, images }).missing) reasons.add(m);
-    if (!hasFamilyPhoto && !l.images.some((i) => i.permission === "UPLOADED")) {
-      reasons.add(
-        gen
-          ? `No uploaded ${gen} PowerTRONIC photo yet — upload one in Images or add a photo to this listing`
-          : "The family V3/V4 photos are only used once the ECU generation is verified as V3 or V4 — add a photo to this listing or confirm the generation",
-      );
-    }
-  }
-  return { ok: reasons.size === 0, reasons: [...reasons] };
-}
-
-/** Publish check for one record (detail page). */
-export async function getPublishCheck(db: Db | Tx, fitmentId: string): Promise<PublishCheck> {
-  const row = await db.performanceFitment.findUnique({ where: { id: fitmentId }, select: publishCheckSelect });
-  if (!row) return { ok: false, reasons: ["Record not found."] };
-  return runPublishCheck(row, await findDuplicateCandidateFitmentIds(db, row.productId));
-}
-
-export type AutoUnpublished = { id: string; label: string; reason: string };
-
-/**
- * A PUBLISHED listing must keep satisfying the publish rules. After any change to a fitment or its listing, a
- * published listing that no longer passes checkListingPublishable is moved back to DRAFT (and the reason recorded).
- */
-async function enforcePublishRules(tx: Tx, fitmentIds: string[], userId: string, note: string): Promise<AutoUnpublished[]> {
-  if (!fitmentIds.length) return [];
-  const rows = await tx.performanceFitment.findMany({
-    where: { id: { in: fitmentIds }, listingProduct: { is: { status: "PUBLISHED" } } },
-    select: { ...publishCheckSelect, manufacturer: { select: { name: true } } },
-  });
-  if (!rows.length) return [];
-  const dups = await findDuplicateCandidateFitmentIds(tx, rows[0].productId);
-  const out: AutoUnpublished[] = [];
-  for (const row of rows) {
-    const check = runPublishCheck(row, dups);
-    if (check.ok || !row.listingProduct) continue;
-    const reason = check.reasons.join("; ");
-    await tx.product.update({ where: { id: row.listingProduct.id }, data: { status: "DRAFT", publishedAt: null, onespotEditedAt: new Date() } });
-    await writeChanges(tx, row.id, [{ field: "listingStatus", oldValue: "PUBLISHED", newValue: "DRAFT" }], userId, `Auto-unpublished (${note}): ${reason}`.slice(0, 1000));
-    out.push({ id: row.id, label: `${row.manufacturer.name} ${row.modelName} (${row.yearLabel})`, reason });
-  }
-  return out;
 }
 
 // ─────────────────────────────── Detail / form
@@ -436,9 +342,11 @@ export type SaveFitmentResult =
 
 const DEDUPE_MSG = "A record for this model and year label already exists";
 export const PRICE_ADMIN_ONLY = "Only an admin can change the Onespot price, price approval or MRP confirmation.";
+export const VERIFY_ADMIN_ONLY = "Only an admin can set \"Officially verified\" or change the proof or motorcycle of a verified record. Nothing was changed.";
+const canApprove = (actor: Actor) => can(actor.role, "catalogue.approve");
 
 export async function saveFitment(db: Db, id: string | null, input: FitmentInput, actor: Actor): Promise<SaveFitmentResult> {
-  const isAdmin = actor.role === "ADMIN";
+  const isAdmin = canApprove(actor);
   const productId = await requirePowertronicProductId(db);
 
   const manufacturer = await db.motorcycleBrand.findUnique({ where: { id: input.manufacturerId }, select: { id: true, name: true, slug: true } });
@@ -468,7 +376,11 @@ export async function saveFitment(db: Db, id: string | null, input: FitmentInput
     : null;
   if (id && (!cur || cur.productId !== productId)) return { ok: false, error: "Record not found." };
 
-  const clash = await db.performanceFitment.findFirst({ where: { productId, dedupeKey, ...(id ? { NOT: { id } } : {}) }, select: { id: true } });
+  // compared by manufacturer id: the stored dedupeKey keeps the old slug when a manufacturer's slug is edited
+  const bike = (f: { modelName: string; variant: string | null; yearLabel: string }) => fitmentKey(manufacturer.id, f.modelName, f.variant, f.yearLabel);
+  const wanted = bike({ modelName: input.modelName, variant, yearLabel: parsed.label });
+  const siblings = await db.performanceFitment.findMany({ where: { productId, manufacturerId: manufacturer.id }, select: { id: true, modelName: true, variant: true, yearLabel: true } });
+  const clash = siblings.find((f) => f.id !== id && bike(f) === wanted);
   if (clash) return { ok: false, error: DEDUPE_MSG, duplicateId: clash.id, fieldErrors: { yearLabel: [DEDUPE_MSG] } };
 
   // ── MRP confirmation (ADMIN only). The Onespot price lives on the listing product (separate actions).
@@ -486,7 +398,20 @@ export async function saveFitment(db: Db, id: string | null, input: FitmentInput
       ? null // a changed MRP is no longer confirmed
       : (cur?.mrpConfirmedAt ?? null);
 
-  // ── verification
+  // ── verification: setting it or changing a verified record is an approver's decision, as for FuelX. Moving a
+  // record away from verified (e.g. to Discontinued) only takes it off sale, so that stays open to editors.
+  if (!isAdmin && cur) {
+    const wasVerified = cur.status === "OFFICIALLY_VERIFIED";
+    const proofOrBike =
+      input.sourceType !== cur.sourceType ||
+      (input.sourceUrl || null) !== cur.sourceUrl ||
+      (input.sourceRef || null) !== cur.sourceRef ||
+      input.lastVerifiedAt !== toDateInput(cur.lastVerifiedAt) ||
+      wanted !== bike(cur) ||
+      input.manufacturerId !== cur.manufacturerId;
+    const staysVerified = input.status === "OFFICIALLY_VERIFIED";
+    if ((staysVerified && !wasVerified) || (wasVerified && staysVerified && proofOrBike)) return { ok: false, error: VERIFY_ADMIN_ONLY };
+  } else if (!isAdmin && input.status === "OFFICIALLY_VERIFIED") return { ok: false, error: VERIFY_ADMIN_ONLY };
   const becameVerified = input.status === "OFFICIALLY_VERIFIED" && cur?.status !== "OFFICIALLY_VERIFIED";
   const curDate = toDateInput(cur?.lastVerifiedAt);
   let lastVerifiedAt: Date | null;
@@ -543,14 +468,15 @@ export async function saveFitment(db: Db, id: string | null, input: FitmentInput
       if (cur) {
         await tx.performanceFitment.update({ where: { id: cur.id }, data });
         await writeChanges(tx, cur.id, changes, actor.id, note);
-        const autoUnpublished = await enforcePublishRules(tx, [cur.id], actor.id, "record edited");
+        const autoUnpublished = await enforcePublishRules(tx, [cur.id], { userId: actor.id, note: "record edited" });
         return { id: cur.id, autoUnpublished };
       }
-      const created = await tx.performanceFitment.create({ data: { ...data, productId } });
+      const ref = await nextAdminRef(tx, productId); // the listing SKU is built from the ref
+      const created = await tx.performanceFitment.create({ data: { ...data, ref, productId } });
       await writeChanges(
         tx,
         created.id,
-        [{ field: "created", oldValue: null, newValue: `${manufacturer.name} ${data.modelName}${variant ? ` (${variant})` : ""} · ${data.yearLabel} · ${data.status}` }],
+        [{ field: "created", oldValue: null, newValue: `${ref}: ${manufacturer.name} ${data.modelName}${variant ? ` (${variant})` : ""} · ${data.yearLabel} · ${data.status}` }],
         actor.id,
         note ?? "Created in admin",
       );
@@ -597,8 +523,8 @@ function generationPlan(
 
 /** ADMIN + STAFF. Evidence rules are enforced by generationSchema before this is called. */
 export async function saveGeneration(db: Db, fitmentId: string, input: GenerationInput, actor: Actor): Promise<SimpleResult> {
-  const cur = await db.performanceFitment.findUnique({
-    where: { id: fitmentId },
+  const cur = await db.performanceFitment.findFirst({
+    where: { id: fitmentId, ...PT },
     select: { id: true, generationStatus: true, generationSourceUrls: true, generationNotes: true, officialProductUrl: true },
   });
   if (!cur) return { ok: false, error: "Record not found." };
@@ -608,7 +534,7 @@ export async function saveGeneration(db: Db, fitmentId: string, input: Generatio
   const autoUnpublished = await db.$transaction(async (tx) => {
     await tx.performanceFitment.update({ where: { id: fitmentId }, data: { ...data, onespotEditedAt: now } });
     await writeChanges(tx, fitmentId, changes, actor.id, input.changeNote || null);
-    return enforcePublishRules(tx, [fitmentId], actor.id, "generation changed");
+    return enforcePublishRules(tx, [fitmentId], { userId: actor.id, note: "generation changed" });
   }, TX_OPTS);
   return { ok: true, changes: changes.length, autoUnpublished };
 }
@@ -628,14 +554,15 @@ const NO_LISTING = "No listing product yet — run “Sync product listings” o
 const rowLabel = (r: { modelName: string; yearLabel: string; manufacturer: { name: string } }) => `${r.manufacturer.name} ${r.modelName} (${r.yearLabel})`;
 
 /**
- * Writes a new Onespot price / approval to the listing product: PriceChangeLog rows, a fitment history row per
- * changed field, and onespotEditedAt on the product. Returns the number of changed fields.
+ * Writes a new Onespot price / approval to the listing product: PriceChangeLog rows and a fitment history row per
+ * changed field. A price is not content, so onespotEditedAt is not set: the sync may keep refreshing the listing text
+ * (it never touches prices). Returns the number of changed fields.
  */
 async function writeListingPrice(tx: Tx, r: ListingRow, next: { price: number; priceApproved: boolean }, actor: Actor, note: string | null): Promise<number> {
   const l = r.listingProduct!;
   if (l.price === next.price && l.priceApproved === next.priceApproved) return 0;
   await logPriceChanges(tx, { productId: l.id, before: { price: l.price, priceApproved: l.priceApproved }, after: next, userId: actor.id, note: note ?? "PowerTRONIC admin" });
-  await tx.product.update({ where: { id: l.id }, data: { price: next.price, priceApproved: next.priceApproved, onespotEditedAt: new Date() } });
+  await tx.product.update({ where: { id: l.id }, data: { price: next.price, priceApproved: next.priceApproved } });
   const changes: ChangeRow[] = [];
   diff("onespotPrice", l.price > 0 ? l.price : null, next.price > 0 ? next.price : null, changes);
   diff("priceApproved", l.priceApproved, next.priceApproved, changes);
@@ -651,19 +578,19 @@ function nextPrice(cur: { price: number; priceApproved: boolean }, price: number
 }
 
 function requireAdmin(actor: Actor): { ok: false; error: string } | null {
-  return actor.role === "ADMIN" ? null : { ok: false, error: PRICE_ADMIN_ONLY };
+  return canApprove(actor) ? null : { ok: false, error: PRICE_ADMIN_ONLY };
 }
 
 /** ADMIN only. */
 export async function setListingPrice(db: Db, fitmentId: string, input: ListingPriceInput, actor: Actor): Promise<SimpleResult> {
   const denied = requireAdmin(actor);
   if (denied) return denied;
-  const r = await db.performanceFitment.findUnique({ where: { id: fitmentId }, select: listingRowSelect });
+  const r = await db.performanceFitment.findFirst({ where: { id: fitmentId, ...PT }, select: listingRowSelect });
   if (!r) return { ok: false, error: "Record not found." };
   if (!r.listingProduct) return { ok: false, error: `${NO_LISTING}.` };
   return db.$transaction(async (tx) => {
     const changes = await writeListingPrice(tx, r, nextPrice(r.listingProduct!, input.price, input.approve), actor, input.note || null);
-    const autoUnpublished = changes ? await enforcePublishRules(tx, [r.id], actor.id, "price changed") : [];
+    const autoUnpublished = changes ? await enforcePublishRules(tx, [r.id], { userId: actor.id, note: "price changed" }) : [];
     return { ok: true as const, changes, autoUnpublished };
   }, TX_OPTS);
 }
@@ -672,14 +599,14 @@ export async function setListingPrice(db: Db, fitmentId: string, input: ListingP
 export async function setListingApproval(db: Db, fitmentId: string, input: ListingApprovalInput, actor: Actor): Promise<SimpleResult> {
   const denied = requireAdmin(actor);
   if (denied) return denied;
-  const r = await db.performanceFitment.findUnique({ where: { id: fitmentId }, select: listingRowSelect });
+  const r = await db.performanceFitment.findFirst({ where: { id: fitmentId, ...PT }, select: listingRowSelect });
   if (!r) return { ok: false, error: "Record not found." };
   const l = r.listingProduct;
   if (!l) return { ok: false, error: `${NO_LISTING}.` };
   if (input.approved && !(l.price > 0)) return { ok: false, error: "Set an Onespot price before approving it." };
   return db.$transaction(async (tx) => {
     const changes = await writeListingPrice(tx, r, { price: l.price, priceApproved: input.approved }, actor, input.note || null);
-    const autoUnpublished = changes ? await enforcePublishRules(tx, [r.id], actor.id, "price unapproved") : [];
+    const autoUnpublished = changes ? await enforcePublishRules(tx, [r.id], { userId: actor.id, note: "price unapproved" }) : [];
     return { ok: true as const, changes, autoUnpublished };
   }, TX_OPTS);
 }
@@ -687,23 +614,18 @@ export async function setListingApproval(db: Db, fitmentId: string, input: Listi
 export type PublishResult = { ok: true; changed: boolean } | { ok: false; error: string; reasons?: string[] };
 
 async function publishInTx(tx: Tx, fitmentId: string, publish: boolean, actor: Actor, note: string | null, dupCache?: { set?: Set<string> }): Promise<{ skip: string } | { changed: boolean }> {
-  const row = await tx.performanceFitment.findUnique({ where: { id: fitmentId }, select: publishCheckSelect });
+  const row = await tx.performanceFitment.findFirst({ where: { id: fitmentId, ...PT }, select: publishCheckSelect });
   if (!row) return { skip: "Record not found" };
   const l = row.listingProduct;
   if (!l) return { skip: NO_LISTING };
-  const want = publish ? "PUBLISHED" : "DRAFT";
   if (publish) {
     const cache = dupCache ?? {};
     cache.set ??= await findDuplicateCandidateFitmentIds(tx, row.productId);
     const check = runPublishCheck(row, cache.set);
     if (!check.ok) return { skip: check.reasons.join("; ") || "Not publishable" };
     if (l.status === "PUBLISHED" && l.isActive) return { changed: false };
-    await tx.product.update({ where: { id: l.id }, data: { status: "PUBLISHED", publishedAt: new Date(), isActive: true, onespotEditedAt: new Date() } });
-  } else {
-    if (l.status !== "PUBLISHED") return { changed: false };
-    await tx.product.update({ where: { id: l.id }, data: { status: "DRAFT", publishedAt: null, onespotEditedAt: new Date() } });
-  }
-  if (l.status !== want) await writeChanges(tx, row.id, [{ field: "listingStatus", oldValue: l.status, newValue: want }], actor.id, `Listing ${l.sku ?? l.id}${note ? `: ${note}` : ""}`);
+  } else if (l.status !== "PUBLISHED") return { changed: false };
+  await setProductStatus(tx, l, publish ? "PUBLISHED" : "DRAFT", row.id, { userId: actor.id, note: `Listing ${l.sku}${note ? `: ${note}` : ""}` });
   return { changed: true };
 }
 
@@ -780,7 +702,7 @@ async function runBulk(db: Db, ids: string[], actor: Actor, note: string, step: 
         touched.push(r.id);
       } else result.unchanged++;
     }
-    if (enforce) result.autoUnpublished = await enforcePublishRules(tx, touched, actor.id, note);
+    if (enforce) result.autoUnpublished = await enforcePublishRules(tx, touched, { userId: actor.id, note });
   }, TX_OPTS);
   for (const missing of ids.filter((i) => !rows.some((r) => r.id === i))) result.skipped.push({ id: missing, label: missing, reason: "Record not found" });
   return result;
@@ -798,7 +720,8 @@ export async function bulkSetStatus(db: Db, ids: string[], input: BulkStatusInpu
   const now = new Date();
   const verified = input.status === "OFFICIALLY_VERIFIED";
   const note = `Bulk status → ${input.status}${input.note ? `: ${input.note}` : ""}`;
-  return runBulk(db, ids, actor, note, (tx, r) => {
+  return runBulk(db, ids, actor, note, async (tx, r) => {
+    if (!canApprove(actor) && (verified || r.status === "OFFICIALLY_VERIFIED")) return { skip: VERIFY_ADMIN_ONLY };
     const changes: ChangeRow[] = [];
     const data: Prisma.PerformanceFitmentUpdateInput = { status: input.status };
     diff("status", r.status, input.status, changes);
@@ -834,7 +757,7 @@ export async function bulkSetGeneration(db: Db, ids: string[], input: BulkGenera
 
 /** ADMIN only. Writes the listing product price; a changed price loses its approval unless `approve` is set. */
 export async function bulkSetPrice(db: Db, ids: string[], input: BulkPriceInput, actor: Actor): Promise<BulkResult> {
-  if (actor.role !== "ADMIN") throw new Error(PRICE_ADMIN_ONLY);
+  if (!canApprove(actor)) throw new Error(PRICE_ADMIN_ONLY);
   const note = `Bulk price → ${input.price === null ? "cleared" : `₹${input.price}`}${input.approve ? " (approved)" : ""}${input.note ? `: ${input.note}` : ""}`;
   return runBulk(db, ids, actor, note, async (tx, r) => {
     if (!r.listingProduct) return { skip: NO_LISTING };
@@ -845,7 +768,7 @@ export async function bulkSetPrice(db: Db, ids: string[], input: BulkPriceInput,
 
 /** ADMIN only. Listings without an Onespot price cannot be approved. */
 export async function bulkApprovePrice(db: Db, ids: string[], input: BulkApproveInput, actor: Actor): Promise<BulkResult> {
-  if (actor.role !== "ADMIN") throw new Error(PRICE_ADMIN_ONLY);
+  if (!canApprove(actor)) throw new Error(PRICE_ADMIN_ONLY);
   const note = `Bulk ${input.approved ? "approve" : "unapprove"} price${input.note ? `: ${input.note}` : ""}`;
   return runBulk(db, ids, actor, note, async (tx, r) => {
     const l = r.listingProduct;

@@ -73,7 +73,17 @@ export type SetPriceInput = {
   variants?: { id: string; price: number; compareAtPrice?: number | null }[];
 };
 
-export type PriceResult = { ok: true; changes: number } | { ok: false; error: string };
+export type PriceResult = { ok: true; changes: number; approvalRemoved?: boolean } | { ok: false; error: string };
+
+export type PriceOptions = {
+  /** false for people who may set a price but not approve one: their change always needs a new approval. Default true (CLI). */
+  canApprove?: boolean;
+  /** Runs inside the transaction when something changed, so a log row is saved together with the price. */
+  onChange?: (tx: Prisma.TransactionClient, c: { before: PriceSnapshot; after: PriceSnapshot; variants: number }) => Promise<void>;
+};
+
+/** Two people saving a price at once: the second waits here and then reads what the first one wrote. */
+const lockProduct = (tx: Tx, id: string) => tx.$queryRaw`SELECT id FROM "Product" WHERE id = ${id} FOR NO KEY UPDATE`;
 
 const isMoney = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 100_000_000;
 
@@ -96,9 +106,12 @@ async function defaultClient(): Promise<PrismaClient> {
   return (await import("../../lib/db")).db as unknown as PrismaClient;
 }
 
-export async function setOnespotPrice(productId: string, input: SetPriceInput, userId?: string | null, client?: PrismaClient): Promise<PriceResult> {
+export async function setOnespotPrice(productId: string, input: SetPriceInput, userId?: string | null, client?: PrismaClient, opts: PriceOptions = {}): Promise<PriceResult> {
   const db = client ?? (await defaultClient());
+  const canApprove = opts.canApprove ?? true;
+  if (!canApprove && input.purchaseCost != null) return { ok: false, error: "Only an admin can change the purchase cost." };
   return db.$transaction(async (tx): Promise<PriceResult> => {
+    await lockProduct(tx, productId);
     const p = await tx.product.findUnique({ where: { id: productId }, include: { variants: true } });
     if (!p) return { ok: false, error: "Product not found." };
 
@@ -115,7 +128,15 @@ export async function setOnespotPrice(productId: string, input: SetPriceInput, u
     const err = validatePriceInput({ ...input, price }, price);
     if (err) return { ok: false, error: err };
 
-    const approved = input.priceApproved ?? p.priceApproved;
+    const differs = (v: { price: number; compareAtPrice: number | null }, i: { price?: number; compareAtPrice?: number | null }) =>
+      (i.price !== undefined && i.price !== v.price) || (i.compareAtPrice !== undefined && i.compareAtPrice !== v.compareAtPrice);
+    const gstChanged = input.gstRatePercent !== undefined && input.gstRatePercent !== p.gstRatePercent;
+    // the GST rate changes what the customer pays, so for non-approvers it counts as a price change
+    const priceChanged = differs(p, input) || p.variants.some((v) => differs(v, vInputs.get(v.id) ?? {})) || gstChanged;
+    if (!canApprove && input.priceApproved !== undefined && input.priceApproved !== p.priceApproved && !(priceChanged && !input.priceApproved)) {
+      return { ok: false, error: "Only an admin can approve a price or withdraw its approval." };
+    }
+    const approved = canApprove ? (input.priceApproved ?? p.priceApproved) : p.priceApproved && !priceChanged;
     if (approved && !(price > 0)) return { ok: false, error: "Cannot approve a price of 0." };
     if (approved && p.variants.length > 0 && resultingVariants.some((v) => v.isActive && !(v.price > 0))) {
       return { ok: false, error: "Every active variant needs a price before the price can be approved." };
@@ -124,7 +145,7 @@ export async function setOnespotPrice(productId: string, input: SetPriceInput, u
     const after: PriceSnapshot = {
       price,
       compareAtPrice: input.compareAtPrice !== undefined ? input.compareAtPrice : p.compareAtPrice,
-      purchaseCost: input.purchaseCost !== undefined ? input.purchaseCost : p.purchaseCost,
+      purchaseCost: canApprove && input.purchaseCost !== undefined ? input.purchaseCost : p.purchaseCost,
       priceApproved: approved,
     };
     let changes = await logPriceChanges(tx, { productId, before: p, after, userId });
@@ -135,8 +156,8 @@ export async function setOnespotPrice(productId: string, input: SetPriceInput, u
         compareAtPrice: after.compareAtPrice ?? null,
         purchaseCost: after.purchaseCost ?? null,
         priceApproved: approved,
+        // onespotEditedAt is not set: it marks edited CONTENT, and no import ever writes the Onespot price
         ...(input.gstRatePercent !== undefined ? { gstRatePercent: input.gstRatePercent } : {}),
-        onespotEditedAt: new Date(),
       },
     });
     for (const v of p.variants) {
@@ -146,7 +167,8 @@ export async function setOnespotPrice(productId: string, input: SetPriceInput, u
       changes += await logPriceChanges(tx, { productId, variantId: v.id, before: v, after: vAfter, userId });
       await tx.productVariant.update({ where: { id: v.id }, data: { price: vAfter.price ?? 0, compareAtPrice: vAfter.compareAtPrice ?? null } });
     }
-    return { ok: true, changes };
+    if (changes > 0 || gstChanged) await opts.onChange?.(tx as Prisma.TransactionClient, { before: p, after, variants: vInputs.size });
+    return { ok: true, changes, approvalRemoved: p.priceApproved && !approved };
   });
 }
 
@@ -213,6 +235,9 @@ export function planSourcePriceApproval(p: SourcePriceProduct): SourcePricePlan 
   return { ok: true, price: lowest, compareAtPrice: lowestVariant?.compareAtPrice ?? null, variants };
 }
 
+/** On a motorcycle-specific ECU listing the "source price" is the manufacturer's reference price, never a selling price. */
+export const LISTING_SOURCE_PRICE_REASON = "The source price of this listing is the manufacturer's reference price. Set the Onespot price on its motorcycle record instead";
+
 export type BulkApproveResult = {
   approved: number;
   changes: number;
@@ -229,8 +254,10 @@ export async function approveSourcePrices(productIds: string[], userId?: string 
   const result: BulkApproveResult = { approved: 0, changes: 0, skipped: [] };
   for (const productId of [...new Set(productIds)]) {
     const r = await db.$transaction(async (tx) => {
-      const p = await tx.product.findUnique({ where: { id: productId }, include: { variants: true } });
+      await lockProduct(tx, productId);
+      const p = await tx.product.findUnique({ where: { id: productId }, include: { variants: true, powertronicListing: { select: { id: true } } } });
       if (!p) return { ok: false as const, name: productId, reason: "Product not found" };
+      if (p.powertronicListing) return { ok: false as const, name: p.name, reason: LISTING_SOURCE_PRICE_REASON };
       const plan = planSourcePriceApproval(p);
       if (!plan.ok) return { ok: false as const, name: p.name, reason: plan.reason };
       let changes = 0;
@@ -255,7 +282,7 @@ export async function approveSourcePrices(productIds: string[], userId?: string 
       });
       await tx.product.update({
         where: { id: productId },
-        data: { price: plan.price, compareAtPrice: plan.compareAtPrice, priceApproved: true, onespotEditedAt: new Date() },
+        data: { price: plan.price, compareAtPrice: plan.compareAtPrice, priceApproved: true },
       });
       return { ok: true as const, changes };
     });
@@ -276,8 +303,10 @@ export async function approveSourcePrices(productIds: string[], userId?: string 
 export async function applySourcePriceAsStart(productId: string, userId?: string | null, client?: PrismaClient): Promise<PriceResult> {
   const db = client ?? (await defaultClient());
   return db.$transaction(async (tx): Promise<PriceResult> => {
-    const p = await tx.product.findUnique({ where: { id: productId }, include: { variants: true } });
+    await lockProduct(tx, productId);
+    const p = await tx.product.findUnique({ where: { id: productId }, include: { variants: true, powertronicListing: { select: { id: true } } } });
     if (!p) return { ok: false, error: "Product not found." };
+    if (p.powertronicListing) return { ok: false, error: `${LISTING_SOURCE_PRICE_REASON}.` };
     if (p.sourcePrice === null && p.variants.every((v) => v.sourcePrice === null)) return { ok: false, error: "This product has no source price." };
     const note = "Started from source price (explicit admin action) — review before approving";
     let changes = 0;
@@ -290,7 +319,7 @@ export async function applySourcePriceAsStart(productId: string, userId?: string
     }
     const price = p.variants.length > 0 ? (lowest ?? p.sourcePrice ?? 0) : (p.sourcePrice ?? 0);
     changes += await logPriceChanges(tx, { productId, before: p, after: { price, priceApproved: false }, userId, note });
-    await tx.product.update({ where: { id: productId }, data: { price, priceApproved: false, onespotEditedAt: new Date() } });
+    await tx.product.update({ where: { id: productId }, data: { price, priceApproved: false } });
     return { ok: true, changes };
   });
 }

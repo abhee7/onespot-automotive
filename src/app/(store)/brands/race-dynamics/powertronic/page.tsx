@@ -104,7 +104,7 @@ export default async function PowertronicCollectionPage({ searchParams }: PagePr
             PowerTRONIC <span className="text-brand">ECU</span> by motorcycle
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg">
-            One listing per motorcycle and model-year range, named exactly as on our PowerTRONIC reference list. We confirm your exact
+            One listing per motorcycle and model-year range, named as on the Race Dynamics price list or official store. We confirm your exact
             bike before installation.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">

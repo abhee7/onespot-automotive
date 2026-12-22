@@ -14,6 +14,7 @@ import { Pill } from "./common";
 import { ConfirmDelete } from "./confirm-delete";
 import { FormDialog } from "./form-dialog";
 import { uploadImage } from "./image-tools";
+import { runConfirmed } from "./reauth";
 
 type Item = { id: string; url: string; alt: string; folder: string; provider: string; bytes: number | null; createdAt: string };
 const FOLDERS = ["products", "modifications", "gallery", "brand", "general"];
@@ -27,11 +28,16 @@ export function MediaLibrary({
   folders,
   activeFolder,
   providerLabel,
+  canUpload = true,
+  canDelete = true,
 }: {
   items: Item[];
   folders: { folder: string; count: number }[];
   activeFolder: string;
   providerLabel: "Cloudinary" | "Local";
+  /** upload and alt text */
+  canUpload?: boolean;
+  canDelete?: boolean;
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -80,7 +86,7 @@ export function MediaLibrary({
     if (!editing) return;
     setSavingAlt(true);
     try {
-      const res = await updateMediaAltAction(editing.id, { alt });
+      const res = await runConfirmed(() => updateMediaAltAction(editing.id, { alt }));
       if (res.ok) {
         toast.success("Alt text saved");
         setEditing(null);
@@ -95,6 +101,7 @@ export function MediaLibrary({
 
   return (
     <div className="space-y-4">
+      {canUpload && (
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -129,10 +136,11 @@ export function MediaLibrary({
           </Select>
         </div>
         <p className="text-xs text-text-muted">
-          JPEG, PNG, WebP, AVIF · max 5 MB · Storage: <Pill tone={providerLabel === "Cloudinary" ? "green" : "amber"}>{providerLabel}</Pill>
+          JPEG, PNG, WebP, AVIF · max 4 MB · Storage: <Pill tone={providerLabel === "Cloudinary" ? "green" : "amber"}>{providerLabel}</Pill>
           {providerLabel === "Local" && " (saved to /public/uploads, for local development)"}
         </p>
       </div>
+      )}
 
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by folder">
         {[{ folder: "all", count: folders.reduce((s, f) => s + f.count, 0) }, ...folders].map((f) => (
@@ -164,6 +172,7 @@ export function MediaLibrary({
                   <Button variant="ghost" size="icon-sm" aria-label="Copy URL" title="Copy URL" onClick={() => copy(m)}>
                     {copied === m.id ? <Check className="text-success" /> : <Copy />}
                   </Button>
+                  {canUpload && (
                   <Button
                     variant="ghost"
                     size="icon-sm"
@@ -176,12 +185,15 @@ export function MediaLibrary({
                   >
                     <Pencil />
                   </Button>
+                  )}
+                  {canDelete && (
                   <ConfirmDelete
                     action={deleteMediaAction.bind(null, m.id)}
                     title="Delete this image?"
                     description="The file is removed from the library and from storage. Products or pages still using its URL will show a broken image. This cannot be undone."
                     successMessage="Image deleted"
                   />
+                  )}
                 </div>
               </div>
             </li>

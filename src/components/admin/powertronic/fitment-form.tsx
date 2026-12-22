@@ -20,6 +20,7 @@ import { parseYearLabel } from "@/lib/powertronic/years";
 import { fitmentSchema, isOfficialSourceUrl, type FitmentInput } from "@/validations/powertronic";
 import { Field, Section, applyServerErrors, nullableNumberField } from "../form-bits";
 import { CustomerPreview } from "./customer-preview";
+import { runConfirmed } from "../reauth";
 
 type Options = {
   manufacturers: { id: string; name: string }[];
@@ -106,7 +107,7 @@ export function FitmentForm({
     setAdding(true);
     setAddError(null);
     try {
-      const r = await createManufacturerAction(newName);
+      const r = await runConfirmed(() => createManufacturerAction(newName));
       if (!r.ok) {
         setAddError(r.fieldErrors?.name?.[0] ?? r.error);
         return;
@@ -128,7 +129,7 @@ export function FitmentForm({
     setSaving(true);
     setFormError(null);
     try {
-      const r = await saveFitmentAction(id, values);
+      const r = await runConfirmed(() => saveFitmentAction(id, values));
       if (!r.ok) {
         setFormError({ message: r.error, duplicateId: "duplicateId" in r ? r.duplicateId : undefined });
         applyServerErrors(setError, r.fieldErrors);

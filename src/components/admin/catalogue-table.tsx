@@ -8,7 +8,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { approveSourcePriceDef } from "./approve-price-bulk";
 import { BulkActions, type BulkActionDef, type BulkOutcome } from "./bulk-actions";
-import { FlagPills, ProductStatusPill, StagedStatusPill, priceRange } from "./catalogue-ui";
+import { runConfirmed } from "./reauth";
+import type { SourceKey } from "@/services/admin/catalogue/sources";
+import { FlagPills, ProductStatusPill, STICKY_ACTIONS, StagedStatusPill, priceRange } from "./catalogue-ui";
 import { EmptyRow, Pill, TableCard, Thumb } from "./common";
 
 export type StagedRow = {
@@ -32,7 +34,9 @@ export type StagedRow = {
 
 const fail = (error: string): BulkOutcome => ({ ok: 0, failed: 0, summary: error, error });
 
-export function CatalogueTable({ rows, cloudinary, readyCount, isAdmin = false }: { rows: StagedRow[]; cloudinary: boolean; readyCount: number; isAdmin?: boolean }) {
+export type CatalogueRights = { approve: boolean; import: boolean; publish: boolean };
+
+export function CatalogueTable({ source, rows, cloudinary, readyCount, rights }: { source: SourceKey; rows: StagedRow[]; cloudinary: boolean; readyCount: number; rights: CatalogueRights }) {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const ids = rows.map((r) => r.id);
   const allOn = ids.length > 0 && ids.every((i) => sel.has(i));
@@ -63,7 +67,7 @@ export function CatalogueTable({ rows, cloudinary, readyCount, isAdmin = false }
       confirmTitle: `${meta.label} ${productIds.length} product${productIds.length === 1 ? "" : "s"}?`,
       confirmBody: meta.body,
       run: async () => {
-        const r = await meta.fn(productIds);
+        const r = await runConfirmed(async () => await meta.fn(productIds));
         if (!r.ok) return fail(r.error);
         if ("published" in r.data) {
           const d = r.data;
@@ -80,7 +84,7 @@ export function CatalogueTable({ rows, cloudinary, readyCount, isAdmin = false }
     };
   };
 
-  const actions: BulkActionDef[] = [
+  const importing: BulkActionDef[] = [
     {
       key: "import-selected",
       label: "Import selected",
@@ -89,7 +93,7 @@ export function CatalogueTable({ rows, cloudinary, readyCount, isAdmin = false }
       disabled: sel.size === 0,
       confirmTitle: `Import ${sel.size} staged product${sel.size === 1 ? "" : "s"}?`,
       confirmBody: "Creates DRAFT Onespot products (price 0, not approved, images kept as source references). Nothing is published. Rows that are not importable are skipped and reported.",
-      run: async () => importOutcome(await importSelectedAction([...sel])),
+      run: async () => importOutcome(await runConfirmed(() => importSelectedAction([...sel]))),
     },
     {
       key: "import-all",
@@ -99,12 +103,10 @@ export function CatalogueTable({ rows, cloudinary, readyCount, isAdmin = false }
       disabledReason: "No rows are in the Ready to import state.",
       confirmTitle: `Import all ${readyCount} ready products?`,
       confirmBody: "Imports every staged row currently marked Ready to import as DRAFT products. Nothing is published and no prices are copied.",
-      run: async () => importOutcome(await importAllReadyAction()),
+      run: async () => importOutcome(await runConfirmed(() => importAllReadyAction(source))),
     },
-    ...[approveSourcePriceDef(productIds, isAdmin)].filter((a): a is BulkActionDef => a !== null),
-    lifecycle("publish"),
-    lifecycle("unpublish"),
-    lifecycle("archive"),
+  ];
+  const uploading: BulkActionDef[] = [
     {
       key: "upload-images",
       label: "Upload authorised images",
@@ -112,13 +114,25 @@ export function CatalogueTable({ rows, cloudinary, readyCount, isAdmin = false }
       disabled: !cloudinary,
       disabledReason: "Cloudinary is not configured (CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET). Images are never hotlinked or stored locally.",
       confirmTitle: productIds.length ? `Upload authorised images for ${productIds.length} product${productIds.length === 1 ? "" : "s"}?` : "Upload all authorised images?",
-      confirmBody: "Copies images whose rights are confirmed (Authorized – not uploaded) to Onespot's Cloudinary storage, one at a time. Only images from a source you have authorised are uploaded.",
+      confirmBody: "Copies images whose rights are confirmed (Authorized – not uploaded) to Onespot's Cloudinary storage, one at a time. Only images from a source you have authorised are uploaded. With no rows selected this covers every authorised manufacturer, not only the one shown here.",
       run: async () => {
-        const r = await uploadImagesAction(productIds.length ? productIds : "all");
+        const r = await runConfirmed(() => uploadImagesAction(productIds.length ? productIds : "all"));
         if (!r.ok) return fail(r.error);
-        return { ok: r.data.uploaded, failed: r.data.failed, batchId: r.data.batchId, summary: `${r.data.uploaded} of ${r.data.attempted} images uploaded, ${r.data.failed} failed` };
+        const d = r.data;
+        return {
+          ok: d.uploaded,
+          failed: d.failed,
+          batchId: d.batchId,
+          summary: `${d.uploaded} of ${d.attempted} images stored${d.reused ? ` (${d.reused} share a photo that was already stored)` : ""}, ${d.failed} failed${d.pendingPermission ? `, ${d.pendingPermission} skipped because permission is still pending` : ""}`,
+        };
       },
     },
+  ];
+  const actions: BulkActionDef[] = [
+    ...(rights.import ? importing : []),
+    ...[approveSourcePriceDef(productIds, rights.approve)].filter((a): a is BulkActionDef => a !== null),
+    ...(rights.publish ? [lifecycle("publish"), lifecycle("unpublish"), lifecycle("archive")] : []),
+    ...(rights.import ? uploading : []),
   ];
 
   return (
@@ -142,7 +156,7 @@ export function CatalogueTable({ rows, cloudinary, readyCount, isAdmin = false }
               <TableHead>Flags</TableHead>
               <TableHead className="text-right">Fitment</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Onespot product</TableHead>
+              <TableHead className={STICKY_ACTIONS}>Onespot product</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -155,7 +169,7 @@ export function CatalogueTable({ rows, cloudinary, readyCount, isAdmin = false }
                 <TableCell>
                   <Thumb src={r.thumb} alt="" />
                 </TableCell>
-                <TableCell className="max-w-72">
+                <TableCell className="min-w-36 max-w-72 sm:min-w-48">
                   <Link href={`/admin/catalogue/${r.id}`} className="block truncate font-medium hover:text-brand">
                     {r.title}
                   </Link>
@@ -176,14 +190,14 @@ export function CatalogueTable({ rows, cloudinary, readyCount, isAdmin = false }
                     {r.duplicateOfId && <Pill tone="orange">Duplicate</Pill>}
                   </div>
                 </TableCell>
-                <TableCell className="text-right text-text-muted">{r.fitment} models</TableCell>
+                <TableCell className="text-right text-text-muted">{r.fitment === 1 ? "1 model" : `${r.fitment} models`}</TableCell>
                 <TableCell>
                   <StagedStatusPill status={r.status} />
                 </TableCell>
-                <TableCell>
+                <TableCell className={STICKY_ACTIONS}>
                   {r.productId ? (
                     <div className="space-y-1">
-                      <Link href={`/admin/products/${r.productId}`} className="block max-w-44 truncate text-sm text-brand hover:underline">
+                      <Link href={`/admin/products/${r.productId}`} className="ml-auto block max-w-28 truncate text-sm text-brand hover:underline sm:max-w-44">
                         {r.product?.name ?? "View product"}
                       </Link>
                       {r.product && <ProductStatusPill status={r.product.status} />}

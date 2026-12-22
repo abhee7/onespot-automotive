@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { OrderStatusBadge, PageHeader, PaymentBadge, Pill, TableCard, Thumb } from "@/components/admin/common";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
+import { PaymentStatusForm } from "@/components/admin/payment-status-form";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { formatDateTime, formatINR } from "@/lib/format";
-import { getOrder } from "@/services/admin/orders";
+import { getOrder, getOrderHistory } from "@/services/admin/orders";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Order" };
@@ -24,10 +26,17 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export default async function OrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {
-  await requireUser();
+  const user = await requirePermission("orders.view");
   const { id } = await params;
-  const order = await getOrder(id);
+  const [order, history] = await Promise.all([getOrder(id), getOrderHistory(id)]);
   if (!order) notFound();
+  const may = {
+    status: can(user.role, "orders.update"),
+    payment: can(user.role, "payments.record"),
+    refund: can(user.role, "payments.refund"),
+    customer: can(user.role, "customers.view"),
+    product: can(user.role, "products.view"),
+  };
 
   return (
     <>
@@ -55,7 +64,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
                 <li key={it.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                   <Thumb src={it.imageUrl} className="size-14" />
                   <div className="min-w-0 flex-1">
-                    {it.product ? (
+                    {it.product && may.product ? (
                       <Link href={`/admin/products/${it.product.id}`} className="block truncate font-medium hover:text-brand">
                         {it.productName}
                       </Link>
@@ -65,6 +74,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
                     <p className="text-xs text-text-muted">
                       {it.productSku} · {formatINR(it.unitPrice)} × {it.quantity}
                     </p>
+                    {it.suppliedToOrder && <p className="mt-1 text-xs text-brand">Supplied to order: not taken from stock, order it from the supplier.</p>}
                   </div>
                   <span className="font-heading">{formatINR(it.lineTotal)}</span>
                 </li>
@@ -85,6 +95,22 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
               <p className="whitespace-pre-wrap text-text-muted">{order.notes}</p>
             </Card>
           )}
+          <Card title="History">
+            {history.length === 0 ? (
+              <p className="text-text-muted">No changes recorded yet.</p>
+            ) : (
+              <ol className="space-y-2">
+                {history.map((h) => (
+                  <li key={h.id} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+                    <span>{h.summary}</span>
+                    <span className="text-xs text-text-muted">
+                      {h.actorName ?? "System or customer"} · {formatDateTime(h.createdAt)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Card>
           {order.inventoryLogs.length > 0 && (
             <Card title="Inventory movements for this order">
               <ul className="space-y-1 text-xs text-text-muted">
@@ -98,13 +124,19 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
           )}
         </div>
         <div className="space-y-5">
-          <Card title="Update status">
-            <OrderStatusForm orderId={order.id} current={order.status} />
-          </Card>
+          {may.status && (
+            <Card title="Update status">
+              <OrderStatusForm orderId={order.id} current={order.status} />
+            </Card>
+          )}
           <Card title="Customer">
-            <Link href={`/admin/customers/${order.customer.id}`} className="font-medium text-brand hover:underline">
-              {order.customer.name}
-            </Link>
+            {may.customer ? (
+              <Link href={`/admin/customers/${order.customer.id}`} className="font-medium text-brand hover:underline">
+                {order.customer.name}
+              </Link>
+            ) : (
+              <p className="font-medium">{order.customer.name}</p>
+            )}
             <p className="text-text-muted">{order.customer.email}</p>
             {order.customer.phone && <p className="text-text-muted">{order.customer.phone}</p>}
           </Card>
@@ -123,8 +155,21 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
           </Card>
           <Card title="Payment">
             <div className="space-y-1.5">
-              <PaymentBadge status={order.paymentStatus} />
-              <p className="text-xs text-text-muted">Method: {order.paymentMethod}. Online payment is not connected yet — no payment was taken.</p>
+              {order.isDemo ? (
+                <>
+                  <PaymentBadge status={order.paymentStatus} />
+                  <p className="text-xs text-text-muted">Demo order: no payment was taken and nothing is owed.</p>
+                </>
+              ) : (
+                <>
+                  {may.payment ? (
+                    <PaymentStatusForm orderId={order.id} orderNumber={order.orderNumber} total={formatINR(order.total)} current={order.paymentStatus} canRefund={may.refund} />
+                  ) : (
+                    <PaymentBadge status={order.paymentStatus} />
+                  )}
+                  <p className="text-xs text-text-muted">The site takes no payment. Confirm the order with the customer, arrange payment, then record it here.</p>
+                </>
+              )}
             </div>
           </Card>
         </div>

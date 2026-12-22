@@ -1,7 +1,8 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { requireRole } from "@/lib/auth/guards";
+import { audit } from "@/lib/audit";
+import { requirePermission } from "@/lib/auth/guards";
 import {
   modificationSchema,
   reviewSchema,
@@ -11,11 +12,9 @@ import {
 import { fail, invalidId, validId, isUniqueError, nn, zodFail, type AdminResult } from "./result";
 import { revalidateAdmin, revalidateStore } from "./revalidate";
 
-const ROLES = ["ADMIN", "STAFF"] as const;
-
 // ───────────────────────── modifications
 export async function saveModificationAction(id: string | null, input: ModificationInput): Promise<AdminResult<{ id: string }>> {
-  await requireRole([...ROLES]);
+  const me = await requirePermission("content.edit");
   if (id !== null && !validId(id)) return invalidId();
   const parsed = modificationSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
@@ -46,6 +45,7 @@ export async function saveModificationAction(id: string | null, input: Modificat
       }
       return tx.modification.create({ data: { ...scalar, isSample: false, images: { create: images } }, select: { id: true } });
     });
+    await audit({ action: id ? "MODIFICATION_UPDATE" : "MODIFICATION_CREATE", actor: me, entity: "Modification", entityId: saved.id, summary: `${id ? "Edited" : "Created"} build ${d.slug}`, data: { published: d.isPublished } });
     revalidateAdmin("/admin/modifications");
     revalidateStore();
     return { ok: true, data: { id: saved.id } };
@@ -56,10 +56,13 @@ export async function saveModificationAction(id: string | null, input: Modificat
 }
 
 export async function deleteModificationAction(id: string): Promise<AdminResult> {
-  await requireRole([...ROLES]);
+  const me = await requirePermission("content.edit");
   if (!validId(id)) return invalidId();
   try {
-    await db.modification.delete({ where: { id } });
+    await db.$transaction(async (tx) => {
+      const m = await tx.modification.delete({ where: { id }, select: { slug: true } });
+      await audit({ action: "MODIFICATION_DELETE", actor: me, severity: "WARNING", entity: "Modification", entityId: id, summary: `Deleted build ${m.slug}` }, tx);
+    });
   } catch {
     return fail("Could not delete this modification.");
   }
@@ -70,7 +73,7 @@ export async function deleteModificationAction(id: string): Promise<AdminResult>
 
 // ───────────────────────── reviews
 export async function saveReviewAction(id: string | null, input: ReviewInput): Promise<AdminResult> {
-  await requireRole([...ROLES]);
+  const me = await requirePermission("reviews.manage");
   if (id !== null && !validId(id)) return invalidId();
   const parsed = reviewSchema.safeParse(input);
   if (!parsed.success) return zodFail(parsed.error);
@@ -86,8 +89,8 @@ export async function saveReviewAction(id: string | null, input: ReviewInput): P
     isApproved: d.isApproved,
   };
   try {
-    if (id) await db.review.update({ where: { id }, data });
-    else await db.review.create({ data });
+    const saved = id ? await db.review.update({ where: { id }, data, select: { id: true } }) : await db.review.create({ data, select: { id: true } });
+    await audit({ action: id ? "REVIEW_UPDATE" : "REVIEW_CREATE", actor: me, entity: "Review", entityId: saved.id, summary: `${id ? "Edited" : "Added"} a review`, data: { approved: d.isApproved } });
   } catch {
     return fail("Could not save the review.");
   }
@@ -97,10 +100,11 @@ export async function saveReviewAction(id: string | null, input: ReviewInput): P
 }
 
 export async function toggleReviewApprovedAction(id: string, isApproved: boolean): Promise<AdminResult> {
-  await requireRole([...ROLES]);
+  const me = await requirePermission("reviews.manage");
   if (!validId(id)) return invalidId();
   try {
     await db.review.update({ where: { id }, data: { isApproved: !!isApproved } });
+    await audit({ action: "REVIEW_APPROVAL", actor: me, entity: "Review", entityId: id, summary: `Review ${isApproved ? "approved" : "hidden"}` });
   } catch {
     return fail("Review not found.");
   }
@@ -110,10 +114,13 @@ export async function toggleReviewApprovedAction(id: string, isApproved: boolean
 }
 
 export async function deleteReviewAction(id: string): Promise<AdminResult> {
-  await requireRole([...ROLES]);
+  const me = await requirePermission("reviews.manage");
   if (!validId(id)) return invalidId();
   try {
-    await db.review.delete({ where: { id } });
+    await db.$transaction(async (tx) => {
+      await tx.review.delete({ where: { id } });
+      await audit({ action: "REVIEW_DELETE", actor: me, severity: "WARNING", entity: "Review", entityId: id, summary: "Deleted a review" }, tx);
+    });
   } catch {
     return fail("Could not delete this review.");
   }

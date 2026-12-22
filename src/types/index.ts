@@ -3,6 +3,8 @@
 
 export type ImageDTO = { url: string; alt: string };
 
+export type CategoryRef = { name: string; slug: string };
+
 export type CategoryDTO = {
   id: string;
   name: string;
@@ -10,7 +12,12 @@ export type CategoryDTO = {
   tagline: string | null;
   description: string | null;
   imageUrl: string | null;
+  /** public products in this category and its active subcategories, each counted once */
   productCount: number;
+  /** null for a main category */
+  parent: CategoryRef | null;
+  /** active subcategories in display order; always empty on a subcategory (two levels at most) */
+  children: CategoryDTO[];
 };
 
 export type BrandDTO = {
@@ -50,6 +57,8 @@ export type ProductCardDTO = {
   /** Set only when the product has exactly one variant (so a quick add can carry it). */
   variantId: string | null;
   variantTitle: string | null;
+  /** Motorcycle-specific ECU / FuelX listing without stock: it can still be ordered (lib/supply). */
+  toOrder?: boolean;
 };
 
 export type FitmentSourceDTO = "MANUAL" | "IMPORTED";
@@ -92,6 +101,7 @@ export type ProductVariantDTO = {
 export type ProductOptionDTO = { name: string; values: string[] };
 
 export type ProductDetailDTO = ProductCardDTO & {
+  category: CategoryRef & { parent: CategoryRef | null };
   variants: ProductVariantDTO[];
   options: ProductOptionDTO[];
   shortDescription: string;
@@ -165,6 +175,8 @@ export type FitmentDTO = {
   modelSlug: string;
   yearFrom: number;
   yearTo: number | null; // null = current
+  /** exact model years when the range has gaps; empty = every year of the range */
+  years: number[];
   notes: string | null;
   verified: boolean;
   source: FitmentSourceDTO;
@@ -233,6 +245,8 @@ export type CartLine = {
   image: string | null;
   quantity: number;
   maxQuantity: number;
+  /** Supplied to order, not from stock. */
+  toOrder?: boolean;
 };
 
 export type ActionResult<T = undefined> =

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { MotorcycleBrandsManager } from "@/components/admin/motorcycle-brands-manager";
 import { MotorcyclesManager } from "@/components/admin/motorcycles-manager";
 import { PageHeader } from "@/components/admin/common";
-import { requireUser } from "@/lib/auth/guards";
+import { requirePermission } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 import { listMotorcycleBrands, listMotorcycleModels, listSegments } from "@/services/admin/motorcycles";
 import { first } from "@/services/admin/util";
@@ -12,7 +13,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Motorcycles" };
 
 export default async function MotorcyclesPage({ searchParams }: PageProps<"/admin/motorcycles">) {
-  await requireUser();
+  const user = await requirePermission("taxonomy.edit");
+  const canDelete = can(user.role, "products.delete");
   const sp = await searchParams;
   const tab = first(sp.tab) === "brands" ? "brands" : "models";
   const brands = await listMotorcycleBrands();
@@ -29,15 +31,15 @@ export default async function MotorcyclesPage({ searchParams }: PageProps<"/admi
         {tabLink("brands", `Brands (${brands.length})`, "/admin/motorcycles?tab=brands")}
       </div>
       {tab === "brands" ? (
-        <MotorcycleBrandsManager items={brands} />
+        <MotorcycleBrandsManager items={brands} canDelete={canDelete} />
       ) : (
-        <ModelsTab sp={sp} brands={brands} />
+        <ModelsTab sp={sp} brands={brands} canDelete={canDelete} />
       )}
     </>
   );
 }
 
-async function ModelsTab({ sp, brands }: { sp: Record<string, string | string[] | undefined>; brands: Awaited<ReturnType<typeof listMotorcycleBrands>> }) {
+async function ModelsTab({ sp, brands, canDelete }: { sp: Record<string, string | string[] | undefined>; brands: Awaited<ReturnType<typeof listMotorcycleBrands>>; canDelete: boolean }) {
   const [items, segments] = await Promise.all([listMotorcycleModels(sp), listSegments()]);
-  return <MotorcyclesManager items={items} brands={brands.map((b) => ({ id: b.id, name: b.name }))} segments={segments} />;
+  return <MotorcyclesManager items={items} brands={brands.map((b) => ({ id: b.id, name: b.name }))} segments={segments} canDelete={canDelete} />;
 }

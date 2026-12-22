@@ -43,8 +43,13 @@ next-env.d.ts
 
 /src/generated/prisma
 
-.vercel
-.env*
-
-# database backups (contain customer data)
+# database backups and keys (contain customer data or secrets), wherever they are saved
 /backups/
+*.dump
+*.sql.gz
+*.key
+*.gpg
+
+# admin uploads in local development (Cloudinary is used when deployed)
+/public/uploads/*
+!/public/uploads/.gitkeep

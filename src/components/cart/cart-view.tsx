@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatINR, imageUrl } from "@/lib/format";
 import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
+import { SUPPLIED_TO_ORDER } from "@/lib/supply";
 import { useCartValidation } from "./use-cart-validation";
 import { shippingFor } from "@/lib/shipping";
 
@@ -94,6 +95,7 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
                   </Link>
                   {variantLabel(l.variantTitle) && <p className="mt-1 text-sm text-white/80">{variantLabel(l.variantTitle)}</p>}
                   <p className="mt-1 text-xs text-text-muted">SKU {l.sku}</p>
+                  {l.toOrder && <p className="mt-1 text-xs text-text-muted">{SUPPLIED_TO_ORDER}</p>}
                   <p className="mt-1 text-sm tabular-nums md:hidden">{formatINR(l.price)}</p>
                   <button
                     type="button"
@@ -218,7 +220,7 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
             Proceed to checkout <ArrowRight data-icon="inline-end" />
           </Link>
         </Button>
-        <p className="mt-4 text-center text-[11px] text-text-muted">Demo checkout. No payment is taken.</p>
+        <p className="mt-4 text-center text-[11px] text-text-muted">No online payment is taken.</p>
       </aside>
     </div>
   );

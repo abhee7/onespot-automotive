@@ -9,14 +9,16 @@ import { createManufacturerAction, deleteManufacturerAction, renameManufacturerA
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { STICKY_ACTIONS } from "../catalogue-ui";
 import { ActiveBadge, EmptyRow, TableCard } from "../common";
 import { ConfirmDelete } from "../confirm-delete";
 import { Field } from "../form-bits";
 import { FormDialog } from "../form-dialog";
+import { runConfirmed } from "../reauth";
 
 export type ManufacturerRow = { id: string; name: string; slug: string; isActive: boolean; motorcycles: number; fitmentsAll: number; records: number; verified: number };
 
-export function ManufacturersManager({ items }: { items: ManufacturerRow[] }) {
+export function ManufacturersManager({ items, canDelete = true }: { items: ManufacturerRow[]; canDelete?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ManufacturerRow | null>(null);
@@ -36,7 +38,7 @@ export function ManufacturersManager({ items }: { items: ManufacturerRow[] }) {
     setSaving(true);
     setError(null);
     try {
-      const r = editing ? await renameManufacturerAction(editing.id, name) : await createManufacturerAction(name);
+      const r = editing ? await runConfirmed(() => renameManufacturerAction(editing.id, name)) : await runConfirmed(() => createManufacturerAction(name));
       if (!r.ok) {
         setError(r.fieldErrors?.name?.[0] ?? r.error);
         return;
@@ -67,7 +69,7 @@ export function ManufacturersManager({ items }: { items: ManufacturerRow[] }) {
               <TableHead className="text-right">Verified</TableHead>
               <TableHead className="text-right">Shop by Bike models</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className={STICKY_ACTIONS}>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -94,7 +96,7 @@ export function ManufacturersManager({ items }: { items: ManufacturerRow[] }) {
                   <TableCell>
                     <ActiveBadge active={m.isActive} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell className={STICKY_ACTIONS}>
                     <div className="flex justify-end gap-1">
                       <Button asChild variant="ghost" size="sm">
                         <Link href={`/admin/powertronic/new?mfr=${m.id}`}>
@@ -109,12 +111,14 @@ export function ManufacturersManager({ items }: { items: ManufacturerRow[] }) {
                           <Trash2 />
                         </Button>
                       ) : (
-                        <ConfirmDelete
-                          action={deleteManufacturerAction.bind(null, m.id)}
-                          title={`Delete manufacturer “${m.name}”?`}
-                          description="It has no motorcycles and no fitment records. This cannot be undone."
-                          successMessage="Manufacturer deleted"
-                        />
+                        canDelete && (
+                          <ConfirmDelete
+                            action={deleteManufacturerAction.bind(null, m.id)}
+                            title={`Delete manufacturer “${m.name}”?`}
+                            description="It has no motorcycles and no fitment records. This cannot be undone."
+                            successMessage="Manufacturer deleted"
+                          />
+                        )
                       )}
                     </div>
                   </TableCell>

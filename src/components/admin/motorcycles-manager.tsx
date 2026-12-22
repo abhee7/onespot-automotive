@@ -21,6 +21,7 @@ import { FilterBar } from "./filter-bar";
 import { Field, applyServerErrors, nullableNumberField, numberField } from "./form-bits";
 import { FormDialog } from "./form-dialog";
 import { ImageUrlField } from "./image-tools";
+import { runConfirmed } from "./reauth";
 
 type Item = MotorcycleInput & { id: string; brandName: string; slug: string; products: number; needsReview?: boolean };
 const blank = undefined as unknown as number;
@@ -37,7 +38,7 @@ function yearsPreview(from: unknown, to: unknown): string | null {
   return years.length > 6 ? `${years.slice(0, 3).join(", ")} … ${years.slice(-2).join(", ")}` : years.join(", ");
 }
 
-export function MotorcyclesManager({ items, brands, segments }: { items: Item[]; brands: { id: string; name: string }[]; segments: string[] }) {
+export function MotorcyclesManager({ items, brands, segments, canDelete = true }: { items: Item[]; brands: { id: string; name: string }[]; segments: string[]; canDelete?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Item | null>(null);
@@ -71,7 +72,7 @@ export function MotorcyclesManager({ items, brands, segments }: { items: Item[];
   const submit = handleSubmit(async (values) => {
     setSaving(true);
     try {
-      const res = await saveMotorcycleModelAction(editing?.id ?? null, values);
+      const res = await runConfirmed(() => saveMotorcycleModelAction(editing?.id ?? null, values));
       if (res.ok) {
         toast.success(editing ? "Model updated" : "Model added");
         setOpen(false);
@@ -143,12 +144,14 @@ export function MotorcyclesManager({ items, brands, segments }: { items: Item[];
                     <Button variant="ghost" size="icon-sm" aria-label={`Edit ${m.brandName} ${m.model}`} onClick={() => openFor(m)}>
                       <Pencil />
                     </Button>
-                    <ConfirmDelete
-                      action={deleteMotorcycleModelAction.bind(null, m.id)}
-                      title={`Delete ${m.brandName} ${m.model}?`}
-                      description={`This also removes ${m.products} product fitment${m.products === 1 ? "" : "s"} linked to this model. The products themselves are kept. This cannot be undone.`}
-                      successMessage="Model deleted"
-                    />
+                    {canDelete && (
+                      <ConfirmDelete
+                        action={deleteMotorcycleModelAction.bind(null, m.id)}
+                        title={`Delete ${m.brandName} ${m.model}?`}
+                        description={`This also removes ${m.products} product fitment${m.products === 1 ? "" : "s"} linked to this model. The products themselves are kept. This cannot be undone.`}
+                        successMessage="Model deleted"
+                      />
+                    )}
                   </div>
                 </TableCell>
               </TableRow>

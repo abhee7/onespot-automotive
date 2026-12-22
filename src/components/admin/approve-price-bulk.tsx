@@ -3,10 +3,11 @@
 import { BadgeIndianRupee } from "lucide-react";
 import { approveSourcePricesAction } from "@/actions/admin/catalogue";
 import type { BulkActionDef } from "./bulk-actions";
+import { runConfirmed } from "./reauth";
 
 /**
  * Bulk "Approve source price" — sets the Onespot selling price to the supplier's published price (per variant),
- * MRP to the supplier's compare-at price when higher, and marks the price approved. ADMIN only.
+ * MRP to the supplier's compare-at price when higher, and marks the price approved. Needs catalogue.approve.
  * Products already approved or with a manually set price are skipped and listed. Every change is price-logged.
  */
 export function approveSourcePriceDef(productIds: string[], isAdmin: boolean): BulkActionDef | null {
@@ -23,7 +24,7 @@ export function approveSourcePriceDef(productIds: string[], isAdmin: boolean): B
     confirmBody:
       "Sets each product's Onespot selling price to the supplier's published price (per variant) and its MRP to the supplier's compare-at price when higher, then marks the price as approved. Products that already have an approved or manually set price are skipped. Every change is recorded in price history. Products still need an uploaded image and a review before they can be published.",
     run: async () => {
-      const r = await approveSourcePricesAction(productIds);
+      const r = await runConfirmed(() => approveSourcePricesAction(productIds));
       if (!r.ok) return { ok: 0, failed: 0, summary: r.error, error: r.error };
       const d = r.data;
       return {
