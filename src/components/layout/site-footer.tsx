@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { POLICY_LINKS } from "@/content/policies";
 import { NAV_LINKS } from "@/lib/site";
 import type { CategoryDTO, StoreSettings } from "@/types";
 
@@ -111,6 +112,15 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
           <p>
             &copy; {new Date().getFullYear()} {settings.businessName}. All rights reserved.
           </p>
+          <ul aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-2">
+            {POLICY_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="transition-colors hover:text-white">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
           <p className="font-heading uppercase tracking-[0.14em]">{settings.demoMode ? "Demo checkout — payments not live" : "Pay after we confirm your order"}</p>
         </div>
       </div>

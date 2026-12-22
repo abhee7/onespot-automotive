@@ -278,6 +278,21 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
                 ? "No payment is collected in this demo. Placing the order only saves it for demonstration."
                 : "Nothing to pay now. After we confirm your order with you, we agree the payment method together."}
             </p>
+            <p className="mt-3 text-xs leading-relaxed text-text-muted">
+              We do not accept returns or exchanges. By placing your order you agree to our{" "}
+              <Link href="/returns" className="text-white underline underline-offset-4 hover:text-brand">
+                returns
+              </Link>
+              ,{" "}
+              <Link href="/shipping" className="text-white underline underline-offset-4 hover:text-brand">
+                shipping
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="text-white underline underline-offset-4 hover:text-brand">
+                privacy
+              </Link>{" "}
+              policies.
+            </p>
           </fieldset>
 
           <div aria-live="polite">
