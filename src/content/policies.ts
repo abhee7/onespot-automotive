@@ -142,6 +142,7 @@ export function privacyPolicy(s: StoreSettings): Policy {
         paragraphs: [
           "Your cart, wishlist and saved motorcycles are kept in your browser's storage on your device. They are not sent to us until you place an order.",
           "We do not use advertising or tracking cookies, and we do not use analytics tools that follow you across the site.",
+          "The contact page shows our workshop on a Google map. When the map loads, Google may set its own cookies, and Google's privacy policy applies to them.",
         ],
       },
       {

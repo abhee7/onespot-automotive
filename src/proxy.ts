@@ -18,7 +18,8 @@ function contentSecurityPolicy(nonce: string, admin: boolean, local: boolean): s
     "media-src 'self'",
     "worker-src 'self'",
     "manifest-src 'self'",
-    "frame-src 'none'",
+    // the contact page embeds the workshop's Google map; nothing else may be framed, and never in the admin
+    `frame-src ${admin ? "'none'" : "https://www.google.com"}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
