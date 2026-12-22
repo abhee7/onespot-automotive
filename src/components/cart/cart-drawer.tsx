@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatINR, imageUrl } from "@/lib/format";
 import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
+import { freeShippingProgress } from "@/lib/shipping";
 import { SUPPLIED_TO_ORDER } from "@/lib/supply";
 
 type CartDrawerProps = { freeShippingThreshold: number; shippingFlatFee: number };
@@ -23,8 +24,7 @@ export function CartDrawer({ freeShippingThreshold, shippingFlatFee }: CartDrawe
   const lines = hydrated ? storedLines : [];
   const count = cartCount(lines);
   const subtotal = cartSubtotal(lines);
-  const remaining = Math.max(0, freeShippingThreshold - subtotal);
-  const progress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+  const { remaining, progress } = freeShippingProgress(subtotal, freeShippingThreshold);
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>

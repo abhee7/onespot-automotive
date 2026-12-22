@@ -22,7 +22,7 @@ import { updateOrderStatusAction } from "@/actions/admin/orders";
 import { saveVariantsAction, updateProductAction } from "@/actions/admin/products";
 import type { ProductInput } from "@/validations/admin";
 
-const state = { product: { id: "p1", stock: 0 } as { id: string; stock: number; description?: string }, variants: [] as V[], order: { id: "o1", orderNumber: "OSA-1", status: "CONFIRMED", items: [] as Item[] }, logs: [] as Record<string, unknown>[] };
+const state = { product: { id: "p1", stock: 0 } as { id: string; stock: number; description?: string; salesCount?: number; status?: string }, variants: [] as V[], order: { id: "o1", orderNumber: "OSA-1", status: "CONFIRMED", items: [] as Item[] }, logs: [] as Record<string, unknown>[] };
 /** runs once, between a read and the write that depends on it: another request committing in between */
 let afterRead: (() => unknown) | null = null;
 const interleave = async () => {
@@ -78,9 +78,16 @@ beforeEach(() => {
         return snapshot;
       },
       findFirst: async () => null,
-      update: async (q: { data: { stock?: StockWrite; description?: string } }) => {
+      // only the best-seller counter is written this way (when an order is cancelled or returned)
+      updateMany: async (q: { where: { salesCount: { gte: number } }; data: { salesCount: { decrement: number } } }) => {
+        const ok = (state.product.salesCount ?? 0) >= q.where.salesCount.gte;
+        if (ok) state.product.salesCount = (state.product.salesCount ?? 0) - q.data.salesCount.decrement;
+        return { count: ok ? 1 : 0 };
+      },
+      update: async (q: { data: { stock?: StockWrite; description?: string; status?: string } }) => {
         await interleave();
         if (q.data.description !== undefined) state.product.description = q.data.description;
+        if (q.data.status !== undefined) state.product.status = q.data.status;
         applyStock(state.product, q.data.stock);
         return structuredClone({ ...state.product, _count: { variants: state.variants.length } });
       },
@@ -98,6 +105,7 @@ beforeEach(() => {
       },
     },
     productImage: { deleteMany: none, findMany: none },
+    sourceProduct: { updateMany: async () => ({ count: 0 }) },
     compatibility: { deleteMany: none },
     motorcycle: { findMany: none },
     inventoryLog: { create: async (q: { data: Record<string, unknown> }) => void state.logs.push(q.data) },
@@ -194,6 +202,42 @@ describe("cancelling an order", () => {
     expect(state.product.stock).toBe(7);
   });
 
+  it("takes the cancelled sale off the best-seller count, never below zero", async () => {
+    state.product.salesCount = 3;
+    await cancel();
+    expect(state.product.salesCount).toBe(1);
+    state.order = { ...state.order, status: "CONFIRMED", items: [{ productId: "p1", variantId: null, quantity: 5 }] };
+    await cancel();
+    expect(state.product.salesCount).toBe(1); // 1 - 5 would go negative: left alone
+  });
+
+  it("a shipped or delivered order cannot be cancelled, and nothing goes back into stock", async () => {
+    for (const status of ["SHIPPED", "DELIVERED"]) {
+      state.order.status = status;
+      await expect(cancel()).resolves.toMatchObject({ ok: false, error: expect.stringContaining("can no longer be cancelled") });
+      expect(state.order.status).toBe(status);
+      expect(state.product.stock).toBe(5);
+    }
+    // nor by stepping back first: a shipped order cannot go back to processing
+    state.order.status = "SHIPPED";
+    await expect(updateOrderStatusAction({ orderId: "o1", status: "PROCESSING" })).resolves.toMatchObject({ ok: false });
+    expect(state.logs).toEqual([]);
+  });
+
+  it("a returned order puts its stock back once, logged as a return, and is then closed", async () => {
+    state.order.status = "DELIVERED";
+    await expect(updateOrderStatusAction({ orderId: "o1", status: "RETURNED" })).resolves.toEqual({ ok: true });
+    expect(state.product.stock).toBe(7);
+    expect(state.logs).toEqual([expect.objectContaining({ change: 2, reason: "RETURN", note: "Order OSA-1 returned" })]);
+    await expect(updateOrderStatusAction({ orderId: "o1", status: "SHIPPED" })).resolves.toMatchObject({ ok: false, error: expect.stringContaining("cannot be reopened") });
+    expect(state.product.stock).toBe(7);
+  });
+
+  it("an order that has not shipped cannot be marked returned", async () => {
+    await expect(updateOrderStatusAction({ orderId: "o1", status: "RETURNED" })).resolves.toMatchObject({ ok: false });
+    expect(state.product.stock).toBe(5);
+  });
+
   it("a sale during a cancel is not lost", async () => {
     const order = (h.db.order as { findUnique: () => Promise<unknown> }).findUnique;
     (h.db.order as { findUnique: () => Promise<unknown> }).findUnique = async () => {
@@ -261,6 +305,18 @@ describe("product form", () => {
     state.product.stock = 2;
     await expect(updateProductAction("p1", form({ stock: 2 }), 5)).resolves.toEqual({ ok: true });
     expect(state.logs).toEqual([]);
+  });
+
+  it("sends a published product back to draft when an edit leaves it failing the publish rules", async () => {
+    state.product.status = "PUBLISHED"; // and it has no uploaded photo
+    await expect(updateProductAction("p1", form({ description: "Better description" }), 5)).resolves.toEqual({ ok: true });
+    expect(state.product.status).toBe("DRAFT");
+  });
+
+  it("a stock-only edit does not re-check the publish rules", async () => {
+    state.product.status = "PUBLISHED";
+    await expect(updateProductAction("p1", form({ stock: 9 }), 5)).resolves.toEqual({ ok: true });
+    expect(state.product.status).toBe("PUBLISHED");
   });
 
   it("does not overwrite different stock when the form's loaded value is missing", async () => {

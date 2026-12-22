@@ -4,7 +4,7 @@ import { ArrowRight, MessageCircle, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MRP_LABEL, PRICE_ON_REQUEST, generationLabel } from "@/lib/powertronic/constants";
 import { formatINR, imageUrl } from "@/lib/format";
-import { buildWhatsAppUrl, resolveWhatsAppNumber } from "@/lib/whatsapp";
+import { whatsAppLinkProps, resolveWhatsAppNumber } from "@/lib/whatsapp";
 import type { CustomerFitment } from "@/services/powertronic";
 import { GenerationBadge } from "./generation-badge";
 import { bikeLabel, installationEnquiryHref, listingWhatsAppMessage } from "./shared";
@@ -28,7 +28,7 @@ export function ListingCard({
   year: number | null;
   whatsappNumber: string | null;
 }) {
-  const wa = buildWhatsAppUrl(
+  const wa = whatsAppLinkProps(
     listingWhatsAppMessage({
       listingName: r.listing.name,
       maker,
@@ -103,7 +103,7 @@ export function ListingCard({
         ) : (
           <>
             <Button asChild variant="brand" size="lg" className="w-full @[22rem]:flex-1">
-              <a href={wa} target="_blank" rel="noopener noreferrer">
+              <a {...wa}>
                 <MessageCircle data-icon="inline-start" />
                 Enquire
                 <span className="sr-only"> about {r.listing.name} on WhatsApp (opens in a new tab)</span>

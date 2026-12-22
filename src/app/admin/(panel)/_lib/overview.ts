@@ -1,4 +1,5 @@
 import "server-only";
+import { NEW_ENQUIRY_WHERE, UNSOLD_ORDER_STATUSES } from "@/validations/admin";
 import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { getStoreSettings } from "@/lib/settings";
@@ -31,8 +32,8 @@ export async function getOverviewFor(role: string) {
       : skip,
     may.orders ? db.order.count({ where: counted }) : skip,
     may.customers ? db.customer.count() : skip,
-    may.enquiries ? Promise.all([db.enquiry.count(), db.enquiry.count({ where: { status: "NEW" } })]).then(([total, fresh]) => ({ total, fresh })) : skip,
-    may.finance ? db.order.aggregate({ _sum: { total: true }, where: { ...counted, status: { not: "CANCELLED" } } }).then((a) => a._sum.total ?? 0) : skip,
+    may.enquiries ? Promise.all([db.enquiry.count(), db.enquiry.count({ where: NEW_ENQUIRY_WHERE })]).then(([total, fresh]) => ({ total, fresh })) : skip,
+    may.finance ? db.order.aggregate({ _sum: { total: true }, where: { ...counted, status: { notIn: [...UNSOLD_ORDER_STATUSES] } } }).then((a) => a._sum.total ?? 0) : skip,
     may.inventory
       ? Promise.all([
           db.product.count({ where: lowWhere }),
@@ -50,7 +51,7 @@ export async function getOverviewFor(role: string) {
     may.products && sales
       ? db.orderItem.groupBy({
           by: ["productId"],
-          where: { productId: { not: null }, order: { ...counted, status: { not: "CANCELLED" } } },
+          where: { productId: { not: null }, order: { ...counted, status: { notIn: [...UNSOLD_ORDER_STATUSES] } } },
           _sum: { quantity: true },
           orderBy: { _sum: { quantity: "desc" } },
           take: 5,
@@ -59,7 +60,7 @@ export async function getOverviewFor(role: string) {
     may.enquiries
       ? db.enquiry.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: { id: true, name: true, type: true, status: true, subject: true, message: true, createdAt: true } })
       : skip,
-    may.finance ? db.order.findMany({ where: { ...counted, createdAt: { gte: daysAgo(89) }, status: { not: "CANCELLED" } }, select: { createdAt: true, total: true } }) : skip,
+    may.finance ? db.order.findMany({ where: { ...counted, createdAt: { gte: daysAgo(89) }, status: { notIn: [...UNSOLD_ORDER_STATUSES] } }, select: { createdAt: true, total: true } }) : skip,
     may.catalogue
       ? Promise.all([
           db.sourceProduct.count({ where: { status: "READY_TO_IMPORT" } }),

@@ -56,6 +56,7 @@ GRANT SELECT, INSERT ON "FitmentEvidence" TO onespot_app;
 -- ── Shop: orders and customers are never deleted by the website ──────────────────────────────────────────────
 GRANT SELECT, INSERT, UPDATE ON "Customer", "Order", "StoreSetting" TO onespot_app;
 GRANT SELECT, INSERT ON "OrderItem", "Address" TO onespot_app;
+GRANT USAGE ON SEQUENCE "order_number_seq" TO onespot_app;                     -- nextval() for order numbers
 -- "Cart" and "CartItem" are not used by the code: no grant.
 
 -- New tables made by the owner later are readable at once; anything more must be granted on purpose.

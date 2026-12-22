@@ -9,6 +9,7 @@ import { requirePermission } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { formatDate, formatDateTime, formatINR } from "@/lib/format";
 import { getCustomer } from "@/services/admin/customers";
+import { UNSOLD_ORDER_STATUSES } from "@/validations/admin";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Customer" };
@@ -29,7 +30,7 @@ export default async function CustomerDetailPage({ params }: PageProps<"/admin/c
   const { id } = await params;
   const c = await getCustomer(id);
   if (!c) notFound();
-  const spent = c.orders.filter((o) => o.status !== "CANCELLED").reduce((s, o) => s + o.total, 0);
+  const spent = c.orders.filter((o) => !(UNSOLD_ORDER_STATUSES as readonly string[]).includes(o.status)).reduce((s, o) => s + o.total, 0);
 
   return (
     <>

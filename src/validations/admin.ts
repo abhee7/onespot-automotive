@@ -191,24 +191,32 @@ export const stockAdjustSchema = z
 export type StockAdjustInput = z.infer<typeof stockAdjustSchema>;
 
 // ───────────────────────── orders / customers / enquiries
-export const ORDER_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
+export const ORDER_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "RETURNED"] as const;
+/** Orders that did not end in a sale: left out of revenue, best-sellers and open-order counts. */
+export const UNSOLD_ORDER_STATUSES = ["CANCELLED", "RETURNED"] as const;
 /** Payment is arranged outside the site; staff record the outcome. Demo orders have no payment. */
 export const PAYMENT_STATUSES = ["UNPAID", "PAID", "REFUNDED"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 /**
- * Where an order may go next. Forward steps may be skipped and a step back is allowed before delivery. A delivered order can
- * only go back to shipped (a mis-click); a cancelled one never reopens: its stock was already returned.
+ * Where an order may go next. Forward steps may be skipped and a step back is allowed until the goods leave the shop.
+ * Once shipped, the goods are with the courier or the customer, so the order can no longer be cancelled (which would put
+ * stock back that is not on the shelf): it is delivered, or marked returned when the goods come back, and only then is
+ * the stock returned. A delivered order can step back to shipped (a mis-click). Cancelled and returned orders are closed:
+ * their stock was already returned.
  */
 export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   PENDING: ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"],
   CONFIRMED: ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"],
   PROCESSING: ["CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"],
-  SHIPPED: ["PROCESSING", "DELIVERED", "CANCELLED"],
-  DELIVERED: ["SHIPPED"],
+  SHIPPED: ["DELIVERED", "RETURNED"],
+  DELIVERED: ["SHIPPED", "RETURNED"],
   CANCELLED: [],
+  RETURNED: [],
 };
+/** Statuses that hand stock back: cancelled before dispatch, or returned once the goods are received back. */
+export const RESTOCKING_STATUSES: readonly OrderStatus[] = ["CANCELLED", "RETURNED"];
 
 /** Payment changes staff may record. A refund is only for a paid order; undoing a refund puts it back to paid. */
 export const PAYMENT_TRANSITIONS: Record<string, readonly PaymentStatus[] | undefined> = {
@@ -217,6 +225,8 @@ export const PAYMENT_TRANSITIONS: Record<string, readonly PaymentStatus[] | unde
   REFUNDED: ["PAID"],
 };
 export const isRefundChange = (from: string, to: string) => from === "REFUNDED" || to === "REFUNDED";
+/** Paid back to unpaid: takes a recorded payment off the books, so it is confirmed and logged like a refund. */
+export const isPaymentReversal = (from: string, to: string) => from === "PAID" && to === "UNPAID";
 
 export const paymentStatusSchema = z.object({ orderId: id.min(1), paymentStatus: z.enum(PAYMENT_STATUSES) });
 export const orderStatusSchema = z.object({ orderId: id.min(1), status: z.enum(ORDER_STATUSES) });
@@ -229,6 +239,11 @@ export const customerSchema = z.object({
 export type CustomerInput = z.infer<typeof customerSchema>;
 
 export const ENQUIRY_STATUSES = ["NEW", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
+/**
+ * "New enquiries" on the dashboard: messages waiting for a reply. A WhatsApp tap is only a record that someone opened
+ * WhatsApp (the conversation is there), so it is never counted, including taps logged as NEW before this rule.
+ */
+export const NEW_ENQUIRY_WHERE = { status: "NEW", type: { not: "WHATSAPP" } } as const;
 export const enquiryUpdateSchema = z.object({
   status: z.enum(ENQUIRY_STATUSES),
   adminNote: text(2000),
@@ -275,7 +290,12 @@ export const settingsSchema = z.object({
   description: text(600),
   logoUrl: optionalImage,
   phone: z.string().trim().max(25).regex(/^[0-9+\-\s()]*$/, "Digits, spaces, + - ( ) only"),
-  whatsappNumber: z.string().trim().regex(/^(\d{10,15})?$/, "Digits only with country code, e.g. 919876543210"),
+  whatsappNumber: z
+    .string()
+    .trim()
+    .regex(/^(\d{10,15})?$/, "Digits only with country code, e.g. 919876543210")
+    // a 10-digit number is only accepted as an Indian mobile (91 is added when the link is built)
+    .refine((v) => v.length !== 10 || /^[6-9]/.test(v), "A 10-digit number must be an Indian mobile starting 6-9; otherwise include the country code"),
   email: optionalEmail,
   addressLine: text(300),
   city: reqText(80, "City"),

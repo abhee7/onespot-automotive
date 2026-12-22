@@ -9,7 +9,7 @@ import { LINES } from "@/lib/ecu/families";
 import { formatINR } from "@/lib/format";
 import { PRICE_ON_REQUEST } from "@/lib/powertronic/constants";
 import { cn } from "@/lib/utils";
-import { buildWhatsAppUrl, resolveWhatsAppNumber } from "@/lib/whatsapp";
+import { whatsAppLinkProps, resolveWhatsAppNumber } from "@/lib/whatsapp";
 import { fuelxMessage } from "./message";
 import { StateBadge } from "./state-badge";
 
@@ -64,7 +64,7 @@ export function FuelxSelector({ entries, whatsappNumber, initial }: { entries: F
               const name = LINES[a.line].name;
               const bike = `${makerName} ${modelName}`;
               const hit = a.state === "verified" && a.matches.length === 1 ? a.matches[0] : null;
-              const wa = buildWhatsAppUrl(fuelxMessage({ product: hit?.listing.name ?? name, bike, configuration: hit?.configuration ?? configName, year: query.year }), resolveWhatsAppNumber(whatsappNumber));
+              const wa = whatsAppLinkProps(fuelxMessage({ product: hit?.listing.name ?? name, bike, configuration: hit?.configuration ?? configName, year: query.year }), resolveWhatsAppNumber(whatsappNumber));
               return (
                 <li key={a.line} className="flex flex-col rounded-md border border-line bg-ink p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -93,7 +93,7 @@ export function FuelxSelector({ entries, whatsappNumber, initial }: { entries: F
                       </Button>
                     ) : (
                       <Button asChild variant={a.state === "unsupported" ? "outline-light" : "brand"} size="lg" className="sm:flex-1">
-                        <a href={wa} target="_blank" rel="noopener noreferrer">
+                        <a {...wa}>
                           <MessageCircle data-icon="inline-start" />
                           {a.state === "unsupported" ? "Ask us" : "Enquire"}
                           <span className="sr-only"> about {name} on WhatsApp (opens in a new tab)</span>

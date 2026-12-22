@@ -99,6 +99,8 @@ export async function submitEnquiry(raw: unknown): Promise<ActionResult> {
     return { ok: false, error: "Please check the highlighted fields.", fieldErrors: parsed.error.flatten().fieldErrors };
   }
   const d = parsed.data;
+  // Honeypot: bots fill every field. Pretend success, store nothing.
+  if (d.website) return { ok: true };
   if (!d.email && !d.phone) {
     return { ok: false, error: "Add an email or phone number so we can reply.", fieldErrors: { email: ["Email or phone is required"] } };
   }
@@ -140,11 +142,14 @@ export async function logWhatsAppEnquiry(productId: string): Promise<void> {
   if (await overLimit("wa", await clientIp(), 20, TEN_MIN)) return;
   const p = await db.product.findFirst({ where: { ...publicProductWhere, id: productId }, select: { id: true, name: true } });
   if (!p) return;
+  // a record of interest, not a message to answer: the conversation itself happens on WhatsApp, so it is never NEW
   await db.enquiry.create({
     data: {
       type: "WHATSAPP",
+      status: "CLOSED",
       name: "WhatsApp visitor",
       message: `Opened a WhatsApp enquiry for ${p.name}.`,
+      adminNote: "Logged automatically when a visitor opened WhatsApp from this product. Any conversation is in WhatsApp.",
       productId: p.id,
     },
   });

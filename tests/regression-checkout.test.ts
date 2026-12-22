@@ -19,7 +19,9 @@ function shop(seed: Product[]) {
   const hooks: { beforeDecrement?: () => void } = {};
   const allVariants = () => state.products.flatMap((p) => p.variants);
 
+  let seq = 0;
   const tx = {
+    $queryRaw: async () => [{ n: BigInt(++seq) }], // the order-number sequence
     product: {
       findMany: async (q: { where: { id: { in: string[] } } }) => {
         queries.push(q);
@@ -59,7 +61,7 @@ function shop(seed: Product[]) {
       findMany: async (q: { where: { OR: [{ shipEmail: string }, { shipPhone: { endsWith: string } }] } }) =>
         state.orders.filter(
           (o) =>
-            !o.isDemo && o.paymentStatus === "UNPAID" && !["CANCELLED", "DELIVERED"].includes((o.status as string) ?? "PENDING") &&
+            !o.isDemo && o.paymentStatus === "UNPAID" && !["CANCELLED", "RETURNED", "DELIVERED"].includes((o.status as string) ?? "PENDING") &&
             (o.shipEmail === q.where.OR[0].shipEmail || String(o.shipPhone).endsWith(q.where.OR[1].shipPhone.endsWith)),
         ),
       create: async (q: { data: Record<string, unknown> }) => {

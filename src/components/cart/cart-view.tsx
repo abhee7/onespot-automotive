@@ -22,7 +22,7 @@ import { formatINR, imageUrl } from "@/lib/format";
 import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
 import { SUPPLIED_TO_ORDER } from "@/lib/supply";
 import { useCartValidation } from "./use-cart-validation";
-import { shippingFor } from "@/lib/shipping";
+import { freeShippingProgress, shippingFor } from "@/lib/shipping";
 
 type Props = { freeShippingThreshold: number; shippingFlatFee: number };
 
@@ -65,8 +65,7 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
   const count = cartCount(lines);
   const shipping = shippingFor(subtotal, { shippingFlatFee, freeShippingThreshold });
   const total = subtotal + shipping;
-  const remaining = Math.max(0, freeShippingThreshold - subtotal);
-  const progress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+  const { remaining, progress } = freeShippingProgress(subtotal, freeShippingThreshold);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_26rem] xl:gap-16">
@@ -197,7 +196,9 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
           >
             <div className="h-full bg-brand transition-[width] duration-500" style={{ width: `${progress}%` }} />
           </div>
-          <p className="mt-2 text-[11px] text-text-muted">Free shipping over {formatINR(freeShippingThreshold)}</p>
+          <p className="mt-2 text-[11px] text-text-muted">
+            {freeShippingThreshold > 0 ? `Free shipping over ${formatINR(freeShippingThreshold)}` : "Free shipping on every order"}
+          </p>
         </div>
 
         <dl className="mt-6 space-y-3 border-t border-line pt-6 text-sm">

@@ -8,6 +8,8 @@ import { ProductGrid } from "@/components/products/product-grid";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { PowertronicBrandBlock } from "@/components/powertronic/brand-block";
 import { CatalogueEmpty } from "@/components/shared/catalogue-empty";
+import { Pagination } from "@/components/shop/pagination";
+import { EMPTY_STATE, parseUrlState } from "@/components/shop/shop-query";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
 import { getStoreSettings } from "@/lib/settings";
 import { getBrandBySlug, getProducts } from "@/services/catalog";
@@ -24,13 +26,16 @@ export async function generateMetadata({ params }: PageProps<"/brands/[slug]">):
   };
 }
 
-export default async function BrandPage({ params }: PageProps<"/brands/[slug]">) {
-  const { slug } = await params;
+const PER_PAGE = 24;
+
+export default async function BrandPage({ params, searchParams }: PageProps<"/brands/[slug]">) {
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const brand = await getBrandBySlug(slug);
   if (!brand) notFound();
+  const { page } = parseUrlState(sp);
 
   const [result, settings] = await Promise.all([
-    getProducts({ brand: [brand.slug], perPage: 48, sort: "featured" }),
+    getProducts({ brand: [brand.slug], perPage: PER_PAGE, page, sort: "featured" }),
     getStoreSettings(),
   ]);
 
@@ -38,7 +43,7 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
     <>
       <section className="border-b border-line pt-16 sm:pt-24">
         <div className="container-x pb-12 pt-8 sm:pb-16">
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Brands", href: "/brands" }, { label: brand.name }]} />
+          <Breadcrumbs items={[{ label: "Brands", href: "/brands" }, { label: brand.name }]} />
           <div className="mt-8 flex flex-col gap-8 md:flex-row md:items-center">
             {brand.logoUrl ? (
               <div className="relative flex h-32 w-full max-w-xs shrink-0 items-center justify-center rounded-md bg-white sm:h-36">
@@ -81,7 +86,10 @@ export default async function BrandPage({ params }: PageProps<"/brands/[slug]">)
 
       <section aria-label={`${brand.name} products`} className="container-x py-12 sm:py-16">
         {result.total > 0 ? (
-          <ProductGrid products={result.items} />
+          <>
+            <ProductGrid products={result.items} />
+            <Pagination basePath={`/brands/${brand.slug}`} state={{ ...EMPTY_STATE, page: result.page }} page={result.page} pageCount={result.pageCount} />
+          </>
         ) : (
           <CatalogueEmpty
             whatsappNumber={settings.whatsappNumber}

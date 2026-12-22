@@ -36,12 +36,19 @@ export function lineKey(productId: string, variantId?: string | null): string {
   return variantId ? `${productId}::${variantId}` : productId;
 }
 
-/** Time-based order number (OSA-2026-4821937-52): monotonic per ms + random suffix, so no count() race. */
-export function nextOrderNumber(): string {
-  const year = new Date().getFullYear();
-  const stamp = String(Date.now()).slice(-7);
-  const rand = String(Math.floor(Math.random() * 100)).padStart(2, "0");
-  return `OSA-${year}-${stamp}${rand}`;
+/** OSA-2026-000123: the year in India and a 6-digit running number (15 characters, so it also fits invoice numbering). */
+export function formatOrderNumber(n: number, at: Date = new Date()): string {
+  const year = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric" }).format(at);
+  return `OSA-${year}-${String(n).padStart(6, "0")}`;
+}
+
+/**
+ * The next order number, from a Postgres sequence: every call gets a different number, even from simultaneous checkouts,
+ * so two orders can never collide (the old time-based number repeated every few hours). A rolled-back checkout leaves a gap.
+ */
+export async function nextOrderNumber(tx: Pick<Prisma.TransactionClient, "$queryRaw">): Promise<string> {
+  const [row] = await tx.$queryRaw<{ n: bigint }[]>`SELECT nextval('order_number_seq') AS n`;
+  return formatOrderNumber(Number(row.n));
 }
 
 /** Merges duplicate lines (same product + variant) and caps each line at MAX_PER_LINE. */
@@ -156,7 +163,7 @@ export async function placeOrder(
     if (!isDemo) {
       const phone = normalisePhone(c.phone);
       const open = await tx.order.findMany({
-        where: { isDemo: false, paymentStatus: "UNPAID", status: { notIn: ["CANCELLED", "DELIVERED"] }, OR: [{ shipEmail: c.email }, { shipPhone: { endsWith: phone.slice(-4) } }] },
+        where: { isDemo: false, paymentStatus: "UNPAID", status: { notIn: ["CANCELLED", "RETURNED", "DELIVERED"] }, OR: [{ shipEmail: c.email }, { shipPhone: { endsWith: phone.slice(-4) } }] },
         select: { shipEmail: true, shipPhone: true },
         take: 50,
       });
@@ -216,7 +223,7 @@ export async function placeOrder(
 
     const created = await tx.order.create({
       data: {
-        orderNumber: nextOrderNumber(),
+        orderNumber: await nextOrderNumber(tx),
         customerId: cust.id,
         subtotal,
         shippingFee,

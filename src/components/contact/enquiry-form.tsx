@@ -71,6 +71,7 @@ export function EnquiryForm({
       message: defaultMessage,
       bikeModel: defaultBikeModel,
       productId: productId ?? "",
+      website: "",
     },
   });
 
@@ -194,6 +195,11 @@ export function EnquiryForm({
         )}
       </div>
       {!subjectOptions && <input type="hidden" {...register("subject")} />}
+      {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+        <label htmlFor={id("website")}>Website</label>
+        <input id={id("website")} type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
+      </div>
       <Field id={id("message")} label={messageLabel} required error={err("message")}>
         <Textarea
           id={id("message")}
