@@ -1,0 +1,74 @@
+# Checks every push and pull request: the migrations apply to an empty database, then typecheck, lint, tests and a
+# production build. Uses a throwaway Postgres inside the runner and placeholder values only: no repository secrets, and
+# nothing here can reach the live site or the Neon database.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: onespot_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d onespot_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      # placeholders for this runner only, not real credentials
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/onespot_ci?schema=public
+      # also runs tests/security-integration.test.ts (one-time codes, parallel rate limits) against that database
+      SECURITY_TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/onespot_ci?schema=public
+      AUTH_SECRET: ci-placeholder-auth-secret-not-used-anywhere-else-0000
+      MFA_ENCRYPTION_KEY: ci-placeholder-mfa-key-not-used-anywhere-else-00000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci # postinstall runs prisma generate
+
+      - name: Apply migrations to an empty database
+        run: npx prisma migrate deploy
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npx eslint .
+
+      - name: Tests
+        run: npx vitest run
+
+      - name: Production build
+        run: npx next build
