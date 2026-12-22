@@ -24,7 +24,7 @@ const inr = (n: number | null) => (n === null ? "none" : `₹${n.toLocaleString(
 
 async function main() {
   const list = JSON.parse(readFileSync("data/fuelx-2026-price-list.json", "utf8")) as { rows: PriceListRow[] };
-  const admin = await db.user.findFirst({ where: { role: "ADMIN" }, orderBy: { createdAt: "asc" }, select: { id: true, role: true } });
+  const admin = await db.user.findFirst({ where: { role: { in: ["SUPER_ADMIN", "ADMIN"] }, isActive: true }, orderBy: { createdAt: "asc" }, select: { id: true, role: true } }); // the oldest active (Super) Admin
   if (!admin) throw new Error("No admin user to record the price changes under");
   const rows = await db.performanceFitment.findMany({
     where: { productLine: { in: ["POWERTRONIC", "FUELX_LITE", "FUELX_PRO_PLUS"] }, listingProductId: { not: null } },
