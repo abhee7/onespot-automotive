@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { EnquiryForm } from "@/components/contact/enquiry-form";
-import { DemoBadge } from "@/components/shared/demo-badge";
 import { PageHeader } from "@/components/shared/page-header";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { getStoreSettings } from "@/lib/settings";
+import { addressHasCity, SHOP_MAP } from "@/lib/site";
 import { generalEnquiryMessage, resolveWhatsAppNumber } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -82,7 +82,7 @@ export default async function ContactPage() {
             <InfoCard icon={MapPin} label="Workshop">
               {s.addressLine ? (
                 <address className="not-italic">
-                  {s.addressLine}, {s.city}, {s.state}
+                  {addressHasCity(s.addressLine, s.city) ? s.addressLine : `${s.addressLine}, ${s.city}, ${s.state}`}
                 </address>
               ) : (
                 <span className="text-text-muted">
@@ -117,14 +117,32 @@ export default async function ContactPage() {
               </div>
             )}
 
-            <div
-              role="img"
-              aria-label="Map placeholder"
-              className="flex aspect-[16/10] flex-col items-center justify-center gap-3 rounded-md border border-dashed border-line bg-surface px-6 text-center"
-            >
-              <MapPin className="size-7 text-text-muted" strokeWidth={1.25} aria-hidden="true" />
-              <p className="max-w-xs text-sm text-text-muted">Map will be added once the workshop address is confirmed.</p>
-              <DemoBadge label="Placeholder" />
+            <div className="overflow-hidden rounded-md border border-line bg-surface">
+              <iframe
+                src={SHOP_MAP.embedUrl}
+                title={`Map: ${s.businessName} workshop`}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="block aspect-[16/10] w-full border-0"
+              />
+              <div className="flex flex-wrap gap-x-6 gap-y-2 p-4">
+                <a
+                  href={SHOP_MAP.placeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-heading text-xs font-semibold uppercase tracking-[0.16em] text-brand transition-colors hover:text-white"
+                >
+                  Open in Google Maps <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={SHOP_MAP.directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-heading text-xs font-semibold uppercase tracking-[0.16em] text-brand transition-colors hover:text-white"
+                >
+                  Get directions <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </aside>
         </div>

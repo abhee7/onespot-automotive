@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { POLICY_LINKS } from "@/content/policies";
-import { NAV_LINKS } from "@/lib/site";
+import { addressHasCity, NAV_LINKS, SHOP_MAP } from "@/lib/site";
 import type { CategoryDTO, StoreSettings } from "@/types";
 
 type SiteFooterProps = {
@@ -75,9 +75,26 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
         <div>
           <h2 className={headCls}>Visit &amp; contact</h2>
           <address className="space-y-3 text-sm not-italic text-text-muted">
-            <p>{settings.addressLine ?? `Address: To be confirmed`}</p>
-            <p>{location}</p>
-            <p>Phone: {settings.phone ?? "To be confirmed"}</p>
+            {settings.addressLine ? (
+              <p>
+                <a href={SHOP_MAP.placeUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
+                  {settings.addressLine}
+                </a>
+              </p>
+            ) : (
+              <p>Address: To be confirmed</p>
+            )}
+            {!addressHasCity(settings.addressLine, settings.city) && <p>{location}</p>}
+            <p>
+              Phone:{" "}
+              {settings.phone ? (
+                <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} className="transition-colors hover:text-white">
+                  {settings.phone}
+                </a>
+              ) : (
+                "To be confirmed"
+              )}
+            </p>
             <p>Email: {settings.email ?? "To be confirmed"}</p>
             <p>Hours: {settings.businessHours ?? "To be confirmed"}</p>
           </address>

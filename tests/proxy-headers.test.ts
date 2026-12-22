@@ -34,10 +34,16 @@ describe("content security policy", () => {
 
   it("closes everything else", async () => {
     const policy = csp(await call("/shop"));
-    for (const d of ["default-src 'self'", "object-src 'none'", "frame-src 'none'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "connect-src 'self'", "font-src 'self'", "upgrade-insecure-requests"]) {
+    for (const d of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "connect-src 'self'", "font-src 'self'", "upgrade-insecure-requests"]) {
       expect(policy.split("; ")).toContain(d);
     }
     expect(policy).not.toContain("unsafe-eval");
+  });
+
+  it("frames only Google Maps on store pages, and nothing in the admin", async () => {
+    expect(directive(csp(await call("/contact")), "frame-src")).toBe("frame-src https://www.google.com");
+    expect(directive(csp(await call("/admin/login")), "frame-src")).toBe("frame-src 'none'");
+    expect(directive(csp(await call("/admin/products")), "frame-src")).toBe("frame-src 'none'");
   });
 
   it("allows supplier image hosts in the admin only", async () => {
