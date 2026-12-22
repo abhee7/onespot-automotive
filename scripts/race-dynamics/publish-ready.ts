@@ -39,7 +39,7 @@ async function refreshWording(write: boolean) {
 }
 
 async function main() {
-  const admin = await db.user.findFirst({ where: { role: "ADMIN" }, orderBy: { createdAt: "asc" }, select: { id: true, role: true } });
+  const admin = await db.user.findFirst({ where: { role: { in: ["SUPER_ADMIN", "ADMIN"] }, isActive: true }, orderBy: { createdAt: "asc" }, select: { id: true, role: true } }); // the oldest active (Super) Admin
   if (!admin) throw new Error("No admin user to record the publishing under");
   const rows = await db.performanceFitment.findMany({ where: { listingProductId: { not: null } }, select: { id: true, ref: true, productLine: true, listingProduct: { select: { status: true } } } });
   const ready: typeof rows = [];
