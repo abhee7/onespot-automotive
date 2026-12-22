@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Scale } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
-import { POLICIES_UPDATED, POLICY_LINKS, type Policy } from "@/content/policies";
+import { ORDER_SUPPORT_PATH, POLICIES_UPDATED, POLICY_LINKS, type Policy } from "@/content/policies";
 import { cn } from "@/lib/utils";
+
+const para = "mt-4 text-base leading-relaxed text-text-muted";
 
 /** Renders one policy from src/content/policies.ts, with links to the other policies. */
 export function PolicyPage({ policy }: { policy: Policy }) {
-  const others = POLICY_LINKS.filter((l) => l.href !== `/${policy.slug}`);
+  const others = POLICY_LINKS.filter((l) => l.href !== policy.href);
   return (
     <>
       <PageHeader eyebrow={policy.eyebrow} title={policy.title} description={policy.description} breadcrumbs={[{ label: policy.title }]} />
@@ -14,13 +16,18 @@ export function PolicyPage({ policy }: { policy: Policy }) {
       <section aria-label={policy.title} className="py-16 sm:py-24">
         <div className="container-x grid gap-14 lg:grid-cols-[1fr_16rem] lg:gap-20">
           <div className="max-w-3xl">
+            {policy.intro?.map((p) => (
+              <p key={p} className="mb-12 text-lg leading-relaxed text-white/90">
+                {p}
+              </p>
+            ))}
             {policy.sections.map((s, i) => (
               <section key={s.heading} aria-labelledby={`${policy.slug}-${i}`} className={cn("border-line", i > 0 && "mt-12 border-t pt-12")}>
                 <h2 id={`${policy.slug}-${i}`} className="font-heading text-2xl font-bold uppercase tracking-tight sm:text-3xl">
                   {s.heading}
                 </h2>
                 {s.paragraphs?.map((p) => (
-                  <p key={p} className="mt-4 text-base leading-relaxed text-text-muted">
+                  <p key={p} className={para}>
                     {p}
                   </p>
                 ))}
@@ -34,6 +41,11 @@ export function PolicyPage({ policy }: { policy: Policy }) {
                     ))}
                   </ul>
                 )}
+                {s.after?.map((p) => (
+                  <p key={p} className={para}>
+                    {p}
+                  </p>
+                ))}
                 {s.link && (
                   <Link
                     href={s.link.href}
@@ -44,6 +56,12 @@ export function PolicyPage({ policy }: { policy: Policy }) {
                 )}
               </section>
             ))}
+            {policy.statement && (
+              <aside aria-label="Your consumer rights" className="mt-14 flex gap-4 rounded-md border border-brand/50 bg-brand/10 p-5 sm:p-6">
+                <Scale className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
+                <p className="text-sm leading-relaxed text-white sm:text-base">{policy.statement}</p>
+              </aside>
+            )}
             <p className="mt-14 border-t border-line pt-6 text-xs text-text-muted">Last updated {POLICIES_UPDATED}.</p>
           </div>
 
@@ -57,6 +75,11 @@ export function PolicyPage({ policy }: { policy: Policy }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href={ORDER_SUPPORT_PATH} className="text-sm transition-colors hover:text-brand">
+                  Report a problem with an order
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

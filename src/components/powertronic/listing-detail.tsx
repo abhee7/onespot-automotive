@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink, MessageCircle, Wrench } from "lucide-react";
 import { ProductGallery } from "@/components/product-detail/product-gallery";
+import { ElectricalWarning } from "@/components/product-detail/electrical-warning";
 import { ProductPurchase } from "@/components/product-detail/product-purchase";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { Reveal } from "@/components/shared/reveal";
@@ -110,6 +111,7 @@ export function PowertronicListingDetailView({ product, card, detail, url, initi
                 confirmMotorcycle={r.yearsSpecified ? `${motorcycle} (${r.yearLabel})` : motorcycle}
               >
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted">{product.shortDescription}</p>
+                <ElectricalWarning motorcycle={r.yearsSpecified ? `${motorcycle} (${r.yearLabel})` : motorcycle} />
               </ProductPurchase>
             ) : (
               <div className="mt-7 border-y border-line py-6">
@@ -137,6 +139,7 @@ export function PowertronicListingDetailView({ product, card, detail, url, initi
                     })}
                   />
                 </div>
+                <ElectricalWarning motorcycle={r.yearsSpecified ? `${motorcycle} (${r.yearLabel})` : motorcycle} />
               </div>
             )}
 

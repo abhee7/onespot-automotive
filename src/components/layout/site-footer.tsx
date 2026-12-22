@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { POLICY_LINKS } from "@/content/policies";
+import { ORDER_SUPPORT_PATH, POLICY_LINKS } from "@/content/policies";
 import { addressHasCity, NAV_LINKS, SHOP_MAP } from "@/lib/site";
 import type { CategoryDTO, StoreSettings } from "@/types";
 
@@ -22,7 +22,7 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
 
   return (
     <footer className="border-t border-line bg-ink">
-      <div className="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div className="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.2fr] lg:gap-10">
         <div className="max-w-sm">
           <Logo size="lg" />
           <p className="mt-6 font-heading text-sm font-semibold uppercase tracking-[0.14em] text-white">
@@ -66,6 +66,29 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
               <li key={c.slug}>
                 <Link href={`/categories/${c.slug}`} className={linkCls}>
                   {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Customer support">
+          <h2 className={headCls}>Customer support</h2>
+          <ul className="space-y-3">
+            <li>
+              <Link href="/contact" className={linkCls}>
+                Contact us
+              </Link>
+            </li>
+            <li>
+              <Link href={ORDER_SUPPORT_PATH} className={linkCls}>
+                Report a problem with an order
+              </Link>
+            </li>
+            {POLICY_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={linkCls}>
+                  {l.label}
                 </Link>
               </li>
             ))}

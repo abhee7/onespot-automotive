@@ -53,3 +53,6 @@ next-env.d.ts
 # admin uploads in local development (Cloudinary is used when deployed)
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+# customer evidence uploaded in local development (never committed, never served publicly)
+/storage/

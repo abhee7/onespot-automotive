@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { ProductGallery } from "@/components/product-detail/product-gallery";
+import { ElectricalWarning } from "@/components/product-detail/electrical-warning";
 import { ProductPurchase } from "@/components/product-detail/product-purchase";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
@@ -77,6 +78,7 @@ export function FuelxDetail({
             {buyable ? (
               <ProductPurchase product={card} variants={product.variants} options={product.options} initialVariantId={null} url={url} whatsappNumber={whatsappNumber} confirmMotorcycle={motorcycle}>
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted">{product.shortDescription}</p>
+                <ElectricalWarning motorcycle={motorcycle} />
               </ProductPurchase>
             ) : (
               <div className="mt-7 border-y border-line py-6">
@@ -88,6 +90,7 @@ export function FuelxDetail({
                 <div className="mt-6">
                   <WhatsAppButton whatsappNumber={whatsappNumber} variant="brand" label="Enquire on WhatsApp" message={entryMessage(e)} />
                 </div>
+                <ElectricalWarning motorcycle={motorcycle} />
               </div>
             )}
             <div className="mt-8 space-y-4 text-base leading-relaxed text-text-muted">

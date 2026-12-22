@@ -8,6 +8,7 @@
   Images,
   Layers,
   LayoutDashboard,
+  LifeBuoy,
   MessageSquare,
   Package,
   PackageSearch,
@@ -59,6 +60,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/orders", label: "Orders", icon: ShoppingCart, permission: "orders.view" },
       { href: "/admin/customers", label: "Customers", icon: Users, permission: "customers.view" },
       { href: "/admin/enquiries", label: "Enquiries", icon: MessageSquare, permission: "enquiries.manage" },
+      { href: "/admin/complaints", label: "Problem reports", icon: LifeBuoy, permission: "complaints.view" },
     ],
   },
   {

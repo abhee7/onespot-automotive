@@ -21,6 +21,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { formatINR, imageUrl } from "@/lib/format";
 import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
 import { SUPPLIED_TO_ORDER } from "@/lib/supply";
+import { LineFitStatus } from "./line-fit-status";
 import { useCartValidation } from "./use-cart-validation";
 import { freeShippingProgress, shippingFor } from "@/lib/shipping";
 
@@ -32,7 +33,7 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
   const setQuantity = useCart((s) => s.setQuantity);
   const remove = useCart((s) => s.remove);
   const clear = useCart((s) => s.clear);
-  useCartValidation(hydrated);
+  const fit = useCartValidation(hydrated);
 
   if (!hydrated) {
     return (
@@ -95,6 +96,7 @@ export function CartView({ freeShippingThreshold, shippingFlatFee }: Props) {
                   {variantLabel(l.variantTitle) && <p className="mt-1 text-sm text-white/80">{variantLabel(l.variantTitle)}</p>}
                   <p className="mt-1 text-xs text-text-muted">SKU {l.sku}</p>
                   {l.toOrder && <p className="mt-1 text-xs text-text-muted">{SUPPLIED_TO_ORDER}</p>}
+                  <LineFitStatus info={fit?.get(lineKey(l))} />
                   <p className="mt-1 text-sm tabular-nums md:hidden">{formatINR(l.price)}</p>
                   <button
                     type="button"

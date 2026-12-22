@@ -139,6 +139,8 @@ model User {
   fitmentsVerified  PerformanceFitment[]       @relation("FitmentVerifiedBy")
   fitmentChanges    PerformanceFitmentChange[]
   evidenceChecked   FitmentEvidence[]          @relation("EvidenceCheckedBy")
+  complaintsDecided Complaint[]                @relation("ComplaintDecidedBy")
+  complaintNotes    ComplaintNote[]            @relation("ComplaintNoteAuthor")
 
   passwordChangedAt DateTime?
   mfaSecret         String? // authenticator secret, AES-256-GCM encrypted (src/lib/auth/crypto.ts)
@@ -565,11 +567,20 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  /// Set when an admin marks the order Delivered; the 48-hour reporting guidance counts from here.
+  deliveredAt        DateTime?
+  /// The customer ticked the No Returns or Exchanges acknowledgement at checkout (version = POLICIES_UPDATED).
+  policyAcceptedAt   DateTime?
+  policyVersion      String?
+  /// The customer confirmed motorcycle compatibility for fitment-specific items at checkout.
+  fitmentConfirmedAt DateTime?
+
   customerId String
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
 
   items         OrderItem[]
   inventoryLogs InventoryLog[]
+  complaints    Complaint[]
 
   @@index([status])
   @@index([createdAt])
@@ -597,6 +608,113 @@ model OrderItem {
 
   @@index([orderId])
   @@index([productId])
+}
+
+// ─────────────────────────────────────────────── Order problems (damaged, defective, wrong or missing items)
+
+enum ComplaintType {
+  DAMAGED
+  DEFECTIVE
+  WRONG_ITEM
+  MISSING_ITEM
+  OTHER
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  AWAITING_CUSTOMER
+  APPROVED
+  REJECTED
+  RESOLVED
+  CLOSED
+}
+
+enum ComplaintResolution {
+  REPLACEMENT
+  REPAIR
+  REFUND
+  OTHER
+}
+
+enum EvidenceKind {
+  PHOTO
+  VIDEO
+}
+
+/// A customer's report of a problem with one order. Never approves or refunds anything by itself: an authorised admin
+/// decides, with a recorded reason, and any refund is still recorded on the order's payment separately.
+model Complaint {
+  id          String          @id @default(cuid())
+  reference   String          @unique // e.g. OSC-2026-4F7K2Q, shown to the customer
+  type        ComplaintType
+  status      ComplaintStatus @default(SUBMITTED)
+  description String
+  /// [{ orderItemId, productName, productSku, quantity }]: the order lines the customer says are affected
+  items       Json            @default("[]")
+  contactName  String
+  contactPhone String
+  contactEmail String?
+
+  /// Copied from the order when the report was made. Null when the delivery date was never recorded.
+  deliveredAt DateTime?
+  /// Reported more than 48 hours after the recorded delivery. Guidance only: never a reason to reject on its own.
+  reportedLate      Boolean @default(false)
+  /// Needs a person to look closely (late report, no delivery date, statutory question). Set by the system or an admin.
+  needsManualReview Boolean @default(false)
+
+  resolution     ComplaintResolution?
+  decisionReason String?
+  decidedAt      DateTime?
+  decidedById    String?
+  decidedBy      User?     @relation("ComplaintDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  evidence ComplaintEvidence[]
+  notes    ComplaintNote[]
+
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+/// A photo or video the customer sent. Stored privately (Cloudinary "authenticated" delivery, or a folder outside
+/// public/ in local development) and only ever served to signed-in admins through /api/admin/complaints/evidence.
+model ComplaintEvidence {
+  id         String       @id @default(cuid())
+  kind       EvidenceKind
+  provider   String // "cloudinary" | "local-private"
+  storageKey String       @unique // Cloudinary public_id, or the file name in the private folder
+  format     String // jpg, png, webp, mp4, mov, webm
+  bytes      Int
+  width      Int?
+  height     Int?
+  durationSec Float?
+  createdAt  DateTime     @default(now())
+
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId])
+}
+
+/// Internal staff note. Never shown to the customer.
+model ComplaintNote {
+  id        String   @id @default(cuid())
+  body      String
+  createdAt DateTime @default(now())
+
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  authorId    String?
+  author      User?     @relation("ComplaintNoteAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([complaintId, createdAt])
 }
 
 // ─────────────────────────────────────────────── Enquiries

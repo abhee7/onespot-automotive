@@ -21,6 +21,10 @@ export const checkoutSchema = z.object({
     .refine((s) => (INDIAN_STATES as readonly string[]).includes(s), "Select your state"),
   postalCode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit PIN code"),
   notes: z.string().trim().max(500).optional().or(z.literal("")),
+  /** The No Returns or Exchanges acknowledgement. Required for every order. */
+  policyAccepted: z.literal(true, { message: "Please confirm you have read the No Returns or Exchanges policy" }),
+  /** Required (checked on the server) only when the cart holds fitment-specific or electrical parts. */
+  fitmentConfirmed: z.boolean().default(false),
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 

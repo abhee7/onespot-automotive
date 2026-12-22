@@ -21,6 +21,9 @@ export const PERMISSIONS = {
   "customers.view": "See customer details",
   "customers.edit": "Edit customer details",
   "enquiries.manage": "Handle enquiries",
+  "complaints.view": "See order problem reports and the customer's photos and videos",
+  "complaints.manage": "Add notes to problem reports and change their status",
+  "complaints.decide": "Approve or reject a problem report and choose the resolution",
   "reviews.manage": "Approve, hide or delete reviews",
   "media.view": "See the media library",
   "media.upload": "Upload images",
@@ -63,6 +66,8 @@ const STAFF: readonly Permission[] = [
   "customers.view",
   "customers.edit",
   "enquiries.manage",
+  "complaints.view",
+  "complaints.manage",
   "reviews.manage",
   "media.view",
   "media.upload",
@@ -77,9 +82,9 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   ADMIN,
   STAFF,
   INVENTORY_MANAGER: ["dashboard.view", "products.view", "inventory.view", "inventory.edit"],
-  ORDER_MANAGER: ["dashboard.view", "dashboard.finance", "products.view", "inventory.view", "orders.view", "orders.update", "payments.record", "customers.view"],
+  ORDER_MANAGER: ["dashboard.view", "dashboard.finance", "products.view", "inventory.view", "orders.view", "orders.update", "payments.record", "customers.view", "complaints.view", "complaints.manage"],
   CONTENT_MANAGER: ["dashboard.view", "products.view", "products.content", "media.view", "media.upload", "content.edit", "reviews.manage"],
-  SUPPORT: ["dashboard.view", "products.view", "orders.view", "customers.view", "enquiries.manage"],
+  SUPPORT: ["dashboard.view", "products.view", "orders.view", "customers.view", "enquiries.manage", "complaints.view", "complaints.manage"],
   CUSTOMER: [],
 };
 
@@ -108,7 +113,7 @@ export function can(role: Role | string | null | undefined, permission: Permissi
 }
 
 // Anyone who can read customer or money data, or change accounts, must use a second factor.
-const NEEDS_MFA: readonly Permission[] = ["customers.view", "orders.view", "dashboard.finance", "settings.payments", "security.users"];
+const NEEDS_MFA: readonly Permission[] = ["customers.view", "orders.view", "complaints.view", "dashboard.finance", "settings.payments", "security.users"];
 
 export function mfaRequired(role: Role | string): boolean {
   return NEEDS_MFA.some((p) => can(role, p));

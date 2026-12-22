@@ -7,14 +7,15 @@ const PUBLIC_ADMIN = ["/admin/login", "/admin/forgot", "/admin/reset"];
 /** Supplier photos waiting for permission are previewed from their source, in the admin only. */
 const SUPPLIER_IMAGES = "https://cdn.shopify.com https://powertronicecu.com https://racedynamics.com";
 
-function contentSecurityPolicy(nonce: string, admin: boolean, local: boolean): string {
+function contentSecurityPolicy(nonce: string, admin: boolean, local: boolean, support = false): string {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${DEV ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'", // no nonce: toasts, dialogs, animations and charts set inline styles
     `img-src 'self' data: https://res.cloudinary.com https://images.unsplash.com${admin ? ` ${SUPPLIER_IMAGES}` : ""}`,
     "font-src 'self'",
-    `connect-src 'self'${DEV ? " ws:" : ""}`,
+    // the order support page sends an optional unboxing video straight to Cloudinary (signed for one file); no other page may
+    `connect-src 'self'${support ? " https://api.cloudinary.com" : ""}${DEV ? " ws:" : ""}`,
     "media-src 'self'",
     "worker-src 'self'",
     "manifest-src 'self'",
@@ -60,16 +61,17 @@ export async function proxy(request: NextRequest) {
   const path = decodedPath(pathname);
   const isApi = path.startsWith("/api/admin");
   const isAdmin = path.startsWith("/admin");
+  const isSupportApi = path.startsWith("/api/order-support");
 
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
   const requestId = crypto.randomUUID();
   const hostname = (request.headers.get("host") ?? request.nextUrl.host).replace(/:\d+$/, "");
-  const csp = contentSecurityPolicy(nonce, isAdmin, hostname === "localhost" || hostname === "127.0.0.1");
+  const csp = contentSecurityPolicy(nonce, isAdmin, hostname === "localhost" || hostname === "127.0.0.1", path === "/order-support");
 
   const finish = (response: NextResponse) => {
     response.headers.set("Content-Security-Policy", csp);
     response.headers.set("x-request-id", requestId);
-    if (isAdmin || isApi) response.headers.set("Cache-Control", "no-store");
+    if (isAdmin || isApi || isSupportApi) response.headers.set("Cache-Control", "no-store");
     return response;
   };
   const next = () => {
@@ -83,6 +85,10 @@ export async function proxy(request: NextRequest) {
 
   // Next skips its own origin check when the Origin header is missing; browsers always send it on a POST
   if (request.method === "POST" && request.headers.has("next-action") && !sameOrigin(request)) {
+    return finish(NextResponse.json({ error: "Forbidden" }, { status: 403 }));
+  }
+  // customers' evidence uploads: only from our own order support page
+  if (isSupportApi && request.method !== "GET" && request.method !== "HEAD" && !sameOrigin(request)) {
     return finish(NextResponse.json({ error: "Forbidden" }, { status: 403 }));
   }
   if (!isAdmin && !isApi) return next();
