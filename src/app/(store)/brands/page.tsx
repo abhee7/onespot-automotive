@@ -24,7 +24,7 @@ export default async function BrandsPage() {
         eyebrow="Brands"
         title="Brands we deal in"
         description="Helmets, riding gear, lighting, protection, communication and performance — from names riders trust. Select a brand to see what we carry."
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Brands" }]}
+        breadcrumbs={[{ label: "Brands" }]}
       />
 
       <section aria-label="All brands" className="bg-white py-14 text-ink sm:py-20">

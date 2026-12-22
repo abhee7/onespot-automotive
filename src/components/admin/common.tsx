@@ -65,6 +65,7 @@ const ORDER_TONE: Record<string, Tone> = {
   SHIPPED: "orange",
   DELIVERED: "green",
   CANCELLED: "red",
+  RETURNED: "gray",
 };
 const label = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
 

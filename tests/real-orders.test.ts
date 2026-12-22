@@ -90,9 +90,21 @@ describe("updatePaymentStatusAction", () => {
     expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "PAID" })).toMatchObject({ reauth: true });
   });
 
-  it("does not mark a cancelled order as paid", async () => {
-    h.orders[0].status = "CANCELLED";
-    expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "PAID" })).toMatchObject({ ok: false, error: expect.stringContaining("cancelled") });
+  it("does not mark a cancelled or returned order as paid", async () => {
+    for (const status of ["CANCELLED", "RETURNED"]) {
+      h.orders[0].status = status;
+      expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "PAID" })).toMatchObject({ ok: false, error: expect.stringContaining("cancelled or returned") });
+      expect(h.orders[0].paymentStatus).toBe("UNPAID");
+    }
+  });
+
+  it("taking back a recorded payment needs a fresh confirmation", async () => {
+    await updatePaymentStatusAction({ orderId: "real", paymentStatus: "PAID" });
+    h.recent = false;
+    expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "UNPAID" })).toMatchObject({ ok: false, reauth: true });
+    expect(h.orders[0].paymentStatus).toBe("PAID");
+    h.recent = true;
+    expect(await updatePaymentStatusAction({ orderId: "real", paymentStatus: "UNPAID" })).toEqual({ ok: true });
     expect(h.orders[0].paymentStatus).toBe("UNPAID");
   });
 

@@ -98,7 +98,7 @@ export function SettingsForm({ initial, canPayments = true }: { initial: Setting
             label="WhatsApp number"
             htmlFor="whatsappNumber"
             error={errors.whatsappNumber?.message}
-            hint="Digits only with country code and no “+” or spaces, e.g. 91XXXXXXXXXX for India. Leave empty to disable WhatsApp buttons."
+            hint="Digits only, e.g. 91XXXXXXXXXX. A 10-digit Indian mobile number gets 91 added automatically. While this is empty, WhatsApp buttons on the shop link to the Contact page instead."
           >
             <Input id="whatsappNumber" inputMode="numeric" placeholder="91XXXXXXXXXX" {...register("whatsappNumber")} aria-invalid={!!errors.whatsappNumber} />
           </Field>

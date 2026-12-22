@@ -5,7 +5,8 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
-import { enforcePublishRules, isFamilySku } from "@/services/admin/powertronic-gate";
+import { canPublishProduct } from "@/services/admin/catalogue/publish";
+import { enforcePublishRules, isFamilySku, setProductStatus } from "@/services/admin/powertronic-gate";
 import { logPriceChanges } from "@/services/admin/pricing";
 import { changedProductFields, productFieldRefusal, type ProductField } from "@/services/admin/product-fields";
 import { isDefaultVariantTitle, syncVariantProductStock, variantLogNote } from "@/services/stock";
@@ -14,6 +15,9 @@ import type { z } from "zod";
 import { isForeignKeyError, listingRefusal } from "./checks";
 import { fail, invalidId, validId, isUniqueError, nn, zodFail, type AdminResult } from "./result";
 import { revalidateAdmin, revalidateStore } from "./revalidate";
+
+/** Form fields that the publish rules (pricing.canPublish) look at: editing one re-checks a published product. */
+const PUBLISH_RULE_FIELDS: readonly ProductField[] = ["images", "description", "categoryId", "price"];
 
 /** Validates each fitment row against the model's own production range (null bounds inherit it). */
 async function compatError(rows: ProductInput["compatibility"]): Promise<string | null> {
@@ -254,9 +258,22 @@ export async function updateProductAction(id: string, input: ProductInput, opene
           });
         }
       }
-      // an edited listing must still satisfy the publish rules, or it goes back to draft
-      if (existing.powertronicListing && (fields.some((f) => f !== "stock") || removedImages > 0)) {
-        await enforcePublishRules(tx, [existing.powertronicListing.id], { userId: me.id, note: "Listing edited in the product form" });
+      // an edited product must still satisfy the publish rules, or it goes back to draft
+      let unpublished: string[] | undefined;
+      if (existing.powertronicListing) {
+        if (fields.some((f) => f !== "stock") || removedImages > 0) {
+          await enforcePublishRules(tx, [existing.powertronicListing.id], { userId: me.id, note: "Listing edited in the product form" });
+        }
+      } else if (removedImages > 0 || fields.some((f) => PUBLISH_RULE_FIELDS.includes(f))) {
+        // e.g. its last uploaded photo removed, or the description emptied: the shop must not keep showing it
+        const row = await tx.product.findUnique({ where: { id }, select: { id: true, sku: true, status: true } });
+        if (row?.status === "PUBLISHED") {
+          const check = await canPublishProduct(tx, id);
+          if (!check.ok) {
+            await setProductStatus(tx, row, "DRAFT", null, { userId: me.id, note: "Edited in the product form" });
+            unpublished = check.missing;
+          }
+        }
       }
       await audit(
         {
@@ -265,7 +282,12 @@ export async function updateProductAction(id: string, input: ProductInput, opene
           entity: "Product",
           entityId: id,
           summary: `Edited product ${existing.sku}: ${fields.join(", ")}`,
-          data: { fields, ...(has("stock") ? { stockFrom: now.stock, stockTo: d.stock } : {}), ...(has("isActive") ? { activeTo: d.isActive } : {}) },
+          data: {
+            fields,
+            ...(has("stock") ? { stockFrom: now.stock, stockTo: d.stock } : {}),
+            ...(has("isActive") ? { activeTo: d.isActive } : {}),
+            ...(unpublished ? { backToDraft: unpublished } : {}),
+          },
         },
         tx,
       );

@@ -1,4 +1,5 @@
 import "server-only";
+import { NEW_ENQUIRY_WHERE, UNSOLD_ORDER_STATUSES } from "@/validations/admin";
 import { db } from "@/lib/db";
 import { getStoreSettings } from "@/lib/settings";
 import { daysAgo } from "./util";
@@ -37,8 +38,8 @@ export async function getOverview() {
     db.order.count({ where: counted }),
     db.customer.count(),
     db.enquiry.count(),
-    db.enquiry.count({ where: { status: "NEW" } }),
-    db.order.aggregate({ _sum: { total: true }, where: { ...counted, status: { not: "CANCELLED" } } }),
+    db.enquiry.count({ where: NEW_ENQUIRY_WHERE }),
+    db.order.aggregate({ _sum: { total: true }, where: { ...counted, status: { notIn: [...UNSOLD_ORDER_STATUSES] } } }),
     db.product.count({ where: { isActive: true, ...lowWhere } }),
     db.order.findMany({
       where: counted,
@@ -48,7 +49,7 @@ export async function getOverview() {
     }),
     db.orderItem.groupBy({
       by: ["productId"],
-      where: { productId: { not: null }, order: { ...counted, status: { not: "CANCELLED" } } },
+      where: { productId: { not: null }, order: { ...counted, status: { notIn: [...UNSOLD_ORDER_STATUSES] } } },
       _sum: { quantity: true },
       orderBy: { _sum: { quantity: "desc" } },
       take: 5,
@@ -65,7 +66,7 @@ export async function getOverview() {
       select: { id: true, name: true, sku: true, stock: true, lowStockThreshold: true },
     }),
     db.order.findMany({
-      where: { ...counted, createdAt: { gte: since }, status: { not: "CANCELLED" } },
+      where: { ...counted, createdAt: { gte: since }, status: { notIn: [...UNSOLD_ORDER_STATUSES] } },
       select: { createdAt: true, total: true },
     }),
     db.product.count({ where: { status: { in: ["NEEDS_REVIEW", "DRAFT"] } } }),

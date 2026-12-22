@@ -102,20 +102,20 @@ export default async function ContactPage() {
               )}
             </InfoCard>
 
-            <div className="rounded-md border border-line bg-surface p-5">
-              <h3 className="font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">WhatsApp</h3>
-              <p className="mt-1.5 text-sm text-text-muted">
-                {wa ? "The quickest way to reach us." : "WhatsApp number to be confirmed. The button opens WhatsApp so you can pick a contact."}
-              </p>
-              <WhatsAppButton
-                whatsappNumber={s.whatsappNumber}
-                message={generalEnquiryMessage()}
-                label="Chat on WhatsApp"
-                variant="brand"
-                size="lg"
-                className="mt-4 w-full"
-              />
-            </div>
+            {wa && (
+              <div className="rounded-md border border-line bg-surface p-5">
+                <h3 className="font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">WhatsApp</h3>
+                <p className="mt-1.5 text-sm text-text-muted">The quickest way to reach us.</p>
+                <WhatsAppButton
+                  whatsappNumber={s.whatsappNumber}
+                  message={generalEnquiryMessage()}
+                  label="Chat on WhatsApp"
+                  variant="brand"
+                  size="lg"
+                  className="mt-4 w-full"
+                />
+              </div>
+            )}
 
             <div
               role="img"

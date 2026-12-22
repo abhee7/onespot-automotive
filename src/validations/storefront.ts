@@ -15,7 +15,10 @@ export const checkoutSchema = z.object({
   line1: z.string().trim().min(4, "Enter your street address").max(160),
   line2: z.string().trim().max(160).optional().or(z.literal("")),
   city: z.string().trim().min(2, "Enter your city").max(60),
-  state: z.string().trim().min(2, "Select your state").max(60),
+  state: z
+    .string()
+    .trim()
+    .refine((s) => (INDIAN_STATES as readonly string[]).includes(s), "Select your state"),
   postalCode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit PIN code"),
   notes: z.string().trim().max(500).optional().or(z.literal("")),
 });
@@ -41,6 +44,8 @@ export const enquirySchema = z.object({
   message: z.string().trim().min(10, "Tell us a little more (at least 10 characters)").max(2000),
   bikeModel: z.string().trim().max(80).optional().or(z.literal("")),
   productId: z.string().max(50).optional().or(z.literal("")),
+  /** honeypot: hidden from people, so only bots fill it */
+  website: z.string().max(200).optional().or(z.literal("")),
 });
 export type EnquiryInput = z.input<typeof enquirySchema>;
 

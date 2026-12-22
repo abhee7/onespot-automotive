@@ -4,7 +4,9 @@ import { cn } from "@/lib/utils";
 
 export type Crumb = { label: string; href?: string };
 
-export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
+/** "Home" is always the first crumb, so a "Home" passed in as well is dropped rather than shown twice. */
+export function Breadcrumbs({ items: given, className }: { items: Crumb[]; className?: string }) {
+  const items = given[0]?.label === "Home" ? given.slice(1) : given;
   return (
     <nav aria-label="Breadcrumb" className={className}>
       <ol className="flex flex-wrap items-center gap-1.5 font-heading text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">

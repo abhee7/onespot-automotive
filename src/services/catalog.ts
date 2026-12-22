@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/db";
+import { customerGeneration, selectListingGallery } from "@/lib/powertronic/constants";
 import { isSuppliedToOrder } from "@/lib/supply";
+import { isAllowedImageUrl } from "@/validations/admin";
 import type { Prisma } from "@/generated/prisma/client";
 import type {
   BikeBrandDTO,
@@ -39,7 +41,8 @@ const cardInclude = {
   },
   category: { select: { name: true, slug: true } },
   brand: { select: { name: true, slug: true } },
-  powertronicListing: { select: { id: true } },
+  // productId: the family product (RD-POWERTRONIC-ECU, …) whose V3/V4 photos stand in for a listing without its own
+  powertronicListing: { select: { id: true, productId: true, generationStatus: true } },
 } satisfies Prisma.ProductInclude;
 
 /** Structural shape toCard needs (satisfied by both list rows and the detail query). */
@@ -110,9 +113,37 @@ function toCard(p: CardSource, ratings: Map<string, { average: number; count: nu
   };
 }
 
+/**
+ * Card photos for ECU listings without a photo of their own: the family product's photo of the listing's verified
+ * generation (V3/V4), the same rule as the PowerTRONIC pages and the publish gate (selectListingGallery). Listings whose
+ * generation is not verified, and every other product, keep the placeholder. One query for the whole page.
+ */
+async function familyCardImages(rows: CardRow[]): Promise<Map<string, ImageDTO>> {
+  const wanted = rows.flatMap((r) => {
+    const l = r.powertronicListing;
+    const generation = l && r.images.length === 0 ? customerGeneration(l.generationStatus) : null;
+    return l && generation ? [{ productId: r.id, familyId: l.productId, generation, name: r.name }] : [];
+  });
+  const out = new Map<string, ImageDTO>();
+  if (wanted.length === 0) return out;
+  const family = await db.productImage.findMany({
+    where: { ...publicImageWhere, productId: { in: [...new Set(wanted.map((w) => w.familyId))] }, ecuGeneration: { in: [...new Set(wanted.map((w) => w.generation))] } },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+    select: { url: true, alt: true, permission: true, ecuGeneration: true, productId: true },
+  });
+  for (const w of wanted) {
+    const first = selectListingGallery({ own: [], family: family.filter((f) => f.productId === w.familyId), generation: w.generation, isAllowedUrl: isAllowedImageUrl }).images[0];
+    if (first) out.set(w.productId, { url: first.url, alt: first.alt || w.name });
+  }
+  return out;
+}
+
 async function toCards(rows: CardRow[]): Promise<ProductCardDTO[]> {
-  const ratings = await ratingsFor(rows.map((r) => r.id));
-  return rows.map((r) => toCard(r, ratings));
+  const [ratings, family] = await Promise.all([ratingsFor(rows.map((r) => r.id)), familyCardImages(rows)]);
+  return rows.map((r) => {
+    const card = toCard(r, ratings);
+    return card.image ? card : { ...card, image: family.get(r.id) ?? null };
+  });
 }
 
 function toReview(r: Prisma.ReviewGetPayload<{ include: { product: { select: { name: true; slug: true } } } }>): ReviewDTO {
@@ -417,11 +448,13 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   if (filters.category?.length) and.push({ category: categoryScope(filters.category) });
   if (filters.brand?.length) and.push({ brand: { slug: { in: filters.brand } } });
 
-  // availability: variant products are judged by their purchasable variants, others by product stock
+  // availability: variant products are judged by their purchasable variants, others by product stock. ECU and FuelX
+  // listings can always be ordered (from stock, or supplied to order: lib/supply), so they count as available.
   const inStock: Prisma.ProductWhereInput = {
     OR: [
       { variants: { none: purchasableVariantWhere }, stock: { gt: 0 } },
       { variants: { some: { ...purchasableVariantWhere, stock: { gt: 0 } } } },
+      { powertronicListing: { isNot: null } },
     ],
   };
   if (filters.availability === "in-stock") and.push(inStock);
@@ -435,18 +468,23 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
 
   const priced = filters.minPrice != null || filters.maxPrice != null || filters.sort === "price-asc" || filters.sort === "price-desc";
 
-  const dbOrder: Prisma.ProductOrderByWithRelationInput[] = (() => {
-    switch (filters.sort) {
-      case "newest":
-        return [{ createdAt: "desc" }];
-      case "popular":
-        return [{ salesCount: "desc" }];
-      case "name":
-        return [{ name: "asc" }];
-      default:
-        return [{ isFeatured: "desc" }, { salesCount: "desc" }];
-    }
-  })();
+  // every order ends on the id: without a unique last key, rows with equal values (most products have salesCount 0) come
+  // back in any order, so page 2 could repeat page 1's products and skip others
+  const dbOrder: Prisma.ProductOrderByWithRelationInput[] = [
+    ...((): Prisma.ProductOrderByWithRelationInput[] => {
+      switch (filters.sort) {
+        case "newest":
+          return [{ createdAt: "desc" }];
+        case "popular":
+          return [{ salesCount: "desc" }];
+        case "name":
+          return [{ name: "asc" }];
+        default:
+          return [{ isFeatured: "desc" }, { salesCount: "desc" }];
+      }
+    })(),
+    { id: "asc" },
+  ];
 
   let total: number;
   let rows: CardRow[];
@@ -488,7 +526,7 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
 export async function getFeaturedProducts(limit = 8): Promise<ProductCardDTO[]> {
   const rows = await db.product.findMany({
     where: { ...publicProductWhere, isFeatured: true },
-    orderBy: { salesCount: "desc" },
+    orderBy: [{ salesCount: "desc" }, { id: "asc" }],
     include: cardInclude,
     take: limit,
   });
@@ -498,7 +536,7 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductCardDTO[]> 
 export async function getBestSellers(limit = 8): Promise<ProductCardDTO[]> {
   const rows = await db.product.findMany({
     where: publicProductWhere,
-    orderBy: { salesCount: "desc" },
+    orderBy: [{ salesCount: "desc" }, { id: "asc" }],
     include: cardInclude,
     take: limit,
   });
@@ -556,6 +594,7 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
       yearFrom: c.yearFrom ?? c.motorcycle.yearFrom,
       yearTo: c.yearTo ?? c.motorcycle.yearTo,
       years: c.years ?? [],
+      yearsSpecified: c.yearFrom != null || c.yearTo != null || (c.years?.length ?? 0) > 0,
       notes: c.notes ? toPlain(c.notes) : null,
       verified: c.verified === true,
       source: c.source,

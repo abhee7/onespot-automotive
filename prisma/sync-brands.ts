@@ -1,15 +1,22 @@
 // Non-destructive: upserts the "brands we deal in" list and attaches logo files that exist in
 // public/images/brands/. Safe to re-run after adding logo files. Never touches products or orders,
 // and never overwrites a logo that an admin uploaded (anything not under /images/brands/).
-// Run: npm run db:sync-brands
+// Run: npm run db:sync-brands  (a database that is not on this computer also needs --allow-remote)
 import "dotenv/config";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { describeDb } from "../scripts/security/db-target";
 import { dealtBrands } from "./seed-data/dealt-brands";
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
+const target = describeDb(process.env.DATABASE_URL);
+if (!target.isLocal && !process.argv.includes("--allow-remote")) {
+  console.error(`Refusing to write to the database on "${target.host}", which is not on this computer. Add --allow-remote if that is intended.`);
+  process.exit(1);
+}
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
 
 async function main() {
   const withLogo: string[] = [];

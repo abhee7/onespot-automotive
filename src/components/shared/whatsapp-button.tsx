@@ -1,9 +1,10 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { Mail, MessageCircle } from "lucide-react";
 import { logWhatsAppEnquiry } from "@/actions/storefront";
 import { Button } from "@/components/ui/button";
-import { buildWhatsAppUrl, resolveWhatsAppNumber } from "@/lib/whatsapp";
+import { WHATSAPP_FALLBACK_HREF, buildWhatsAppUrl, resolveWhatsAppNumber } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 type WhatsAppButtonProps = {
@@ -17,6 +18,7 @@ type WhatsAppButtonProps = {
   className?: string;
 };
 
+/** Opens a WhatsApp chat with the message filled in. With no business number set it becomes a link to the contact page. */
 export function WhatsAppButton({
   message,
   label = "Chat on WhatsApp",
@@ -27,6 +29,16 @@ export function WhatsAppButton({
   className,
 }: WhatsAppButtonProps) {
   const href = buildWhatsAppUrl(message, resolveWhatsAppNumber(whatsappNumber));
+  if (href === WHATSAPP_FALLBACK_HREF) {
+    return (
+      <Button asChild variant={variant} size={size} className={cn(className)}>
+        <Link href={WHATSAPP_FALLBACK_HREF}>
+          <Mail data-icon="inline-start" />
+          Contact us
+        </Link>
+      </Button>
+    );
+  }
   return (
     <Button asChild variant={variant} size={size} className={cn(className)}>
       <a

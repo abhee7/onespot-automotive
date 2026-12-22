@@ -76,9 +76,15 @@ describe("role x permission matrix", () => {
 });
 
 describe("order and payment rules", () => {
-  it("never reopens a cancelled order and only steps a delivered one back to shipped", () => {
+  it("never reopens a closed order, and a shipped one can only be delivered or returned", () => {
     expect(ORDER_TRANSITIONS.CANCELLED).toEqual([]);
-    expect(ORDER_TRANSITIONS.DELIVERED).toEqual(["SHIPPED"]);
+    expect(ORDER_TRANSITIONS.RETURNED).toEqual([]);
+    expect(ORDER_TRANSITIONS.SHIPPED).toEqual(["DELIVERED", "RETURNED"]);
+    expect(ORDER_TRANSITIONS.DELIVERED).toEqual(["SHIPPED", "RETURNED"]);
+    // nothing reachable from shipped or delivered leads back to a cancel
+    for (const from of ["SHIPPED", "DELIVERED"] as const) for (const to of ORDER_TRANSITIONS[from]) expect(ORDER_TRANSITIONS[to]).not.toContain("CANCELLED");
+    // returned only after the goods left
+    for (const from of ["PENDING", "CONFIRMED", "PROCESSING"] as const) expect(ORDER_TRANSITIONS[from]).not.toContain("RETURNED");
     for (const from of Object.keys(ORDER_TRANSITIONS) as (keyof typeof ORDER_TRANSITIONS)[]) expect(ORDER_TRANSITIONS[from]).not.toContain(from);
   });
   it("refunds only from paid; undoing a refund is a refund change too", () => {

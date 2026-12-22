@@ -64,9 +64,11 @@ describe("CSV formula guard", () => {
     for (const f of ["=HYPERLINK(1)", "+1+1", "@SUM(A1)", "-2+3", "\t=1"]) expect(csvEscape(f).replace(/^"/, "").startsWith("'"), f).toBe(true);
   });
 
-  // BUG, latent (catalogue/csv.ts:8): the guard looks only at string cells; arrays are joined and written as they are.
-  it.fails("BUG: neutralises formulas in list cells", () => {
+  // was a latent bug: the guard looked only at string cells, and arrays were joined and written as they were
+  it("neutralises formulas in list cells", () => {
     expect(csvEscape(["=HYPERLINK(1)", "x"])).toMatch(/^"?'/);
+    expect(csvEscape(["helmet", "=1"])).toBe("helmet; =1");
+    expect(csvEscape(-5)).toBe("-5");
   });
 });
 

@@ -4,8 +4,9 @@ export const CSV_BOM = "﻿";
 export function csvEscape(v: unknown): string {
   if (v === null || v === undefined) return "";
   let s = typeof v === "string" ? v : Array.isArray(v) ? v.join("; ") : typeof v === "object" ? JSON.stringify(v) : String(v);
-  // neutralise spreadsheet formula injection for cells that start with = + - @ (but keep plain negative numbers)
-  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+  // neutralise spreadsheet formula injection for text and list cells that start with = + - @ (but keep plain negative
+  // numbers); a list is joined into one cell, so its first item decides
+  if ((typeof v === "string" || Array.isArray(v)) && /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

@@ -1,9 +1,8 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { ORDER_STATUSES as STATUSES } from "@/validations/admin";
 import { daysAgo, first, pageMeta, pageParam, type SearchParams } from "./util";
-
-const STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
 
 export async function listOrders(sp: SearchParams) {
   const q = first(sp.q);

@@ -1,4 +1,5 @@
 import "server-only";
+import { UNSOLD_ORDER_STATUSES } from "@/validations/admin";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { getStoreSettings } from "@/lib/settings";
@@ -28,7 +29,7 @@ export async function listCustomers(sp: SearchParams) {
   const { demoMode } = await getStoreSettings();
   const agg = await db.order.groupBy({
     by: ["customerId"],
-    where: { customerId: { in: ids }, status: { not: "CANCELLED" }, ...(demoMode ? {} : { isDemo: false }) },
+    where: { customerId: { in: ids }, status: { notIn: [...UNSOLD_ORDER_STATUSES] }, ...(demoMode ? {} : { isDemo: false }) },
     _sum: { total: true },
     _count: { _all: true },
   });

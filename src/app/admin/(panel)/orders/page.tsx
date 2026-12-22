@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { requirePermission } from "@/lib/auth/guards";
 import { formatDateTime, formatINR } from "@/lib/format";
 import { listOrders } from "@/services/admin/orders";
+import { ORDER_STATUSES } from "@/validations/admin";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Orders" };
@@ -30,7 +31,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           {
             name: "status",
             label: "Status",
-            options: ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"].map((s) => ({ value: s, label: s.charAt(0) + s.slice(1).toLowerCase() })),
+            options: ORDER_STATUSES.map((s) => ({ value: s, label: s.charAt(0) + s.slice(1).toLowerCase() })),
           },
           { name: "range", label: "Date", options: [{ value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }, { value: "90", label: "Last 90 days" }] },
         ]}

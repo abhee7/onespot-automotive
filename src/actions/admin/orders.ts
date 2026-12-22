@@ -5,7 +5,7 @@ import { audit } from "@/lib/audit";
 import { recentlyAuthenticated, requirePermission } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { syncVariantProductStock, variantLogNote } from "@/services/stock";
-import { ORDER_TRANSITIONS, PAYMENT_TRANSITIONS, isRefundChange, orderStatusSchema, paymentStatusSchema } from "@/validations/admin";
+import { ORDER_TRANSITIONS, PAYMENT_TRANSITIONS, RESTOCKING_STATUSES, UNSOLD_ORDER_STATUSES, isPaymentReversal, isRefundChange, orderStatusSchema, paymentStatusSchema } from "@/validations/admin";
 import { fail, needsReauth, zodFail, type AdminResult } from "./result";
 import { revalidateAdmin, revalidateStore } from "./revalidate";
 
@@ -22,8 +22,8 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
       const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
       if (!order) return "NOT_FOUND" as const;
       if (order.status === status) return "SAME" as const;
-      if (order.status === "CANCELLED") return "LOCKED" as const;
-      if (!ORDER_TRANSITIONS[order.status].includes(status)) return "NOT_ALLOWED" as const;
+      if (ORDER_TRANSITIONS[order.status].length === 0) return "LOCKED" as const;
+      if (!ORDER_TRANSITIONS[order.status].includes(status)) return (order.status === "SHIPPED" || order.status === "DELIVERED") && status === "CANCELLED" ? ("SHIPPED_CANCEL" as const) : ("NOT_ALLOWED" as const);
 
       // Claim the change first: of two requests that read the same status only one still matches here (the other waits
       // for the row, then counts 0), so stock can never be returned twice.
@@ -34,11 +34,15 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
         return now.status === status ? ("SAME" as const) : ("CHANGED" as const);
       }
 
-      if (status === "CANCELLED") {
-        const note = `Order ${order.orderNumber} cancelled`;
+      if (RESTOCKING_STATUSES.includes(status)) {
+        const returned = status === "RETURNED";
+        const note = `Order ${order.orderNumber} ${returned ? "returned" : "cancelled"}`;
         for (const item of order.items) {
-          if (!item.productId || item.suppliedToOrder) continue; // supplied to order: no stock was taken
-          const log = { productId: item.productId, change: item.quantity, reason: "CANCELLATION" as const, userId: me.id, orderId: order.id };
+          if (!item.productId) continue;
+          // the sale did not happen after all, so it no longer counts towards best-sellers (never below 0)
+          await tx.product.updateMany({ where: { id: item.productId, salesCount: { gte: item.quantity } }, data: { salesCount: { decrement: item.quantity } } });
+          if (item.suppliedToOrder) continue; // supplied to order: no stock was taken
+          const log = { productId: item.productId, change: item.quantity, reason: returned ? ("RETURN" as const) : ("CANCELLATION" as const), userId: me.id, orderId: order.id };
           // atomic increments; the log is worked back from the stored result, so a sale in between is neither lost nor misreported
           const back = { stock: { increment: item.quantity } };
           if (item.variantId) {
@@ -60,8 +64,10 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
     });
 
     if (result === "NOT_FOUND") return fail("Order not found.");
-    if (result === "LOCKED") return fail("A cancelled order cannot be reopened — its stock has already been returned to inventory.");
-    if (result === "NOT_ALLOWED") return fail("An order cannot go back to that status. A delivered order can only be set back to shipped.");
+    if (result === "LOCKED") return fail("A cancelled or returned order cannot be reopened — its stock has already been returned to inventory.");
+    if (result === "SHIPPED_CANCEL")
+      return fail("A shipped order can no longer be cancelled: the goods have left the shop. Mark it Returned once they come back, and the stock is returned then.");
+    if (result === "NOT_ALLOWED") return fail("An order cannot move to that status. Once shipped, an order can only be marked delivered or returned.");
     if (result === "CHANGED") return fail(CHANGED);
     if (result === "SAME") return { ok: true };
   } catch {
@@ -89,18 +95,20 @@ export async function updatePaymentStatusAction(input: { orderId: string; paymen
       const from = order.paymentStatus;
       if (from === paymentStatus) return "SAME" as const;
       if (!PAYMENT_TRANSITIONS[from]?.includes(paymentStatus)) return paymentStatus === "REFUNDED" ? ("NOT_PAID" as const) : ("NOT_ALLOWED" as const);
-      if (paymentStatus === "PAID" && order.status === "CANCELLED") return "CANCELLED" as const;
+      if (paymentStatus === "PAID" && (UNSOLD_ORDER_STATUSES as readonly string[]).includes(order.status)) return "CANCELLED" as const;
       if (isRefundChange(from, paymentStatus)) {
         if (!can(me.role, "payments.refund")) return "DENIED" as const;
         if (paymentStatus !== "REFUNDED" && !(await recentlyAuthenticated())) return "REAUTH" as const;
       }
+      // taking back a recorded payment hides money that was received: confirm who is signed in, as for a refund
+      if (isPaymentReversal(from, paymentStatus) && !(await recentlyAuthenticated())) return "REAUTH" as const;
       const { count } = await tx.order.updateMany({ where: { id: orderId, isDemo: false, paymentStatus: from }, data: { paymentStatus } });
       if (count !== 1) return "CHANGED" as const;
       await audit(
         {
           action: paymentStatus === "REFUNDED" ? "ORDER_REFUND" : "ORDER_PAYMENT",
           actor: me,
-          severity: isRefundChange(from, paymentStatus) ? "WARNING" : "INFO",
+          severity: isRefundChange(from, paymentStatus) || isPaymentReversal(from, paymentStatus) ? "WARNING" : "INFO",
           entity: "Order",
           entityId: orderId,
           summary: `Order ${order.orderNumber}: payment ${from} to ${paymentStatus}`,
@@ -113,7 +121,7 @@ export async function updatePaymentStatusAction(input: { orderId: string; paymen
     if (result === "NOT_FOUND") return fail("Order not found, or it is a demo order without a payment.");
     if (result === "NOT_PAID") return fail("Only a paid order can be refunded.");
     if (result === "NOT_ALLOWED") return fail("The payment cannot be changed that way.");
-    if (result === "CANCELLED") return fail("A cancelled order cannot be marked as paid. Record a refund instead if money came back.");
+    if (result === "CANCELLED") return fail("A cancelled or returned order cannot be marked as paid. Record a refund instead if money came back.");
     if (result === "DENIED") return fail("Your account cannot change a refunded payment.");
     if (result === "REAUTH") return needsReauth();
     if (result === "CHANGED") return fail(CHANGED);

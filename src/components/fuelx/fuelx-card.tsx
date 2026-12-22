@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LINES } from "@/lib/ecu/families";
 import { formatINR, imageUrl } from "@/lib/format";
 import { PRICE_ON_REQUEST } from "@/lib/powertronic/constants";
-import { buildWhatsAppUrl, resolveWhatsAppNumber } from "@/lib/whatsapp";
+import { whatsAppLinkProps, resolveWhatsAppNumber } from "@/lib/whatsapp";
 import type { FuelxCard as Card } from "@/services/fuelx";
 import { entryMessage } from "./message";
 import { StateBadge } from "./state-badge";
@@ -68,7 +68,7 @@ export function FuelxCard({ entry: e, year, whatsappNumber }: { entry: Card; yea
           </Button>
         ) : (
           <Button asChild variant="brand" size="lg" className="w-full">
-            <a href={buildWhatsAppUrl(entryMessage(e, year), resolveWhatsAppNumber(whatsappNumber))} target="_blank" rel="noopener noreferrer">
+            <a {...whatsAppLinkProps(entryMessage(e, year), resolveWhatsAppNumber(whatsappNumber))}>
               <MessageCircle data-icon="inline-start" />
               Enquire
               <span className="sr-only"> about {e.listing.name} on WhatsApp (opens in a new tab)</span>

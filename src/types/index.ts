@@ -177,6 +177,8 @@ export type FitmentDTO = {
   yearTo: number | null; // null = current
   /** exact model years when the range has gaps; empty = every year of the range */
   years: number[];
+  /** false when the fitment row names no years at all: yearFrom/yearTo are then the motorcycle's own production range */
+  yearsSpecified: boolean;
   notes: string | null;
   verified: boolean;
   source: FitmentSourceDTO;

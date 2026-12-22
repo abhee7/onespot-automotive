@@ -9,7 +9,7 @@ import { GENERATION_TBC, MRP_LABEL, POWERTRONIC, PRICE_ON_REQUEST, generationLab
 import { coversYear } from "@/lib/powertronic/years";
 import { formatDate, formatINR } from "@/lib/format";
 import { useGarage } from "@/lib/stores/garage";
-import { buildWhatsAppUrl, generalEnquiryMessage, resolveWhatsAppNumber } from "@/lib/whatsapp";
+import { whatsAppLinkProps, generalEnquiryMessage, resolveWhatsAppNumber } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import type { CustomerFitment, PowertronicManufacturer, PowertronicModel } from "@/services/powertronic";
 import { collectionHref } from "./collection";
@@ -208,9 +208,7 @@ export function CompatibilitySelector({ manufacturers, whatsappNumber, initial }
         <p className="mt-6 text-sm text-text-muted">
           {POWERTRONIC.notFoundMessage}{" "}
           <a
-            href={buildWhatsAppUrl(generalEnquiryMessage("PowerTRONIC compatibility for my motorcycle"), resolveWhatsAppNumber(whatsappNumber))}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...whatsAppLinkProps(generalEnquiryMessage("PowerTRONIC compatibility for my motorcycle"), resolveWhatsAppNumber(whatsappNumber))}
             className="font-medium text-white underline decoration-brand underline-offset-4 hover:text-brand"
           >
             Ask on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
@@ -305,7 +303,7 @@ function ResultCard({
   whatsappNumber: string | null;
 }) {
   const prefill = usePowertronicPrefill((s) => s.prefill);
-  const wa = buildWhatsAppUrl(
+  const wa = whatsAppLinkProps(
     listingWhatsAppMessage({
       listingName: r.listing.name,
       maker,
@@ -380,7 +378,7 @@ function ResultCard({
             {r.view.available ? "Installation enquiry" : "Ask about alternatives"}
           </Button>
           <Button asChild variant="outline-light" size="lg">
-            <a href={wa} target="_blank" rel="noopener noreferrer">
+            <a {...wa}>
               <MessageCircle data-icon="inline-start" />
               WhatsApp enquiry
               <span className="sr-only"> (opens in a new tab)</span>
@@ -417,9 +415,7 @@ function NotFound({ whatsappNumber, heading }: { whatsappNumber: string | null; 
         </Button>
         <Button asChild variant="outline-light" size="lg">
           <a
-            href={buildWhatsAppUrl(generalEnquiryMessage("PowerTRONIC compatibility for my motorcycle"), resolveWhatsAppNumber(whatsappNumber))}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...whatsAppLinkProps(generalEnquiryMessage("PowerTRONIC compatibility for my motorcycle"), resolveWhatsAppNumber(whatsappNumber))}
           >
             <MessageCircle data-icon="inline-start" /> WhatsApp us
             <span className="sr-only"> (opens in a new tab)</span>
