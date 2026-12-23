@@ -13,18 +13,6 @@ export function absoluteUrl(path: string): string {
   return `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-export const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
-  { href: "/shop-by-bike", label: "Shop by Bike" },
-  { href: "/categories", label: "Categories" },
-  { href: "/brands", label: "Brands" },
-  { href: "/modifications", label: "Modifications" },
-  { href: "/our-work", label: "Our Work" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-] as const;
-
 /** The workshop on Google Maps (Dhayari, Pune). `cid` is the shop's own Google listing, taken from the owner's Maps link. */
 const SHOP_LAT_LNG = "18.4553556,73.8109118";
 export const SHOP_MAP = {

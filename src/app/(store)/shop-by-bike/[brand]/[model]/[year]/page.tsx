@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BikeActions } from "@/components/bike/bike-actions";
 import { BikeEmpty } from "@/components/bike/bike-empty";
+import { modelHref } from "@/components/bike/model-card";
+import { buildHref } from "@/components/build/build-href";
 import { PowertronicBikeCard } from "@/components/powertronic/bike-card";
+import { ArrowLink } from "@/components/shared/arrow-link";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { Chip } from "@/components/shared/chip";
+import { MediaFrame } from "@/components/shared/media-frame";
 import { ShopBrowser } from "@/components/shop/shop-browser";
 import { imageUrl } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
-import { cn } from "@/lib/utils";
 import { countProductsForBike, getBikeBrands, getBikeCategoryFacets, getBikeSelection } from "@/services/catalog";
 import { getFitmentsForMotorcycle } from "@/services/powertronic";
 
@@ -45,89 +47,70 @@ export default async function BikeListingPage({
   ]);
   const label = `${sel.brand.name} ${sel.model.model} ${sel.year}`;
   const basePath = `/shop-by-bike/${sel.brand.slug}/${sel.model.modelSlug}/${sel.year}`;
+  const facts = [
+    ["Manufacturer", sel.brand.name],
+    ["Model year", String(sel.year)],
+    ["Segment", sel.model.segment],
+    ["Engine", sel.model.engineCc ? `${sel.model.engineCc} cc` : null],
+    ["Products listed", String(total)],
+  ].filter((f): f is [string, string] => !!f[1]);
 
   return (
     <>
-      <section aria-labelledby="bike-title" className="relative isolate overflow-hidden border-b border-line bg-surface">
-        {sel.model.imageUrl && (
-          <>
-            <Image
-              src={imageUrl(sel.model.imageUrl, 1920)}
-              alt={`${sel.brand.name} ${sel.model.model}`}
-              fill
-              priority
-              sizes="100vw"
-              className="-z-20 object-cover opacity-55"
+      <section aria-labelledby="bike-title" className="border-b border-line bg-ink-2">
+        <div className="container-x grid gap-x-16 gap-y-8 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-end">
+          <div>
+            <Breadcrumbs
+              className="mb-8"
+              items={[
+                { label: "Shop by bike", href: "/shop-by-bike" },
+                { label: sel.brand.name, href: `/shop-by-bike/${sel.brand.slug}` },
+                { label: sel.model.model, href: modelHref(sel.brand.slug, sel.model.modelSlug) },
+                { label: String(sel.year) },
+              ]}
             />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/80 via-ink/20 to-transparent" />
-          </>
-        )}
-        <div className="container-x pb-14 pt-16 sm:pb-20 sm:pt-24">
-          <Breadcrumbs
-            className="mb-8"
-            items={[
-              { label: "Shop by bike", href: "/shop-by-bike" },
-              { label: sel.brand.name, href: `/shop-by-bike/${sel.brand.slug}` },
-              { label: `${sel.model.model} ${sel.year}` },
-            ]}
-          />
-          <p className="eyebrow mb-4">
-            {sel.brand.name} · {sel.model.model} · Model year {sel.year}
-          </p>
-          <h1 id="bike-title" className="display max-w-5xl text-5xl sm:text-6xl lg:text-8xl">
-            Accessories for your
-            <br />
-            <span className="text-brand">{sel.model.model}</span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg">
-            Discover accessories selected for your motorcycle.
-          </p>
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
-            {sel.model.segment && (
-              <div>
-                <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">Segment</dt>
-                <dd className="mt-1 font-medium">{sel.model.segment}</dd>
-              </div>
-            )}
-            {sel.model.engineCc && (
-              <div>
-                <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">Engine</dt>
-                <dd className="mt-1 font-medium tabular-nums">{sel.model.engineCc} cc</dd>
-              </div>
-            )}
-            <div>
-              <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">Compatible accessories</dt>
-              <dd className="mt-1 font-medium tabular-nums" aria-live="polite">
-                {total}
-              </dd>
+            <p className="eyebrow mb-4">Selected motorcycle</p>
+            <h1 id="bike-title" className="display type-h1">
+              Accessories for your <span className="text-brand">{sel.model.model}</span>
+            </h1>
+            <dl className="mt-7 grid grid-cols-2 gap-x-8 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-10">
+              {facts.map(([name, value]) => (
+                <div key={name}>
+                  <dt className="type-label text-text-muted">{name}</dt>
+                  <dd className="mt-1 font-medium tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-8">
+              <BikeActions selection={sel} brands={brands} />
             </div>
-          </dl>
-          <div className="mt-8">
-            <BikeActions selection={sel} brands={brands} />
           </div>
+          {sel.model.imageUrl && (
+            <figure className="hidden lg:block">
+              <MediaFrame src={sel.model.imageUrl} alt="" ratio="3/2" sizes="480px" maxWidth={960} />
+              <figcaption className="mt-2.5 text-[0.8125rem] text-text-muted">Photo is illustrative and may not show the exact model.</figcaption>
+            </figure>
+          )}
         </div>
       </section>
 
       <section aria-label="Model year" className="border-b border-line">
-        <div className="container-x flex flex-wrap items-center gap-3 py-5">
-          <span className="font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">Model year</span>
-          <ul className="flex flex-wrap gap-2">
-            {sel.model.years.map((y) => (
-              <li key={y}>
-                <Link
-                  href={`/shop-by-bike/${sel.brand.slug}/${sel.model.modelSlug}/${y}`}
-                  aria-current={y === sel.year ? "page" : undefined}
-                  className={cn(
-                    "inline-flex h-9 items-center rounded-sm border px-3 font-heading text-xs font-semibold tabular-nums tracking-[0.1em] transition-colors",
-                    y === sel.year ? "border-brand bg-brand text-ink" : "border-line hover:border-white",
-                  )}
-                >
-                  {y}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <div className="container-x flex flex-col gap-x-10 gap-y-3 py-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="type-label shrink-0 text-text-muted">Model year</span>
+            <ul className="scrollbar-none flex min-w-0 gap-2 overflow-x-auto p-1">
+              {sel.model.years.map((y) => (
+                <li key={y}>
+                  <Chip href={`/shop-by-bike/${sel.brand.slug}/${sel.model.modelSlug}/${y}`} active={y === sel.year} className="tabular-nums">
+                    {y}
+                  </Chip>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {total > 0 && (
+            <ArrowLink href={buildHref({ brandSlug: sel.brand.slug, modelSlug: sel.model.modelSlug, year: sel.year })}>Plan a build for this bike</ArrowLink>
+          )}
         </div>
       </section>
 
@@ -141,7 +124,7 @@ export default async function BikeListingPage({
         emptyFallback={<BikeEmpty bikeLabel={label} whatsappNumber={settings.whatsappNumber} />}
       />
 
-      <p className="container-x pb-16 text-xs text-text-muted">
+      <p className="container-x type-small pb-16 text-text-muted">
         Fitment is marked verified only once Onespot has confirmed it. Please confirm fitment with Onespot before purchase.
       </p>
     </>

@@ -2,7 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Info, MessageCircle, RotateCcw, Wrench } from "lucide-react";
+import { ArrowRight, Info, RotateCcw, Wrench } from "lucide-react";
+import { EnquireLink } from "@/components/ecu/enquire-link";
+import { SelectField } from "@/components/ecu/select-field";
+import { ArrowLink } from "@/components/shared/arrow-link";
+import { chipClass } from "@/components/shared/chip";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { GENERATION_TBC, MRP_LABEL, POWERTRONIC, PRICE_ON_REQUEST, generationLabel } from "@/lib/powertronic/constants";
@@ -25,10 +29,9 @@ type Props = {
   initial: { make?: string; model?: string; year?: string };
 };
 
-type Selection = { make: string; model: string; year: string };
+const GENERAL_MESSAGE = generalEnquiryMessage("PowerTRONIC compatibility for my motorcycle");
 
-const selectCls =
-  "h-12 w-full appearance-none rounded-md border border-line bg-ink px-3.5 pr-10 text-sm text-white transition-colors hover:border-white/40 focus-visible:border-brand disabled:cursor-not-allowed disabled:opacity-40";
+type Selection = { make: string; model: string; year: string };
 
 function yearOptions(model: PowertronicModel | undefined) {
   if (!model) return { years: [] as number[], hasUnspecified: false };
@@ -80,6 +83,8 @@ export function CompatibilitySelector({ manufacturers, whatsappNumber, initial }
 
   const year = sel.year && sel.year !== UNKNOWN_YEAR ? Number(sel.year) : null;
   const done = !!(maker && model && sel.year);
+  const general = whatsAppLinkProps(GENERAL_MESSAGE, resolveWhatsAppNumber(whatsappNumber));
+  const asksOnWhatsApp = !!general.target;
 
   if (manufacturers.length === 0) {
     return <NotFound whatsappNumber={whatsappNumber} heading="The compatibility list is being prepared" />;
@@ -89,104 +94,88 @@ export function CompatibilitySelector({ manufacturers, whatsappNumber, initial }
     <div>
       <GarageChips manufacturers={manufacturers} onPick={update} />
 
-      <ol className="grid gap-4 md:grid-cols-3" aria-label="Compatibility check steps">
-        <Step n={1} label="Manufacturer" htmlFor="pt-make" active={!sel.make} complete={!!sel.make}>
-          <SelectBox
-            id="pt-make"
-            value={sel.make}
-            onChange={(v) => update({ make: v, model: "", year: "" })}
-            placeholder="Choose manufacturer"
-          >
-            {manufacturers.map((m) => (
-              <option key={m.slug} value={m.slug}>
-                {m.name}
-              </option>
-            ))}
-          </SelectBox>
-        </Step>
-        <Step n={2} label="Model" htmlFor="pt-model" active={!!sel.make && !sel.model} complete={!!sel.model}>
-          <SelectBox
-            id="pt-model"
-            value={sel.model}
-            disabled={!maker}
-            onChange={(v) => {
-              const m = maker?.models.find((x) => x.key === v);
-              const opts = yearOptions(m);
-              // a model listed only without years has exactly one sensible answer
-              const autoYear = opts.years.length === 0 && opts.hasUnspecified ? UNKNOWN_YEAR : "";
-              update({ make: sel.make, model: v, year: autoYear });
-            }}
-            placeholder={maker ? "Choose model" : "Choose a manufacturer first"}
-          >
-            {maker?.models.map((m) => (
-              <option key={m.key} value={m.key}>
-                {m.name}
-              </option>
-            ))}
-          </SelectBox>
-        </Step>
-        <Step n={3} label="Model year" htmlFor="pt-year" active={!!sel.model && !sel.year} complete={!!sel.year}>
-          <SelectBox
-            id="pt-year"
-            value={sel.year}
-            disabled={!model}
-            onChange={(v) => update({ ...sel, year: v })}
-            placeholder={model ? "Choose year" : "Choose a model first"}
-          >
-            {years.map((y) => (
-              <option key={y} value={String(y)}>
-                {y}
-              </option>
-            ))}
-            {hasUnspecified && <option value={UNKNOWN_YEAR}>Year not listed / not sure</option>}
-          </SelectBox>
-        </Step>
-      </ol>
+      <div role="group" aria-label="Compatibility check" className="grid gap-x-4 gap-y-5 rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8 md:grid-cols-3">
+        <SelectField id="pt-make" step={1} label="Manufacturer" value={sel.make} onChange={(e) => update({ make: e.target.value, model: "", year: "" })}>
+          <option value="" disabled>
+            Choose manufacturer
+          </option>
+          {manufacturers.map((m) => (
+            <option key={m.slug} value={m.slug}>
+              {m.name}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          id="pt-model"
+          step={2}
+          label="Model"
+          value={sel.model}
+          disabled={!maker}
+          onChange={(e) => {
+            const v = e.target.value;
+            const opts = yearOptions(maker?.models.find((x) => x.key === v));
+            // a model listed only without years has exactly one sensible answer
+            const autoYear = opts.years.length === 0 && opts.hasUnspecified ? UNKNOWN_YEAR : "";
+            update({ make: sel.make, model: v, year: autoYear });
+          }}
+        >
+          <option value="" disabled>
+            {maker ? "Choose model" : "Choose a manufacturer first"}
+          </option>
+          {maker?.models.map((m) => (
+            <option key={m.key} value={m.key}>
+              {m.name}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField id="pt-year" step={3} label="Model year" value={sel.year} disabled={!model} onChange={(e) => update({ ...sel, year: e.target.value })}>
+          <option value="" disabled>
+            {model ? "Choose year" : "Choose a model first"}
+          </option>
+          {years.map((y) => (
+            <option key={y} value={String(y)}>
+              {y}
+            </option>
+          ))}
+          {hasUnspecified && <option value={UNKNOWN_YEAR}>Year not listed / not sure</option>}
+        </SelectField>
+      </div>
 
       {/* STEP 4 — results */}
-      <div aria-live="polite" className="mt-8">
+      <div aria-live="polite" className="mt-6">
         {done ? (
-          <section aria-labelledby="pt-results-title" className="rounded-md border border-line bg-surface">
-            <header className="flex flex-col gap-4 border-b border-line p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7">
+          <section aria-labelledby="pt-results-title">
+            <header className="flex flex-col gap-x-8 gap-y-3 pb-5 pt-4 md:flex-row md:items-end md:justify-between">
               <div>
-                <p className="font-heading text-[11px] font-semibold uppercase tracking-[0.2em] text-brand">
-                  <span className="tabular-nums">04</span> · Result{results.length === 1 ? "" : "s"}
-                </p>
-                <h3 id="pt-results-title" className="mt-2 font-heading text-2xl font-bold uppercase tracking-tight sm:text-3xl">
+                <p className="type-label text-brand">{results.length === 1 ? "Result" : "Results"}</p>
+                <h3 id="pt-results-title" className="type-h3 mt-1">
                   {maker.name} {model.name}
                   <span className="text-text-muted"> · {year ?? "Year not specified"}</span>
                 </h3>
               </div>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 self-start sm:self-auto">
-              <Link
-                href={collectionHref({ make: maker.slug, model: model.key, year })}
-                className="inline-flex items-center gap-2 font-heading text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted transition-colors hover:text-white"
-              >
-                All listings for this model <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => update({ make: "", model: "", year: "" })}
-                className="inline-flex items-center gap-2 self-start font-heading text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted transition-colors hover:text-white sm:self-auto"
-              >
-                <RotateCcw className="size-3.5" aria-hidden="true" /> Start again
-              </button>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                <ArrowLink href={collectionHref({ make: maker.slug, model: model.key, year })}>All listings for this model</ArrowLink>
+                <button
+                  type="button"
+                  onClick={() => update({ make: "", model: "", year: "" })}
+                  className="inline-flex min-h-11 items-center gap-2 font-heading text-[0.9375rem] font-medium text-text-muted transition-colors hover:text-white"
+                >
+                  <RotateCcw className="size-4" aria-hidden="true" /> Start again
+                </button>
               </div>
             </header>
 
             {results.length === 0 ? (
-              <div className="p-5 sm:p-7">
-                <NotFound whatsappNumber={whatsappNumber} />
-              </div>
+              <NotFound whatsappNumber={whatsappNumber} />
             ) : (
               <>
                 {results.length > 1 && (
-                  <p className="flex items-start gap-3 border-b border-line bg-brand-soft px-5 py-4 text-sm leading-relaxed sm:px-7">
-                    <Info className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                  <p className="mb-4 flex items-start gap-3 rounded-card border border-line bg-brand-soft p-4 text-[0.9375rem] leading-relaxed sm:px-5">
+                    <Info className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />
                     More than one PowerTRONIC version covers this year; we&apos;ll confirm yours.
                   </p>
                 )}
-                <ul className="divide-y divide-line">
+                <ul className="space-y-4">
                   {results.map((r) => (
                     <li key={r.id}>
                       <ResultCard record={r} maker={maker.name} model={model.name} year={year} whatsappNumber={whatsappNumber} />
@@ -197,21 +186,24 @@ export function CompatibilitySelector({ manufacturers, whatsappNumber, initial }
             )}
           </section>
         ) : (
-          <p className="flex items-center gap-3 rounded-md border border-dashed border-line px-5 py-4 text-sm text-text-muted">
-            <span className="font-heading text-[11px] font-semibold uppercase tracking-[0.2em] text-brand tabular-nums">04</span>
-            Choose your manufacturer, model and year to see the PowerTRONIC listing for your motorcycle.
-          </p>
+          <p className="type-body text-text-muted">Choose your manufacturer, model and year to see the PowerTRONIC listing for your motorcycle.</p>
         )}
       </div>
 
       {!done && (
-        <p className="mt-6 text-sm text-text-muted">
+        <p className="type-small mt-3 text-text-muted">
           {POWERTRONIC.notFoundMessage}{" "}
           <a
-            {...whatsAppLinkProps(generalEnquiryMessage("PowerTRONIC compatibility for my motorcycle"), resolveWhatsAppNumber(whatsappNumber))}
+            {...general}
             className="font-medium text-white underline decoration-brand underline-offset-4 hover:text-brand"
           >
-            Ask on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+            {asksOnWhatsApp ? (
+              <>
+                Ask on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+              </>
+            ) : (
+              "Contact us"
+            )}
           </a>{" "}
           or{" "}
           <Link href={POWERTRONIC.listPath} className="font-medium text-white underline decoration-brand underline-offset-4 hover:text-brand">
@@ -220,71 +212,6 @@ export function CompatibilitySelector({ manufacturers, whatsappNumber, initial }
           .
         </p>
       )}
-    </div>
-  );
-}
-
-function Step({
-  n,
-  label,
-  htmlFor,
-  active,
-  complete,
-  children,
-}: {
-  n: number;
-  label: string;
-  htmlFor: string;
-  active: boolean;
-  complete: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <li
-      className={cn(
-        "relative rounded-md border bg-surface p-5 transition-colors",
-        active ? "border-brand/70" : "border-line",
-      )}
-    >
-      <span aria-hidden="true" className={cn("absolute inset-x-0 top-0 h-[2px] transition-colors", complete ? "bg-brand" : active ? "bg-brand/40" : "bg-transparent")} />
-      <label htmlFor={htmlFor} className="mb-3 flex items-baseline gap-3">
-        <span className={cn("font-heading text-sm font-semibold tabular-nums", complete || active ? "text-brand" : "text-text-muted")}>
-          {String(n).padStart(2, "0")}
-        </span>
-        <span className="font-heading text-[11px] font-semibold uppercase tracking-[0.18em]">
-          <span className="sr-only">Step {n}: </span>
-          {label}
-        </span>
-      </label>
-      {children}
-    </li>
-  );
-}
-
-function SelectBox({
-  id,
-  value,
-  onChange,
-  placeholder,
-  disabled,
-  children,
-}: {
-  id: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-  disabled?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="relative">
-      <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={selectCls}>
-        <option value="" disabled>
-          {placeholder}
-        </option>
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
     </div>
   );
 }
@@ -303,27 +230,24 @@ function ResultCard({
   whatsappNumber: string | null;
 }) {
   const prefill = usePowertronicPrefill((s) => s.prefill);
-  const wa = whatsAppLinkProps(
-    listingWhatsAppMessage({
-      listingName: r.listing.name,
-      maker,
-      model,
-      yearLabel: r.yearLabel,
-      yearsSpecified: r.yearsSpecified,
-      year,
-      generation: r.generation ? generationLabel(r.generation) : null,
-    }),
-    resolveWhatsAppNumber(whatsappNumber),
-  );
+  const message = listingWhatsAppMessage({
+    listingName: r.listing.name,
+    maker,
+    model,
+    yearLabel: r.yearLabel,
+    yearsSpecified: r.yearsSpecified,
+    year,
+    generation: r.generation ? generationLabel(r.generation) : null,
+  });
 
   return (
-    <article className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.3fr_1fr] lg:gap-10">
-      <div>
+    <article className="card-surface grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="p-5 sm:p-7">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge view={r.view} />
           <GenerationBadge generation={r.generation} />
         </div>
-        <h4 className="mt-4 font-heading text-xl font-bold tracking-tight">
+        <h4 className="type-h3 mt-4">
           {r.listing.href ? (
             <Link href={r.listing.href} className="transition-colors hover:text-brand">
               {r.listing.name}
@@ -332,32 +256,29 @@ function ResultCard({
             r.listing.name
           )}
         </h4>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-muted">{r.view.explanation}</p>
+        <p className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-text-muted">{r.view.explanation}</p>
 
-        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line text-sm">
+        <dl className="mt-6 grid gap-x-8 border-t border-line sm:grid-cols-2">
           <Spec label="Listed model years" value={r.yearsSpecified ? r.yearLabel : "Not specified"} />
           <Spec label="Your model year" value={year ? String(year) : "Not specified"} />
           <Spec label="ECU generation" value={r.generation ? generationLabel(r.generation) : GENERATION_TBC} />
-          <Spec label="Verification" value={r.view.label} />
-          {r.view.confirmed && r.lastVerifiedAt && <Spec label="Last verified" value={formatDate(r.lastVerifiedAt)} className="col-span-2" />}
+          {r.view.confirmed && r.lastVerifiedAt && <Spec label="Last verified" value={formatDate(r.lastVerifiedAt)} />}
         </dl>
       </div>
 
-      <div className="flex flex-col justify-between gap-6 rounded-sm border border-line bg-ink p-5">
+      <div className="flex flex-col justify-between gap-6 border-t border-line bg-ink-2 p-5 sm:p-7 lg:border-l lg:border-t-0">
         <div>
-          <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">Onespot price</p>
-          {r.listing.price ? (
-            <p className="mt-2 font-heading text-3xl font-bold tabular-nums">{formatINR(r.listing.price)}</p>
-          ) : (
-            <p className="mt-2 font-heading text-2xl font-bold uppercase tracking-tight">{PRICE_ON_REQUEST}</p>
-          )}
+          <p className="type-label text-text-muted">Onespot price</p>
+          <p className={cn("mt-1 font-heading font-semibold tabular-nums tracking-tight", r.listing.price ? "text-3xl" : "text-2xl")}>
+            {r.listing.price ? formatINR(r.listing.price) : PRICE_ON_REQUEST}
+          </p>
           {r.mrp && (
-            <p className="mt-2 text-xs text-text-muted">
+            <p className="mt-2 text-[0.8125rem] leading-5 text-text-muted">
               {MRP_LABEL} <span className="tabular-nums text-white">{formatINR(r.mrp)}</span>
             </p>
           )}
         </div>
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           {r.listing.href && (
             <Button asChild variant="brand" size="lg">
               <Link href={r.listing.href}>
@@ -367,7 +288,7 @@ function ResultCard({
           )}
           <Button
             type="button"
-            variant={r.listing.href ? "outline-light" : "brand"}
+            variant={r.listing.href ? "surface" : "brand"}
             size="lg"
             onClick={() => {
               prefill(bikeLabel({ maker, model, yearLabel: r.yearLabel, yearsSpecified: r.yearsSpecified, year }));
@@ -377,50 +298,32 @@ function ResultCard({
             <Wrench data-icon="inline-start" />
             {r.view.available ? "Installation enquiry" : "Ask about alternatives"}
           </Button>
-          <Button asChild variant="outline-light" size="lg">
-            <a {...wa}>
-              <MessageCircle data-icon="inline-start" />
-              WhatsApp enquiry
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </Button>
+          <EnquireLink message={message} label="WhatsApp enquiry" about={r.listing.name} whatsappNumber={whatsappNumber} variant="ghost" />
         </div>
       </div>
     </article>
   );
 }
 
-function Spec({ label, value, className }: { label: string; value: string; className?: string }) {
+function Spec({ label, value }: { label: string; value: string }) {
   return (
-    <div className={cn("bg-surface px-4 py-3", className)}>
-      <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.16em] text-text-muted">{label}</dt>
-      <dd className="mt-1 font-medium tabular-nums">{value}</dd>
+    <div className="flex items-baseline justify-between gap-4 border-b border-line py-3">
+      <dt className="type-label text-text-muted">{label}</dt>
+      <dd className="text-right text-[0.9375rem] tabular-nums">{value}</dd>
     </div>
   );
 }
 
 function NotFound({ whatsappNumber, heading }: { whatsappNumber: string | null; heading?: string }) {
   return (
-    <div className="rounded-md border border-line bg-surface p-6 sm:p-8">
-      {heading && <h3 className="mb-3 font-heading text-xl font-bold uppercase tracking-tight">{heading}</h3>}
-      <p className="max-w-xl text-base leading-relaxed text-text-muted">{POWERTRONIC.notFoundMessage}</p>
+    <div className="card-surface p-6 sm:p-8">
+      {heading && <h3 className="type-h3 mb-3">{heading}</h3>}
+      <p className="type-body max-w-xl text-text-muted">{POWERTRONIC.notFoundMessage}</p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <Button
-          type="button"
-          variant="brand"
-          size="lg"
-          onClick={() => goToEnquiryForm()}
-        >
+        <Button type="button" variant="brand" size="lg" onClick={() => goToEnquiryForm()}>
           <Wrench data-icon="inline-start" /> Contact Onespot Automotive
         </Button>
-        <Button asChild variant="outline-light" size="lg">
-          <a
-            {...whatsAppLinkProps(generalEnquiryMessage("PowerTRONIC compatibility for my motorcycle"), resolveWhatsAppNumber(whatsappNumber))}
-          >
-            <MessageCircle data-icon="inline-start" /> WhatsApp us
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </Button>
+        <EnquireLink message={GENERAL_MESSAGE} label="WhatsApp us" about="PowerTRONIC compatibility" whatsappNumber={whatsappNumber} variant="surface" />
       </div>
     </div>
   );
@@ -447,14 +350,14 @@ function GarageChips({ manufacturers, onPick }: { manufacturers: PowertronicManu
 
   if (!picks.length) return null;
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-2">
-      <span className="mr-1 font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">From My Garage</span>
+    <div className="mb-5 flex flex-wrap items-center gap-2.5">
+      <span className="type-label mr-1 text-text-muted">From My Garage</span>
       {picks.map((p) => (
         <button
           key={p.id}
           type="button"
           onClick={() => onPick(p.sel)}
-          className="inline-flex h-9 items-center rounded-sm border border-line px-3 font-heading text-xs font-semibold tracking-[0.06em] transition-colors hover:border-brand hover:text-brand"
+          className={chipClass()}
         >
           {p.label}
         </button>

@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowLink } from "@/components/shared/arrow-link";
 import { cn } from "@/lib/utils";
 
 type SectionHeadingProps = {
@@ -9,6 +8,8 @@ type SectionHeadingProps = {
   action?: { href: string; label: string };
   align?: "left" | "center";
   as?: "h1" | "h2";
+  /** For aria-labelledby on the surrounding <Section>. */
+  id?: string;
   className?: string;
 };
 
@@ -19,30 +20,27 @@ export function SectionHeading({
   action,
   align = "left",
   as: Tag = "h2",
+  id,
   className,
 }: SectionHeadingProps) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-6 md:flex-row md:items-end md:justify-between",
-        align === "center" && "items-center text-center md:flex-col md:items-center",
+        "flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-10",
+        align === "center" && "items-center text-center md:flex-col md:items-center md:gap-5",
         className,
       )}
     >
-      <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
+      <div className={cn("max-w-3xl", align === "center" && "mx-auto")}>
         {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
-        <Tag className="display text-4xl sm:text-5xl lg:text-6xl">{title}</Tag>
-        {description && <p className="mt-5 max-w-xl text-base leading-relaxed text-text-muted">{description}</p>}
+        <Tag id={id} className={cn("display", Tag === "h1" ? "type-h1" : "type-h2")}>
+          {title}
+        </Tag>
+        {description && (
+          <p className={cn("type-body mt-4 max-w-xl text-text-muted", align === "center" && "mx-auto")}>{description}</p>
+        )}
       </div>
-      {action && (
-        <Link
-          href={action.href}
-          className="group inline-flex shrink-0 items-center gap-2 border-b border-line pb-1 font-heading text-xs font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:border-brand hover:text-brand"
-        >
-          {action.label}
-          <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        </Link>
-      )}
+      {action && <ArrowLink href={action.href}>{action.label}</ArrowLink>}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowLink } from "@/components/shared/arrow-link";
 import { PageHeader } from "@/components/shared/page-header";
 import { ShopBrowser } from "@/components/shop/shop-browser";
 
@@ -19,7 +20,12 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
         title="Shop"
         description="Accessories, protection and performance parts for the road."
         breadcrumbs={[{ label: "Shop" }]}
-      />
+      >
+        <div className="flex flex-wrap gap-x-8 gap-y-1">
+          <ArrowLink href="/shop-by-bike">Start with your motorcycle</ArrowLink>
+          <ArrowLink href="/categories">Browse categories</ArrowLink>
+        </div>
+      </PageHeader>
       <ShopBrowser basePath="/shop" searchParams={sp} />
     </>
   );

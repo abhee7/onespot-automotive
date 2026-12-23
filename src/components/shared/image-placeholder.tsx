@@ -1,4 +1,4 @@
-﻿import { Camera } from "lucide-react";
+import { Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,12 +19,12 @@ export function ImagePlaceholder({
       role="img"
       aria-label={label}
       className={cn(
-        "absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-surface via-surface to-surface-2 text-text-muted",
+        "absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-surface via-surface to-surface-2 px-3 text-center text-text-muted",
         className,
       )}
     >
       <Camera className={compact ? "size-6" : "size-9"} strokeWidth={1.25} aria-hidden="true" />
-      <span className="font-heading text-[10px] font-medium uppercase tracking-[0.22em]">{label}</span>
+      <span className={cn("font-heading", compact ? "text-xs" : "text-sm")}>{label}</span>
     </div>
   );
 }

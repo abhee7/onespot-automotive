@@ -5,6 +5,8 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { LightboxDialog, useSwipe } from "@/components/modifications/lightbox-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { imageUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ImageDTO } from "@/types";
@@ -13,24 +15,31 @@ type Props = {
   images: ImageDTO[];
   name: string;
   discount?: number | null;
-  /** "cover" fills the square frame (lifestyle shots); "contain" shows the whole image on the surface background (hardware shots). */
+  /** Both show the whole photo on the light plinth. "contain" adds a margin around it, for hardware shot edge to edge. */
   fit?: "cover" | "contain";
-  /** `sizes` for the main image; the default suits the two-column product page. */
+  /** `sizes` for the main image. The default asks for more than the two-column width, so the 1.8x hover zoom stays sharp. */
   sizes?: string;
   /** Preload the first image. Only for a gallery that is the page's main (above the fold) image. */
   preload?: boolean;
 };
 
-export function ProductGallery({ images, name, discount, fit = "cover", sizes = "(min-width: 1024px) 50vw, 100vw", preload = true }: Props) {
+export function ProductGallery({ images, name, discount, fit = "cover", sizes = "(min-width: 1024px) 90vw, 100vw", preload = true }: Props) {
   const [active, setIndex] = useState(0);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  // the first photo paints at once; later ones fade in, and their neighbour is fetched early
+  const [changed, setChanged] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const thumbsRef = useRef<HTMLUListElement>(null);
   const count = images.length;
   const index = Math.min(active, Math.max(count - 1, 0));
-  const go = (d: number) => setIndex((i) => (Math.min(i, count - 1) + d + count) % count);
+  const show = (next: number) => {
+    if (next === index) return;
+    setChanged(true);
+    setIndex(next);
+  };
+  const go = (d: number) => show((index + d + count) % count);
   const swipe = useSwipe(go, { enabled: count > 1 });
-  const contain = fit === "contain";
 
   // keep the active thumbnail visible in the horizontally scrolling strip (scrolls the strip only, never the page)
   useEffect(() => {
@@ -39,26 +48,28 @@ export function ProductGallery({ images, name, discount, fit = "cover", sizes = 
     if (!list || !item || list.scrollWidth <= list.clientWidth) return;
     const left = item.offsetLeft;
     const right = left + item.offsetWidth;
-    if (left < list.scrollLeft) list.scrollTo({ left, behavior: "smooth" });
-    else if (right > list.scrollLeft + list.clientWidth) list.scrollTo({ left: right - list.clientWidth, behavior: "smooth" });
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (left < list.scrollLeft) list.scrollTo({ left, behavior });
+    else if (right > list.scrollLeft + list.clientWidth) list.scrollTo({ left: right - list.clientWidth, behavior });
   }, [index]);
 
   if (count === 0) {
     return (
       <div className="space-y-3">
-        <div className="relative aspect-square overflow-hidden rounded-md border border-line bg-surface">
+        <div className="relative aspect-square overflow-hidden rounded-panel border border-line bg-surface max-lg:aspect-[4/3]">
           <ImagePlaceholder />
         </div>
-        <p className="text-xs text-text-muted">Photos coming soon. Ask us on WhatsApp if you would like pictures before you order.</p>
+        <p className="text-sm text-text-muted">Photos coming soon. Ask us on WhatsApp if you would like pictures before you order.</p>
       </div>
     );
   }
   const current = images[index];
-  const scrollThumbs = count > 5;
+  const next = images[(index + 1) % count];
+  const photoClass = cn("object-contain", fit === "contain" && "p-4 sm:p-8");
 
   return (
     <div
-      className="space-y-3"
+      className="space-y-3 rounded-panel sm:space-y-4"
       role="group"
       aria-roledescription="carousel"
       aria-label={`${name} images`}
@@ -71,7 +82,7 @@ export function ProductGallery({ images, name, discount, fit = "cover", sizes = 
       }}
     >
       <div
-        className="group relative aspect-square touch-pan-y select-none overflow-hidden rounded-md border border-line bg-surface"
+        className="group relative isolate aspect-square touch-pan-y select-none overflow-hidden rounded-panel bg-(--plinth)"
         onPointerMove={(e) => {
           swipe.handlers.onPointerMove(e);
           if (e.pointerType !== "mouse") return;
@@ -91,51 +102,75 @@ export function ProductGallery({ images, name, discount, fit = "cover", sizes = 
             if (!swipe.wasSwipe()) setLightbox(index);
           }}
           aria-label={`Open ${current.alt || name} in full-screen viewer`}
-          className="absolute inset-0 z-[1] cursor-zoom-in"
+          className="absolute inset-0 z-[1] cursor-zoom-in rounded-panel focus-visible:-outline-offset-4"
         />
-        <Image
-          key={current.url}
-          src={imageUrl(current.url, 1400)}
-          alt={current.alt || name}
-          fill
-          preload={preload && index === 0}
-          sizes={sizes}
-          draggable={false}
-          className={cn("ease-out", contain ? "object-contain p-4 sm:p-6" : "object-cover", !swipe.dragX && "transition-transform duration-200")}
-          style={
-            swipe.dragX
-              ? { transform: `translateX(${swipe.dragX}px)` }
-              : zoom
-                ? { transform: "scale(1.8)", transformOrigin: `${zoom.x}% ${zoom.y}%` }
-                : undefined
-          }
-        />
+        {loaded && next.url !== current.url && (
+          <Image
+            key={`next-${next.url}`}
+            src={imageUrl(next.url, 1400)}
+            alt=""
+            aria-hidden="true"
+            fill
+            loading="eager"
+            fetchPriority="low"
+            sizes={sizes}
+            className={cn(photoClass, "opacity-0")}
+          />
+        )}
+        {/* The blend sits on the fading layer: inside it, the photo's white background would flash */}
+        <div key={current.url} className={cn("absolute inset-0 mix-blend-multiply", changed && "animate-in fade-in-0 duration-200")}>
+          <Image
+            src={imageUrl(current.url, 1400)}
+            alt={current.alt || name}
+            fill
+            preload={preload && index === 0 && !changed}
+            loading={changed ? "eager" : undefined}
+            sizes={sizes}
+            draggable={false}
+            onLoad={() => setLoaded(true)}
+            className={cn(photoClass, "ease-out", !swipe.dragX && "transition-transform duration-200")}
+            style={
+              swipe.dragX
+                ? { transform: `translateX(${swipe.dragX}px)` }
+                : zoom
+                  ? { transform: "scale(1.8)", transformOrigin: `${zoom.x}% ${zoom.y}%` }
+                  : undefined
+            }
+          />
+        </div>
         {discount ? (
-          <span className="absolute left-3 top-3 z-[2] rounded-sm bg-brand px-1.5 py-0.5 font-heading text-[11px] font-bold uppercase tracking-wider text-ink">
-            -{discount}%
-          </span>
+          <Badge variant="brand" className="pointer-events-none absolute left-4 top-4 z-[2] tabular-nums">
+            {discount}% off
+          </Badge>
         ) : null}
-        <span className="pointer-events-none absolute bottom-3 right-3 z-[2] flex size-9 items-center justify-center rounded-sm border border-line bg-ink/70 backdrop-blur-sm">
-          <Expand className="size-4" aria-hidden="true" />
+        <span className="pointer-events-none absolute bottom-3 right-3 z-[2] flex size-11 items-center justify-center rounded-full bg-ink/85 text-white transition-colors group-hover:text-brand sm:bottom-4 sm:right-4">
+          <Expand className="size-[18px]" aria-hidden="true" />
         </span>
         {count > 1 && (
           <>
-            <button
+            <Button
               type="button"
+              variant="glass"
+              size="icon-touch"
               onClick={() => go(-1)}
               aria-label="Previous image"
-              className="absolute left-3 top-1/2 z-[2] flex size-10 -translate-y-1/2 items-center justify-center rounded-sm border border-line bg-ink/70 backdrop-blur-sm transition-colors hover:border-brand hover:text-brand"
+              className="absolute left-3 top-1/2 z-[2] -mt-[22px] rounded-full bg-ink/85 max-sm:hidden sm:left-4"
             >
-              <ChevronLeft className="size-5" />
-            </button>
-            <button
+              <ChevronLeft />
+            </Button>
+            <Button
               type="button"
+              variant="glass"
+              size="icon-touch"
               onClick={() => go(1)}
               aria-label="Next image"
-              className="absolute right-3 top-1/2 z-[2] flex size-10 -translate-y-1/2 items-center justify-center rounded-sm border border-line bg-ink/70 backdrop-blur-sm transition-colors hover:border-brand hover:text-brand"
+              className="absolute right-3 top-1/2 z-[2] -mt-[22px] rounded-full bg-ink/85 max-sm:hidden sm:right-4"
             >
-              <ChevronRight className="size-5" />
-            </button>
+              <ChevronRight />
+            </Button>
+            <p aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 z-[2] rounded-full bg-ink/85 px-3 py-1.5 text-[0.8125rem] tabular-nums sm:bottom-4 sm:left-4">
+              {index + 1} / {count}
+            </p>
           </>
         )}
         <p className="sr-only" aria-live="polite">
@@ -144,28 +179,20 @@ export function ProductGallery({ images, name, discount, fit = "cover", sizes = 
       </div>
 
       {count > 1 && (
-        <ul
-          ref={thumbsRef}
-          className={cn(
-            "relative gap-2 sm:gap-3",
-            scrollThumbs
-              ? "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-1 sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0"
-              : "grid grid-cols-5",
-          )}
-        >
+        <ul ref={thumbsRef} className="scrollbar-none relative flex snap-x gap-2.5 overflow-x-auto overscroll-x-contain sm:gap-3">
           {images.map((img, i) => (
-            <li key={img.url} className={cn(scrollThumbs && "w-[22%] shrink-0 snap-start sm:w-auto")}>
+            <li key={img.url} className="w-[4.5rem] shrink-0 snap-start sm:w-24">
               <button
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => show(i)}
                 aria-label={`Show image ${i + 1}`}
                 aria-current={i === index}
                 className={cn(
-                  "relative block aspect-square w-full overflow-hidden rounded-sm border bg-surface transition-colors",
-                  i === index ? "border-brand" : "border-line opacity-70 hover:opacity-100",
+                  "relative isolate block aspect-square w-full overflow-hidden rounded-lg border-2 bg-(--plinth) transition-[border-color,opacity] focus-visible:-outline-offset-2",
+                  i === index ? "border-brand" : "border-transparent opacity-70 hover:opacity-100",
                 )}
               >
-                <Image src={imageUrl(img.url, 240)} alt="" fill sizes="120px" draggable={false} className={contain ? "object-contain p-1.5" : "object-cover"} />
+                <Image src={imageUrl(img.url, 240)} alt="" fill sizes="96px" draggable={false} className="object-contain p-1 mix-blend-multiply" />
               </button>
             </li>
           ))}
@@ -177,7 +204,7 @@ export function ProductGallery({ images, name, discount, fit = "cover", sizes = 
         index={lightbox}
         onIndexChange={(i) => {
           setLightbox(i);
-          if (i !== null) setIndex(i);
+          if (i !== null) show(i);
         }}
         title={`${name} image viewer`}
       />

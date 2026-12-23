@@ -1,28 +1,33 @@
 "use client";
 
 import { X } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { chipClass } from "@/components/shared/chip";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatINR } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { MotorcycleOption, ProductSort } from "@/types";
+import type { FilterOption } from "./shop-filters";
 import { useShopNav } from "./shop-nav";
 import { SORT_OPTIONS } from "./shop-query";
-import type { FilterOption } from "./shop-filters";
 
-export function SortSelect() {
+export function SortSelect({ className }: { className?: string }) {
   const { state, navigate } = useShopNav();
+  const value = state.sort ?? "featured";
   return (
-    <div className="flex items-center gap-3">
-      <Label htmlFor="shop-sort" className="hidden font-heading text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted sm:block">
+    <div className={cn("flex items-center gap-3", className)}>
+      <Label htmlFor="shop-sort" className="hidden whitespace-nowrap text-sm font-normal text-text-muted lg:block">
         Sort by
       </Label>
-      <Select value={state.sort ?? "featured"} onValueChange={(v) => navigate({ sort: v as ProductSort })}>
-        <SelectTrigger id="shop-sort" aria-label="Sort products" className="h-11 w-[11.5rem] rounded-md border-line bg-surface text-sm">
-          <SelectValue />
+      <Select value={value} onValueChange={(v) => navigate({ sort: v as ProductSort })}>
+        <SelectTrigger id="shop-sort" aria-label="Sort products" className="w-full px-3.5 lg:w-48">
+          {/* Radix fills the value in only after hydration; passing the text puts it in the server's HTML */}
+          <SelectValue>{SORT_OPTIONS.find((o) => o.value === value)?.label}</SelectValue>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent position="popper" align="end">
           {SORT_OPTIONS.map((o) => (
-            <SelectItem key={o.value} value={o.value}>
+            <SelectItem key={o.value} value={o.value} className="min-h-10">
               {o.label}
             </SelectItem>
           ))}
@@ -32,28 +37,27 @@ export function SortSelect() {
   );
 }
 
-type Chip = { key: string; label: string; remove: () => void };
+type ActiveChip = { key: string; label: string; remove: () => void };
 
 export function ActiveFilters({
   categories,
   brands,
   bikes,
-  hideCategories,
+  className,
 }: {
   categories: FilterOption[];
   brands: FilterOption[];
   bikes: MotorcycleOption[];
-  hideCategories?: boolean;
+  className?: string;
 }) {
   const { state, navigate, clearAll } = useShopNav();
-  const chips: Chip[] = [];
+  const chips: ActiveChip[] = [];
 
   if (state.q) chips.push({ key: "q", label: `Search: “${state.q}”`, remove: () => navigate({ q: undefined }) });
-  if (!hideCategories)
-    for (const slug of state.category) {
-      const name = categories.find((c) => c.slug === slug)?.name ?? slug;
-      chips.push({ key: `c-${slug}`, label: name, remove: () => navigate({ category: state.category.filter((s) => s !== slug) }) });
-    }
+  for (const slug of state.category) {
+    const name = categories.find((c) => c.slug === slug)?.name ?? slug;
+    chips.push({ key: `c-${slug}`, label: name, remove: () => navigate({ category: state.category.filter((s) => s !== slug) }) });
+  }
   for (const slug of state.brand) {
     const name = brands.find((b) => b.slug === slug)?.name ?? slug;
     chips.push({ key: `b-${slug}`, label: name, remove: () => navigate({ brand: state.brand.filter((s) => s !== slug) }) });
@@ -70,50 +74,35 @@ export function ActiveFilters({
     const bike = bikes.flatMap((b) => b.models.map((m) => ({ ...m, make: b.make }))).find((m) => m.slug === state.bike);
     chips.push({
       key: "bike",
-      label: bike ? `Fits ${bike.make} ${bike.model}${state.year ? ` (${state.year})` : ""}` : "Fits my bike",
+      // "Listed for", not "Fits": the result can include fitment that Onespot has not verified yet
+      label: bike ? `Listed for ${bike.make} ${bike.model}${state.year ? ` (${state.year})` : ""}` : "Listed for your motorcycle",
       remove: () => navigate({ bike: undefined, year: undefined }),
     });
   }
 
   if (chips.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-label="Active filters" role="group">
+    <div className={cn("flex flex-wrap items-center gap-2", className)} aria-label="Active filters" role="group">
       {chips.map((c) => (
-        <button
-          key={c.key}
-          type="button"
-          onClick={c.remove}
-          className="group inline-flex h-8 items-center gap-2 rounded-sm border border-line bg-surface px-2.5 text-xs transition-colors hover:border-brand"
-          aria-label={`Remove filter: ${c.label}`}
-        >
-          {c.label}
-          <X className="size-3 text-text-muted transition-colors group-hover:text-brand" aria-hidden="true" />
+        <button key={c.key} type="button" onClick={c.remove} className={cn(chipClass({ active: true }), "group max-w-full")} aria-label={`Remove filter: ${c.label}`}>
+          <span className="truncate">{c.label}</span>
+          <X className="size-3.5 shrink-0 text-text-muted transition-colors group-hover:text-brand" aria-hidden="true" />
         </button>
       ))}
-      <button
-        type="button"
-        onClick={clearAll}
-        className="ml-1 font-heading text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted underline-offset-4 transition-colors hover:text-brand hover:underline"
-      >
+      <Button type="button" variant="ghost" size="lg" className="px-3 text-text-muted" onClick={clearAll}>
         Clear all
-      </button>
+      </Button>
     </div>
   );
 }
 
-/** Single-select category chips with counts (shop-by-bike listing). */
+/** Single-select category chips with counts (shop-by-bike listing). One scrolling row on phones. */
 export function CategoryChips({ facets }: { facets: { slug: string; name: string; count: number }[] }) {
   const { state, navigate } = useShopNav();
   const selected = state.category[0];
-  const chip = "inline-flex h-9 items-center gap-2 rounded-sm border px-3 font-heading text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors";
   return (
-    <div role="group" aria-label="Filter by category" className="mb-6 flex flex-wrap gap-2">
-      <button
-        type="button"
-        aria-pressed={!selected}
-        onClick={() => navigate({ category: [] })}
-        className={`${chip} ${!selected ? "border-brand bg-brand text-ink" : "border-line hover:border-white"}`}
-      >
+    <div role="group" aria-label="Filter by category" className="scrollbar-none -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
+      <button type="button" aria-pressed={!selected} onClick={() => navigate({ category: [] })} className={cn(chipClass({ active: !selected }), "shrink-0")}>
         All
       </button>
       {facets.map((f) => (
@@ -122,10 +111,10 @@ export function CategoryChips({ facets }: { facets: { slug: string; name: string
           type="button"
           aria-pressed={selected === f.slug}
           onClick={() => navigate({ category: selected === f.slug ? [] : [f.slug] })}
-          className={`${chip} ${selected === f.slug ? "border-brand bg-brand text-ink" : "border-line hover:border-white"}`}
+          className={cn(chipClass({ active: selected === f.slug }), "shrink-0")}
         >
           {f.name}
-          <span className="tabular-nums opacity-70">{f.count}</span>
+          <span className={cn("text-[0.8125rem] tabular-nums", selected === f.slug ? "text-brand" : "text-text-muted")}>{f.count}</span>
         </button>
       ))}
     </div>
@@ -135,12 +124,8 @@ export function CategoryChips({ facets }: { facets: { slug: string; name: string
 export function ClearFiltersButton() {
   const { clearAll } = useShopNav();
   return (
-    <button
-      type="button"
-      onClick={clearAll}
-      className="mt-6 inline-flex h-11 items-center rounded-md bg-brand px-5 font-heading text-sm font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-brand-hover"
-    >
-      Clear filters
-    </button>
+    <Button type="button" variant="brand" size="lg" onClick={clearAll}>
+      Clear all filters
+    </Button>
   );
 }

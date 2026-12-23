@@ -199,7 +199,7 @@ export function privacyPolicy(s: StoreSettings): Policy {
       {
         heading: "Stored on your own device",
         paragraphs: [
-          "Your cart, wishlist and saved motorcycles are kept in your browser's storage on your device. They are not sent to us until you place an order.",
+          "Your cart, wishlist, saved motorcycles, compared products and bike build are kept in your browser's storage on your device. The site uses them to look up current prices and stock, but we do not save them unless you place an order or send us an enquiry.",
           "We do not use advertising or tracking cookies, and we do not use analytics tools that follow you across the site.",
           "The contact page shows our workshop on a Google map. When the map loads, Google may set its own cookies, and Google's privacy policy applies to them.",
         ],
@@ -236,7 +236,7 @@ export function privacyPolicy(s: StoreSettings): Policy {
       {
         heading: "Your choices",
         paragraphs: [
-          "You can ask us to show you the personal information we hold about you, to correct it, or to delete it, as allowed under India's Digital Personal Data Protection Act, 2023. You can also clear your cart, wishlist and saved motorcycles at any time by clearing your browser's storage for this site.",
+          "You can ask us to show you the personal information we hold about you, to correct it, or to delete it, as allowed under India's Digital Personal Data Protection Act, 2023. You can also clear your cart, wishlist, saved motorcycles, compared products and bike build at any time by clearing your browser's storage for this site.",
         ],
       },
       { heading: "Contact", paragraphs: [`For any privacy question or request: ${reachUs(s).charAt(0).toLowerCase()}${reachUs(s).slice(1)}.`], link: { href: "/contact", label: "Contact us" } },

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { chipClass } from "@/components/shared/chip";
 import { Price } from "@/components/shared/price";
 import { StockBadge } from "@/components/shared/stock-badge";
+import { Badge } from "@/components/ui/badge";
 import { variantLabel } from "@/lib/stores/cart";
 import { SUPPLIED_TO_ORDER } from "@/lib/supply";
 import { cn } from "@/lib/utils";
@@ -24,9 +26,6 @@ type Props = {
   /** Rendered between the price block and the buy box (short description, fit banner). */
   children?: React.ReactNode;
 };
-
-const chip =
-  "inline-flex min-h-10 items-center justify-center rounded-sm border px-4 py-2 font-heading text-xs font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 function matches(v: ProductVariantDTO, wanted: Record<string, string>, names: string[]) {
   return names.every((n) => v.options[n] === wanted[n]);
@@ -76,29 +75,32 @@ export function ProductPurchase({ product, variants, options, initialVariantId, 
 
   return (
     <>
-      <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-6">
-        <Price price={purchase.price} compareAtPrice={purchase.compareAtPrice} size="lg" showDiscount />
-        {toOrder ? (
-          <span className="font-heading text-[11px] font-semibold uppercase tracking-[0.16em] sm:ml-auto">{SUPPLIED_TO_ORDER}</span>
-        ) : (
-          <StockBadge stock={purchase.stock} lowStockThreshold={product.lowStockThreshold} className="sm:ml-auto" />
-        )}
-        <p className="basis-full text-xs text-text-muted">
-          SKU <span data-testid="sku">{purchase.sku}</span>
+      <div className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <Price price={purchase.price} compareAtPrice={purchase.compareAtPrice} size="lg" showDiscount />
+          {toOrder ? (
+            <Badge variant="neutral">{SUPPLIED_TO_ORDER}</Badge>
+          ) : (
+            <StockBadge stock={purchase.stock} lowStockThreshold={product.lowStockThreshold} className="text-sm" />
+          )}
+        </div>
+        <p className="mt-3 break-words text-sm text-text-muted">
+          SKU: <span data-testid="sku">{purchase.sku}</span>
         </p>
       </div>
 
       {options.length > 0 && (
-        <div className="mt-6 space-y-5">
+        <div className="mt-7 space-y-6">
           {options.map((o) => {
             const current = selected?.options[o.name];
+            const labelId = `opt-${o.name.replace(/\W+/g, "-")}`;
             return (
               <div key={o.name}>
-                <p id={`opt-${o.name.replace(/\W+/g, "-")}`} className="mb-2.5 font-heading text-[11px] font-semibold uppercase tracking-[0.16em]">
+                <p id={labelId} className="mb-3 text-[0.9375rem] font-medium">
                   {o.name}
-                  {current && <span className="ml-2 font-medium normal-case tracking-normal text-text-muted">{current}</span>}
+                  {current && <span className="ml-2 font-normal text-text-muted">{current}</span>}
                 </p>
-                <div role="radiogroup" aria-labelledby={`opt-${o.name.replace(/\W+/g, "-")}`} className="flex flex-wrap gap-2">
+                <div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-2.5">
                   {o.values.map((value) => {
                     const wanted = { ...(selected?.options ?? {}), [o.name]: value };
                     const combos = variants.filter((v) => matches(v, wanted, names));
@@ -115,13 +117,14 @@ export function ProductPurchase({ product, variants, options, initialVariantId, 
                         onClick={() => pick(o.name, value)}
                         title={!exists ? "Not available with your other selections" : soldOut ? "Sold out" : undefined}
                         className={cn(
-                          chip,
-                          active ? "border-brand bg-brand text-ink" : "border-line hover:border-white",
-                          !exists && "cursor-not-allowed border-line/50 text-text-muted/40 hover:border-line/50",
+                          chipClass({ active, interactive: exists }),
+                          "min-h-11 whitespace-normal sm:min-h-11",
+                          !exists && "cursor-not-allowed border-line text-text-muted opacity-50",
                           soldOut && !active && "text-text-muted line-through decoration-text-muted/60",
                         )}
                       >
                         {value}
+                        {soldOut && <span className="sr-only"> (sold out)</span>}
                       </button>
                     );
                   })}
@@ -134,7 +137,7 @@ export function ProductPurchase({ product, variants, options, initialVariantId, 
 
       {children}
 
-      <div className="mt-8">
+      <div className="mt-7">
         <BuyBox
           product={product}
           purchase={purchase}

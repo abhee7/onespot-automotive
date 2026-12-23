@@ -18,6 +18,13 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // storefront only (see docs/STOREFRONT-REDESIGN.md)
+        brand: "h-6 rounded-md bg-brand font-heading font-semibold text-ink",
+        "brand-soft": "h-6 rounded-md bg-brand-soft font-heading text-brand",
+        neutral: "h-6 rounded-md border-line-strong bg-surface-2 font-heading text-white",
+        success: "h-6 rounded-md bg-success/12 font-heading text-success",
+        warning: "h-6 rounded-md bg-warning/12 font-heading text-warning",
+        danger: "h-6 rounded-md bg-danger/12 font-heading text-danger",
       },
     },
     defaultVariants: {
