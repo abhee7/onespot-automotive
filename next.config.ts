@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The development server prints what each form sends, passwords included
+  logging: { serverFunctions: false },
   images: {
     localPatterns: [
       { pathname: "/images/**", search: "" },
