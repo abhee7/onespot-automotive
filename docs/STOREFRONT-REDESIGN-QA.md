@@ -2,7 +2,7 @@
 
 23 December 2026, branch `feature/storefront-redesign`, tested in a Chromium browser against the local development server and the local database. The design itself is described in `STOREFRONT-REDESIGN.md`.
 
-**Result:** every tested flow works after the fixes below. No open code problem blocks release. The main open point is supplier photos with promises printed on them.
+**Result:** every tested flow works after the fixes below. No open code problem blocks release. The main open point is the remaining supplier photos with promises printed on them.
 
 ## What was tested
 
@@ -34,7 +34,7 @@
 
 ## Open
 
-**Supplier promises:** product descriptions copied from the supplier promised a lifetime warranty, free shipping or "Trusted by…" on 124 published products. With the owner's approval these phrases were removed from the live and local databases on 23 December 2026. Still open: some supplier photos have the same promises printed on them.
+**Supplier promises:** product descriptions copied from the supplier promised a lifetime warranty, free shipping or "Trusted by…" on 124 published products. With the owner's approval these phrases were removed from the live and local databases on 23 December 2026. The same day, the 124 products whose main photo had those promises printed on it were switched to a plain main photo, with the printed one moved to the end of the gallery. Still open: the printed photo is still in those galleries (and is the hover picture on cards of products with only two photos), and five products have no other photo: Header Pipe for Meteor 350 (black, polish) and Polaris for XPulse 200 (black, matte, polish).
 
 **Low**
 
