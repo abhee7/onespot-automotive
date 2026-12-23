@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard } from "@/components/admin/auth-card";
 import { ForgotForm } from "@/components/admin/forgot-form";
+import { supabaseConfig } from "@/lib/account/config";
 import { emailConfigured } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export default function ForgotPage() {
         </Link>
       }
     >
-      {emailConfigured() ? (
+      {emailConfigured() || supabaseConfig() ? (
         <ForgotForm />
       ) : (
         <p className="text-sm text-text-muted">

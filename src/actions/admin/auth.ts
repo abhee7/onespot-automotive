@@ -13,7 +13,7 @@ import { emailConfigured, sendEmail } from "@/lib/email";
 import { clearLimit, clientIp, hitLimit, limitKey } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request-meta";
 import { absoluteUrl } from "@/lib/site";
-import { sendAdminLink } from "@/services/admin/supabase-admin";
+import { INVITE_MS, sendAdminLink } from "@/services/admin/supabase-admin";
 import { changePassword, confirmMfaSetup, consumeSecondFactor, createResetToken, resetPasswordWithToken } from "@/services/admin/security";
 import {
   confirmIdentitySchema,
@@ -217,7 +217,8 @@ export async function requestPasswordResetAction(input: { email: string }): Prom
   after(async () => {
     const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, role: true, isActive: true, authUserId: true, authInvitedAt: true } });
     if (!user?.isActive || !isAdminRole(user.role)) return;
-    if (user.authUserId || user.authInvitedAt) {
+    // an invitation that ran out can no longer connect the account, so its link would lead nowhere
+    if (user.authUserId || (user.authInvitedAt && Date.now() - user.authInvitedAt.getTime() < INVITE_MS)) {
       const sent = await sendAdminLink(user);
       await audit({ action: "PASSWORD_LINK", actor: user, result: sent ? "SUCCESS" : "FAILURE", entity: "User", entityId: user.id, summary: "Supabase password link requested from the sign-in page" });
       return;

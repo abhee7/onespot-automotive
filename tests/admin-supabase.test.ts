@@ -65,6 +65,8 @@ vi.mock("@/lib/db", () => {
 
 import { createAccountAction, setAccountPasswordAction, signInAction } from "@/actions/account";
 import { changePasswordAction, confirmIdentityAction, loginAction, requestPasswordResetAction } from "@/actions/admin/auth";
+import { renderToStaticMarkup } from "react-dom/server";
+import ForgotPage from "@/app/admin/forgot/page";
 import { hashPassword } from "@/lib/auth/passwords";
 import { db } from "@/lib/db";
 import { parseArgs, runAccountCommand, type Args } from "../scripts/admin-account";
@@ -191,6 +193,26 @@ describe("getting in without being invited", () => {
     await openLink();
     users[0].isActive = false;
     expect(await login(PASS)).toMatchObject({ ok: false, error: "Invalid email or password." });
+  });
+});
+
+describe("the forgotten-password page", () => {
+  it("offers the form when only Supabase can send emails, and says so when nothing can", () => {
+    expect(renderToStaticMarkup(ForgotPage())).toContain("Send link");
+    process.env.SUPABASE_URL = "";
+    expect(renderToStaticMarkup(ForgotPage())).toContain("Password emails are not set up");
+  });
+
+  it("sends a new link to someone invited, but not after the invitation ran out", async () => {
+    await invite();
+    await requestPasswordResetAction({ email: EMAIL });
+    await Promise.all(w.later);
+    expect(fake.state.mails).toHaveLength(2);
+    expect(await openLink()).toEqual({ ok: true, data: { next: "/admin/login" } });
+    users[0] = person({ authInvitedAt: new Date(Date.now() - 25 * 3600_000) });
+    await requestPasswordResetAction({ email: EMAIL });
+    await Promise.all(w.later);
+    expect(fake.state.mails).toHaveLength(2);
   });
 });
 
