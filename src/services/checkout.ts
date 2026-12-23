@@ -213,6 +213,8 @@ export async function placeOrder(
   rawItems: CartInputItem[],
   shipping: ShippingRule,
   isDemo: boolean,
+  /** The signed-in customer, taken from their checked session. Never from anything the browser sent. */
+  accountCustomerId: string | null = null,
 ): Promise<PlacedOrder> {
   const items = mergeItems(rawItems);
   const c = customer;
@@ -263,11 +265,13 @@ export async function placeOrder(
 
     // an existing customer keeps the stored name and phone: anyone can type any email address here, and the order
     // itself keeps what was typed (shipName / shipPhone)
-    const cust = await tx.customer.upsert({
-      where: { email: c.email },
-      update: {},
-      create: { name: c.name, email: c.email, phone: c.phone },
-    });
+    const cust = accountCustomerId
+      ? await tx.customer.findUniqueOrThrow({ where: { id: accountCustomerId } })
+      : await tx.customer.upsert({
+          where: { email: c.email },
+          update: {},
+          create: { name: c.name, email: c.email, phone: c.phone },
+        });
     const hasAddress = await tx.address.findFirst({
       where: { customerId: cust.id, line1: c.line1, postalCode: c.postalCode },
     });
@@ -289,6 +293,7 @@ export async function placeOrder(
       data: {
         orderNumber: await nextOrderNumber(tx),
         customerId: cust.id,
+        ...(accountCustomerId ? { placedByAccount: true } : {}),
         subtotal,
         shippingFee,
         total,

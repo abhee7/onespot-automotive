@@ -3,6 +3,7 @@ import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { toNavCategories } from "@/components/layout/nav-config";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { accountsEnabled } from "@/lib/account/config";
 import { getStoreSettings } from "@/lib/settings";
 import { getBikeBrands, getCategories } from "@/services/catalog";
 
@@ -19,7 +20,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
       {settings.announcementEnabled && <AnnouncementBar text={settings.announcement} />}
-      <SiteHeader bikeBrands={bikeBrands} categories={toNavCategories(categories)} />
+      <SiteHeader accounts={accountsEnabled()} bikeBrands={bikeBrands} categories={toNavCategories(categories)} />
       <main id="main" className="flex-1">
         {children}
       </main>

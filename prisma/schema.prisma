@@ -513,6 +513,9 @@ model Customer {
   userId String? @unique
   user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  /// The Supabase account of this customer. Set only after they opened a link sent to `email` (services/account.linkAccount).
+  authUserId String? @unique
+
   addresses Address[]
   orders    Order[]
   enquiries Enquiry[]
@@ -574,6 +577,8 @@ model Order {
   policyVersion      String?
   /// The customer confirmed motorcycle compatibility for fitment-specific items at checkout.
   fitmentConfirmedAt DateTime?
+  /// Placed while signed in to the customer's account. Only such an address is suggested again at checkout.
+  placedByAccount    Boolean   @default(false)
 
   customerId String
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)

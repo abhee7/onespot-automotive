@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { getAccount } from "@/lib/account/session";
 import { getStoreSettings } from "@/lib/settings";
 import { reportError } from "@/lib/audit";
 import { clientIp, overLimit } from "@/lib/rate-limit";
@@ -50,7 +51,8 @@ export async function placeOrderAction(
   }
 
   try {
-    const data = await placeOrder(db, customer.data, items.data, settings, settings.demoMode);
+    const account = await getAccount();
+    const data = await placeOrder(db, customer.data, items.data, settings, settings.demoMode, account?.customerId ?? null);
     revalidatePath("/admin", "layout");
     return { ok: true, data };
   } catch (e) {

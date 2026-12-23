@@ -6,7 +6,7 @@ const indianPhone = z
   .regex(/^(\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}$/, "Enter a valid 10-digit Indian mobile number");
 
 // trim + lowercase BEFORE format validation so pasted/autofilled addresses with stray spaces are accepted
-const emailField = z.string().trim().toLowerCase().max(120).pipe(z.email("Enter a valid email address"));
+export const emailField = z.string().trim().toLowerCase().max(120).pipe(z.email("Enter a valid email address"));
 
 export const checkoutSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(80),

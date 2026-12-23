@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Heart, PackageSearch, Search, ShoppingBag } from "lucide-react";
+import { Heart, PackageSearch, Search, ShoppingBag, UserRound } from "lucide-react";
 import { GarageMenu } from "@/components/bike/garage-menu";
 import { Logo } from "@/components/brand/logo";
 import { DesktopNav } from "@/components/layout/desktop-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
-import { ORDER_PATH, type NavCategory } from "@/components/layout/nav-config";
+import { ACCOUNT_PATH, ORDER_PATH, type NavCategory } from "@/components/layout/nav-config";
 import { SearchDialog } from "@/components/layout/search-dialog";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -42,7 +42,14 @@ function CountBadge({ n }: { n: number }) {
 
 const items = (n: number) => `${n} ${n === 1 ? "item" : "items"}`;
 
-export function SiteHeader({ bikeBrands, categories = [] }: { bikeBrands: BikeBrandDTO[]; categories?: NavCategory[] }) {
+type SiteHeaderProps = {
+  bikeBrands: BikeBrandDTO[];
+  categories?: NavCategory[];
+  /** Customer accounts are set up: show the way to them. */
+  accounts?: boolean;
+};
+
+export function SiteHeader({ bikeBrands, categories = [], accounts = false }: SiteHeaderProps) {
   const pathname = usePathname();
   const hydrated = useHydrated();
   const [scrolled, setScrolled] = useState(false);
@@ -108,6 +115,14 @@ export function SiteHeader({ bikeBrands, categories = [] }: { bikeBrands: BikeBr
               Your order
             </Link>
           </Button>
+          {/* phones: in the menu, there is no room for a sixth button here */}
+          {accounts && (
+            <Button asChild variant="ghost" size="icon-touch" className="hidden md:inline-flex">
+              <Link href={ACCOUNT_PATH} prefetch={false} aria-label="Your account" aria-current={pathname.startsWith(ACCOUNT_PATH) ? "page" : undefined}>
+                <UserRound />
+              </Link>
+            </Button>
+          )}
           <Button asChild variant="ghost" size="icon-touch" className="relative">
             <Link
               href="/wishlist"
@@ -128,7 +143,7 @@ export function SiteHeader({ bikeBrands, categories = [] }: { bikeBrands: BikeBr
             <ShoppingBag />
             {hydrated && <CountBadge n={cartQty} />}
           </Button>
-          <MobileNav bikeBrands={bikeBrands} categories={categories} onSearch={() => setSearchOpen(true)} />
+          <MobileNav accounts={accounts} bikeBrands={bikeBrands} categories={categories} onSearch={() => setSearchOpen(true)} />
         </div>
       </div>
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />

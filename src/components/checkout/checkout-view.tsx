@@ -26,6 +26,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { formatINR } from "@/lib/format";
 import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
 import { SUPPLIED_TO_ORDER } from "@/lib/supply";
+import type { CheckoutPrefill } from "@/services/account";
 import type { CartLine } from "@/types";
 import { checkoutSchema, INDIAN_STATES } from "@/validations/storefront";
 import { shippingFor } from "@/lib/shipping";
@@ -33,7 +34,14 @@ import { shippingFor } from "@/lib/shipping";
 type In = z.input<typeof checkoutSchema>;
 type Out = z.output<typeof checkoutSchema>;
 
-type Props = { freeShippingThreshold: number; shippingFlatFee: number; demo: boolean };
+type Props = {
+  freeShippingThreshold: number;
+  shippingFlatFee: number;
+  demo: boolean;
+  /** The signed-in customer, "signed-out", or nothing when the shop has no accounts. */
+  account?: { email: string } | "signed-out";
+  prefill?: Partial<CheckoutPrefill>;
+};
 
 const LAYOUT = "grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-14";
 const textLink = "text-white underline underline-offset-4 transition-colors hover:text-brand";
@@ -76,7 +84,7 @@ function Row({ label, children, strong }: { label: string; children: React.React
   );
 }
 
-export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: Props) {
+export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo, account, prefill }: Props) {
   const hydrated = useHydrated();
   const lines = useCart((s) => s.lines);
   const clear = useCart((s) => s.clear);
@@ -107,6 +115,7 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
       state: "Maharashtra",
       postalCode: "",
       notes: "",
+      ...prefill,
       policyAccepted: false as unknown as true,
       fitmentConfirmed: false,
     },
@@ -295,6 +304,23 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
         <div className={formPanel}>
           <fieldset className="space-y-5">
             <StepLegend n={1}>Contact</StepLegend>
+            {account && (
+              <p className="-mt-2 text-[0.9375rem] leading-relaxed text-text-muted">
+                {account === "signed-out" ? (
+                  <>
+                    Have an account?{" "}
+                    <Link href="/account/sign-in?next=/checkout" prefetch={false} className={textLink}>
+                      Sign in
+                    </Link>
+                    . You can also order without one.
+                  </>
+                ) : (
+                  <>
+                    Signed in as <span className="break-all text-white">{account.email}</span>. This order will be saved in your account.
+                  </>
+                )}
+              </p>
+            )}
             <Field id="co-name" label="Full name" required error={err("name")}>
               <Input id="co-name" autoComplete="name" className={inputClass} {...reg("name")} {...register("name")} />
             </Field>
