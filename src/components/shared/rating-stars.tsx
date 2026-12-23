@@ -21,7 +21,7 @@ export function RatingStars({ value, count, size = 14, className }: RatingStarsP
           const fill = rounded >= i ? 100 : rounded >= i - 0.5 ? 50 : 0;
           return (
             <span key={i} className="relative inline-block" style={{ width: size, height: size }}>
-              <Star className="absolute inset-0 text-line" style={{ width: size, height: size }} fill="currentColor" strokeWidth={0} />
+              <Star className="absolute inset-0 text-line-strong" style={{ width: size, height: size }} fill="currentColor" strokeWidth={0} />
               <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill}%` }}>
                 <Star className="text-brand" style={{ width: size, height: size }} fill="currentColor" strokeWidth={0} />
               </span>
@@ -29,7 +29,7 @@ export function RatingStars({ value, count, size = 14, className }: RatingStarsP
           );
         })}
       </span>
-      {count != null && <span className="text-xs tabular-nums text-text-muted">({count})</span>}
+      {count != null && <span className="text-[0.8125rem] tabular-nums text-text-muted">({count})</span>}
     </span>
   );
 }

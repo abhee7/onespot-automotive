@@ -1,22 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Clock, ImagePlus, Loader2, PackageSearch, Video } from "lucide-react";
+import { Check, Clock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { z } from "zod";
 import type { ActionResult } from "@/types";
 import { evidencePassAction, lookupOrderAction, refreshOrderAction, submitComplaintAction, type SupportLookup } from "@/actions/order-support";
+import { LineThumb } from "@/components/cart/cart-parts";
 import { Field, describedBy, inputClass, textareaClass } from "@/components/contact/field";
+import { formErrorBox, formStyle } from "@/components/contact/form-style";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DAMAGE_REPORT_HOURS } from "@/content/policies";
 import { COMPLAINT_STATUS_LABELS, COMPLAINT_TYPES, SUPPORT_PASS_EXPIRED, COMPLAINT_TYPE_LABELS, MAX_PHOTOS, MAX_VIDEOS } from "@/lib/complaints/rules";
-import { formatDate, formatDateTime, imageUrl } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { complaintSchema, orderLookupSchema } from "@/validations/complaints";
 import { FinalUploadError, uploadPhoto, uploadVideo } from "./upload";
@@ -38,8 +40,22 @@ const ORDER_STATUS: Record<string, string> = {
 
 type UploadRow = { name: string; state: "waiting" | "uploading" | "done" | "failed"; error?: string; pct?: number };
 
-const legend = "mb-4 font-heading text-lg font-bold uppercase tracking-tight";
-const box = "rounded-md border border-line bg-surface p-5 sm:p-6";
+/** The normal way of an order, in the shop's own statuses. Cancelled and returned orders are not on this line. */
+const ORDER_STEPS = [
+  { status: "PENDING", label: "Received" },
+  { status: "CONFIRMED", label: "Confirmed" },
+  { status: "PROCESSING", label: "Being prepared" },
+  { status: "SHIPPED", label: "Dispatched" },
+  { status: "DELIVERED", label: "Delivered" },
+];
+
+const title = "type-h3 scroll-mt-28 outline-none";
+const legend = "type-h4 mb-4";
+const box = "rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8";
+const choice =
+  "flex min-h-12 cursor-pointer items-center gap-3.5 rounded-lg border border-line-strong px-4 py-2.5 text-[0.9375rem] leading-snug transition-colors hover:border-[#666666] has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand";
+const fileInput =
+  "mt-3 block w-full cursor-pointer rounded-lg border border-dashed border-line-strong bg-ink-2 p-3 text-sm text-text-muted transition-colors hover:border-[#666666] file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-white file:px-4 file:font-heading file:text-sm file:font-semibold file:text-ink disabled:cursor-not-allowed disabled:opacity-50";
 
 export function OrderSupport({ initialOrderNumber, whatsappNumber }: { initialOrderNumber: string; whatsappNumber: string | null }) {
   const [order, setOrder] = useState<SupportLookup | null>(null);
@@ -80,7 +96,7 @@ export function OrderSupport({ initialOrderNumber, whatsappNumber }: { initialOr
   };
 
   return (
-    <div className="min-w-0 space-y-8">
+    <div className="min-w-0 space-y-6">
       <OrderPanel order={order} headingRef={mode === "view" ? heading : undefined} />
 
       {mode === "view" && (
@@ -96,11 +112,11 @@ export function OrderSupport({ initialOrderNumber, whatsappNumber }: { initialOr
             }}
           />
           {order.canReport ? (
-            <Button variant="brand" size="xl" onClick={() => setMode("report")}>
+            <Button variant="brand" size="xl" className="w-full sm:w-auto" onClick={() => setMode("report")}>
               Report a problem with this order
             </Button>
           ) : (
-            <p className={cn(box, "text-sm text-text-muted")}>
+            <p className={cn(box, "text-base leading-relaxed text-text-muted")}>
               {order.status === "CANCELLED"
                 ? "This order was cancelled. If something is wrong, please contact us."
                 : "This order already has several open reports. We will contact you about them; you can still add photos to an open report."}
@@ -138,13 +154,15 @@ export function OrderSupport({ initialOrderNumber, whatsappNumber }: { initialOr
       )}
 
       {mode === "done" && target && (
-        <div className={cn(box, "text-center")} role="status">
-          <CheckCircle2 className="mx-auto size-10 text-brand" strokeWidth={1.25} aria-hidden="true" />
-          <h2 ref={heading} tabIndex={-1} className="display mt-4 text-3xl outline-none">
+        <div className={box} role="status">
+          <span className="flex size-11 items-center justify-center rounded-full bg-brand text-ink">
+            <Check className="size-5" strokeWidth={2.5} aria-hidden="true" />
+          </span>
+          <h2 ref={heading} tabIndex={-1} className={cn(title, "mt-6")}>
             Report received
           </h2>
-          <p className="mt-3 text-text-muted">
-            Your reference is <span className="font-heading font-bold text-white">{target.reference}</span>. We will check it and contact you on the phone number
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-text-muted">
+            Your reference is <span className="whitespace-nowrap font-heading font-semibold text-white">{target.reference}</span>. We will check it and contact you on the phone number
             you gave. Please keep the item and its packaging until then.
           </p>
           <Button variant="outline-light" size="lg" className="mt-6" onClick={() => setMode("view")}>
@@ -169,10 +187,10 @@ function LookupForm({ initialOrderNumber, onFound }: { initialOrderNumber: strin
 
   return (
     <form
-      method="post"
+      method="post" // before hydration, never put the customer's details in the URL
       noValidate
       aria-busy={pending}
-      className={cn(box, "space-y-5")}
+      className={cn(box, formStyle, "min-w-0 space-y-6")}
       onSubmit={handleSubmit((v) =>
         start(async () => {
           setError(null);
@@ -183,11 +201,10 @@ function LookupForm({ initialOrderNumber, onFound }: { initialOrderNumber: strin
         }),
       )}
     >
-      <div className="flex items-center gap-3">
-        <PackageSearch className="size-6 text-brand" aria-hidden="true" />
-        <h2 className="font-heading text-xl font-bold uppercase tracking-tight">Find your order</h2>
+      <div>
+        <h2 className={title}>Find your order</h2>
+        <p className="mt-2 text-base leading-relaxed text-text-muted">Enter your order number and the email or phone number you used at checkout.</p>
       </div>
-      <p className="text-sm text-text-muted">Enter your order number and the email or phone number you used at checkout.</p>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="os-orderNumber" label="Order number" required error={err("orderNumber")} hint="For example OSA-2026-000123">
           <Input id="os-orderNumber" autoComplete="off" className={inputClass} aria-invalid={!!errors.orderNumber} aria-describedby={describedBy("os-orderNumber", err("orderNumber"), "x")} {...register("orderNumber")} />
@@ -202,15 +219,25 @@ function LookupForm({ initialOrderNumber, onFound }: { initialOrderNumber: strin
       </div>
       <div aria-live="polite">
         {error && (
-          <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+          <p role="alert" className={formErrorBox}>
             {error}
           </p>
         )}
       </div>
-      <Button type="submit" variant="brand" size="lg" disabled={pending}>
+      <Button type="submit" variant="brand" size="xl" disabled={pending} className="w-full sm:w-auto sm:min-w-48">
         {pending && <Loader2 className="animate-spin" data-icon="inline-start" />}
         Find order
       </Button>
+      <dl className="grid gap-5 border-t border-line pt-6 text-[0.9375rem] leading-relaxed sm:grid-cols-2 sm:gap-8">
+        <div>
+          <dt className="font-medium">Check an order</dt>
+          <dd className="mt-1 text-text-muted">See its status, when it was placed and delivered, and the items in it.</dd>
+        </div>
+        <div>
+          <dt className="font-medium">Report a problem</dt>
+          <dd className="mt-1 text-text-muted">Open your order first, then tell us what is wrong and add photos.</dd>
+        </div>
+      </dl>
     </form>
   );
 }
@@ -219,26 +246,47 @@ function OrderPanel({ order, headingRef }: { order: SupportLookup; headingRef?: 
   const late = order.hoursSinceDelivery !== null && order.hoursSinceDelivery > DAMAGE_REPORT_HOURS;
   return (
     <section aria-labelledby="os-order" className={box}>
-      <h2 id="os-order" ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold uppercase tracking-tight outline-none">
-        Order {order.orderNumber}
-      </h2>
-      {order.isDemo && <p className="mt-2 text-xs text-warning">Demo order: reports are saved for demonstration only.</p>}
-      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <h2 id="os-order" ref={headingRef} tabIndex={-1} className={cn(title, "break-words")}>
+          Order <span className="tabular-nums">{order.orderNumber}</span>
+        </h2>
+        <Badge variant={order.status === "DELIVERED" ? "success" : order.status === "CANCELLED" ? "danger" : "neutral"} className="h-auto min-h-7 whitespace-normal text-[0.8125rem]">
+          <span className="sr-only">Status: </span>
+          {ORDER_STATUS[order.status] ?? order.status}
+        </Badge>
+      </div>
+      {order.isDemo && <p className="mt-2 text-sm text-warning">Demo order: reports are saved for demonstration only.</p>}
+      <StatusLine status={order.status} />
+      <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-base">
         <div>
-          <dt className="text-xs text-text-muted">Placed</dt>
-          <dd>{formatDate(order.placedAt)}</dd>
+          <dt className="type-label text-text-muted">Placed</dt>
+          <dd className="mt-1">{formatDate(order.placedAt)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-text-muted">Status</dt>
-          <dd>{ORDER_STATUS[order.status] ?? order.status}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-text-muted">Delivered</dt>
-          <dd>{order.deliveredAt ? formatDateTime(order.deliveredAt) : "Not recorded yet"}</dd>
+          <dt className="type-label text-text-muted">Delivered</dt>
+          <dd className="mt-1">{order.deliveredAt ? formatDateTime(order.deliveredAt) : "Not recorded yet"}</dd>
         </div>
       </dl>
-      <p className={cn("mt-4 flex items-start gap-2 rounded-md border p-3 text-sm", late ? "border-warning/50 bg-warning/10" : "border-line")}>
-        <Clock className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+      <ul className="mt-6 divide-y divide-line border-t border-line">
+        {order.items.map((i) => (
+          <li key={i.id} className="flex items-center gap-4 py-4">
+            <LineThumb src={i.imageUrl} sizes="64px" className="size-16" />
+            <div className="min-w-0">
+              <p className="break-words text-[0.9375rem] font-medium leading-snug">{i.name}</p>
+              <p className="mt-1 break-words text-[0.8125rem] text-text-muted">
+                {i.variantTitle ? `${i.variantTitle} · ` : ""}SKU {i.sku} · Qty {i.quantity}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p
+        className={cn(
+          "mt-2 flex items-start gap-3 rounded-card border p-4 text-[0.9375rem] leading-relaxed",
+          late ? "border-warning/50 bg-warning/10" : "border-line-strong bg-ink-2",
+        )}
+      >
+        <Clock className={cn("mt-0.5 size-5 shrink-0", late ? "text-warning" : "text-brand")} strokeWidth={1.75} aria-hidden="true" />
         <span>
           {order.hoursSinceDelivery === null
             ? `Please report a damaged, defective or wrong item within ${DAMAGE_REPORT_HOURS} hours of delivery.`
@@ -247,22 +295,47 @@ function OrderPanel({ order, headingRef }: { order: SupportLookup; headingRef?: 
               : `Delivered ${order.hoursSinceDelivery} hours ago. Please report any problem within ${DAMAGE_REPORT_HOURS} hours of delivery.`}
         </span>
       </p>
-      <ul className="mt-5 divide-y divide-line border-t border-line">
-        {order.items.map((i) => (
-          <li key={i.id} className="flex items-center gap-3 py-3">
-            <div className="relative size-12 shrink-0 overflow-hidden rounded-sm border border-line bg-ink">
-              {i.imageUrl && <Image src={imageUrl(i.imageUrl, 120)} alt="" fill sizes="48px" className="object-cover" />}
-            </div>
-            <div className="min-w-0 text-sm">
-              <p className="truncate font-medium">{i.name}</p>
-              <p className="text-xs text-text-muted">
-                {i.variantTitle ? `${i.variantTitle} · ` : ""}SKU {i.sku} · Qty {i.quantity}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
     </section>
+  );
+}
+
+/** Where the order is now. Only the shop's own order statuses: there is no courier tracking behind it. */
+function StatusLine({ status }: { status: string }) {
+  const at = ORDER_STEPS.findIndex((s) => s.status === status);
+  if (at < 0) return null;
+  return (
+    <ol aria-label="Order status" className="mt-7 grid sm:grid-cols-5">
+      {ORDER_STEPS.map((s, i) => {
+        const done = i < at || (i === at && at === ORDER_STEPS.length - 1);
+        const current = i === at;
+        return (
+          <li
+            key={s.status}
+            aria-current={current ? "step" : undefined}
+            className={cn(
+              "relative flex gap-3.5 pb-5 last:pb-0 sm:block sm:pb-0 sm:pr-3",
+              // the line to the next step: down on phones, across from sm
+              "before:absolute before:left-[0.6875rem] before:top-6 before:h-[calc(100%-1.5rem)] before:w-px sm:before:left-6 sm:before:top-[0.6875rem] sm:before:h-px sm:before:w-[calc(100%-1.5rem)] last:before:hidden",
+              i < at ? "before:bg-brand" : "before:bg-line-strong",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex size-6 shrink-0 items-center justify-center rounded-full border",
+                done ? "border-brand bg-brand text-ink" : current ? "border-brand" : "border-line-strong",
+              )}
+            >
+              {done ? <Check className="size-3.5" strokeWidth={3} /> : current && <span className="size-2 rounded-full bg-brand" />}
+            </span>
+            <span className={cn("text-sm leading-6 sm:mt-2.5 sm:block sm:leading-snug", current ? "font-medium text-white" : done ? "text-white/85" : "text-text-muted")}>
+              {s.label}
+              <span className="sr-only">{current ? " (current status)" : done ? " (done)" : " (not yet)"}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -270,30 +343,30 @@ function Reports({ order, onAddEvidence }: { order: SupportLookup; onAddEvidence
   if (!order.complaints.length) return null;
   return (
     <section aria-labelledby="os-reports" className={box}>
-      <h2 id="os-reports" className="font-heading text-sm font-semibold uppercase tracking-[0.18em]">
+      <h2 id="os-reports" className={title}>
         Your reports for this order
       </h2>
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-4 divide-y divide-line">
         {order.complaints.map((c) => (
-          <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line p-4 text-sm">
-            <div>
-              <p className="font-heading font-bold">{c.reference}</p>
-              <p className="text-text-muted">
+          <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5 last:pb-0">
+            <div className="min-w-0 max-w-xl">
+              <p className="font-heading text-base font-semibold tabular-nums">{c.reference}</p>
+              <p className="mt-1 text-sm text-text-muted">
                 {c.type} · {formatDate(c.createdAt)} · {c.evidence} {c.evidence === 1 ? "file" : "files"}
               </p>
-              <p className="mt-1">
-                Status: <span className="text-white">{c.status}</span>
+              <p className="mt-1.5 text-[0.9375rem] text-text-muted">
+                Status: <span className="font-medium text-white">{c.status}</span>
                 {c.resolution ? ` · ${c.resolution}` : ""}
               </p>
               {c.status === COMPLAINT_STATUS_LABELS.REJECTED && (
-                <p className="mt-1 text-xs text-text-muted">
+                <p className="mt-2 text-sm leading-relaxed text-text-muted">
                   If you disagree, please contact us so we can look again. You can also call the National Consumer Helpline (1915) or file a complaint at
                   e-daakhil.nic.in.
                 </p>
               )}
             </div>
             {c.open && (order.uploads.photos || order.uploads.videos) && (
-              <Button variant="outline-light" size="sm" onClick={() => onAddEvidence(c.id, c.reference)}>
+              <Button variant="outline-light" size="lg" className="w-full sm:w-auto" onClick={() => onAddEvidence(c.id, c.reference)}>
                 Add photos or video
               </Button>
             )}
@@ -333,10 +406,10 @@ function ReportForm({
 
   return (
     <form
-      method="post"
+      method="post" // before hydration, never put the customer's details in the URL
       noValidate
       aria-busy={pending}
-      className={cn(box, "space-y-8")}
+      className={cn(box, formStyle, "space-y-9")}
       onSubmit={handleSubmit((v) =>
         start(async () => {
           setError(null);
@@ -347,7 +420,7 @@ function ReportForm({
         }),
       )}
     >
-      <h2 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold uppercase tracking-tight outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className={title}>
         Report a problem
       </h2>
 
@@ -355,14 +428,14 @@ function ReportForm({
         <legend className={legend}>What went wrong?</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {COMPLAINT_TYPES.map((t) => (
-            <label key={t} className="flex cursor-pointer items-center gap-3 rounded-md border border-line p-3 text-sm has-[:checked]:border-brand">
-              <input type="radio" value={t} className="size-4 accent-brand" {...register("type")} />
+            <label key={t} className={choice}>
+              <input type="radio" value={t} className="size-[1.125rem] shrink-0 accent-brand outline-none" {...register("type")} />
               {COMPLAINT_TYPE_LABELS[t]}
             </label>
           ))}
         </div>
         {err("type") && (
-          <p id="os-type-error" role="alert" className="mt-2 text-xs text-danger">
+          <p id="os-type-error" role="alert" className="mt-3 text-danger">
             {err("type")}
           </p>
         )}
@@ -373,10 +446,12 @@ function ReportForm({
           <legend className={legend}>Which items? (optional)</legend>
           <div className="space-y-2">
             {order.items.map((i) => (
-              <label key={i.id} className="flex cursor-pointer items-center gap-3 text-sm">
-                <input type="checkbox" value={i.id} className="size-4 accent-brand" {...register("itemIds")} />
-                {i.name}
-                {i.variantTitle ? ` (${i.variantTitle})` : ""} × {i.quantity}
+              <label key={i.id} className={choice}>
+                <input type="checkbox" value={i.id} className="size-[1.125rem] shrink-0 accent-brand outline-none" {...register("itemIds")} />
+                <span className="min-w-0">
+                  {i.name}
+                  {i.variantTitle ? ` (${i.variantTitle})` : ""} × {i.quantity}
+                </span>
               </label>
             ))}
           </div>
@@ -403,11 +478,11 @@ function ReportForm({
       </fieldset>
 
       {(order.uploads.photos || order.uploads.videos) && (
-        <label className="flex cursor-pointer items-start gap-3 text-sm">
-          <input type="checkbox" checked={wantsFiles} onChange={(e) => setWantsFiles(e.target.checked)} className="mt-1 size-4 accent-brand" />
+        <label className="flex cursor-pointer items-start gap-3.5 border-t border-line pt-6 text-[0.9375rem] leading-relaxed">
+          <input type="checkbox" checked={wantsFiles} onChange={(e) => setWantsFiles(e.target.checked)} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-brand" />
           <span>
             Next, I will add photos{order.uploads.videos ? " and an optional unboxing video" : ""}.
-            <span className="mt-0.5 block text-xs text-text-muted">Photos of the product, the packaging and the shipping label help us decide quickly.</span>
+            <span className="mt-1 block text-sm text-text-muted">Photos of the product, the packaging and the shipping label help us decide quickly.</span>
           </span>
         </label>
       )}
@@ -419,17 +494,17 @@ function ReportForm({
 
       <div aria-live="polite">
         {error && (
-          <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+          <p role="alert" className={formErrorBox}>
             {error}
           </p>
         )}
       </div>
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="brand" size="lg" disabled={pending}>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button type="submit" variant="brand" size="xl" disabled={pending} className="sm:min-w-48">
           {pending && <Loader2 className="animate-spin" data-icon="inline-start" />}
           Send report
         </Button>
-        <Button type="button" variant="outline-light" size="lg" onClick={onCancel} disabled={pending}>
+        <Button type="button" variant="outline-light" size="xl" onClick={onCancel} disabled={pending}>
           Cancel
         </Button>
       </div>
@@ -496,20 +571,20 @@ function EvidenceUpload({
   }
 
   return (
-    <section aria-labelledby="os-evidence" className={cn(box, "space-y-6")}>
+    <section aria-labelledby="os-evidence" className={cn(box, "space-y-8")}>
       <div>
-        <h2 id="os-evidence" ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold uppercase tracking-tight outline-none">
+        <h2 id="os-evidence" ref={headingRef} tabIndex={-1} className={title}>
           Add photos{uploads.videos ? " or a video" : ""}
         </h2>
-        <p className="mt-2 text-sm text-text-muted">
-          Report <span className="text-white">{reference}</span> is saved. Add photos of the product, the packaging and the shipping label.
+        <p className="mt-2 max-w-2xl text-base leading-relaxed text-text-muted">
+          Report <span className="font-medium text-white">{reference}</span> is saved. Add photos of the product, the packaging and the shipping label.
           {uploads.videos ? " An unboxing video helps, but it is not required." : ""}
         </p>
       </div>
       {uploads.photos && (
         <div>
-          <label htmlFor="os-photos" className="inline-flex cursor-pointer items-center gap-2 font-heading text-xs font-semibold uppercase tracking-[0.16em]">
-            <ImagePlus className="size-4 text-brand" aria-hidden="true" /> Photos (up to {MAX_PHOTOS})
+          <label htmlFor="os-photos" className="block cursor-pointer text-[0.9375rem] font-medium">
+            Photos (up to {MAX_PHOTOS})
           </label>
           <input
             key={`p-${inputsKey}`}
@@ -518,7 +593,7 @@ function EvidenceUpload({
             accept="image/jpeg,image/png,image/webp"
             multiple
             disabled={busy}
-            className="mt-2 block w-full text-sm text-text-muted file:mr-4 file:rounded-sm file:border-0 file:bg-white file:px-4 file:py-2 file:font-heading file:text-xs file:font-semibold file:uppercase file:text-ink"
+            className={fileInput}
             onChange={(e) => {
               const all = [...(e.target.files ?? [])];
               setPhotos(all.slice(0, MAX_PHOTOS));
@@ -526,7 +601,7 @@ function EvidenceUpload({
             }}
           />
           {photos.length > 0 && (
-            <p className="mt-1 text-xs text-text-muted">
+            <p className="mt-2.5 break-words text-sm leading-relaxed text-text-muted">
               {photos.length} ready: {photos.map((f) => f.name).join(", ")}
               {dropped > 0 && <span className="block text-warning">{dropped} more were left out: a report takes up to {MAX_PHOTOS} photos.</span>}
             </p>
@@ -535,8 +610,8 @@ function EvidenceUpload({
       )}
       {uploads.videos && (
         <div>
-          <label htmlFor="os-video" className="inline-flex cursor-pointer items-center gap-2 font-heading text-xs font-semibold uppercase tracking-[0.16em]">
-            <Video className="size-4 text-brand" aria-hidden="true" /> Unboxing video (optional: one at a time, up to {MAX_VIDEOS} per report, 100 MB, 5 minutes)
+          <label htmlFor="os-video" className="block cursor-pointer text-[0.9375rem] font-medium leading-relaxed">
+            Unboxing video (optional: one at a time, up to {MAX_VIDEOS} per report, 100 MB, 5 minutes)
           </label>
           <input
             key={`v-${inputsKey}`}
@@ -544,15 +619,15 @@ function EvidenceUpload({
             type="file"
             accept="video/mp4,video/quicktime,video/webm"
             disabled={busy}
-            className="mt-2 block w-full text-sm text-text-muted file:mr-4 file:rounded-sm file:border-0 file:bg-white file:px-4 file:py-2 file:font-heading file:text-xs file:font-semibold file:uppercase file:text-ink"
+            className={fileInput}
             onChange={(e) => setVideo(e.target.files?.[0] ?? null)}
           />
         </div>
       )}
       {rows.length > 0 && (
-        <ul className="space-y-1.5 text-sm">
+        <ul className="divide-y divide-line border-y border-line text-[0.9375rem]">
           {rows.map((r, i) => (
-            <li key={`${r.name}-${i}`} className={cn(r.state === "failed" ? "text-danger" : r.state === "done" ? "text-success" : "text-text-muted")}>
+            <li key={`${r.name}-${i}`} className={cn("break-words py-3", r.state === "failed" ? "text-danger" : r.state === "done" ? "text-success" : "text-text-muted")}>
               {r.state === "done" ? "Uploaded" : r.state === "failed" ? "Failed" : r.state === "uploading" ? "Uploading" : "Waiting"}: {r.error ?? r.name}
               {r.state === "uploading" && r.pct !== undefined && (
                 <progress max={100} value={r.pct} aria-label={`Uploading ${r.name}`} className="ml-2 h-1.5 w-24 align-middle accent-brand" />
@@ -562,7 +637,7 @@ function EvidenceUpload({
         </ul>
       )}
       {notice && (
-        <p role="alert" className="rounded-md border border-warning/50 bg-warning/10 p-3 text-sm">
+        <p role="alert" className="rounded-lg border border-warning/50 bg-warning/10 p-4 text-[0.9375rem] leading-relaxed">
           {notice}
         </p>
       )}

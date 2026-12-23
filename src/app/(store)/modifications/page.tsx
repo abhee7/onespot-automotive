@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Compass, Gauge, Lightbulb, Palette, Shield } from "lucide-react";
-import { PortfolioEmpty } from "@/components/modifications/portfolio-empty";
-import { BuildCard } from "@/components/modifications/build-card";
-import { Button } from "@/components/ui/button";
+import { BuildCta } from "@/components/modifications/build-cta";
+import { BuildGrid } from "@/components/modifications/build-grid";
+import { ContactAction } from "@/components/modifications/contact-action";
+import { ImageReveal } from "@/components/motion/image-reveal";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal-group";
+import { ArrowLink } from "@/components/shared/arrow-link";
+import { MediaFrame } from "@/components/shared/media-frame";
 import { PageHeader } from "@/components/shared/page-header";
-import { Reveal } from "@/components/shared/reveal";
+import { Section } from "@/components/shared/section";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { getStoreSettings } from "@/lib/settings";
+import { cn } from "@/lib/utils";
 import { generalEnquiryMessage } from "@/lib/whatsapp";
-import { getModifications } from "@/services/catalog";
+import { getCategories, getModifications } from "@/services/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -20,43 +22,56 @@ export const metadata: Metadata = {
     "Installation and custom builds in Pune: protection packages, touring setups, exhaust and performance, lighting and electronics, and styling.",
 };
 
+/** Stock photos from docs/image-pool.md. The first shows a workshop that is not ours, so the header says so. */
+const HEADER_PHOTO = "https://images.unsplash.com/photo-1636761358757-0a616eb9e17e";
+const SERVICES_PHOTO = "https://images.unsplash.com/photo-1795189680389-c8cb90155fe2";
+
+/** `category` links the service to the parts we sell for it, while that category exists. */
 const SERVICES = [
   {
-    icon: Shield,
     title: "Protection packages",
     body: "Crash guards, sliders, skid plates and tank protection chosen and fitted to suit your bike and how you ride it.",
+    category: "crash-guards-protection",
   },
   {
-    icon: Compass,
     title: "Touring setups",
     body: "Luggage racks, panniers, windscreens and comfort upgrades planned for long days and loaded bikes.",
+    category: "touring-accessories",
   },
   {
-    icon: Gauge,
     title: "Exhaust & performance",
     body: "Slip-ons and performance parts fitted with care, with honest advice on what each change does and does not do.",
+    category: "exhaust-systems",
   },
   {
-    icon: Lightbulb,
     title: "Lighting & electronics",
     body: "Auxiliary lights, USB charging and accessories wired neatly and safely, without compromising the stock loom.",
+    category: "lighting",
   },
   {
-    icon: Palette,
     title: "Styling",
     body: "Seats, mirrors, levers and finishing details that make the bike unmistakably yours.",
+    category: "bike-styling",
+  },
+  {
+    title: "Something else?",
+    body: "Have a different idea? Describe it and we will tell you honestly whether and how we can do it.",
+    category: null,
   },
 ];
 
 const STEPS = [
-  { n: "01", title: "Consult", body: "Tell us about your bike, how you ride and what you want to change. We listen first." },
-  { n: "02", title: "Plan", body: "We recommend parts, confirm fitment and share a quote and timeline before any work starts." },
-  { n: "03", title: "Install", body: "Fitted in the workshop with the right tools and a careful, tidy finish." },
-  { n: "04", title: "Ride", body: "A final check and handover, so you collect the bike ready for the road." },
+  { title: "Consult", body: "Tell us about your bike, how you ride and what you want to change. We listen first." },
+  { title: "Plan", body: "We recommend parts, confirm fitment and share a quote and timeline before any work starts." },
+  { title: "Install", body: "Fitted in the workshop with the right tools and a careful, tidy finish." },
+  { title: "Ride", body: "A final check and handover, so you collect the bike ready for the road." },
 ];
 
 export default async function ModificationsPage() {
-  const [mods, settings] = await Promise.all([getModifications(), getStoreSettings()]);
+  const [mods, settings, categories] = await Promise.all([getModifications(), getStoreSettings(), getCategories()]);
+  const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));
+  const hasBuilds = mods.length > 0;
+
   return (
     <>
       <PageHeader
@@ -64,128 +79,95 @@ export default async function ModificationsPage() {
         title="Modifications"
         description="From a single installed accessory to a full custom build, we plan it with you and fit it properly."
         breadcrumbs={[{ label: "Modifications" }]}
+        // our own builds lead the page as soon as there are some
+        image={hasBuilds ? null : HEADER_PHOTO}
+        imageAlt="A mechanic working on a motorcycle inside a garage"
       >
-        <div className="flex flex-wrap gap-3">
-          <WhatsAppButton
-            whatsappNumber={settings.whatsappNumber}
-            message={generalEnquiryMessage("a modification or custom build")}
-            label="Plan a build on WhatsApp"
-            variant="brand"
-            size="xl"
-          />
-          <Button asChild variant="outline-light" size="xl">
-            <Link href="/contact">Contact us</Link>
-          </Button>
-        </div>
+        <ContactAction
+          whatsappNumber={settings.whatsappNumber}
+          message={generalEnquiryMessage("a modification or custom build")}
+        />
+        {!hasBuilds && <p className="type-label mt-6 text-white/75">Illustrative photo</p>}
       </PageHeader>
 
-      <section aria-label="What we do" className="py-20 sm:py-28">
-        <div className="container-x">
-          <Reveal>
+      {hasBuilds && (
+        <Section aria-labelledby="builds-title">
+          <SectionHeading id="builds-title" title="Our builds" action={{ href: "/our-work", label: "See all photos" }} />
+          <BuildGrid mods={mods} className="mt-10 sm:mt-14" />
+        </Section>
+      )}
+
+      <Section aria-labelledby="services-title" tone={hasBuilds ? "ink-2" : "ink"}>
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+          <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeading
-              eyebrow="What we do"
-              title="Services"
+              id="services-title"
+              title="What we do"
               description="Every job is quoted individually after we understand your bike and your plan."
             />
-          </Reveal>
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-md border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((s, i) => (
-              <li key={s.title} className="bg-ink">
-                <Reveal delay={(i % 3) * 0.05} className="h-full">
-                  <div className="flex h-full flex-col gap-4 p-7 sm:p-9">
-                    <s.icon className="size-6 text-brand" strokeWidth={1.5} aria-hidden="true" />
-                    <h3 className="font-heading text-xl font-bold uppercase tracking-tight">{s.title}</h3>
-                    <p className="flex-1 text-sm leading-relaxed text-text-muted">{s.body}</p>
-                    <p className="border-t border-line pt-4 font-heading text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">
-                      Quote on enquiry
-                    </p>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-            <li className="flex flex-col justify-between gap-6 bg-surface p-7 sm:p-9">
-              <div>
-                <h3 className="font-heading text-xl font-bold uppercase tracking-tight">Something else?</h3>
-                <p className="mt-3 text-sm leading-relaxed text-text-muted">
-                  Have a different idea? Describe it and we will tell you honestly whether and how we can do it.
-                </p>
-              </div>
-              <Link
-                href="/contact"
-                className="font-heading text-xs font-semibold uppercase tracking-[0.18em] text-brand underline-offset-4 hover:underline"
-              >
-                Start a conversation
-              </Link>
-            </li>
+            <ImageReveal className="mt-10 hidden aspect-[4/3] rounded-card lg:block">
+              <MediaFrame src={SERVICES_PHOTO} alt="" ratio="fill" sizes="(min-width: 1024px) 40vw, 1px" />
+            </ImageReveal>
+          </div>
+          <ul className="border-t border-line">
+            {SERVICES.map((s) => {
+              const category = s.category ? categoryBySlug.get(s.category) : undefined;
+              return (
+                <li key={s.title} className="border-b border-line py-7 sm:py-9">
+                  <h3 className="type-h3">{s.title}</h3>
+                  <p className="type-body mt-2 max-w-xl text-text-muted">{s.body}</p>
+                  {category && (
+                    <ArrowLink href={`/categories/${category.slug}`} className="mt-2">
+                      Shop {category.name.toLowerCase()}
+                    </ArrowLink>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
-      </section>
+      </Section>
 
-      <section aria-label="Our process" className="border-t border-line bg-surface/40 py-20 sm:py-28">
-        <div className="container-x">
-          <Reveal>
-            <SectionHeading eyebrow="Process" title="How it works" />
-          </Reveal>
-          <ol className="mt-12 grid gap-8 md:grid-cols-4">
-            {STEPS.map((s, i) => (
-              <li key={s.n}>
-                <Reveal delay={i * 0.06}>
-                  <p className="font-heading text-5xl font-bold text-line tabular-nums">{s.n}</p>
-                  <h3 className="mt-4 border-t border-brand pt-4 font-heading text-lg font-bold uppercase tracking-tight">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-text-muted">{s.body}</p>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <Section aria-labelledby="process-title" tone={hasBuilds ? "ink" : "ink-2"}>
+        <SectionHeading id="process-title" title="How it works" />
+        <RevealGroup as="ol" className="mt-10 grid sm:mt-14 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <RevealItem
+              key={s.title}
+              as="li"
+              index={i}
+              className={cn(
+                // a line down the side on phones, across the top on desktop
+                "relative border-l border-line-strong pb-10 pl-7 last:pb-0 lg:border-l-0 lg:border-t lg:pb-0 lg:pl-0 lg:pr-10 lg:pt-8",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute -left-[5px] top-1.5 size-[9px] -skew-x-[20deg] bg-brand lg:-top-[5px] lg:left-0"
+              />
+              <h3 className="type-h3">
+                <span className="mr-2 tabular-nums text-text-muted">{i + 1}.</span>
+                {s.title}
+              </h3>
+              <p className="type-body mt-2 max-w-md text-text-muted">{s.body}</p>
+            </RevealItem>
+          ))}
+        </RevealGroup>
+        {!hasBuilds && (
+          <p className="type-small mt-12 max-w-xl border-t border-line pt-6 text-text-muted">
+            Photos of completed builds are not on the site yet. We are putting our portfolio together, and only our own
+            work will appear in it.
+          </p>
+        )}
+      </Section>
 
-      <section aria-label="Builds" className="border-t border-line py-20 sm:py-28">
-        <div className="container-x">
-          {mods.length === 0 ? (
-            <PortfolioEmpty whatsappNumber={settings.whatsappNumber} />
-          ) : (
-            <>
-              <Reveal>
-                <SectionHeading eyebrow="Showcase" title="Our builds" action={{ href: "/our-work", label: "See our work" }} />
-              </Reveal>
-              <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {mods.map((m) => (
-                <li key={m.id}>
-                  <BuildCard mod={m} />
-                </li>
-              ))}
-            </ul>
-            </>
-          )}
-        </div>
-      </section>
-
-      <section aria-label="Plan your build" className="border-t border-line py-20 sm:py-28">
-        <div className="container-x flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="eyebrow mb-5">Let&apos;s talk</p>
-            <h2 className="display text-5xl sm:text-7xl">
-              Ready to start<span className="text-brand">?</span>
-            </h2>
-            <p className="mt-6 max-w-lg text-base text-text-muted">
-              Share your bike and your plan. We will help you choose the right parts and give you a clear quote.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <WhatsAppButton
-              whatsappNumber={settings.whatsappNumber}
-              message={generalEnquiryMessage("a modification or custom build")}
-              label="Chat on WhatsApp"
-              variant="brand"
-              size="xl"
-            />
-            <Button asChild variant="outline-light" size="xl">
-              <Link href="/contact">Send an enquiry</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+      <BuildCta
+        title="Ready to start?"
+        text="Share your bike and your plan. We will help you choose the right parts and give you a clear quote."
+        whatsappNumber={settings.whatsappNumber}
+        topic="a modification or custom build"
+        tone={hasBuilds ? "ink-2" : "ink"}
+      />
     </>
   );
 }

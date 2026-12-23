@@ -5,9 +5,10 @@
 /* ──────────────────────────────────────────────────────────────
    ONESPOT AUTOMOTIVE — DESIGN TOKENS
    Dark automotive theme. Brand palette:
-     background #111111 · surface #1B1B1B · accent #FF6B24
-     text #FFFFFF · muted text #A1A1AA · border #303030
+     background #101010 / #151515 · surface #1C1C1C / #242424 · accent #FF6B24
+     text #FFFFFF · muted text #A3A3A3 · border #2A2A2A
    Headings: Space Grotesk (--font-heading) · Body: Inter (--font-sans)
+   Full specification: docs/STOREFRONT-REDESIGN.md
    ────────────────────────────────────────────────────────────── */
 
 /* `dark:` variants apply inside .dark unless an element sits in a `.light` scope
@@ -51,9 +52,11 @@
   /* brand tokens — use these in custom UI: bg-ink, bg-surface, text-brand …
      Variable-backed so a scope (e.g. the admin theme) can re-map them. */
   --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-deep: var(--brand-deep);
@@ -78,43 +81,71 @@
   --radius-3xl: 12px;
   --radius-4xl: 16px;
 
+  /* storefront radii, next to the fixed scale above (which the admin also uses):
+     rounded-card for cards and media, rounded-panel for large panels and dialogs */
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  /* storefront elevation: shadow-card at rest, shadow-lift on hover and overlays */
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -16px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -20px rgb(0 0 0 / 0.85);
+
   /* motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-rise: rise 0.7s var(--ease-out-expo) both;
+  --animate-settle: settle 1.6s var(--ease-out-expo) both;
+
+  /* above-the-fold entrance (CSS only, so it never waits for JS) */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+  /* slow push-in for a hero photo */
+  @keyframes settle {
+    from {
+      transform: scale(1.06);
+    }
+  }
 }
 
 :root {
-  /* storefront brand palette (unchanged values) */
-  --ink: #111111;
-  --surface: #1b1b1b;
-  --surface-2: #222222;
-  --line: #303030;
+  /* storefront palette: Onespot redesign (2026-12). The admin theme overrides all of these. */
+  --ink: #101010; /* primary background */
+  --ink-2: #151515; /* secondary background: alternating bands, header, footer */
+  --surface: #1c1c1c; /* cards */
+  --surface-2: #242424; /* raised / hover surfaces */
+  --line: #2a2a2a;
+  --line-strong: #454545; /* form fields, hovered cards. Storefront only: the admin does not define it */
+  --plinth: #ececec; /* light backdrop behind cut-out product photos (they are shot on white) */
   --brand: #ff6b24;
-  --brand-hover: #ff8547;
-  --brand-deep: #e5551a;
+  --brand-hover: #e95818;
+  --brand-deep: #d94e12;
   --brand-soft: rgb(255 107 36 / 0.12);
   --text: #ffffff;
-  --text-muted: #a1a1aa;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --radius: 6px;
-  --background: #111111;
+  --text-muted: #a3a3a3;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --radius: 10px;
+  --background: #101010;
   --foreground: #ffffff;
-  --card: #1b1b1b;
+  --card: #1c1c1c;
   --card-foreground: #ffffff;
-  --popover: #1b1b1b;
+  --popover: #1c1c1c;
   --popover-foreground: #ffffff;
   --primary: #ff6b24;
   --primary-foreground: #111111;
   --secondary: #222222;
   --secondary-foreground: #ffffff;
-  --muted: #1b1b1b;
-  --muted-foreground: #a1a1aa;
-  --accent: #262626;
+  --muted: #1c1c1c;
+  --muted-foreground: #a3a3a3;
+  --accent: #242424;
   --accent-foreground: #ffffff;
-  --destructive: #ef4444;
-  --border: #303030;
-  --input: #303030;
+  --destructive: #ef4444; /* shared: the admin theme does not override this one */
+  --border: #2a2a2a;
+  --input: #2a2a2a;
   --ring: #ff6b24;
   --chart-1: #ff6b24;
   --chart-2: #a1a1aa;
@@ -272,11 +303,30 @@
   }
   ::selection {
     background: var(--brand);
-    color: #ffffff;
+    color: var(--primary-foreground); /* dark on orange; still white on blue in the admin */
   }
   :focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
+  }
+  /* <Reveal>: hidden until it scrolls into view (data-inview) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(var(--reveal-y, 20px));
+    transition:
+      opacity 600ms var(--ease-out-expo) var(--reveal-delay, 0s),
+      transform 600ms var(--ease-out-expo) var(--reveal-delay, 0s);
+  }
+  .reveal[data-inview] {
+    opacity: 1;
+    transform: none;
+  }
+  /* Anything that starts hidden: show it at once without JS or with reduced motion. */
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -293,22 +343,150 @@
 }
 
 @layer components {
-  /* Section eyebrow label: small uppercase tracking with accent tick */
+  /* Section eyebrow label, led by the slanted three-bar mark (from the slant of the Onespot logo) */
   .eyebrow {
-    @apply inline-flex items-center gap-2 font-heading text-xs font-semibold uppercase tracking-[0.2em] text-brand;
+    @apply inline-flex items-center gap-2.5 font-heading text-[0.8125rem] font-medium uppercase leading-5 tracking-[0.14em] text-brand;
   }
   .eyebrow::before {
     content: "";
-    @apply inline-block h-px w-6 bg-brand;
+    @apply inline-block h-2.5 w-[18px] shrink-0 -skew-x-[20deg];
+    background: linear-gradient(
+      90deg,
+      currentColor 0 5px,
+      transparent 5px 7px,
+      color-mix(in srgb, currentColor 60%, transparent) 7px 11px,
+      transparent 11px 13px,
+      color-mix(in srgb, currentColor 30%, transparent) 13px 16px,
+      transparent 16px
+    );
   }
-  /* Display headline used in hero/section titles */
+  /* Display treatment for hero, page and section titles. Pair it with a size: type-hero, type-h1, type-h2 */
   .display {
-    @apply font-heading font-bold uppercase leading-[0.95] tracking-[-0.03em];
+    @apply font-heading font-semibold uppercase leading-none tracking-[-0.03em];
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
-  /* Standard page container */
+
+  /* Containers: container-x for every page, the others for reading and forms */
   .container-x {
     @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12;
   }
+  .container-narrow {
+    @apply mx-auto w-full max-w-[1040px] px-5 sm:px-8;
+  }
+  .container-text {
+    @apply mx-auto w-full max-w-[760px] px-5 sm:px-8;
+  }
+
+  /* Vertical rhythm of page sections (used by <Section>) */
+  .section-y {
+    @apply py-16 sm:py-24 lg:py-28;
+  }
+  .section-y-sm {
+    @apply py-10 sm:py-14;
+  }
+
+  /* Card surface shared by every storefront card. Add .card-link when the whole card is a link. */
+  .card-surface {
+    @apply rounded-card border border-line bg-surface shadow-card;
+  }
+  .card-link {
+    @apply transition-[border-color,box-shadow,background-color] duration-300 ease-out hover:border-line-strong hover:shadow-lift;
+  }
+
+  /* Form field for raw <input>/<select>/<textarea>. The ui/* controls get the same look below. */
+  .field {
+    @apply min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-base text-white transition-colors placeholder:text-text-muted hover:border-[#666666] focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger;
+  }
+  .field-label {
+    @apply mb-2 block text-sm font-medium text-white;
+  }
+  .field-hint {
+    @apply mt-2 text-sm text-text-muted;
+  }
+  .field-error {
+    @apply mt-2 text-sm text-danger;
+  }
+
+  /* Loading placeholder with a slow sheen (moved with transform only) */
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-surface-2;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05), transparent);
+    animation: sheen 1.8s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      display: none;
+    }
+  }
+}
+
+@keyframes sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ── Storefront type scale. Fluid, tested from 360px to 1920px. ── */
+@utility type-hero {
+  font-size: clamp(2.75rem, 1.3rem + 6.4vw, 7.5rem);
+  line-height: 0.95;
+}
+@utility type-h1 {
+  font-size: clamp(2.25rem, 1.5rem + 3.35vw, 4.5rem);
+  line-height: 1;
+}
+@utility type-h2 {
+  font-size: clamp(1.875rem, 1.4rem + 2.1vw, 3.25rem);
+  line-height: 1.05;
+}
+@utility type-h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+@utility type-h4 {
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+@utility type-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.65;
+}
+@utility type-body {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+@utility type-small {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+@utility type-label {
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+/* ── Scrims: dark gradients over photography, so white text keeps AA contrast ── */
+@utility scrim-bottom {
+  background-image: linear-gradient(to top, rgb(16 16 16 / 0.94) 0%, rgb(16 16 16 / 0.7) 32%, rgb(16 16 16 / 0.18) 68%, transparent 100%);
+}
+@utility scrim-left {
+  background-image: linear-gradient(to right, rgb(16 16 16 / 0.92) 0%, rgb(16 16 16 / 0.68) 40%, rgb(16 16 16 / 0.1) 78%, transparent 100%);
+}
+@utility scrim-page {
+  background-image: linear-gradient(to top, #101010 0%, rgb(16 16 16 / 0.72) 45%, rgb(16 16 16 / 0.5) 100%);
 }
 
 @utility scrollbar-none {
@@ -316,4 +494,45 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   STOREFRONT CONTROLS — the storefront look of the shared ui/* controls.
+   Everything here excludes the admin (.admin-theme is on its root and on <body>).
+   Unlayered on purpose, like the admin treatments above, so every page gets one
+   button and field style without each caller repeating classes.
+   ────────────────────────────────────────────────────────────── */
+[data-slot="button"]:is([data-size="default"], [data-size="lg"], [data-size="xl"]):not(.admin-theme *) {
+  border-radius: var(--radius);
+}
+[data-slot="button"]:is([data-variant="brand"], [data-variant="outline-light"]):not(.admin-theme *) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-slot="button"][data-size="xl"]:not(.admin-theme *) {
+  font-size: 1rem;
+}
+/* the ring sits outside a dark gap, so it also shows on orange buttons */
+[data-slot="button"]:focus-visible:not(.admin-theme *) {
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 4px var(--brand);
+}
+/* not on textareas: their height comes from the caller (min-h-*) */
+:is([data-slot="input"], [data-slot="select-trigger"]):not(.admin-theme *) {
+  min-height: 2.75rem;
+}
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):not(.admin-theme *) {
+  border-color: var(--line-strong);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+}
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):hover:not(:disabled, .admin-theme *) {
+  border-color: #666666;
+}
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):focus-visible:not(.admin-theme *) {
+  border-color: var(--brand);
+}
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"])[aria-invalid="true"]:not(.admin-theme *) {
+  border-color: var(--danger);
 }

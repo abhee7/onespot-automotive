@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { TechGrid } from "@/components/powertronic/tech-art";
 import { visibleLines } from "@/lib/ecu/compat";
 import { FUELX, LINES } from "@/lib/ecu/families";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
+import { cn } from "@/lib/utils";
 import { getFuelxCatalog } from "@/services/fuelx";
 import { getPowertronicCatalog } from "@/services/powertronic";
 
@@ -31,25 +31,36 @@ export async function EcuCollectionCards() {
   if (!cards.length) return null;
 
   return (
-    <section aria-label="Race Dynamics collections" className="border-b border-line">
-      <div className="container-x py-12 sm:py-16">
-        <ul className="grid gap-4 lg:grid-cols-2">
+    <section aria-label="Race Dynamics collections" className="section-y-sm border-b border-line bg-ink-2">
+      <div className="container-x">
+        <ul className={cn("grid gap-5", cards.length > 1 && "lg:grid-cols-2")}>
           {cards.map((c) => (
-            <li key={c.name} className="relative isolate overflow-hidden rounded-md border border-line bg-surface transition-colors hover:border-brand">
-              <TechGrid />
-              <div className="flex h-full flex-col p-6 sm:p-9">
-                <p className="eyebrow">{c.kicker}</p>
-                <h2 className="display mt-4 text-4xl sm:text-5xl">
-                  <Link href={c.href} className="after:absolute after:inset-0">
-                    {c.name}
-                  </Link>
-                </h2>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-text-muted">{c.text}</p>
-                {c.products.length > 0 && <p className="mt-4 text-sm">{c.products.join(" · ")}</p>}
-                <p className="mt-auto flex items-center gap-2 pt-8 font-heading text-sm font-semibold uppercase tracking-[0.12em] text-brand">
-                  <span className="tabular-nums">{c.count}</span> motorcycle listings <ArrowRight className="size-4" aria-hidden="true" />
-                </p>
-              </div>
+            <li key={c.name} className="card-surface card-link group relative flex flex-col p-6 sm:p-9">
+              <p className="type-small text-text-muted">{c.kicker}</p>
+              <h2 className="display type-h2 mt-2">
+                <Link
+                  href={c.href}
+                  className="outline-none after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand"
+                >
+                  {c.name}
+                </Link>
+              </h2>
+              <p className="type-body mt-4 max-w-xl text-text-muted">{c.text}</p>
+              {c.products.length > 0 && (
+                <ul className="mt-6 border-t border-line">
+                  {c.products.map((p) => (
+                    <li key={p} className="border-b border-line py-2.5 text-[0.9375rem]">
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-auto flex items-center gap-2 pt-8 font-heading text-[0.9375rem] font-medium">
+                <span>
+                  <span className="tabular-nums">{c.count}</span> motorcycle listings
+                </span>
+                <ArrowRight className="size-4 text-brand transition-transform duration-300 ease-out-expo group-hover:translate-x-1" aria-hidden="true" />
+              </p>
             </li>
           ))}
         </ul>

@@ -1,29 +1,32 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Info, Loader2, ShoppingBag } from "lucide-react";
+import { Check, ChevronDown, Info, Loader2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import type { z } from "zod";
 import { placeOrderAction, type PlacedOrder } from "@/actions/storefront";
 import { Field, describedBy, inputClass, selectTriggerClass, textareaClass } from "@/components/contact/field";
+import { formErrorBox, formPanel, formStyle } from "@/components/contact/form-style";
+import { LineThumb } from "@/components/cart/cart-parts";
 import { LineFitStatus } from "@/components/cart/line-fit-status";
 import { useCartValidation } from "@/components/cart/use-cart-validation";
 import { CONSUMER_RIGHTS_STATEMENT, DAMAGE_REPORT_HOURS, NO_RETURNS_PATH, ORDER_SUPPORT_PATH } from "@/content/policies";
 import { needsFitmentConfirmation } from "@/lib/policy/fitment";
 import { cn } from "@/lib/utils";
+import { focusOnMount } from "@/components/shared/focus-on-mount";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { formatINR, imageUrl } from "@/lib/format";
+import { formatINR } from "@/lib/format";
 import { cartCount, cartSubtotal, lineKey, useCart, variantLabel } from "@/lib/stores/cart";
 import { SUPPLIED_TO_ORDER } from "@/lib/supply";
+import type { CartLine } from "@/types";
 import { checkoutSchema, INDIAN_STATES } from "@/validations/storefront";
 import { shippingFor } from "@/lib/shipping";
 
@@ -32,19 +35,43 @@ type Out = z.output<typeof checkoutSchema>;
 
 type Props = { freeShippingThreshold: number; shippingFlatFee: number; demo: boolean };
 
+const LAYOUT = "grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-14";
+const textLink = "text-white underline underline-offset-4 transition-colors hover:text-brand";
+
 function CheckoutNote({ demo }: { demo: boolean }) {
   return (
-    <div role="note" className="flex items-start gap-3 rounded-md border border-brand/50 bg-brand/10 p-4 sm:items-center sm:p-5">
-      <Info className="mt-0.5 size-5 shrink-0 text-brand sm:mt-0" aria-hidden="true" />
-      <p className="text-sm">
-        <span className="font-heading font-bold uppercase tracking-[0.14em] text-brand">{demo ? "Demo mode" : "No payment now"}</span>
-        <span className="mx-2 text-text-muted" aria-hidden="true">
-          /
-        </span>
-        {demo
-          ? "No payment is taken. Orders are saved for demonstration only."
-          : "We contact you to confirm your order first, then agree how you pay. Please do not pay before we have confirmed it."}
-      </p>
+    <div role="note" className="flex items-start gap-3.5 rounded-panel border border-line bg-surface p-5 sm:px-8">
+      <Info className="mt-0.5 size-5 shrink-0 text-brand" strokeWidth={1.75} aria-hidden="true" />
+      <div className="max-w-3xl">
+        <p className="type-h4">{demo ? "Demo mode" : "No payment now"}</p>
+        <p className="mt-1 text-[0.9375rem] leading-relaxed text-text-muted">
+          {demo
+            ? "No payment is taken. Orders are saved for demonstration only."
+            : "We contact you to confirm your order first, then agree how you pay. Please do not pay before we have confirmed it."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Numbered step title. It is the <legend> of its fieldset. */
+function StepLegend({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <legend className="mb-6 flex items-center gap-3.5">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line-strong font-heading text-sm font-medium tabular-nums text-text-muted">
+        {n}
+        <span className="sr-only">.</span>
+      </span>
+      <span className="type-h3">{children}</span>
+    </legend>
+  );
+}
+
+function Row({ label, children, strong }: { label: string; children: React.ReactNode; strong?: boolean }) {
+  return (
+    <div className={cn("flex justify-between gap-4", strong && "items-baseline border-t border-line pt-4 font-heading font-semibold")}>
+      <dt className={strong ? "text-base" : "text-text-muted"}>{label}</dt>
+      <dd className={cn("tabular-nums", strong && "text-2xl tracking-tight")}>{children}</dd>
     </div>
   );
 }
@@ -59,6 +86,8 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
   const fit = useCartValidation(hydrated && !placed);
   // the server asked for the confirmation even though the cart check had not answered yet
   const [fitAsked, setFitAsked] = useState(false);
+  // phones and tablets only: the summary starts closed, so the form is the first thing on the screen
+  const [summaryOpen, setSummaryOpen] = useState(false);
 
   const {
     register,
@@ -85,99 +114,104 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
 
   if (placed) {
     return (
-      <div className="mx-auto max-w-2xl py-6 text-center" role="status">
-        <CheckCircle2 className="mx-auto size-12 text-brand" strokeWidth={1.25} aria-hidden="true" />
-        <p className="eyebrow mt-6">{placed.isDemo ? "Demo order placed" : "Order received"}</p>
-        <h2 className="display mt-4 text-4xl sm:text-5xl">Thank you</h2>
-        <p className="mt-5 text-text-muted">
-          Your {placed.isDemo && "demo "}order number is <span className="font-heading font-bold tabular-nums text-white">{placed.orderNumber}</span>.
-        </p>
-        <dl className="mx-auto mt-8 grid max-w-md gap-3 rounded-md border border-line bg-surface p-6 text-left text-sm">
-          <div className="flex justify-between">
-            <dt className="text-text-muted">Items</dt>
-            <dd className="tabular-nums">{placed.itemCount}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-text-muted">Subtotal</dt>
-            <dd className="tabular-nums">{formatINR(placed.subtotal)}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-text-muted">Shipping</dt>
-            <dd className="tabular-nums">{placed.shippingFee === 0 ? "Free" : formatINR(placed.shippingFee)}</dd>
-          </div>
-          <div className="flex justify-between border-t border-line pt-3 font-heading text-lg font-bold">
-            <dt>Total</dt>
-            <dd className="tabular-nums">{formatINR(placed.total)}</dd>
-          </div>
-          <div className="flex justify-between border-t border-line pt-3">
-            <dt className="text-text-muted">Email</dt>
-            <dd className="break-all">{placed.email}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-text-muted">Phone</dt>
-            <dd className="tabular-nums">{placed.phone}</dd>
-          </div>
-        </dl>
-        {!placed.isDemo && (
-          <p className="mx-auto mt-6 max-w-md text-left text-sm text-text-muted">
-            If your order arrives damaged, defective or with the wrong item, please{" "}
-            <Link href={`${ORDER_SUPPORT_PATH}?order=${encodeURIComponent(placed.orderNumber)}`} className="text-white underline underline-offset-4 hover:text-brand">
-              report it here
-            </Link>{" "}
-            within {DAMAGE_REPORT_HOURS} hours of delivery.
+      <div className={cn(LAYOUT, "gap-10")} role="status">
+        <div className="min-w-0">
+          <span className="flex size-12 items-center justify-center rounded-full bg-brand text-ink">
+            <Check className="size-6" strokeWidth={2.5} aria-hidden="true" />
+          </span>
+          <p className="eyebrow mt-7">{placed.isDemo ? "Demo order placed" : "Order received"}</p>
+          <h2 ref={focusOnMount} tabIndex={-1} className="display type-h2 mt-4 outline-none">Thank you</h2>
+          <p className="type-lead mt-5 text-text-muted">
+            Your {placed.isDemo && "demo "}order number is{" "}
+            <span className="whitespace-nowrap font-heading font-semibold tabular-nums text-white">{placed.orderNumber}</span>.
           </p>
-        )}
-        <div className="mx-auto mt-8 max-w-md rounded-md border border-dashed border-line p-5 text-left">
-          <h3 className="font-heading text-sm font-semibold uppercase tracking-[0.18em]">What happens next</h3>
-          <ul className="mt-3 space-y-2 text-sm text-text-muted">
-            {placed.isDemo ? (
-              <>
-                <li>This was a demonstration order. No payment was taken and nothing will be shipped.</li>
-                <li>The order has been saved so the store team can see it in the admin dashboard.</li>
-              </>
-            ) : (
-              <>
-                <li>We contact you on the phone number or email above to confirm your order, including fitment and availability.</li>
-                <li>No payment has been taken. We agree payment and delivery with you once the order is confirmed.</li>
-                <li>Please note your order number. We do not send an automatic confirmation email.</li>
-              </>
+
+          <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-4 text-base">
+            <div className="min-w-0">
+              <dt className="type-label text-text-muted">Email</dt>
+              <dd className="mt-1 break-all">{placed.email}</dd>
+            </div>
+            <div>
+              <dt className="type-label text-text-muted">Phone</dt>
+              <dd className="mt-1 tabular-nums">{placed.phone}</dd>
+            </div>
+          </dl>
+
+          <div className="mt-10 max-w-2xl border-t border-line pt-8">
+            <h3 className="type-h3">What happens next</h3>
+            <ul className="mt-5 space-y-4">
+              {(placed.isDemo
+                ? [
+                    "This was a demonstration order. No payment was taken and nothing will be shipped.",
+                    "The order has been saved so the store team can see it in the admin dashboard.",
+                  ]
+                : [
+                    "We contact you on the phone number or email above to confirm your order, including fitment and availability.",
+                    "No payment has been taken. We agree payment and delivery with you once the order is confirmed.",
+                    "Please note your order number. We do not send an automatic confirmation email.",
+                  ]
+              ).map((step) => (
+                <li key={step} className="flex gap-3.5 text-base leading-relaxed text-white/85">
+                  <span aria-hidden="true" className="mt-[0.75em] h-0.5 w-3 shrink-0 bg-brand" />
+                  {step}
+                </li>
+              ))}
+            </ul>
+            {!placed.isDemo && (
+              <p className="mt-7 text-[0.9375rem] leading-relaxed text-text-muted">
+                If your order arrives damaged, defective or with the wrong item, please{" "}
+                <Link href={`${ORDER_SUPPORT_PATH}?order=${encodeURIComponent(placed.orderNumber)}`} className={textLink}>
+                  report it here
+                </Link>{" "}
+                within {DAMAGE_REPORT_HOURS} hours of delivery.
+              </p>
             )}
-          </ul>
+          </div>
+
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <Button asChild variant="brand" size="xl">
+              <Link href="/shop">Continue shopping</Link>
+            </Button>
+            <Button asChild variant="outline-light" size="xl">
+              <Link href="/">Back to home</Link>
+            </Button>
+          </div>
         </div>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Button asChild variant="brand" size="xl">
-            <Link href="/shop">Continue shopping</Link>
-          </Button>
-          <Button asChild variant="outline-light" size="xl">
-            <Link href="/">Back to home</Link>
-          </Button>
-        </div>
+
+        <dl className="h-fit space-y-3 rounded-panel border border-line bg-surface p-6 text-[0.9375rem] shadow-card sm:p-7">
+          <Row label="Items">{placed.itemCount}</Row>
+          <Row label="Subtotal">{formatINR(placed.subtotal)}</Row>
+          <Row label="Shipping">{placed.shippingFee === 0 ? "Free" : formatINR(placed.shippingFee)}</Row>
+          <Row label="Total" strong>
+            {formatINR(placed.total)}
+          </Row>
+        </dl>
       </div>
     );
   }
 
   if (!hydrated) {
     return (
-      <div className="grid gap-10 lg:grid-cols-[1fr_26rem]">
-        <Skeleton className="h-[40rem] w-full" />
-        <Skeleton className="h-80 w-full" />
+      <div role="status" aria-label="Loading checkout" className={LAYOUT}>
+        <div className="skeleton h-16 w-full rounded-panel lg:order-last lg:h-96" />
+        <div className="skeleton h-[40rem] w-full rounded-panel" />
       </div>
     );
   }
 
   if (lines.length === 0) {
     return (
-      <div className="space-y-6">
-        <CheckoutNote demo={demo} />
-        <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-line px-6 py-20 text-center">
-          <ShoppingBag className="mb-5 size-10 text-text-muted" strokeWidth={1.25} aria-hidden="true" />
-          <h2 className="font-heading text-2xl font-semibold uppercase tracking-tight">Your cart is empty</h2>
-          <p className="mt-2 max-w-sm text-sm text-text-muted">Add something to your cart before checking out.</p>
-          <Button asChild variant="brand" size="xl" className="mt-8">
-            <Link href="/shop">Shop the collection</Link>
-          </Button>
-        </div>
-      </div>
+      <EmptyState
+        as="h2"
+        icon={ShoppingBag}
+        title="Your cart is empty"
+        description="Add something to your cart before checking out."
+        action={{ href: "/shop", label: "Shop the collection" }}
+      >
+        <Button asChild variant="outline-light" size="lg">
+          <Link href="/shop-by-bike">Shop by bike</Link>
+        </Button>
+      </EmptyState>
     );
   }
 
@@ -239,12 +273,28 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
   });
 
   return (
-    <div className="space-y-8">
-      <CheckoutNote demo={demo} />
-      <div className="grid gap-10 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_26rem] xl:gap-16">
-        <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={pending} className="space-y-12">
+    <div className={LAYOUT}>
+      <OrderSummary
+        lines={lines}
+        fit={fit}
+        subtotal={subtotal}
+        shipping={shipping}
+        total={total}
+        open={summaryOpen}
+        onToggle={() => setSummaryOpen((o) => !o)}
+      />
+
+      <form
+        method="post"
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        aria-busy={pending}
+        className={cn("min-w-0 space-y-5 lg:col-start-1 lg:row-start-1", formStyle)}
+      >
+        <CheckoutNote demo={demo} />
+        <div className={formPanel}>
           <fieldset className="space-y-5">
-            <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">1. Contact</legend>
+            <StepLegend n={1}>Contact</StepLegend>
             <Field id="co-name" label="Full name" required error={err("name")}>
               <Input id="co-name" autoComplete="name" className={inputClass} {...reg("name")} {...register("name")} />
             </Field>
@@ -266,9 +316,11 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
               </Field>
             </div>
           </fieldset>
+        </div>
 
+        <div className={formPanel}>
           <fieldset className="space-y-5">
-            <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">2. Delivery address</legend>
+            <StepLegend n={2}>Delivery address</StepLegend>
             <Field id="co-line1" label="Address line 1" required error={err("line1")}>
               <Input id="co-line1" autoComplete="address-line1" className={inputClass} {...reg("line1")} {...register("line1")} />
             </Field>
@@ -315,21 +367,25 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
               <Textarea id="co-notes" rows={3} className={textareaClass} {...reg("notes")} {...register("notes")} />
             </Field>
           </fieldset>
+        </div>
 
+        <div className={formPanel}>
           <fieldset>
-            <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">3. Payment</legend>
-            <p className="rounded-md border border-line p-4 text-sm text-text-muted">
+            <StepLegend n={3}>Payment</StepLegend>
+            <p className="max-w-2xl text-base leading-relaxed text-text-muted">
               {demo
                 ? "No payment is collected in this demo. Placing the order only saves it for demonstration."
                 : "Nothing to pay now. After we confirm your order with you, we agree the payment method together."}
             </p>
           </fieldset>
+        </div>
 
+        <div className={formPanel}>
           <fieldset className="space-y-4">
-            <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">4. Before you order</legend>
+            <StepLegend n={4}>Before you order</StepLegend>
             {askFitment && (
-              <div className={cn("rounded-md border p-4", errors.fitmentConfirmed || fitAsked ? "border-warning/70" : "border-line")}>
-                <p className="mb-3 text-sm leading-relaxed text-text-muted">
+              <div className={cn("rounded-card border bg-surface p-4 sm:p-5", errors.fitmentConfirmed || fitAsked ? "border-warning/70" : "border-line-strong")}>
+                <p className="text-[0.9375rem] leading-relaxed text-text-muted">
                   {fitLines.length > 0 ? (
                     <>
                       Your cart has motorcycle-specific or electrical parts: <span className="text-white">{fitLines.map((l) => l.name).join(", ")}</span>. Check
@@ -338,52 +394,63 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
                   ) : (
                     "Your cart has motorcycle-specific or electrical parts. Check the compatibility shown in the order summary."
                   )}{" "}
-                  Not sure? <Link href="/contact" className="text-white underline underline-offset-4 hover:text-brand">Ask us before ordering</Link>.
+                  Not sure? <Link href="/contact" className={textLink}>Ask us before ordering</Link>.
                 </p>
-                <label htmlFor="co-fitmentConfirmed" className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+                {/* phones and tablets: the order summary may be closed, so its compatibility notes are repeated here */}
+                {fitLines.length > 0 && (
+                  <ul className="mt-4 space-y-3 lg:hidden">
+                    {fitLines.map((l) => (
+                      <li key={lineKey(l)} className="border-l-2 border-line-strong pl-3.5">
+                        <p className="text-sm font-medium">{l.name}</p>
+                        <LineFitStatus info={fit?.get(lineKey(l))} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <label htmlFor="co-fitmentConfirmed" className="mt-4 flex cursor-pointer items-start gap-3.5 border-t border-line pt-4 text-[0.9375rem] leading-relaxed">
                   <input
                     id="co-fitmentConfirmed"
                     type="checkbox"
-                    className="mt-1 size-4 shrink-0 accent-brand"
+                    className="mt-0.5 size-5 shrink-0 cursor-pointer accent-brand"
                     aria-invalid={!!errors.fitmentConfirmed}
                     aria-describedby={describedBy("co-fitmentConfirmed", err("fitmentConfirmed"), "x")}
                     {...register("fitmentConfirmed")}
                   />
                   <span>
                     I have checked that these parts match my motorcycle&apos;s make, model, variant and manufacturing year.
-                    <span id="co-fitmentConfirmed-hint" className="mt-1 block text-xs text-text-muted">
+                    <span id="co-fitmentConfirmed-hint" className="mt-1.5 block text-text-muted">
                       For ECU and electrical parts, installation by a qualified technician is recommended. Damage caused by improper installation or misuse is
                       not eligible for a remedy from us.
                     </span>
                   </span>
                 </label>
                 {err("fitmentConfirmed") && (
-                  <p id="co-fitmentConfirmed-error" role="alert" className="mt-2 text-xs text-danger">
+                  <p id="co-fitmentConfirmed-error" role="alert" className="mt-3 text-danger">
                     {err("fitmentConfirmed")}
                   </p>
                 )}
               </div>
             )}
-            <div className={cn("rounded-md border p-4", errors.policyAccepted ? "border-danger" : "border-line")}>
-              <label htmlFor="co-policyAccepted" className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+            <div className={cn("rounded-card border bg-surface p-4 sm:p-5", errors.policyAccepted ? "border-danger" : "border-line-strong")}>
+              <label htmlFor="co-policyAccepted" className="flex cursor-pointer items-start gap-3.5 text-[0.9375rem] leading-relaxed">
                 <input
                   id="co-policyAccepted"
                   type="checkbox"
-                  className="mt-1 size-4 shrink-0 accent-brand"
+                  className="mt-0.5 size-5 shrink-0 cursor-pointer accent-brand"
                   aria-invalid={!!errors.policyAccepted}
                   aria-describedby={describedBy("co-policyAccepted", err("policyAccepted"), "x")}
                   {...register("policyAccepted")}
                 />
                 <span>
                   I have read and accept the{" "}
-                  <Link href={NO_RETURNS_PATH} target="_blank" className="text-white underline underline-offset-4 hover:text-brand">
+                  <Link href={NO_RETURNS_PATH} target="_blank" className={textLink}>
                     No Returns or Exchanges policy
                     <span className="sr-only"> (opens in a new tab)</span>
                   </Link>
 
                   . Returns or exchanges are not accepted for change of mind or wrong selection. Damaged, defective or wrongly supplied items are still
                   handled under the policy and the law.
-                  <span id="co-policyAccepted-hint" className="mt-2 block text-sm text-white/85">
+                  <span id="co-policyAccepted-hint" className="mt-2.5 block text-white/85">
                     {CONSUMER_RIGHTS_STATEMENT}{" "}
                     <span className="text-text-muted">
                       See also our{" "}
@@ -400,67 +467,112 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
                 </span>
               </label>
               {err("policyAccepted") && (
-                <p id="co-policyAccepted-error" role="alert" className="mt-2 text-xs text-danger">
+                <p id="co-policyAccepted-error" role="alert" className="mt-3 text-danger">
                   {err("policyAccepted")}
                 </p>
               )}
             </div>
           </fieldset>
+        </div>
 
-          <div aria-live="polite">
-            {formError && (
-              <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 p-4 text-sm text-danger">
-                {formError}
-              </p>
-            )}
-          </div>
+        <div aria-live="polite">
+          {formError && (
+            <p role="alert" className={formErrorBox}>
+              {formError}
+            </p>
+          )}
+        </div>
 
-          <Button type="submit" variant="brand" size="xl" disabled={pending} className="w-full sm:w-auto">
+        <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:gap-6">
+          <Button type="submit" variant="brand" size="xl" disabled={pending} className="w-full sm:w-auto sm:min-w-72">
             {pending && <Loader2 className="animate-spin" data-icon="inline-start" />}
             {pending ? "Placing order" : `${demo ? "Place demo order" : "Place order"} · ${formatINR(total)}`}
           </Button>
-        </form>
+          <p className="text-sm text-text-muted">{shipping === 0 ? "The total includes free shipping." : `The total includes ${formatINR(shipping)} shipping.`}</p>
+        </div>
+      </form>
+    </div>
+  );
+}
 
-        <aside aria-label="Order summary" className="h-fit rounded-md border border-line bg-surface p-6 lg:sticky lg:top-28">
-          <h2 className="font-heading text-sm font-semibold uppercase tracking-[0.18em]">
+/** Sticky panel beside the form on desktop. On smaller screens a bar above the form that opens and closes. */
+function OrderSummary({
+  lines,
+  fit,
+  subtotal,
+  shipping,
+  total,
+  open,
+  onToggle,
+}: {
+  lines: CartLine[];
+  fit: ReturnType<typeof useCartValidation>;
+  subtotal: number;
+  shipping: number;
+  total: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <aside
+      aria-label="Order summary"
+      className="h-fit rounded-panel border border-line bg-surface shadow-card lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:flex lg:max-h-[calc(100dvh-8rem)] lg:flex-col"
+    >
+      <h2 className="lg:hidden">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls="co-summary"
+          className="flex min-h-16 w-full items-center gap-3 rounded-panel px-5 text-left tracking-normal"
+        >
+          <ShoppingBag className="size-5 shrink-0 text-brand" strokeWidth={1.75} aria-hidden="true" />
+          <span className="font-heading text-[0.9375rem] font-medium">
             Order summary <span className="text-text-muted">({cartCount(lines)})</span>
-          </h2>
-          <ul className="mt-5 divide-y divide-line">
-            {lines.map((l) => (
-              <li key={lineKey(l)} className="flex gap-4 py-4 first:pt-0">
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-sm border border-line bg-ink">
-                  {l.image && <Image src={imageUrl(l.image, 160)} alt="" fill sizes="64px" className="object-cover" />}
+          </span>
+          <span className="ml-auto font-heading text-base font-semibold tabular-nums">{formatINR(total)}</span>
+          <ChevronDown className={cn("size-5 shrink-0 text-text-muted transition-transform duration-300", open && "rotate-180")} aria-hidden="true" />
+        </button>
+      </h2>
+      <div id="co-summary" className={cn("min-h-0 flex-col border-t border-line lg:flex lg:border-t-0", open ? "flex" : "hidden")}>
+        <h2 className="type-h3 hidden px-7 pt-7 lg:block">
+          Order summary <span className="text-text-muted">({cartCount(lines)})</span>
+        </h2>
+        <ul className="min-h-0 divide-y divide-line px-5 lg:mt-3 lg:overflow-y-auto lg:px-7">
+          {lines.map((l) => (
+            <li key={lineKey(l)} className="flex gap-4 py-4">
+              <LineThumb src={l.image} sizes="64px" className="size-16" />
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-4 text-[0.9375rem] leading-snug">
+                  <p className="min-w-0 break-words font-medium">{l.name}</p>
+                  <p className="tabular-nums">{formatINR(l.price * l.quantity)}</p>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-sm font-medium leading-snug">{l.name}</p>
-                  {variantLabel(l.variantTitle) && <p className="mt-0.5 text-xs text-white/80">{variantLabel(l.variantTitle)}</p>}
-                  <p className="mt-1 text-xs text-text-muted">Qty {l.quantity}</p>
-                  {l.toOrder && <p className="mt-1 text-xs text-text-muted">{SUPPLIED_TO_ORDER}</p>}
-                  <LineFitStatus info={fit?.get(lineKey(l))} />
-                </div>
-                <p className="text-sm tabular-nums">{formatINR(l.price * l.quantity)}</p>
-              </li>
-            ))}
-          </ul>
-          <dl className="mt-2 space-y-3 border-t border-line pt-5 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-text-muted">Subtotal</dt>
-              <dd className="tabular-nums">{formatINR(subtotal)}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-text-muted">Shipping</dt>
-              <dd className="tabular-nums">{shipping === 0 ? "Free" : formatINR(shipping)}</dd>
-            </div>
-            <div className="flex justify-between border-t border-line pt-4 font-heading text-lg font-bold">
-              <dt>Total</dt>
-              <dd className="tabular-nums">{formatINR(total)}</dd>
-            </div>
+                {variantLabel(l.variantTitle) && <p className="mt-0.5 text-sm text-white/85">{variantLabel(l.variantTitle)}</p>}
+                <p className="mt-1 text-[0.8125rem] text-text-muted">
+                  Qty {l.quantity}
+                  {l.toOrder && ` · ${SUPPLIED_TO_ORDER}`}
+                </p>
+                <LineFitStatus info={fit?.get(lineKey(l))} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="border-t border-line px-5 pb-4 pt-5 lg:px-7 lg:pb-5">
+          <dl className="space-y-3 text-[0.9375rem]">
+            <Row label="Subtotal">{formatINR(subtotal)}</Row>
+            <Row label="Shipping">{shipping === 0 ? "Free" : formatINR(shipping)}</Row>
+            <Row label="Total" strong>
+              {formatINR(total)}
+            </Row>
           </dl>
-          <Link href="/cart" className="mt-5 inline-block text-xs text-text-muted underline-offset-4 hover:text-brand hover:underline">
+          <Link
+            href="/cart"
+            className="mt-2 inline-flex min-h-11 items-center text-sm text-text-muted underline underline-offset-4 transition-colors hover:text-brand"
+          >
             Edit cart
           </Link>
-        </aside>
+        </div>
       </div>
-    </div>
+    </aside>
   );
 }

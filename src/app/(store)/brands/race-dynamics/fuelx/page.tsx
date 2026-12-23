@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, SearchX } from "lucide-react";
+import { ListingRows } from "@/components/ecu/listing-row";
+import { SpecList } from "@/components/ecu/spec-list";
 import { FuelxCard } from "@/components/fuelx/fuelx-card";
 import { FuelxFilters } from "@/components/fuelx/fuelx-filters";
 import { FuelxSelector } from "@/components/fuelx/fuelx-selector";
 import { StateBadge } from "@/components/fuelx/state-badge";
-import { TechGrid } from "@/components/powertronic/tech-art";
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { ArrowLink } from "@/components/shared/arrow-link";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { Button } from "@/components/ui/button";
 import { filterFuelx, fuelxHref, parseFuelxFilters, PER_PAGE, visibleLines } from "@/lib/ecu/compat";
 import { FUELX, FUELX_FACTS, LINES, RACE_DYNAMICS } from "@/lib/ecu/families";
 import { getStoreSettings } from "@/lib/settings";
 import { absoluteUrl } from "@/lib/site";
+import { cn } from "@/lib/utils";
 import { getFuelxCatalog } from "@/services/fuelx";
 
 export const dynamic = "force-dynamic";
@@ -54,64 +59,48 @@ export default async function FuelxCollectionPage({ searchParams }: PageProps<"/
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <section aria-labelledby="fx-title" className="relative isolate overflow-hidden border-b border-line bg-ink pt-16 sm:pt-24">
-        <TechGrid />
-        <div className="container-x pb-12 pt-8 sm:pb-16">
-          <Breadcrumbs
-            className="mb-8"
-            items={[{ label: "Brands", href: "/brands" }, { label: RACE_DYNAMICS.brandName, href: `/brands/${RACE_DYNAMICS.brandSlug}` }, { label: FUELX.name }]}
-          />
-          <p className="eyebrow mb-5">{RACE_DYNAMICS.brandName} · Fuel management</p>
-          <h1 id="fx-title" className="display max-w-5xl text-[clamp(2.25rem,6vw,5.5rem)]">
-            Fuel<span className="text-brand">X</span> by motorcycle
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg">
-            Plug-in fuel-injection optimisers, listed for one motorcycle, configuration and year range at a time. FuelX is a separate product from the PowerTRONIC ECU,
-            with its own compatibility.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild variant="brand" size="lg">
-              <a href="#check">
-                Check compatibility <ArrowRight data-icon="inline-end" />
-              </a>
-            </Button>
-            <WhatsAppButton whatsappNumber={settings.whatsappNumber} variant="outline-light" message={ENQUIRY_MESSAGE} />
-          </div>
+      <PageHeader
+        eyebrow="Fuel management"
+        title="FuelX by motorcycle"
+        description="Plug-in fuel-injection optimisers, listed for one motorcycle, configuration and year range at a time. FuelX is a separate product from the PowerTRONIC ECU, with its own compatibility."
+        breadcrumbs={[{ label: "Brands", href: "/brands" }, { label: RACE_DYNAMICS.brandName, href: `/brands/${RACE_DYNAMICS.brandSlug}` }, { label: FUELX.name }]}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button asChild variant="brand" size="lg">
+            <a href="#check">
+              Check compatibility <ArrowRight data-icon="inline-end" />
+            </a>
+          </Button>
+          <WhatsAppButton whatsappNumber={settings.whatsappNumber} variant="outline-light" message={ENQUIRY_MESSAGE} />
         </div>
-      </section>
+      </PageHeader>
 
       {all.length === 0 ? (
-        <section className="container-x py-20">
-          <p className="max-w-xl text-lg text-text-muted">The FuelX listings are being prepared. {FUELX.notFoundMessage}</p>
+        <section className="container-x section-y">
+          <EmptyState as="h2" title="The FuelX listings are being prepared" description={FUELX.notFoundMessage} />
         </section>
       ) : (
         <>
-          <section aria-labelledby="fx-lines" className="border-b border-line">
-            <div className="container-x py-12 sm:py-16">
-              <h2 id="fx-lines" className="display text-3xl sm:text-4xl">
-                Choose your FuelX
-              </h2>
-              <ul className="mt-8 grid gap-4 md:grid-cols-2">
+          <section aria-labelledby="fx-lines">
+            <div className="container-x section-y-sm">
+              <SectionHeading
+                id="fx-lines"
+                title="Choose your FuelX"
+                description={lines.length > 1 ? "Each version has its own list of motorcycles, so check yours for the one you want." : undefined}
+              />
+              <ul className={cn("mt-8 grid gap-5 sm:mt-10", lines.length > 1 && "lg:grid-cols-2")}>
                 {lines.map((l) => {
                   const facts = FUELX_FACTS[l];
                   const count = all.filter((e) => e.line === l).length;
                   return (
-                    <li key={l} className="flex flex-col rounded-md border border-line bg-surface p-6">
-                      <h3 className="font-heading text-2xl font-bold uppercase tracking-tight">{LINES[l].name}</h3>
-                      {facts && <p className="mt-3 text-sm leading-relaxed text-text-muted">{facts.summary}</p>}
-                      {facts && (
-                        <dl className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
-                          {facts.specs.map((s) => (
-                            <div key={s.label} className="flex justify-between gap-6">
-                              <dt className="text-text-muted">{s.label}</dt>
-                              <dd className="text-right">{s.value}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      )}
-                      <Link href={`${fuelxHref({ line: l })}#listings`} className="mt-auto inline-flex items-center gap-2 pt-6 font-heading text-sm font-semibold uppercase tracking-[0.12em] text-brand hover:text-white">
-                        {count} motorcycle {count === 1 ? "listing" : "listings"} <ArrowRight className="size-4" aria-hidden="true" />
-                      </Link>
+                    <li key={l} className="card-surface flex flex-col p-6 sm:p-9">
+                      <h3 className="display type-h3">{LINES[l].name}</h3>
+                      {facts && <p className="type-body mt-3 text-text-muted">{facts.summary}</p>}
+                      {facts && <SpecList rows={facts.specs} className="mt-6" />}
+                      <ArrowLink href={`${fuelxHref({ line: l })}#listings`} className="mt-auto pt-5">
+                        {count} motorcycle {count === 1 ? "listing" : "listings"}
+                        <span className="sr-only"> for {LINES[l].name}</span>
+                      </ArrowLink>
                     </li>
                   );
                 })}
@@ -119,11 +108,13 @@ export default async function FuelxCollectionPage({ searchParams }: PageProps<"/
             </div>
           </section>
 
-          <section id="check" aria-labelledby="fx-check" className="scroll-mt-24 border-b border-line bg-surface/40">
-            <div className="container-x py-12 sm:py-16">
-              <h2 id="fx-check" className="display text-3xl sm:text-4xl">
-                Does it fit your motorcycle?
-              </h2>
+          <section id="check" aria-labelledby="fx-check" className="scroll-mt-16 border-y border-line bg-ink-2">
+            <div className="container-x section-y-sm">
+              <SectionHeading
+                id="fx-check"
+                title="Is it listed for your motorcycle?"
+                description="Choose your motorcycle and we show what Race Dynamics lists for it, and what still has to be confirmed."
+              />
               <div className="mt-8">
                 <FuelxSelector
                   key={`${f.make}|${f.model}`}
@@ -138,9 +129,9 @@ export default async function FuelxCollectionPage({ searchParams }: PageProps<"/
             </div>
           </section>
 
-          <section id="listings" aria-labelledby="fx-listings" className="scroll-mt-24">
-            <div className="container-x py-12 sm:py-16">
-              <h2 id="fx-listings" className="display text-3xl sm:text-4xl">
+          <section id="listings" aria-labelledby="fx-listings" className="scroll-mt-16">
+            <div className="container-x section-y-sm">
+              <h2 id="fx-listings" className="display type-h2">
                 All FuelX listings
               </h2>
               <div className="mt-8">
@@ -156,47 +147,51 @@ export default async function FuelxCollectionPage({ searchParams }: PageProps<"/
                   ]}
                 />
               </div>
-              <p aria-live="polite" className="mt-5 flex flex-wrap items-center gap-3 text-sm text-text-muted">
+              <p aria-live="polite" className="mt-5 flex min-h-11 flex-wrap items-center gap-x-4 text-[0.9375rem] text-text-muted">
                 <span>
-                  <span className="font-semibold tabular-nums text-white">{shown.length}</span> of <span className="tabular-nums">{all.length}</span> listings
+                  <span className="font-medium tabular-nums text-white">{shown.length}</span> of <span className="tabular-nums">{all.length}</span> listings
                 </span>
                 {filtered && (
-                  <Link href={`${FUELX.listPath}#listings`} className="text-xs underline underline-offset-4 hover:text-white">
+                  <Link href={`${FUELX.listPath}#listings`} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-white">
                     Clear all
                   </Link>
                 )}
               </p>
 
               {slice.length === 0 ? (
-                <p className="mt-10 max-w-xl text-base text-text-muted">No listings match these filters. {FUELX.notFoundMessage}</p>
+                <EmptyState icon={SearchX} title="No listings match these filters" description={FUELX.notFoundMessage} className="mt-6" />
               ) : (
-                <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <ListingRows className="mt-4">
                   {slice.map((e) => (
                     <li key={e.id}>
                       <FuelxCard entry={e} year={f.year} whatsappNumber={settings.whatsappNumber} />
                     </li>
                   ))}
-                </ul>
+                </ListingRows>
               )}
 
               {pages > 1 && (
                 <nav aria-label="Listing pages" className="mt-10 flex items-center justify-between gap-4">
-                  {page > 1 ? <PageLink href={`${fuelxHref({ ...f, page: page - 1 })}#listings`}>Previous</PageLink> : <span />}
+                  {page > 1 ? <PageLink href={`${fuelxHref({ ...f, page: page - 1 })}#listings`}>
+                      <ArrowLeft data-icon="inline-start" /> Previous
+                    </PageLink> : <span />}
                   <p className="text-sm tabular-nums text-text-muted">
                     Page {page} of {pages}
                   </p>
-                  {page < pages ? <PageLink href={`${fuelxHref({ ...f, page: page + 1 })}#listings`}>Next</PageLink> : <span />}
+                  {page < pages ? <PageLink href={`${fuelxHref({ ...f, page: page + 1 })}#listings`}>
+                      Next <ArrowRight data-icon="inline-end" />
+                    </PageLink> : <span />}
                 </nav>
               )}
             </div>
           </section>
 
-          <section aria-labelledby="fx-legend" className="border-t border-line bg-surface/40">
-            <div className="container-x py-10">
-              <h2 id="fx-legend" className="font-heading text-[11px] font-semibold uppercase tracking-[0.2em] text-text-muted">
+          <section aria-labelledby="fx-legend" className="border-t border-line bg-ink-2">
+            <div className="container-x section-y-sm">
+              <h2 id="fx-legend" className="type-h3">
                 What the labels mean
               </h2>
-              <dl className="mt-5 grid gap-5 md:grid-cols-3 md:gap-8">
+              <dl className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
                 {(
                   [
                     ["verified", "Race Dynamics lists this kit for the motorcycle, configuration and years shown. We still check your exact bike before we supply it."],
@@ -208,7 +203,7 @@ export default async function FuelxCollectionPage({ searchParams }: PageProps<"/
                     <dt>
                       <StateBadge state={state} />
                     </dt>
-                    <dd className="mt-3 text-sm leading-relaxed text-text-muted">{text}</dd>
+                    <dd className="mt-3 text-[0.9375rem] leading-relaxed text-text-muted">{text}</dd>
                   </div>
                 ))}
               </dl>
@@ -217,22 +212,14 @@ export default async function FuelxCollectionPage({ searchParams }: PageProps<"/
         </>
       )}
 
-      <div className="container-x py-10">
-        <Link
-          href={`/brands/${RACE_DYNAMICS.brandSlug}`}
-          className="inline-flex items-center gap-2 font-heading text-xs font-semibold uppercase tracking-[0.18em] text-text-muted hover:text-white"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" /> {RACE_DYNAMICS.brandName}
-        </Link>
-      </div>
     </>
   );
 }
 
 function PageLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex h-11 items-center rounded-md border border-line px-5 font-heading text-sm font-semibold uppercase tracking-[0.12em] transition-colors hover:border-brand hover:text-brand">
-      {children}
-    </Link>
+    <Button asChild variant="surface" size="lg">
+      <Link href={href}>{children}</Link>
+    </Button>
   );
 }

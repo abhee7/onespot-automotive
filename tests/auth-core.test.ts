@@ -89,7 +89,7 @@ describe("stored authenticator secrets", () => {
     const [a, b] = [encryptSecret("S", "u"), encryptSecret("S", "u")];
     expect(a).not.toBe(b);
     const parts = a.split(".");
-    parts[3] = Buffer.from("T").toString("base64url");
+    parts[3] = Buffer.from([Buffer.from(parts[3], "base64url")[0] ^ 1]).toString("base64url"); // always a different byte
     expect(() => decryptSecret(parts.join("."), "u")).toThrow();
     expect(() => decryptSecret("v0.x.y.z", "u")).toThrow();
   });
@@ -192,7 +192,8 @@ describe("session token", () => {
       await base().setAudience("onespot-admin").setExpirationTime(Math.floor(Date.now() / 1000) - 10).sign(key()),
       await new SignJWT({}).setProtectedHeader({ alg: "HS256" }).setSubject("u1").setAudience("onespot-admin").setExpirationTime("1h").sign(key()),
       unsigned,
-      (await signToken({ sub: "u1", sid: "s1" })).replace(/.$/, "A"),
+      // always a different signature (its last character can carry unused bits, so change the first)
+      (await signToken({ sub: "u1", sid: "s1" })).replace(/\.([^.])([^.]*)$/, (_, c, rest) => `.${c === "A" ? "B" : "A"}${rest}`),
       undefined,
       "",
     ];

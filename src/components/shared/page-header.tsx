@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import { Breadcrumbs, type Crumb } from "@/components/shared/breadcrumbs";
 import { imageUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,10 @@ type PageHeaderProps = {
   children?: React.ReactNode;
 };
 
-/** Inner-page hero band. Sits under the (transparent-then-solid) fixed header, so it pads for it. */
+/**
+ * Inner-page header with the page's h1. With a photo it is a tall cinematic band; without one it stays
+ * compact, so the page content starts high on the screen.
+ */
 export function PageHeader({
   eyebrow,
   title,
@@ -26,28 +29,38 @@ export function PageHeader({
   children,
 }: PageHeaderProps) {
   return (
-    <section className={cn("relative isolate overflow-hidden border-b border-line bg-surface", className)}>
-      {image && (
+    <section className={cn("relative isolate overflow-hidden border-b border-line bg-ink-2", className)}>
+      {image ? (
         <>
           <Image
             src={imageUrl(image, 1920)}
             alt={imageAlt}
             fill
-            priority
+            preload
             sizes="100vw"
-            className="-z-20 object-cover opacity-60"
+            className="-z-20 animate-settle object-cover"
           />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
+          <div aria-hidden="true" className="scrim-page absolute inset-0 -z-10 sm:hidden" />
+          <div aria-hidden="true" className="scrim-left absolute inset-0 -z-10 hidden sm:block" />
+          <div aria-hidden="true" className="scrim-bottom absolute inset-x-0 bottom-0 -z-10 hidden h-1/2 sm:block" />
         </>
+      ) : (
+        // the eyebrow's slanted bars, large and barely visible
+        <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 hidden w-1/2 -skew-x-[20deg] justify-end gap-6 md:flex">
+          <span className="w-24 bg-white/[0.012]" />
+          <span className="w-32 bg-white/[0.018]" />
+          <span className="-mr-32 w-72 shrink-0 bg-white/[0.026]" />
+        </div>
       )}
-      <div className="container-x pb-14 pt-16 sm:pb-20 sm:pt-24">
-        {breadcrumbs && <Breadcrumbs items={breadcrumbs} className="mb-8" />}
+      <div className={cn("container-x", image ? "pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20" : "py-10 sm:py-14 lg:py-16")}>
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} className={image ? "mb-20 sm:mb-28 lg:mb-36" : "mb-8"} />}
         {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
-        <h1 className="display max-w-4xl text-5xl sm:text-6xl lg:text-7xl">{title}</h1>
-        {description && <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg">{description}</p>}
+        <h1 className="display type-h1 max-w-4xl">{title}</h1>
+        {description && (
+          <p className={cn("type-lead mt-5 max-w-2xl", image ? "text-white/85" : "text-text-muted")}>{description}</p>
+        )}
         {children && <div className="mt-8">{children}</div>}
       </div>
     </section>
   );
 }
-

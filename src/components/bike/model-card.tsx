@@ -1,47 +1,79 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { imageUrl } from "@/lib/format";
+import { ArrowRight } from "lucide-react";
+import { MediaFrame } from "@/components/shared/media-frame";
+import { cn } from "@/lib/utils";
 import type { BikeBrandDTO, BikeModelDTO } from "@/types";
 import { yearsLabel } from "./fit";
 
-export function ModelCard({ brand, model }: { brand: Pick<BikeBrandDTO, "name" | "slug">; model: BikeModelDTO }) {
-  const href = `/shop-by-bike/${brand.slug}/${model.modelSlug}/${model.years[0]}`;
+export const modelHref = (brandSlug: string, modelSlug: string) => `/shop-by-bike/${brandSlug}/${modelSlug}`;
+
+/** "56 parts listed", counted across every model year. */
+export const partsLabel = (n: number) => (n === 0 ? "No parts listed yet" : `${n} ${n === 1 ? "part" : "parts"} listed`);
+
+const meta = (m: BikeModelDTO) => [m.segment, m.engineCc ? `${m.engineCc} cc` : null, yearsLabel(m.yearFrom, m.yearTo)].filter(Boolean).join(" · ");
+
+/** Photo tile for one model. `lead` is the wide first tile of a manufacturer page. */
+export function ModelCard({
+  brand,
+  model,
+  lead = false,
+  preload = false,
+}: {
+  brand: Pick<BikeBrandDTO, "name" | "slug">;
+  model: BikeModelDTO;
+  lead?: boolean;
+  preload?: boolean;
+}) {
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-md border border-line bg-surface transition-colors hover:border-white/40">
-      <div className="relative aspect-[16/10] overflow-hidden bg-ink">
-        {model.imageUrl ? (
-          <Image
-            src={imageUrl(model.imageUrl, 800)}
-            alt=""
-            fill
-            sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
-            className="object-cover opacity-85 transition duration-700 ease-out group-hover:scale-[1.04] group-hover:opacity-100"
-          />
-        ) : null}
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent" />
-      </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-5">
-        <p className="font-heading text-[11px] font-medium uppercase tracking-[0.18em] text-brand">
-          {brand.name}
-          {model.segment && <span className="text-text-muted"> · {model.segment}</span>}
-        </p>
-        <h3 className="font-heading text-lg font-bold uppercase leading-tight tracking-tight">
-          <Link href={href} className="after:absolute after:inset-0 after:content-['']">
-            {model.model}
-          </Link>
-        </h3>
-        <p className="text-xs text-text-muted">
-          {model.engineCc ? `${model.engineCc} cc · ` : ""}
-          <span className="tabular-nums">{yearsLabel(model.yearFrom, model.yearTo)}</span>
-        </p>
-        <div className="mt-auto flex items-center justify-between border-t border-line pt-4 text-xs">
-          <span className="tabular-nums text-text-muted">
-            {model.productCount} {model.productCount === 1 ? "accessory" : "accessories"}
-          </span>
-          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden="true" />
+    <article className="group relative h-full">
+      {/* The photos are stock pictures, not always of the exact model, so they carry no description. */}
+      <MediaFrame
+        src={model.imageUrl}
+        alt=""
+        ratio="4/3"
+        scrim="bottom"
+        zoom
+        preload={preload}
+        sizes={lead ? "(min-width: 1440px) 890px, (min-width: 1024px) 64vw, 100vw" : "(min-width: 1440px) 440px, (min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw"}
+        maxWidth={lead ? 1600 : 900}
+        className={cn("h-full w-full border border-line transition-colors group-hover:border-line-strong", lead && "lg:aspect-auto lg:min-h-[26rem]")}
+      >
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
+          <div className="min-w-0">
+            <h3 className={lead ? "display text-3xl sm:text-4xl" : "type-h3"}>
+              <Link
+                href={modelHref(brand.slug, model.modelSlug)}
+                className="outline-none after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand"
+              >
+                {model.model}
+              </Link>
+            </h3>
+            <p className="type-small mt-1.5 text-white/85">{meta(model)}</p>
+            <p className="type-small mt-0.5 tabular-nums text-white/85">{partsLabel(model.productCount)}</p>
+          </div>
+          <ArrowRight className="mb-1 size-5 shrink-0 transition duration-300 ease-out-expo group-hover:translate-x-1 group-hover:text-brand" aria-hidden="true" />
         </div>
-      </div>
+      </MediaFrame>
     </article>
+  );
+}
+
+/** One model as a line of the manufacturer index on /shop-by-bike. */
+export function ModelRow({ brand, model }: { brand: Pick<BikeBrandDTO, "name" | "slug">; model: BikeModelDTO }) {
+  const empty = model.productCount === 0;
+  return (
+    <Link
+      href={modelHref(brand.slug, model.modelSlug)}
+      className="group flex min-h-[4.75rem] items-center justify-between gap-5 border-b border-line py-3.5 transition-colors hover:border-brand"
+    >
+      <span className="min-w-0">
+        <span className="type-h4 block transition-colors group-hover:text-brand">{model.model}</span>
+        <span className="type-small block text-text-muted">{meta(model)}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-3 text-sm">
+        <span className={cn("tabular-nums", empty && "text-text-muted")}>{empty ? "None listed yet" : `${model.productCount} ${model.productCount === 1 ? "part" : "parts"}`}</span>
+        <ArrowRight className="size-4 text-text-muted transition duration-300 ease-out-expo group-hover:translate-x-1 group-hover:text-brand" aria-hidden="true" />
+      </span>
+    </Link>
   );
 }

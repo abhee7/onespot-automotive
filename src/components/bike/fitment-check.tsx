@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { BadgeCheck, Bike, CircleSlash } from "lucide-react";
+import { ArrowLink } from "@/components/shared/arrow-link";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
+import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { bikeHref, selectActiveBike, useGarage } from "@/lib/stores/garage";
 import type { BikeBrandDTO, FitmentDTO } from "@/types";
@@ -29,69 +30,68 @@ export function FitmentCheck({ fitment, brands, productId, productName, whatsapp
   const label = bike ? `${bike.brandName} ${bike.model} ${bike.year}` : "";
 
   return (
-    <div className="rounded-md border border-line bg-surface p-5 sm:p-6">
-      <h3 className="font-heading text-base font-semibold uppercase tracking-tight">Check fitment</h3>
-      <p className="mt-1 text-xs text-text-muted">Always confirm fitment with Onespot before ordering.</p>
+    <div className="card-surface p-5 sm:p-7">
+      <h3 className="type-h3">Check fitment</h3>
+      <p className="type-small mt-1.5 text-text-muted">Always confirm fitment with Onespot before ordering.</p>
 
       {bike && !changing ? (
-        <div className="mt-5 space-y-4">
-          <p className="text-sm text-text-muted">
-            Your bike: <span className="font-medium text-white">{label}</span>{" "}
-            <button
-              type="button"
-              onClick={() => setChanging(true)}
-              className="ml-2 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-brand underline-offset-4 hover:underline"
-            >
+        <div className="mt-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-line py-3">
+            <p className="min-w-0">
+              <span className="type-label block text-text-muted">Your bike</span>
+              <span className="type-h4">{label}</span>
+            </p>
+            <Button type="button" variant="surface" size="lg" onClick={() => setChanging(true)}>
               Change
-            </button>
-          </p>
-          <div aria-live="polite">
+              <span className="sr-only"> motorcycle</span>
+            </Button>
+          </div>
+          <div aria-live="polite" className="mt-5">
             {match ? (
-              <p className="flex items-start gap-2 text-sm text-success">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <p className="flex items-start gap-3 text-[0.9375rem] leading-relaxed">
+                {match.verified ? (
+                  <BadgeCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
+                ) : (
+                  <Bike className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
+                )}
                 <span>
-                  Listed as compatible with your {bike.model} {bike.year}
-                  {match.verified ? (
-                    " (verified fitment)"
-                  ) : (
-                    <span className="block text-xs text-text-muted">Unverified fitment — confirm with Onespot</span>
-                  )}
+                  {/* an unverified row is only a listing: never called compatible */}
+                  Listed {match.verified && "as compatible with"}
+                  {!match.verified && "for"} your {bike.model} {bike.year}
+                  {match.verified ? " (verified fitment)" : <span className="block text-sm text-text-muted">Unverified fitment — confirm with Onespot</span>}
                 </span>
               </p>
             ) : (
-              <div className="space-y-4">
-                <p className="flex items-start gap-2 text-sm text-danger">
-                  <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  <span>This product is not listed as compatible with your selected motorcycle.</span>
+              <>
+                <p className="flex items-start gap-3 text-[0.9375rem] leading-relaxed">
+                  <CircleSlash className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
+                  This product is not listed as compatible with your selected motorcycle.
                 </p>
-                <div className="flex flex-wrap items-center gap-4">
+                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <WhatsAppButton
                     whatsappNumber={whatsappNumber}
                     productId={productId}
                     message={`Hi Onespot, can you confirm whether ${productName} will fit my ${label}?`}
                     label="Ask Onespot on WhatsApp"
-                    variant="outline"
+                    variant="surface"
                     size="lg"
-                    className="rounded-md border-line"
                   />
-                  <Link href={bikeHref(bike)} className="text-sm underline-offset-4 hover:text-brand hover:underline">
-                    See accessories for your {bike.model}
-                  </Link>
+                  <ArrowLink href={bikeHref(bike)}>See accessories for your {bike.model}</ArrowLink>
                 </div>
-              </div>
+              </>
             )}
           </div>
         </div>
       ) : (
-        <div className="mt-5 max-w-3xl">
+        <div className="mt-6">
           <BikeSelector
             brands={brands}
             variant="compact"
             navigate={false}
             submitLabel="Check fitment"
             onSelect={() => setChanging(false)}
-            className="md:grid-cols-3 [&>button]:md:col-span-3 [&>button]:md:w-auto [&>button]:md:justify-self-start"
           />
+          <p className="mt-4 text-[0.8125rem] leading-5 text-text-muted">Your motorcycle is saved to My Garage on this device.</p>
         </div>
       )}
     </div>

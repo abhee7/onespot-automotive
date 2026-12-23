@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Cpu } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { POWERTRONIC } from "@/lib/powertronic/constants";
 import type { MotorcyclePowertronicMatch } from "@/services/powertronic";
 import { collectionHref } from "./collection";
@@ -9,57 +10,41 @@ import { StatusBadge } from "./status-badge";
 /** Compact PowerTRONIC card for a Shop by Bike year page. Render only when `matches` is non-empty. */
 export function PowertronicBikeCard({ matches, year }: { matches: MotorcyclePowertronicMatch[]; year: number }) {
   if (!matches.length) return null;
+  const main = matches.find((x) => x.covering.length) ?? matches[0];
+  const covers = main.covering.length > 0;
   return (
-    <section aria-labelledby="pt-bike-card-title" className="border-b border-line">
-      <div className="container-x py-6">
-        <div className="relative overflow-hidden rounded-md border border-line bg-surface">
-          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-brand" />
-          <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-sm border border-line bg-ink text-brand">
-                <Cpu className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.2em] text-brand">Performance electronics</p>
-                <h2 id="pt-bike-card-title" className="mt-1 font-heading text-lg font-bold uppercase tracking-tight sm:text-xl">
-                  Race Dynamics {POWERTRONIC.productName}
-                </h2>
-                <ul className="mt-3 space-y-2">
-                  {matches.map((m) => {
-                    const records = m.covering.length ? m.covering : m.unspecified;
-                    return records.map((r) => (
-                      <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
-                        <StatusBadge view={r.view} />
-                        <span className="text-text-muted">
-                          {m.model.name} · <span className="tabular-nums">{r.yearLabel}</span>
-                        </span>
-                      </li>
-                    ));
-                  })}
-                </ul>
-              </div>
-            </div>
-            {(() => {
-              const m = matches.find((x) => x.covering.length) ?? matches[0];
-              const y = m.covering.length ? year : UNKNOWN_YEAR;
-              return (
-                <div className="flex shrink-0 flex-col gap-2 self-start sm:flex-row lg:self-auto">
-                  <Link
-                    href={collectionHref({ make: m.manufacturer.slug, model: m.model.key, year: m.covering.length ? year : null })}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand px-5 font-heading text-sm font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-brand-hover"
-                  >
-                    View PowerTRONIC listing <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href={selectorHref(m.manufacturer.slug, m.model.key, y)}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line px-5 font-heading text-sm font-semibold uppercase tracking-[0.12em] transition-colors hover:border-white"
-                  >
-                    Check compatibility
-                  </Link>
-                </div>
-              );
-            })()}
+    <section aria-labelledby="pt-bike-card-title" className="container-x pt-8 sm:pt-10">
+      <div className="card-surface flex flex-col gap-6 p-5 sm:p-7 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-start gap-5">
+          <Cpu className="mt-1 size-7 shrink-0 text-brand" strokeWidth={1.5} aria-hidden="true" />
+          <div>
+            <h2 id="pt-bike-card-title" className="type-h4">
+              Race Dynamics {POWERTRONIC.productName}
+            </h2>
+            <ul className="mt-3 space-y-2.5">
+              {matches.map((m) =>
+                (m.covering.length ? m.covering : m.unspecified).map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[0.9375rem]">
+                    <span>
+                      {m.model.name} <span className="tabular-nums text-text-muted">({r.yearLabel})</span>
+                    </span>
+                    <StatusBadge view={r.view} />
+                  </li>
+                )),
+              )}
+            </ul>
           </div>
+        </div>
+        <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+          <Button asChild variant="surface" size="lg">
+            <Link href={collectionHref({ make: main.manufacturer.slug, model: main.model.key, year: covers ? year : null })}>
+              View listing <ArrowRight data-icon="inline-end" />
+              <span className="sr-only">: PowerTRONIC</span>
+            </Link>
+          </Button>
+          <Button asChild variant="ghost" size="lg">
+            <Link href={selectorHref(main.manufacturer.slug, main.model.key, covers ? year : UNKNOWN_YEAR)}>Check compatibility</Link>
+          </Button>
         </div>
       </div>
     </section>

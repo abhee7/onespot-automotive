@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowRight, SearchX, X } from "lucide-react";
+import { ListingRows } from "@/components/ecu/listing-row";
 import {
   GEN_FILTER_LABEL,
   PRICE_FILTER_LABEL,
@@ -15,8 +16,10 @@ import { CollectionFilters } from "@/components/powertronic/collection-filters";
 import { ListingCard } from "@/components/powertronic/listing-card";
 import { ENQUIRY_ID, SELECTOR_ID } from "@/components/powertronic/shared";
 import { StatusBadge } from "@/components/powertronic/status-badge";
-import { TechGrid } from "@/components/powertronic/tech-art";
-import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { ArrowLink } from "@/components/shared/arrow-link";
+import { Chip, chipClass } from "@/components/shared/chip";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { Button } from "@/components/ui/button";
 import { GENERATION_TBC, MRP_LABEL, POWERTRONIC, customerFitmentView } from "@/lib/powertronic/constants";
@@ -44,6 +47,9 @@ const LEGEND = [
   customerFitmentView({ status: "NEEDS_VERIFICATION", isActive: true }),
   customerFitmentView({ status: "NOT_CURRENTLY_SUPPORTED", isActive: true }),
 ];
+
+/** Listings shown per manufacturer until one is chosen; the rest are one link away. */
+const PREVIEW = 6;
 
 const ENQUIRY_MESSAGE = "Hi Onespot Automotive, is Race Dynamics PowerTRONIC available for my motorcycle?";
 
@@ -88,60 +94,48 @@ export default async function PowertronicCollectionPage({ searchParams }: PagePr
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <section aria-labelledby="ptc-title" className="relative isolate overflow-hidden border-b border-line bg-ink pt-16 sm:pt-24">
-        <TechGrid />
-        <div className="container-x pb-12 pt-8 sm:pb-16">
-          <Breadcrumbs
-            className="mb-8"
-            items={[
-              { label: "Brands", href: "/brands" },
-              { label: POWERTRONIC.brandName, href: `/brands/${POWERTRONIC.brandSlug}` },
-              { label: POWERTRONIC.productName },
-            ]}
-          />
-          <p className="eyebrow mb-5">{POWERTRONIC.brandName} · Performance electronics</p>
-          <h1 id="ptc-title" className="display max-w-5xl text-[clamp(2.25rem,6vw,5.5rem)]">
-            PowerTRONIC <span className="text-brand">ECU</span> by motorcycle
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg">
-            One listing per motorcycle and model-year range, named as on the Race Dynamics price list or official store. We confirm your exact
-            bike before installation.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild variant="brand" size="lg">
-              <Link href={`${POWERTRONIC.pagePath}#${SELECTOR_ID}`}>
-                Check compatibility <ArrowRight data-icon="inline-end" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline-light" size="lg">
-              <Link href={POWERTRONIC.pagePath}>About PowerTRONIC</Link>
-            </Button>
-          </div>
-          {all.length > 0 && (
-            <p className="mt-8 font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">
-              <span className="tabular-nums text-white">{all.length}</span> manufacturers ·{" "}
-              <span className="tabular-nums text-white">{catalog.totalRecords}</span> listings
-            </p>
-          )}
+      <PageHeader
+        eyebrow="Performance electronics"
+        title="PowerTRONIC ECU by motorcycle"
+        description="One listing per motorcycle and model-year range, named as on the Race Dynamics price list or official store. We confirm your exact bike before installation."
+        breadcrumbs={[
+          { label: "Brands", href: "/brands" },
+          { label: POWERTRONIC.brandName, href: `/brands/${POWERTRONIC.brandSlug}` },
+          { label: POWERTRONIC.productName },
+        ]}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button asChild variant="brand" size="lg">
+            <Link href={`${POWERTRONIC.pagePath}#${SELECTOR_ID}`}>
+              Check compatibility <ArrowRight data-icon="inline-end" />
+            </Link>
+          </Button>
+          <Button asChild variant="outline-light" size="lg">
+            <Link href={POWERTRONIC.pagePath}>About PowerTRONIC</Link>
+          </Button>
         </div>
-      </section>
+        {all.length > 0 && (
+          <p className="type-small mt-6 text-text-muted">
+            <span className="tabular-nums text-white">{catalog.totalRecords}</span> listings from{" "}
+            <span className="tabular-nums text-white">{all.length}</span> manufacturers
+          </p>
+        )}
+      </PageHeader>
 
       {all.length === 0 ? (
-        <section className="container-x py-20">
-          <p className="max-w-xl text-lg text-text-muted">The PowerTRONIC listings are being prepared. {POWERTRONIC.notFoundMessage}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <section className="container-x section-y">
+          <EmptyState as="h2" title="The listings are being prepared" description={POWERTRONIC.notFoundMessage}>
             <Button asChild variant="brand" size="lg">
               <Link href={`${POWERTRONIC.pagePath}#${ENQUIRY_ID}`}>Contact Onespot Automotive</Link>
             </Button>
-            <WhatsAppButton whatsappNumber={settings.whatsappNumber} variant="outline-light" message={ENQUIRY_MESSAGE} />
-          </div>
+            <WhatsAppButton whatsappNumber={settings.whatsappNumber} variant="surface" message={ENQUIRY_MESSAGE} />
+          </EmptyState>
         </section>
       ) : (
         <>
-          {/* Filters */}
-          <section aria-labelledby="ptc-filter-title" className="border-b border-line bg-surface/40">
-            <div className="container-x py-6 sm:py-8">
-              <h2 id="ptc-filter-title" className="sr-only">
+          <div className="container-x section-y-sm">
+            <section aria-labelledby="ptc-filter-title">
+              <h2 id="ptc-filter-title" className="type-h3 mb-5">
                 Filter listings
               </h2>
               <CollectionFilters
@@ -151,120 +145,131 @@ export default async function PowertronicCollectionPage({ searchParams }: PagePr
                 models={selectedMaker?.models.map((m) => ({ value: m.key, label: m.name })) ?? []}
                 years={yearOptions(all, filters)}
               />
-              <div className="mt-5 flex flex-wrap items-center gap-2" aria-live="polite">
-                <p className="mr-2 text-sm text-text-muted">
-                  <span className="font-semibold tabular-nums text-white">{shown}</span> of{" "}
+              <div className="mt-5 flex min-h-11 flex-wrap items-center gap-2" aria-live="polite">
+                <p className="mr-2 text-[0.9375rem] text-text-muted">
+                  <span className="font-medium tabular-nums text-white">{shown}</span> of{" "}
                   <span className="tabular-nums">{catalog.totalRecords}</span> listings
                 </p>
                 {chips.map((c) => (
-                  <Link
-                    key={c.label}
-                    href={c.href}
-                    scroll={false}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-line px-2.5 text-xs transition-colors hover:border-brand hover:text-brand"
-                  >
+                  <Link key={c.label} href={c.href} scroll={false} className={chipClass({ active: true })}>
                     {c.label}
-                    <X className="size-3.5" aria-hidden="true" />
+                    <X className="size-4" aria-hidden="true" />
                     <span className="sr-only">Remove filter</span>
                   </Link>
                 ))}
                 {active && (
-                  <Link href={POWERTRONIC.listPath} scroll={false} className="text-xs text-text-muted underline underline-offset-4 hover:text-white">
+                  <Link
+                    href={POWERTRONIC.listPath}
+                    scroll={false}
+                    className="inline-flex min-h-11 items-center px-2 text-sm text-text-muted underline underline-offset-4 hover:text-white"
+                  >
                     Clear all
                   </Link>
                 )}
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* Manufacturer quick nav */}
-          {!filters.make && makers.length > 1 && (
-            <nav aria-label="Manufacturers" className="border-b border-line">
-              <ul className="container-x flex gap-2 overflow-x-auto py-4 scrollbar-none sm:flex-wrap">
-                {makers.map((m) => (
-                  <li key={m.slug} className="shrink-0">
-                    <a
-                      href={`#${m.slug}`}
-                      className="inline-flex h-9 items-center rounded-sm border border-line px-3 font-heading text-xs font-semibold uppercase tracking-[0.08em] transition-colors hover:border-brand hover:text-brand"
-                    >
-                      {m.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+            {!filters.make && makers.length > 1 && (
+              <nav aria-label="Manufacturers" className="mt-6 border-t border-line pt-6">
+                <ul className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
+                  {makers.map((m) => (
+                    <li key={m.slug} className="shrink-0">
+                      <Chip href={`#${m.slug}`} count={countRecords([m])}>
+                        {m.name}
+                      </Chip>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
 
-          {makers.length === 0 ? (
-            <section className="container-x py-16">
-              <p className="max-w-xl text-base text-text-muted">No listings match these filters. {POWERTRONIC.notFoundMessage}</p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <Button asChild variant="outline-light" size="lg">
+            {makers.length === 0 ? (
+              <EmptyState as="h2" icon={SearchX} title="No listings match these filters" description={POWERTRONIC.notFoundMessage} className="mt-8">
+                <Button asChild variant="surface" size="lg">
                   <Link href={POWERTRONIC.listPath}>Clear filters</Link>
                 </Button>
                 <WhatsAppButton whatsappNumber={settings.whatsappNumber} variant="brand" message={ENQUIRY_MESSAGE} />
+              </EmptyState>
+            ) : (
+              <div className="mt-10 space-y-14 sm:mt-14 sm:space-y-20">
+                {makers.map((m) => {
+                  // models stay A–Z; each row carries its model label
+                  const rows = m.models.flatMap((model) => model.records.map((record) => ({ record, model: model.name })));
+                  // a long manufacturer is cut to a preview only while other manufacturers follow it
+                  const visible = !filters.make && makers.length > 1 && rows.length > PREVIEW + 1 ? rows.slice(0, PREVIEW) : rows;
+                  return (
+                    <section key={m.slug} id={m.slug} aria-labelledby={`ptc-${m.slug}`} className="scroll-mt-28">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h2 id={`ptc-${m.slug}`} className="display type-h2">
+                          {m.name}
+                        </h2>
+                        <p className="shrink-0 text-[0.9375rem] tabular-nums text-text-muted">
+                          {rows.length} {rows.length === 1 ? "listing" : "listings"}
+                        </p>
+                      </div>
+                      <ListingRows className="mt-6">
+                        {visible.map(({ record, model }) => (
+                          <li key={record.id}>
+                            <ListingCard record={record} maker={m.name} model={model} year={filters.year} whatsappNumber={settings.whatsappNumber} />
+                          </li>
+                        ))}
+                      </ListingRows>
+                      {visible.length < rows.length && (
+                        <ArrowLink href={collectionHref({ ...filters, make: m.slug })} className="mt-4">
+                          All {rows.length} {m.name} listings
+                        </ArrowLink>
+                      )}
+                    </section>
+                  );
+                })}
               </div>
-            </section>
-          ) : (
-            <div className="container-x space-y-14 py-12 sm:space-y-20 sm:py-16">
-              {makers.map((m) => (
-                <section key={m.slug} id={m.slug} aria-labelledby={`ptc-${m.slug}`} className="scroll-mt-24">
-                  <div className="flex items-end justify-between gap-4 border-b border-line pb-4">
-                    <h2 id={`ptc-${m.slug}`} className="display text-3xl sm:text-4xl">
-                      {m.name}
-                    </h2>
-                    <p className="font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted tabular-nums">
-                      {countRecords([m])} {countRecords([m]) === 1 ? "listing" : "listings"}
-                    </p>
-                  </div>
-                  {/* one responsive grid per manufacturer; each card carries its model label (models stay A–Z) */}
-                  <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {m.models.flatMap((model) =>
-                      model.records.map((r) => (
-                        <li key={r.id}>
-                          <ListingCard record={r} maker={m.name} model={model.name} year={filters.year} whatsappNumber={settings.whatsappNumber} />
-                        </li>
-                      )),
-                    )}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Legend */}
-          <section aria-labelledby="ptc-legend-title" className="border-t border-line bg-surface/40">
-            <div className="container-x py-10">
-              <h2 id="ptc-legend-title" className="font-heading text-[11px] font-semibold uppercase tracking-[0.2em] text-text-muted">
+          <section aria-labelledby="ptc-legend-title" className="border-t border-line bg-ink-2">
+            <div className="container-x section-y-sm">
+              <h2 id="ptc-legend-title" className="type-h3">
                 What the labels mean
               </h2>
-              <dl className="mt-5 grid gap-5 md:grid-cols-3 md:gap-8">
+              <dl className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
                 {LEGEND.map((v) => (
                   <div key={v.label}>
                     <dt>
                       <StatusBadge view={v} />
                     </dt>
-                    <dd className="mt-3 text-sm leading-relaxed text-text-muted">{v.explanation}</dd>
+                    <dd className="mt-3 text-[0.9375rem] leading-relaxed text-text-muted">{v.explanation}</dd>
                   </div>
                 ))}
               </dl>
-              <ul className="mt-8 space-y-2 text-sm leading-relaxed text-text-muted">
-                <li>
-                  <span className="text-white">ECU generation:</span> V3 or V4 is shown only once it is verified for that motorcycle; otherwise
-                  it reads &ldquo;{GENERATION_TBC}&rdquo; and we confirm the right unit with you.
-                </li>
-                <li>
-                  <span className="text-white">Price:</span> the Onespot price is shown once approved; otherwise &ldquo;Price on request&rdquo;.
-                  Where shown, the {MRP_LABEL} is the manufacturer&apos;s reference price, not the Onespot price.
-                </li>
-              </ul>
+              <dl className="mt-8 grid gap-x-10 gap-y-6 border-t border-line pt-8 text-[0.9375rem] leading-relaxed text-text-muted md:grid-cols-2">
+                <div>
+                  <dt className="font-medium text-white">ECU generation</dt>
+                  <dd className="mt-1.5">
+                    V3 or V4 is shown only once it is verified for that motorcycle; otherwise it reads &ldquo;{GENERATION_TBC}&rdquo; and we confirm the right unit with
+                    you.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-white">Price</dt>
+                  <dd className="mt-1.5">
+                    The Onespot price is shown once approved; otherwise &ldquo;Price on request&rdquo;. Where shown, the {MRP_LABEL} is the manufacturer&apos;s reference
+                    price, not the Onespot price.
+                  </dd>
+                </div>
+              </dl>
             </div>
           </section>
 
-          <section className="border-t border-line">
-            <div className="container-x flex flex-col gap-6 py-12 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-xl text-base text-text-muted">{POWERTRONIC.notFoundMessage}</p>
-              <div className="flex flex-col gap-3 sm:flex-row">
+          <section aria-labelledby="ptc-help-title" className="border-t border-line">
+            <div className="container-x section-y-sm flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div>
+                <h2 id="ptc-help-title" className="type-h3">
+                  Not on the list?
+                </h2>
+                <p className="type-body mt-2 max-w-xl text-text-muted">{POWERTRONIC.notFoundMessage}</p>
+              </div>
+              <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
                 <Button asChild variant="brand" size="lg">
                   <Link href={`${POWERTRONIC.pagePath}#${ENQUIRY_ID}`}>
                     Installation enquiry <ArrowRight data-icon="inline-end" />
@@ -276,15 +281,6 @@ export default async function PowertronicCollectionPage({ searchParams }: PagePr
           </section>
         </>
       )}
-
-      <div className="container-x py-10">
-        <Link
-          href={`/brands/${POWERTRONIC.brandSlug}`}
-          className="inline-flex items-center gap-2 font-heading text-xs font-semibold uppercase tracking-[0.18em] text-text-muted hover:text-white"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" /> {POWERTRONIC.brandName}
-        </Link>
-      </div>
     </>
   );
 }

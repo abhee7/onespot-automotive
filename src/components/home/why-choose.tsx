@@ -1,36 +1,44 @@
-import { Headphones, ShieldCheck, Users, Wrench } from "lucide-react";
+import { BadgeCheck, Bike, Headphones, Wrench } from "lucide-react";
+import { ArrowLink } from "@/components/shared/arrow-link";
 import { Reveal } from "@/components/shared/reveal";
+import { Section } from "@/components/shared/section";
 import { SectionHeading } from "@/components/shared/section-heading";
 
-const PILLARS = [
-  { icon: ShieldCheck, title: "Quality accessories", text: "Carefully selected gear and parts, chosen for fit, finish and durability on real roads." },
-  { icon: Wrench, title: "Professional installation", text: "Fitment and installation available on request, handled with a mechanic's attention to detail." },
-  { icon: Users, title: "Rider-focused recommendations", text: "Advice shaped around your bike, your riding style and your budget — not a catalogue push." },
-  { icon: Headphones, title: "Customer assistance", text: "Questions before or after you buy? Reach us on WhatsApp or through the contact page." },
+// statements of how the shop works: no warranty, delivery-time or rating claims
+const REASONS = [
+  { icon: BadgeCheck, title: "Brands you can check", text: "Every listing names the brand that made the part and shows its price up front." },
+  { icon: Wrench, title: "Fitment assistance", text: "Tell us your bike, model and year. We check fitment with you before you pay." },
+  { icon: Bike, title: "Rider-focused expertise", text: "Advice shaped by how and where you ride, from daily commutes to long tours." },
+  { icon: Headphones, title: "Customer support", text: "Reach us before or after you buy, and report a problem with an order online." },
 ];
 
 export function WhyChoose() {
   return (
-    <section aria-label="Why choose Onespot" className="border-t border-line py-20 sm:py-28">
-      <div className="container-x grid gap-14 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-        <Reveal>
-          <SectionHeading eyebrow="Why Onespot" title="Ride better. Build smarter." description="One place for the gear, the parts and the people who know how to fit them." />
-        </Reveal>
-        <ol className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2">
-          {PILLARS.map((p, i) => (
-            <li key={p.title} className="bg-ink">
-              <Reveal delay={i * 0.06} className="group h-full p-7 transition-colors hover:bg-surface sm:p-9">
-                <div className="flex items-start justify-between">
-                  <p.icon className="size-7 text-brand" strokeWidth={1.5} aria-hidden="true" />
-                  <span className="font-heading text-sm font-medium tracking-widest text-text-muted">{String(i + 1).padStart(2, "0")}</span>
-                </div>
-                <h3 className="mt-10 font-heading text-xl font-bold uppercase leading-tight tracking-tight">{p.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-text-muted">{p.text}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+    <Section tone="ink-2" aria-labelledby="why-title" containerClassName="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <Reveal>
+        <SectionHeading
+          id="why-title"
+          eyebrow="Why Onespot"
+          title="Good advice, then good parts"
+          description="One place for the gear, the parts and the workshop that can fit them."
+        />
+        <ArrowLink href="/about" className="mt-5">
+          About Onespot
+        </ArrowLink>
+      </Reveal>
+      <ul className="grid gap-x-12 sm:grid-cols-2">
+        {REASONS.map(({ icon: Icon, title, text }, i) => (
+          <li key={title} className="border-t border-line py-7 sm:py-9">
+            <Reveal delay={(i % 2) * 0.06} className="flex gap-5 sm:block">
+              <Icon className="size-7 shrink-0 text-brand" strokeWidth={1.5} aria-hidden="true" />
+              <div className="sm:mt-6">
+                <h3 className="type-h3">{title}</h3>
+                <p className="type-body mt-2 text-text-muted">{text}</p>
+              </div>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

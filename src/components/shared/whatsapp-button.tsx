@@ -13,7 +13,7 @@ type WhatsAppButtonProps = {
   productId?: string;
   /** settings.whatsappNumber, passed from a Server Component. */
   whatsappNumber?: string | null;
-  variant?: "brand" | "outline" | "outline-light" | "secondary" | "default" | "ghost";
+  variant?: "brand" | "outline" | "outline-light" | "secondary" | "default" | "ghost" | "surface" | "glass";
   size?: "default" | "sm" | "lg" | "xl";
   className?: string;
 };

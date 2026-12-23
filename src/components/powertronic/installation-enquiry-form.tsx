@@ -7,9 +7,12 @@ import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { submitPowertronicEnquiry } from "@/actions/powertronic";
 import { Field, describedBy, inputClass, textareaClass } from "@/components/contact/field";
+import { formErrorBox, formStyle } from "@/components/contact/form-style";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import { focusOnMount } from "@/components/shared/focus-on-mount";
 import {
   installationEnquirySchema,
   type InstallationEnquiryIn,
@@ -72,14 +75,14 @@ export function InstallationEnquiryForm({ initialBike }: { initialBike?: string 
 
   if (sent) {
     return (
-      <div role="status" className="rounded-md border border-line bg-surface p-8 text-center sm:p-10">
+      <div role="status" className="rounded-panel border border-line bg-surface p-8 text-center shadow-card sm:p-12">
         <CheckCircle2 className="mx-auto size-10 text-brand" strokeWidth={1.5} aria-hidden="true" />
-        <h3 className="mt-5 font-heading text-2xl font-bold uppercase tracking-tight">Enquiry received</h3>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-text-muted">
+        <h3 ref={focusOnMount} tabIndex={-1} className="type-h3 mt-5 outline-none">Enquiry received</h3>
+        <p className="type-body mx-auto mt-3 max-w-md text-text-muted">
           Thanks. Our team will confirm PowerTRONIC compatibility for your motorcycle and call you back with a quote for the unit and
           installation.
         </p>
-        <Button type="button" variant="outline-light" size="lg" className="mt-6" onClick={() => setSent(false)}>
+        <Button type="button" variant="surface" size="lg" className="mt-7" onClick={() => setSent(false)}>
           Send another enquiry
         </Button>
       </div>
@@ -96,16 +99,15 @@ export function InstallationEnquiryForm({ initialBike }: { initialBike?: string 
       noValidate
       aria-busy={pending}
       aria-label="PowerTRONIC installation enquiry"
-      className="relative space-y-5 rounded-md border border-line bg-surface p-5 sm:p-8"
+      className={cn("relative space-y-6 self-start overflow-hidden rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8", formStyle)}
     >
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-brand" />
       {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
         <label htmlFor={id("website")}>Website</label>
         <input id={id("website")} type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <Field id={ENQUIRY_NAME_FIELD_ID} label="Your name" required error={err("name")}>
           <Input
             id={ENQUIRY_NAME_FIELD_ID}
@@ -163,7 +165,7 @@ export function InstallationEnquiryForm({ initialBike }: { initialBike?: string 
 
       <div aria-live="polite">
         {formError && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className={formErrorBox}>
             {formError}
           </p>
         )}
@@ -174,7 +176,7 @@ export function InstallationEnquiryForm({ initialBike }: { initialBike?: string 
           {pending ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <Send data-icon="inline-start" />}
           {pending ? "Sending" : "Send enquiry"}
         </Button>
-        <p className="text-xs leading-relaxed text-text-muted sm:max-w-[16rem] sm:text-right">
+        <p className="type-small text-text-muted sm:max-w-[18rem] sm:text-right">
           No payment now. We confirm fitment and quote before any work starts.
         </p>
       </div>
