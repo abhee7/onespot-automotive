@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { MessageCircle, ShieldCheck, Wrench } from "lucide-react";
 import { FitBanner } from "@/components/bike/fit-banner";
 import { EnquiryForm } from "@/components/contact/enquiry-form";
+import { ElectricalWarning } from "@/components/product-detail/electrical-warning";
 import { ProductGallery } from "@/components/product-detail/product-gallery";
+import { isElectricalProduct } from "@/lib/policy/fitment";
 import { ProductPurchase } from "@/components/product-detail/product-purchase";
 import { ProductSections } from "@/components/product-detail/product-sections";
 import { RelatedProducts, RelatedSkeleton } from "@/components/product-detail/related-products";
@@ -197,6 +199,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             >
               <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted">{product.shortDescription}</p>
               <FitBanner fitment={product.fitment} />
+              {isElectricalProduct({ sku: product.sku, categorySlug: product.category.slug, parentCategorySlug: product.category.parent?.slug }) && <ElectricalWarning />}
             </ProductPurchase>
 
             <ul className="mt-8 grid gap-4 border-t border-line pt-6 text-xs text-text-muted sm:grid-cols-3">

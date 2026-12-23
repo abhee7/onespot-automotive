@@ -35,6 +35,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "res.cloudinary.com", ...ownCloud },
     ],
   },
+  async redirects() {
+    // the policy moved to /policies/...; old links (and the footer of cached pages) still arrive
+    return [{ source: "/returns", destination: "/policies/no-returns-or-exchanges", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
@@ -46,7 +50,7 @@ const nextConfig: NextConfig = {
   },
   // database backups (customer data), secrets and tooling must never be packed into a server function
   outputFileTracingExcludes: {
-    "/*": ["./backups/**/*", "./.env*", "./.git/**/*", "./.agents/**/*", "./.claude/**/*", "./.windsurf/**/*"],
+    "/*": ["./backups/**/*", "./storage/**/*", "./.env*", "./.git/**/*", "./.agents/**/*", "./.claude/**/*", "./.windsurf/**/*"],
   },
   poweredByHeader: false,
 };

@@ -121,6 +121,25 @@ describe("admin gate", () => {
   });
 });
 
+describe("order support uploads", () => {
+  it("lets only the order support page send videos to Cloudinary", async () => {
+    expect(directive(csp(await call("/order-support")), "connect-src")).toBe("connect-src 'self' https://api.cloudinary.com");
+    expect(directive(csp(await call("/checkout")), "connect-src")).toBe("connect-src 'self'");
+    expect(directive(csp(await call("/admin/complaints")), "connect-src")).toBe("connect-src 'self'");
+  });
+
+  it("refuses uploads from other sites and never caches the answers", async () => {
+    for (const path of ["/api/order-support/photo", "/api/order-support/video"]) {
+      const bad = await call(path, { method: "POST", headers: { origin: "https://evil.example" } });
+      expect(bad.status, path).toBe(403);
+      const good = await call(path, { method: "POST", headers: { origin: "https://shop.example.com" } });
+      expect(good.headers.get("x-middleware-next"), path).toBe("1");
+      expect(good.headers.get("cache-control"), path).toBe("no-store");
+    }
+    expect((await call("/api/order-support/photo", { method: "POST", headers: {} })).status).toBe(403);
+  });
+});
+
 describe("admin API changes come from our own pages only", () => {
   const post = async (headers: Record<string, string>, method = "POST") => call("/api/admin/upload", { method, headers, cookie: await validCookie() });
 

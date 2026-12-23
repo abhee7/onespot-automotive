@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { recentlyAuthenticated, requirePermission } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
+import { deliveredAtChange } from "@/lib/complaints/rules";
 import { syncVariantProductStock, variantLogNote } from "@/services/stock";
 import { ORDER_TRANSITIONS, PAYMENT_TRANSITIONS, RESTOCKING_STATUSES, UNSOLD_ORDER_STATUSES, isPaymentReversal, isRefundChange, orderStatusSchema, paymentStatusSchema } from "@/validations/admin";
 import { fail, needsReauth, zodFail, type AdminResult } from "./result";
@@ -27,7 +28,7 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
 
       // Claim the change first: of two requests that read the same status only one still matches here (the other waits
       // for the row, then counts 0), so stock can never be returned twice.
-      const claimed = await tx.order.updateMany({ where: { id: orderId, status: order.status }, data: { status } });
+      const claimed = await tx.order.updateMany({ where: { id: orderId, status: order.status }, data: { status, ...deliveredAtChange(order, status) } });
       if (claimed.count !== 1) {
         const now = await tx.order.findUnique({ where: { id: orderId }, select: { status: true } });
         if (!now) return "NOT_FOUND" as const;

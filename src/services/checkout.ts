@@ -1,5 +1,7 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { POLICIES_UPDATED } from "@/content/policies";
 import { shippingFor, type ShippingRule } from "@/lib/shipping";
+import { isElectricalProduct, needsFitmentConfirmation, type CartFitRow, type LineFitment } from "@/lib/policy/fitment";
 import { isSuppliedToOrder } from "@/lib/supply";
 import type { CheckoutInput } from "@/validations/storefront";
 import { variantStockTotal } from "./stock";
@@ -9,7 +11,12 @@ import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from ".
 // scripts/tests share one implementation. Never takes payment: an order is either a demo or a real order whose payment the
 // owner arranges with the customer afterwards (StoreSetting.demoMode decides).
 
-export class CheckoutError extends Error {}
+export class CheckoutError extends Error {
+  /** the checkout field the message belongs to, when there is one */
+  constructor(message: string, readonly field?: string) {
+    super(message);
+  }
+}
 
 export type CartInputItem = { productId: string; variantId?: string | null; quantity: number };
 
@@ -84,7 +91,46 @@ export type ResolvedLine = {
   /** false when the product/variant is not public, not purchasable or needs an option choice. */
   available: boolean;
   reason?: string;
+  /** What the part is known to fit; null for universal parts. */
+  fitment: LineFitment | null;
+  /** Electrical or ECU part: shown with the installation warning and needs the compatibility confirmation. */
+  electrical: boolean;
 };
+
+type FitSource = {
+  sku: string;
+  category: { slug: string; parent: { slug: string } | null };
+  powertronicListing: { modelName: string; variant: string | null; yearLabel: string; status: string; manufacturer: { name: string } } | null;
+  compatibility: {
+    yearFrom: number | null;
+    yearTo: number | null;
+    years: number[];
+    verified: boolean | null;
+    motorcycle: { slug: string; model: string; yearFrom: number; yearTo: number | null; isActive: boolean; brand: { name: string; isActive: boolean } };
+  }[];
+};
+
+/** The fitment and electrical flags of one product, from the same data the product page uses. */
+export function lineFitment(p: FitSource): { fitment: LineFitment | null; electrical: boolean } {
+  const l = p.powertronicListing;
+  const electrical = isElectricalProduct({ sku: p.sku, categorySlug: p.category.slug, parentCategorySlug: p.category.parent?.slug, isPerformanceListing: !!l });
+  if (l) {
+    const motorcycle = `${l.manufacturer.name} ${l.modelName}${l.variant ? `, ${l.variant}` : ""} (${l.yearLabel})`;
+    return { electrical, fitment: { kind: "listing", motorcycle, verified: l.status === "OFFICIALLY_VERIFIED" } };
+  }
+  const rows: CartFitRow[] = p.compatibility
+    .filter((c) => c.motorcycle.isActive && c.motorcycle.brand.isActive)
+    .map((c) => ({
+      motorcycleSlug: c.motorcycle.slug,
+      brandName: c.motorcycle.brand.name,
+      model: c.motorcycle.model,
+      yearFrom: c.yearFrom ?? c.motorcycle.yearFrom,
+      yearTo: c.yearTo ?? c.motorcycle.yearTo,
+      years: c.years ?? [],
+      verified: c.verified === true,
+    }));
+  return { electrical, fitment: rows.length ? { kind: "list", rows } : null };
+}
 
 const isDefaultTitle = (t: string) => /^default title$/i.test(t.trim());
 
@@ -98,7 +144,17 @@ export async function resolveCart(client: Pick<Prisma.TransactionClient, "produc
     include: {
       images: { where: publicImageWhere, orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
       variants: { where: purchasableVariantWhere, orderBy: [{ position: "asc" }, { price: "asc" }] },
-      powertronicListing: { select: { id: true } },
+      powertronicListing: { select: { id: true, modelName: true, variant: true, yearLabel: true, status: true, manufacturer: { select: { name: true } } } },
+      category: { select: { slug: true, parent: { select: { slug: true } } } },
+      compatibility: {
+        select: {
+          yearFrom: true,
+          yearTo: true,
+          years: true,
+          verified: true,
+          motorcycle: { select: { slug: true, model: true, yearFrom: true, yearTo: true, isActive: true, brand: { select: { name: true, isActive: true } } } },
+        },
+      },
     },
   });
   const byId = new Map(products.map((p) => [p.id, p]));
@@ -117,11 +173,13 @@ export async function resolveCart(client: Pick<Prisma.TransactionClient, "produc
       quantity: i.quantity,
       available: false,
       reason: "Some items in your cart are no longer available. Please review your cart.",
+      fitment: null,
+      electrical: false,
     });
     const p = byId.get(i.productId);
     if (!p) return gone("Unavailable item");
     const total = p.variants.length ? variantStockTotal(p.variants) : p.stock;
-    const base = { productId: p.id, name: p.name, imageUrl: p.images[0]?.url ?? null, quantity: i.quantity, toOrder: isSuppliedToOrder(p, total) };
+    const base = { productId: p.id, name: p.name, imageUrl: p.images[0]?.url ?? null, quantity: i.quantity, toOrder: isSuppliedToOrder(p, total), ...lineFitment(p) };
 
     if (i.variantId) {
       const v = p.variants.find((x) => x.id === i.variantId);
@@ -172,6 +230,8 @@ export async function placeOrder(
         throw new CheckoutError(`You already have ${mine.length} orders waiting for payment. Please contact us to complete or cancel them before placing another.`);
       }
     }
+    // the schema already refuses a missing acknowledgement; checked again here because scripts call placeOrder directly
+    if (c.policyAccepted !== true) throw new CheckoutError("Please confirm you have read the No Returns or Exchanges policy.");
     const resolved = await resolveCart(tx, items);
     for (const r of resolved) {
       if (!r.available) throw new CheckoutError(r.reason ?? "Some items in your cart are no longer available.");
@@ -179,6 +239,10 @@ export async function placeOrder(
       if (!r.toOrder && r.stock < r.quantity) {
         throw new CheckoutError(r.stock <= 0 ? `${label} is out of stock.` : `Only ${r.stock} × ${label} left in stock.`);
       }
+    }
+    const fitmentSpecific = resolved.some(needsFitmentConfirmation);
+    if (fitmentSpecific && c.fitmentConfirmed !== true) {
+      throw new CheckoutError("Please confirm that the parts in your cart match your motorcycle (make, model, variant and year).", "fitmentConfirmed");
     }
 
     const lines = resolved.map((r) => ({
@@ -240,6 +304,9 @@ export async function placeOrder(
         shipCity: c.city,
         shipState: c.state,
         shipPostalCode: c.postalCode,
+        policyAcceptedAt: new Date(),
+        policyVersion: POLICIES_UPDATED,
+        fitmentConfirmedAt: fitmentSpecific ? new Date() : null,
         items: { create: lines },
       },
     });

@@ -33,7 +33,7 @@ vi.mock("@/lib/db", () => {
 import { updatePaymentStatusAction } from "@/actions/admin/orders";
 import { placeOrderAction } from "@/actions/storefront";
 
-const CUSTOMER = { name: "Test Rider", email: "rider@example.test", phone: "9876543210", line1: "1 Test Street", line2: "", city: "Pune", state: "Maharashtra", postalCode: "411001", notes: "" };
+const CUSTOMER = { name: "Test Rider", email: "rider@example.test", phone: "9876543210", line1: "1 Test Street", line2: "", city: "Pune", state: "Maharashtra", postalCode: "411001", notes: "", policyAccepted: true as const, fitmentConfirmed: false };
 const ITEMS = [{ productId: "p1", variantId: null, quantity: 1 }];
 
 beforeEach(() => {

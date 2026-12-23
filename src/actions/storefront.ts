@@ -7,6 +7,7 @@ import { reportError } from "@/lib/audit";
 import { clientIp, overLimit } from "@/lib/rate-limit";
 import { CheckoutError, normalisePhone, placeOrder, resolveCart, mergeItems, type PlacedOrder as PlacedOrderDTO } from "@/services/checkout";
 import { publicProductWhere } from "@/services/visibility";
+import type { LineFitment } from "@/lib/policy/fitment";
 import { cartItemsSchema, checkoutSchema, enquirySchema } from "@/validations/storefront";
 import type { ActionResult } from "@/types";
 
@@ -53,7 +54,7 @@ export async function placeOrderAction(
     revalidatePath("/admin", "layout");
     return { ok: true, data };
   } catch (e) {
-    if (e instanceof CheckoutError) return { ok: false, error: e.message };
+    if (e instanceof CheckoutError) return { ok: false, error: e.message, ...(e.field ? { fieldErrors: { [e.field]: [e.message] } } : {}) };
     await reportError("placeOrderAction", e);
     return { ok: false, error: "We couldn't place your order right now. Please try again." };
   }
@@ -68,6 +69,8 @@ export type ValidatedLine = {
   toOrder: boolean;
   available: boolean;
   name: string;
+  fitment: LineFitment | null;
+  electrical: boolean;
 };
 
 /** Re-prices cart lines from the database (used by cart/checkout to show authoritative prices & stock). */
@@ -88,6 +91,8 @@ export async function validateCart(rawItems: unknown): Promise<ActionResult<{ li
         toOrder: r.toOrder,
         available: r.available && (r.toOrder || r.stock > 0),
         name: r.name,
+        fitment: r.fitment,
+        electrical: r.electrical,
       })),
     },
   };

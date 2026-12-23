@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { requirePermission } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { formatDateTime, formatINR } from "@/lib/format";
+import { ComplaintStatusBadge, ComplaintTypeBadge } from "@/components/admin/complaint-badges";
+import { complaintsForOrder } from "@/services/admin/complaints";
 import { getOrder, getOrderHistory } from "@/services/admin/orders";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +30,8 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 export default async function OrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {
   const user = await requirePermission("orders.view");
   const { id } = await params;
-  const [order, history] = await Promise.all([getOrder(id), getOrderHistory(id)]);
+  const complaintsView = can(user.role, "complaints.view");
+  const [order, history, complaints] = await Promise.all([getOrder(id), getOrderHistory(id), complaintsView ? complaintsForOrder(id) : Promise.resolve([])]);
   if (!order) notFound();
   const may = {
     status: can(user.role, "orders.update"),
@@ -129,8 +132,32 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
               <OrderStatusForm orderId={order.id} current={order.status} />
             </Card>
           )}
-          <Card title="Customer">
-            {may.customer ? (
+          {complaintsView && (
+            <Card title={`Problem reports (${complaints.length})`}>
+              {complaints.length === 0 ? (
+                <p className="text-text-muted">No problem reports for this order.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {complaints.map((c) => (
+                    <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
+                      <Link href={`/admin/complaints/${c.id}`} className="font-medium text-brand hover:underline">
+                        {c.reference}
+                      </Link>
+                      <span className="flex gap-1.5">
+                        <ComplaintTypeBadge type={c.type} />
+                        <ComplaintStatusBadge status={c.status} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-3 text-xs text-text-muted">
+                Delivered: {order.deliveredAt ? formatDateTime(order.deliveredAt) : "not recorded"} · Policy accepted:{" "}
+                {order.policyAcceptedAt ? formatDateTime(order.policyAcceptedAt) : "not recorded"}
+              </p>
+            </Card>
+          )}
+          <Card title="Customer">            {may.customer ? (
               <Link href={`/admin/customers/${order.customer.id}`} className="font-medium text-brand hover:underline">
                 {order.customer.name}
               </Link>

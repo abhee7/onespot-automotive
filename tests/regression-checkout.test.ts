@@ -5,7 +5,8 @@ import { publicImageWhere, publicProductWhere, purchasableVariantWhere } from "@
 import { cartItemsSchema, type CheckoutInput } from "@/validations/storefront";
 
 type Variant = { id: string; title: string; sku: string | null; price: number; stock: number; isActive: boolean };
-type Product = { id: string; name: string; sku: string; price: number; stock: number; salesCount: number; visible: boolean; image: string | null; variants: Variant[]; powertronicListing: { id: string } | null };
+type Product = { id: string; name: string; sku: string; price: number; stock: number; salesCount: number; visible: boolean; image: string | null; variants: Variant[]; powertronicListing: Listing | null };
+type Listing = { id: string; modelName: string; variant: string | null; yearLabel: string; status: string; manufacturer: { name: string } };
 type StockData = { stock?: { decrement: number }; salesCount?: { increment: number } };
 
 const product = (over: Partial<Product> = {}): Product => ({ id: "p1", name: "Brake lever", sku: "BL-1", price: 1000, stock: 5, salesCount: 0, visible: true, image: "/uploads/a.jpg", variants: [], powertronicListing: null, ...over });
@@ -27,7 +28,13 @@ function shop(seed: Product[]) {
         queries.push(q);
         return state.products
           .filter((p) => p.visible && q.where.id.in.includes(p.id))
-          .map((p) => ({ ...p, images: p.image ? [{ url: p.image }] : [], variants: p.variants.filter((v) => v.isActive && v.price > 0) }));
+          .map((p) => ({
+            category: { slug: "helmets", parent: null },
+            compatibility: [],
+            ...p,
+            images: p.image ? [{ url: p.image }] : [],
+            variants: p.variants.filter((v) => v.isActive && v.price > 0),
+          }));
       },
       updateMany: async (q: { where: { id: string; stock: { gte: number } }; data: StockData }) => {
         hooks.beforeDecrement?.();
@@ -97,7 +104,7 @@ function shop(seed: Product[]) {
   };
 }
 
-const CUSTOMER: CheckoutInput = { name: "Test Rider", email: "rider@example.test", phone: "9876543210", line1: "1 Test Street", line2: "", city: "Pune", state: "Maharashtra", postalCode: "411001", notes: "" };
+const CUSTOMER: CheckoutInput = { name: "Test Rider", email: "rider@example.test", phone: "9876543210", line1: "1 Test Street", line2: "", city: "Pune", state: "Maharashtra", postalCode: "411001", notes: "", policyAccepted: true as const, fitmentConfirmed: false };
 
 describe("resolveCart", () => {
   it("loads only public products, purchasable variants and uploaded images", async () => {
@@ -252,11 +259,13 @@ describe("contact details from an anonymous checkout", () => {
 });
 
 describe("supplied-to-order listings", () => {
-  const listing = (over: Partial<Product> = {}) => product({ stock: 0, price: 13490, powertronicListing: { id: "f1" }, ...over });
+  const fit: Listing = { id: "f1", modelName: "Duke 390", variant: null, yearLabel: "2017â€“2019", status: "OFFICIALLY_VERIFIED", manufacturer: { name: "KTM" } };
+  const listing = (over: Partial<Product> = {}) => product({ stock: 0, price: 13490, sku: "RD-PT-KTM-1", powertronicListing: fit, ...over });
+  const confirmed = { ...CUSTOMER, fitmentConfirmed: true };
 
   it("can be ordered without stock: no deduction, no inventory movement, line is marked", async () => {
     const s = shop([listing()]);
-    const placed = await s.order([{ productId: "p1", quantity: 2 }]);
+    const placed = await s.order([{ productId: "p1", quantity: 2 }], undefined, true, confirmed);
     expect(placed.subtotal).toBe(26980);
     expect(s.state.products[0]).toMatchObject({ stock: 0, salesCount: 2 });
     expect(s.state.logs).toEqual([]);
@@ -265,8 +274,8 @@ describe("supplied-to-order listings", () => {
 
   it("sells from stock when stock was entered, and then not beyond it", async () => {
     const s = shop([listing({ stock: 2 })]);
-    await expect(s.order([{ productId: "p1", quantity: 3 }])).rejects.toThrow("Only 2");
-    await s.order([{ productId: "p1", quantity: 2 }]);
+    await expect(s.order([{ productId: "p1", quantity: 3 }], undefined, true, confirmed)).rejects.toThrow("Only 2");
+    await s.order([{ productId: "p1", quantity: 2 }], undefined, true, confirmed);
     expect(s.state.products[0].stock).toBe(0);
     expect(s.state.logs).toHaveLength(1);
     expect(s.state.orders[0]).toMatchObject({ items: { create: [{ suppliedToOrder: false }] } });
@@ -279,8 +288,45 @@ describe("supplied-to-order listings", () => {
 
   it("keeps refusing every other product without stock, also next to a listing", async () => {
     const s = shop([listing(), product({ id: "p2", stock: 0 })]);
-    await expect(s.order([{ productId: "p1", quantity: 1 }, { productId: "p2", quantity: 1 }])).rejects.toThrow("out of stock");
+    await expect(s.order([{ productId: "p1", quantity: 1 }, { productId: "p2", quantity: 1 }], undefined, true, confirmed)).rejects.toThrow("out of stock");
     expect(s.state.orders).toEqual([]);
     expect(s.state.products[0].salesCount).toBe(0);
+  });
+});
+
+describe("policy acknowledgement and compatibility confirmation", () => {
+  const fit: Listing = { id: "f1", modelName: "Duke 390", variant: null, yearLabel: "2017â€“2019", status: "NEEDS_VERIFICATION", manufacturer: { name: "KTM" } };
+
+  it("records the policy version and time on every order", async () => {
+    const s = shop([product()]);
+    await s.order([{ productId: "p1", quantity: 1 }]);
+    expect(s.state.orders[0]).toMatchObject({ policyVersion: expect.any(String), fitmentConfirmedAt: null });
+    expect(s.state.orders[0].policyAcceptedAt).toBeInstanceOf(Date);
+  });
+
+  it("refuses an order without the acknowledgement, even when called directly", async () => {
+    const s = shop([product()]);
+    await expect(s.order([{ productId: "p1", quantity: 1 }], undefined, true, { ...CUSTOMER, policyAccepted: false as unknown as true })).rejects.toThrow("No Returns");
+    expect(s.state.orders).toEqual([]);
+  });
+
+  it("needs the compatibility confirmation for a motorcycle-specific listing and records it", async () => {
+    const s = shop([product({ stock: 0, price: 13490, sku: "RD-FX-1", powertronicListing: fit })]);
+    await expect(s.order([{ productId: "p1", quantity: 1 }])).rejects.toThrow("match your motorcycle");
+    await s.order([{ productId: "p1", quantity: 1 }], undefined, true, { ...CUSTOMER, fitmentConfirmed: true });
+    expect(s.state.orders[0].fitmentConfirmedAt).toBeInstanceOf(Date);
+  });
+
+  it("needs it for electrical parts too, but not for universal parts", async () => {
+    const s = shop([product({ id: "p1", sku: "RD-PT-MAP-SWITCH" }), product({ id: "p2", sku: "HELMET-1" })]);
+    await expect(s.order([{ productId: "p1", quantity: 1 }])).rejects.toThrow("match your motorcycle");
+    await expect(s.order([{ productId: "p2", quantity: 1 }])).resolves.toMatchObject({ itemCount: 1 });
+  });
+
+  it("reports an unverified listing as unverified, never as compatible", async () => {
+    const s = shop([product({ powertronicListing: fit })]);
+    const [line] = await s.resolve([{ productId: "p1", quantity: 1 }]);
+    expect(line.fitment).toEqual({ kind: "listing", motorcycle: "KTM Duke 390 (2017â€“2019)", verified: false });
+    expect(line.electrical).toBe(true);
   });
 });

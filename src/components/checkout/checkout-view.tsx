@@ -10,7 +10,11 @@ import { toast } from "sonner";
 import type { z } from "zod";
 import { placeOrderAction, type PlacedOrder } from "@/actions/storefront";
 import { Field, describedBy, inputClass, selectTriggerClass, textareaClass } from "@/components/contact/field";
+import { LineFitStatus } from "@/components/cart/line-fit-status";
 import { useCartValidation } from "@/components/cart/use-cart-validation";
+import { CONSUMER_RIGHTS_STATEMENT, DAMAGE_REPORT_HOURS, NO_RETURNS_PATH, ORDER_SUPPORT_PATH } from "@/content/policies";
+import { needsFitmentConfirmation } from "@/lib/policy/fitment";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -52,7 +56,9 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
   const [pending, startTransition] = useTransition();
   const [placed, setPlaced] = useState<(PlacedOrder & { phone: string }) | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  useCartValidation(hydrated && !placed);
+  const fit = useCartValidation(hydrated && !placed);
+  // the server asked for the confirmation even though the cart check had not answered yet
+  const [fitAsked, setFitAsked] = useState(false);
 
   const {
     register,
@@ -62,7 +68,19 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
     formState: { errors },
   } = useForm<In, unknown, Out>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { name: "", email: "", phone: "", line1: "", line2: "", city: "", state: "Maharashtra", postalCode: "", notes: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      line1: "",
+      line2: "",
+      city: "",
+      state: "Maharashtra",
+      postalCode: "",
+      notes: "",
+      policyAccepted: false as unknown as true,
+      fitmentConfirmed: false,
+    },
   });
 
   if (placed) {
@@ -100,6 +118,15 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
             <dd className="tabular-nums">{placed.phone}</dd>
           </div>
         </dl>
+        {!placed.isDemo && (
+          <p className="mx-auto mt-6 max-w-md text-left text-sm text-text-muted">
+            If your order arrives damaged, defective or with the wrong item, please{" "}
+            <Link href={`${ORDER_SUPPORT_PATH}?order=${encodeURIComponent(placed.orderNumber)}`} className="text-white underline underline-offset-4 hover:text-brand">
+              report it here
+            </Link>{" "}
+            within {DAMAGE_REPORT_HOURS} hours of delivery.
+          </p>
+        )}
         <div className="mx-auto mt-8 max-w-md rounded-md border border-dashed border-line p-5 text-left">
           <h3 className="font-heading text-sm font-semibold uppercase tracking-[0.18em]">What happens next</h3>
           <ul className="mt-3 space-y-2 text-sm text-text-muted">
@@ -157,9 +184,25 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
   const subtotal = cartSubtotal(lines);
   const shipping = shippingFor(subtotal, { shippingFlatFee, freeShippingThreshold });
   const total = subtotal + shipping;
+  const fitLines = lines.filter((l) => {
+    const info = fit?.get(lineKey(l));
+    return info ? needsFitmentConfirmation(info) : false;
+  });
+  const askFitment = fitLines.length > 0 || fitAsked;
+
+  function askForFitment(message: string) {
+    setFitAsked(true);
+    setError("fitmentConfirmed", { message }, { shouldFocus: true });
+    // the box may only now be rendered
+    requestAnimationFrame(() => document.getElementById("co-fitmentConfirmed")?.focus());
+  }
 
   function onSubmit(values: Out) {
     setFormError(null);
+    if (askFitment && !values.fitmentConfirmed) {
+      askForFitment("Please confirm that these parts match your motorcycle.");
+      return;
+    }
     startTransition(async () => {
       try {
         const res = await placeOrderAction(
@@ -176,7 +219,9 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
         setFormError(res.error);
         if (res.fieldErrors) {
           for (const [k, v] of Object.entries(res.fieldErrors)) {
-            if (v?.[0]) setError(k as keyof In, { message: v[0] });
+            if (!v?.[0]) continue;
+            if (k === "fitmentConfirmed") askForFitment(v[0]);
+            else setError(k as keyof In, { message: v[0] });
           }
         }
         toast.error(res.error);
@@ -278,21 +323,88 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
                 ? "No payment is collected in this demo. Placing the order only saves it for demonstration."
                 : "Nothing to pay now. After we confirm your order with you, we agree the payment method together."}
             </p>
-            <p className="mt-3 text-xs leading-relaxed text-text-muted">
-              We do not accept returns or exchanges. By placing your order you agree to our{" "}
-              <Link href="/returns" className="text-white underline underline-offset-4 hover:text-brand">
-                returns
-              </Link>
-              ,{" "}
-              <Link href="/shipping" className="text-white underline underline-offset-4 hover:text-brand">
-                shipping
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="text-white underline underline-offset-4 hover:text-brand">
-                privacy
-              </Link>{" "}
-              policies.
-            </p>
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="mb-5 font-heading text-xl font-bold uppercase tracking-tight">4. Before you order</legend>
+            {askFitment && (
+              <div className={cn("rounded-md border p-4", errors.fitmentConfirmed || fitAsked ? "border-warning/70" : "border-line")}>
+                <p className="mb-3 text-sm leading-relaxed text-text-muted">
+                  {fitLines.length > 0 ? (
+                    <>
+                      Your cart has motorcycle-specific or electrical parts: <span className="text-white">{fitLines.map((l) => l.name).join(", ")}</span>. Check
+                      the compatibility shown in the order summary.
+                    </>
+                  ) : (
+                    "Your cart has motorcycle-specific or electrical parts. Check the compatibility shown in the order summary."
+                  )}{" "}
+                  Not sure? <Link href="/contact" className="text-white underline underline-offset-4 hover:text-brand">Ask us before ordering</Link>.
+                </p>
+                <label htmlFor="co-fitmentConfirmed" className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+                  <input
+                    id="co-fitmentConfirmed"
+                    type="checkbox"
+                    className="mt-1 size-4 shrink-0 accent-brand"
+                    aria-invalid={!!errors.fitmentConfirmed}
+                    aria-describedby={describedBy("co-fitmentConfirmed", err("fitmentConfirmed"), "x")}
+                    {...register("fitmentConfirmed")}
+                  />
+                  <span>
+                    I have checked that these parts match my motorcycle&apos;s make, model, variant and manufacturing year.
+                    <span id="co-fitmentConfirmed-hint" className="mt-1 block text-xs text-text-muted">
+                      For ECU and electrical parts, installation by a qualified technician is recommended. Damage caused by improper installation or misuse is
+                      not eligible for a remedy from us.
+                    </span>
+                  </span>
+                </label>
+                {err("fitmentConfirmed") && (
+                  <p id="co-fitmentConfirmed-error" role="alert" className="mt-2 text-xs text-danger">
+                    {err("fitmentConfirmed")}
+                  </p>
+                )}
+              </div>
+            )}
+            <div className={cn("rounded-md border p-4", errors.policyAccepted ? "border-danger" : "border-line")}>
+              <label htmlFor="co-policyAccepted" className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+                <input
+                  id="co-policyAccepted"
+                  type="checkbox"
+                  className="mt-1 size-4 shrink-0 accent-brand"
+                  aria-invalid={!!errors.policyAccepted}
+                  aria-describedby={describedBy("co-policyAccepted", err("policyAccepted"), "x")}
+                  {...register("policyAccepted")}
+                />
+                <span>
+                  I have read and accept the{" "}
+                  <Link href={NO_RETURNS_PATH} target="_blank" className="text-white underline underline-offset-4 hover:text-brand">
+                    No Returns or Exchanges policy
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </Link>
+
+                  . Returns or exchanges are not accepted for change of mind or wrong selection. Damaged, defective or wrongly supplied items are still
+                  handled under the policy and the law.
+                  <span id="co-policyAccepted-hint" className="mt-2 block text-sm text-white/85">
+                    {CONSUMER_RIGHTS_STATEMENT}{" "}
+                    <span className="text-text-muted">
+                      See also our{" "}
+                    <Link href="/shipping" target="_blank" className="underline underline-offset-4 hover:text-brand">
+                      shipping
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" target="_blank" className="underline underline-offset-4 hover:text-brand">
+                      privacy
+                    </Link>{" "}
+                    policies.
+                    </span>
+                  </span>
+                </span>
+              </label>
+              {err("policyAccepted") && (
+                <p id="co-policyAccepted-error" role="alert" className="mt-2 text-xs text-danger">
+                  {err("policyAccepted")}
+                </p>
+              )}
+            </div>
           </fieldset>
 
           <div aria-live="polite">
@@ -324,6 +436,7 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
                   {variantLabel(l.variantTitle) && <p className="mt-0.5 text-xs text-white/80">{variantLabel(l.variantTitle)}</p>}
                   <p className="mt-1 text-xs text-text-muted">Qty {l.quantity}</p>
                   {l.toOrder && <p className="mt-1 text-xs text-text-muted">{SUPPLIED_TO_ORDER}</p>}
+                  <LineFitStatus info={fit?.get(lineKey(l))} />
                 </div>
                 <p className="text-sm tabular-nums">{formatINR(l.price * l.quantity)}</p>
               </li>

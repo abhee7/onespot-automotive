@@ -28,7 +28,7 @@ export function fitmentYearsLabel(f: Pick<FitmentDTO, "years" | "yearFrom" | "ye
 }
 
 /** True when the fitment list covers this exact motorcycle AND model year. */
-export function findFit(fitment: FitmentDTO[], motorcycleSlug: string, year: number): FitmentDTO | null {
+export function findFit<T extends Pick<FitmentDTO, "motorcycleSlug" | "years" | "yearFrom" | "yearTo">>(fitment: T[], motorcycleSlug: string, year: number): T | null {
   return (
     fitment.find((f) => f.motorcycleSlug === motorcycleSlug && (f.years.length ? f.years.includes(year) : year >= f.yearFrom && year <= (f.yearTo ?? currentYear()))) ?? null
   );

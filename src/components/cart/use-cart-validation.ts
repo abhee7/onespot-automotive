@@ -1,14 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { validateCart } from "@/actions/storefront";
 import { formatINR } from "@/lib/format";
+import type { LineFitment } from "@/lib/policy/fitment";
 import { lineKey, lineLimit, useCart } from "@/lib/stores/cart";
 
-/** Re-prices the persisted cart against the database once after hydration and reports differences. */
-export function useCartValidation(enabled: boolean) {
+export type LineFitInfo = { fitment: LineFitment | null; electrical: boolean };
+
+/**
+ * Re-prices the persisted cart against the database once after hydration and reports differences.
+ * Returns what each line is known to fit (by line key), or null until the server has answered.
+ */
+export function useCartValidation(enabled: boolean): Map<string, LineFitInfo> | null {
   const ran = useRef(false);
+  const [fit, setFit] = useState<Map<string, LineFitInfo> | null>(null);
   useEffect(() => {
     if (!enabled || ran.current) return;
     const lines = useCart.getState().lines;
@@ -19,6 +26,7 @@ export function useCartValidation(enabled: boolean) {
       .then((res) => {
         if (!res.ok) return;
         const server = new Map(res.data.lines.map((l) => [lineKey(l), l]));
+        setFit(new Map(res.data.lines.map((l) => [lineKey(l), { fitment: l.fitment, electrical: l.electrical }])));
         const { remove, add } = useCart.getState();
         for (const line of useCart.getState().lines) {
           const key = lineKey(line);
@@ -59,4 +67,5 @@ export function useCartValidation(enabled: boolean) {
         /* offline or server error: keep the local cart; checkout re-validates on the server */
       });
   }, [enabled]);
+  return fit;
 }

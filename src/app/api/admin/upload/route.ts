@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { audit, reportError } from "@/lib/audit";
 import { getUserForApi, type AdminUser } from "@/lib/auth/guards";
+import { readCapped } from "@/lib/http/read-capped";
 import { hitLimit, limitKey } from "@/lib/rate-limit";
 import {
   MAX_UPLOAD_BYTES,
@@ -31,24 +32,6 @@ const answer = (error: string, status: number, headers?: HeadersInit) => NextRes
 async function refuse(user: AdminUser, reason: string, status: number, file?: { mime: string; bytes: number }) {
   await audit({ action: "MEDIA_UPLOAD", actor: user, result: "DENIED", severity: "WARNING", entity: "MediaAsset", summary: `Upload refused: ${reason}`, data: file });
   return answer(reason, status);
-}
-
-/** Reads at most `limit` bytes, whatever the request claims about its length. */
-async function readCapped(request: Request, limit: number): Promise<Buffer | null> {
-  if (!request.body) return Buffer.alloc(0);
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) return Buffer.concat(chunks);
-    total += value.length;
-    if (total > limit) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
 }
 
 export async function POST(request: Request) {

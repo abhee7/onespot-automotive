@@ -61,6 +61,9 @@ async function main() {
 
   const result = await db.$transaction(
     async (tx) => {
+      // problem reports on sample orders first: they block deleting the order (their evidence rows cascade; any files
+      // stored for them stay in private storage under onespot-private/complaints and can be removed there)
+      await tx.complaint.deleteMany({ where: { order: { customerId: { in: sampleCustomerIds } } } });
       const orders = await tx.order.deleteMany({ where: { customerId: { in: sampleCustomerIds } } }); // items cascade
       const enquiries = await tx.enquiry.deleteMany({ where: { isSample: true } });
       const customers = await tx.customer.deleteMany({ where: { isSample: true } }); // addresses cascade
