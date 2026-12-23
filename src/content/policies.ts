@@ -223,7 +223,7 @@ export function privacyPolicy(s: StoreSettings): Policy {
         heading: "Who we share it with",
         bullets: [
           "The courier who delivers your order receives your name, phone number and address.",
-          "The companies that run this website for us store the information on our behalf: website hosting (Vercel), our database (Neon) and product photos (Cloudinary). They may store it outside India.",
+          "The companies that run this website for us store the information on our behalf: website hosting (Vercel), our database (Neon), product photos (Cloudinary) and, for order emails, our email service (Resend). They may store it outside India.",
           "Authorities, only when the law requires it.",
         ],
       },

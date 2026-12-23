@@ -1,11 +1,12 @@
 // Which kind of order the checkout action places, and recording a payment in admin. Database, session and settings are mocked.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   demoMode: false,
   orders: [] as { id: string; orderNumber: string; isDemo: boolean; status: string; paymentStatus: string }[],
   recent: true,
   placeOrder: vi.fn(async (...args: unknown[]) => ({ orderNumber: "OSA-1", isDemo: args[4] })),
+  sendOrderEmails: vi.fn(async () => {}),
   requirePermission: vi.fn(async (permission: string) => ({ id: "u1", role: permission && "ADMIN" })),
 }));
 vi.mock("server-only", () => ({}));
@@ -15,6 +16,7 @@ vi.mock("@/lib/audit", () => ({ audit: vi.fn(async () => {}), reportError: vi.fn
 vi.mock("@/lib/settings", () => ({ getStoreSettings: async () => ({ demoMode: h.demoMode, shippingFlatFee: 149, freeShippingThreshold: 4999 }) }));
 vi.mock("@/lib/auth/guards", () => ({ requirePermission: h.requirePermission, recentlyAuthenticated: async () => h.recent }));
 vi.mock("@/services/checkout", () => ({ CheckoutError: class extends Error {}, placeOrder: h.placeOrder, resolveCart: vi.fn(), mergeItems: vi.fn(), normalisePhone: (p: string) => p }));
+vi.mock("@/services/order-emails", () => ({ sendOrderEmails: h.sendOrderEmails }));
 vi.mock("@/lib/db", () => {
   const db = {
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(db),
@@ -40,6 +42,7 @@ beforeEach(() => {
   h.demoMode = false;
   h.recent = true;
   h.placeOrder.mockClear();
+  h.sendOrderEmails.mockClear();
   h.requirePermission.mockClear();
   h.orders = [
     { id: "real", orderNumber: "OSA-1", isDemo: false, status: "CONFIRMED", paymentStatus: "UNPAID" },
@@ -47,7 +50,27 @@ beforeEach(() => {
   ];
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe("placeOrderAction", () => {
+  it("emails about real orders only, and promises the customer an email only when one can be sent", async () => {
+    const placed = async (demo: boolean) => {
+      h.demoMode = demo;
+      const r = await placeOrderAction(CUSTOMER, ITEMS, demo);
+      return r.ok && r.data.confirmationEmail;
+    };
+    expect(await placed(false)).toBe(false); // email not set up
+    expect(h.sendOrderEmails).toHaveBeenCalledExactlyOnceWith("OSA-1");
+    vi.stubEnv("RESEND_API_KEY", "test");
+    vi.stubEnv("EMAIL_FROM", "Onespot <onboarding@resend.dev>");
+    expect(await placed(false)).toBe(false); // the shared sender cannot reach customers
+    vi.stubEnv("EMAIL_FROM", "Onespot <orders@shop.example>");
+    expect(await placed(false)).toBe(true);
+    h.sendOrderEmails.mockClear();
+    expect(await placed(true)).toBe(false);
+    expect(h.sendOrderEmails).not.toHaveBeenCalled();
+  });
+
   it("places the kind of order the store is set to", async () => {
     expect(await placeOrderAction(CUSTOMER, ITEMS, false)).toMatchObject({ ok: true, data: { isDemo: false } });
     h.demoMode = true;

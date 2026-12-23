@@ -14,6 +14,7 @@ never print secrets in reports.
 | `NEXT_PUBLIC_SITE_URL` | recommended | your domain | defaults to Vercel production domain; used in password-reset emails |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | no | business | Admin → Settings value wins |
 | `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` | **yes for product images** | Cloudinary dashboard → Settings → API keys | without them imported products cannot be published (no Onespot-hosted images). The cloud name is also read **at build time**: the site then only shows Cloudinary images from this account |
+| `ORDER_ALERT_EMAIL` | no | you choose | new-order alerts; falls back to the email in Admin > Settings. Customers also get a confirmation when `EMAIL_FROM` uses your own verified domain (not `@resend.dev`) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | no | Resend dashboard (verified sending domain) | sends "Forgot password" links and security alerts. Without them nothing is emailed; a Super Admin creates reset links instead |
 | `SECURITY_ALERT_EMAIL` | no | you choose | receives alerts: a new Super Admin, two-factor switched off or reset, recovery code used, repeated failed sign-ins. Needs the two Resend values |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | no | Upstash console → Redis → REST API | shared rate-limit counters. Without them the database keeps the counters (works, slightly slower); a Redis outage falls back to the database |

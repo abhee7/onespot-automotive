@@ -1,17 +1,30 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { getStoreSettings } from "@/lib/settings";
 import { reportError } from "@/lib/audit";
+import { canEmailCustomers } from "@/lib/email";
 import { clientIp, overLimit } from "@/lib/rate-limit";
 import { CheckoutError, normalisePhone, placeOrder, resolveCart, mergeItems, type PlacedOrder as PlacedOrderDTO } from "@/services/checkout";
+import { sendOrderEmails } from "@/services/order-emails";
 import { publicProductWhere } from "@/services/visibility";
 import type { LineFitment } from "@/lib/policy/fitment";
 import { cartItemsSchema, checkoutSchema, enquirySchema } from "@/validations/storefront";
 import type { ActionResult } from "@/types";
 
-export type PlacedOrder = PlacedOrderDTO;
+/** `confirmationEmail`: the shop can email customers and is sending this one a confirmation. */
+export type PlacedOrder = PlacedOrderDTO & { confirmationEmail: boolean };
+
+/** After the response, so the customer does not wait. The order is saved by now: nothing here may make it look failed. */
+function emailLater(orderNumber: string) {
+  try {
+    after(() => sendOrderEmails(orderNumber));
+  } catch {
+    void sendOrderEmails(orderNumber); // outside a request (tests); it never rejects
+  }
+}
 
 const TEN_MIN = 10 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
@@ -52,7 +65,8 @@ export async function placeOrderAction(
   try {
     const data = await placeOrder(db, customer.data, items.data, settings, settings.demoMode);
     revalidatePath("/admin", "layout");
-    return { ok: true, data };
+    if (!data.isDemo) emailLater(data.orderNumber);
+    return { ok: true, data: { ...data, confirmationEmail: !data.isDemo && canEmailCustomers() } };
   } catch (e) {
     if (e instanceof CheckoutError) return { ok: false, error: e.message, ...(e.field ? { fieldErrors: { [e.field]: [e.message] } } : {}) };
     await reportError("placeOrderAction", e);

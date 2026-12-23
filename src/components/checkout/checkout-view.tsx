@@ -139,7 +139,11 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
               <>
                 <li>We contact you on the phone number or email above to confirm your order, including fitment and availability.</li>
                 <li>No payment has been taken. We agree payment and delivery with you once the order is confirmed.</li>
-                <li>Please note your order number. We do not send an automatic confirmation email.</li>
+                <li>
+                  {placed.confirmationEmail
+                    ? "We are also emailing you a copy of this order. If it does not arrive, check your spam folder and keep your order number."
+                    : "Please note your order number. We do not send an automatic confirmation email."}
+                </li>
               </>
             )}
           </ul>
