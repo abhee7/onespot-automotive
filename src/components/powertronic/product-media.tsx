@@ -1,30 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { Expand } from "lucide-react";
 import { LightboxDialog } from "@/components/modifications/lightbox-dialog";
-import { imageUrl } from "@/lib/format";
+import { MediaFrame } from "@/components/shared/media-frame";
 import type { ImageDTO } from "@/types";
 
 // Product photography for the PowerTRONIC page. Callers pass only Onespot-hosted (UPLOADED) images from
-// getPowertronicImages(); with none, the page keeps the abstract MapMesh (tech-art.tsx) and accessories show no media.
-
-/** Hero visual: the main ECU photo. The page falls back to MapMesh when there is none. */
-export function HeroProductImage({ image, name }: { image: ImageDTO; name: string }) {
-  return (
-    <div className="relative mx-auto aspect-[4/3] w-full max-w-xl overflow-hidden rounded-md border border-line bg-surface/60">
-      <Image
-        src={imageUrl(image.url, 1200)}
-        alt={image.alt || name}
-        fill
-        preload
-        sizes="(min-width: 1440px) 576px, (min-width: 1024px) 40vw, 100vw"
-        className="object-contain p-6 sm:p-10"
-      />
-    </div>
-  );
-}
+// getPowertronicImages(); without any, the hero and the accessories simply show no photo.
 
 /** Accessory card photo: the first image, opening a full-screen viewer with all of the accessory's images. */
 export function AccessoryMedia({ images, name }: { images: ImageDTO[]; name: string }) {
@@ -38,16 +21,19 @@ export function AccessoryMedia({ images, name }: { images: ImageDTO[]; name: str
         type="button"
         onClick={() => setIndex(0)}
         aria-label={`View ${name} ${images.length === 1 ? "photo" : `photos (${images.length})`} full screen`}
-        className="group relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden rounded-sm border border-line bg-ink/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="group relative block w-full cursor-zoom-in focus-visible:-outline-offset-4"
       >
-        <Image
-          src={imageUrl(first.url, 1000)}
+        <MediaFrame
+          src={first.url}
           alt={first.alt || name}
-          fill
-          sizes="(min-width: 1440px) 620px, (min-width: 768px) 45vw, 100vw"
-          className="object-contain p-4 transition-transform duration-300 ease-out group-hover:scale-[1.03] sm:p-6"
+          ratio="16/9"
+          fit="plinth"
+          zoom
+          maxWidth={1000}
+          sizes="(min-width: 1440px) 680px, (min-width: 768px) 48vw, 100vw"
+          className="rounded-none"
         />
-        <span className="pointer-events-none absolute bottom-3 right-3 flex h-9 items-center gap-2 rounded-sm border border-line bg-ink/70 px-2.5 text-xs tabular-nums backdrop-blur-sm">
+        <span className="pointer-events-none absolute bottom-3 right-3 flex h-10 items-center gap-2 rounded-full bg-ink/85 px-3.5 text-[0.8125rem] tabular-nums">
           {more > 0 && <span>+{more}</span>}
           <Expand className="size-4" aria-hidden="true" />
         </span>

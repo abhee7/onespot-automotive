@@ -4,11 +4,14 @@ import Link from "next/link";
 import { Heart, ShoppingBag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ProductGrid } from "@/components/products/product-grid";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ProductGridSkeleton } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useCart } from "@/lib/stores/cart";
 import { useWishlist } from "@/lib/stores/wishlist";
+
+const TOOLBAR = "mb-8 flex flex-col justify-between gap-5 sm:mb-10 lg:flex-row lg:items-end";
 
 export function WishlistView() {
   const hydrated = useHydrated();
@@ -19,24 +22,29 @@ export function WishlistView() {
 
   if (!hydrated) {
     return (
-      <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="aspect-[4/5] w-full" />
-        ))}
-      </div>
+      <>
+        <div aria-hidden="true" className={TOOLBAR}>
+          <div className="skeleton h-6 w-32" />
+          <div className="skeleton h-11 w-full sm:w-80" />
+        </div>
+        <ProductGridSkeleton count={4} />
+      </>
     );
   }
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-line px-6 py-24 text-center">
-        <Heart className="mb-5 size-10 text-text-muted" strokeWidth={1.25} aria-hidden="true" />
-        <h2 className="font-heading text-2xl font-semibold uppercase tracking-tight">Your wishlist is empty</h2>
-        <p className="mt-2 max-w-sm text-sm text-text-muted">Tap the heart on any product to save it here for later.</p>
-        <Button asChild variant="brand" size="xl" className="mt-8">
-          <Link href="/shop">Browse the shop</Link>
+      <EmptyState
+        as="h2"
+        icon={Heart}
+        title="Your wishlist is empty"
+        description="Tap the heart on any product to save it here for later. It stays on this device, and you do not need an account."
+        action={{ href: "/shop", label: "Browse the shop" }}
+      >
+        <Button asChild variant="outline-light" size="lg">
+          <Link href="/shop-by-bike">Shop by bike</Link>
         </Button>
-      </div>
+      </EmptyState>
     );
   }
 
@@ -70,15 +78,25 @@ export function WishlistView() {
 
   return (
     <div>
-      <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
-        <p className="text-sm text-text-muted" aria-live="polite">
-          <span className="tabular-nums text-white">{items.length}</span> saved {items.length === 1 ? "item" : "items"}
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button type="button" variant="outline" size="lg" className="rounded-md border-line" onClick={() => {
-            clear();
-            toast("Wishlist cleared");
-          }}>
+      <div className={TOOLBAR}>
+        <div>
+          <h2 className="type-h3" aria-live="polite">
+            <span className="tabular-nums">{items.length}</span> saved {items.length === 1 ? "item" : "items"}
+          </h2>
+          <p className="mt-1.5 max-w-xl text-[0.9375rem] leading-relaxed text-text-muted">
+            Saved on this device only. Price and stock are from when you saved the item; the product page shows the latest.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:flex">
+          <Button
+            type="button"
+            variant="outline-light"
+            size="lg"
+            onClick={() => {
+              clear();
+              toast("Wishlist cleared");
+            }}
+          >
             <Trash2 data-icon="inline-start" />
             Clear wishlist
           </Button>
@@ -88,7 +106,7 @@ export function WishlistView() {
           </Button>
         </div>
       </div>
-      <ProductGrid products={items} className="xl:grid-cols-4" />
+      <ProductGrid products={items} priorityCount={4} />
     </div>
   );
 }

@@ -21,14 +21,21 @@ export function GarageMenu({ brands }: { brands: BikeBrandDTO[] }) {
         <button
           type="button"
           aria-label={bike ? `My garage, active bike ${bike.brandName} ${bike.model} ${bike.year}` : "My garage"}
-          className="hidden h-10 items-center gap-2 rounded-md px-2.5 font-heading text-xs font-semibold uppercase tracking-[0.14em] text-white/85 transition-colors hover:bg-white/10 hover:text-white lg:inline-flex"
+          className="hidden h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 font-heading text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white aria-expanded:bg-white/10 lg:inline-flex"
         >
-          <Bike className="size-5" aria-hidden="true" />
+          <span className="relative">
+            <Bike className="size-5" aria-hidden="true" />
+            {bike && <span aria-hidden="true" className="absolute -right-1 -top-1 size-2 rounded-full bg-brand" />}
+          </span>
           {/* label collapses to icon-only where the 9-link desktop nav needs the room */}
           <span className="max-w-[9rem] truncate lg:inline xl:hidden 2xl:inline">{bike ? bike.model : "Garage"}</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[22rem] rounded-md border border-line bg-ink p-5">
+      <PopoverContent
+        align="end"
+        sideOffset={10}
+        className="block max-h-(--radix-popover-content-available-height) w-[24rem] overflow-y-auto rounded-lg border border-line bg-ink-2 p-6 shadow-lift"
+      >
         <GaragePanel brands={brands} onNavigate={() => setOpen(false)} />
       </PopoverContent>
     </Popover>

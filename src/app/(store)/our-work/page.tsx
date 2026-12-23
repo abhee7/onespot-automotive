@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Quote } from "lucide-react";
+import { BuildCta } from "@/components/modifications/build-cta";
 import { PortfolioEmpty } from "@/components/modifications/portfolio-empty";
 import { PortfolioGallery, type PortfolioItem } from "@/components/modifications/portfolio-gallery";
-import { Button } from "@/components/ui/button";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal-group";
+import { ArrowLink } from "@/components/shared/arrow-link";
 import { DemoBadge } from "@/components/shared/demo-badge";
 import { PageHeader } from "@/components/shared/page-header";
 import { RatingStars } from "@/components/shared/rating-stars";
-import { Reveal } from "@/components/shared/reveal";
+import { Section } from "@/components/shared/section";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { getStoreSettings } from "@/lib/settings";
-import { generalEnquiryMessage } from "@/lib/whatsapp";
+import { cn } from "@/lib/utils";
 import { getGalleryImages, getModifications, getReviews } from "@/services/catalog";
+import type { ReviewDTO } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,26 @@ export const metadata: Metadata = {
 };
 
 const key = (u: string) => u.split("?")[0];
+
+/** Two or three cards to a row on desktop, so every row is full. */
+const reviewWide = (i: number, count: number) => (count === 5 ? i < 2 : count % 3 !== 0);
+
+function ReviewCard({ review: r, large = false }: { review: ReviewDTO; large?: boolean }) {
+  return (
+    <article className="card-surface flex h-full flex-col p-6 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <RatingStars value={r.rating} />
+        {r.isSample && <DemoBadge label="Sample review" />}
+      </div>
+      {r.title && <h3 className={cn("mt-6", large ? "type-h3" : "type-h4")}>{r.title}</h3>}
+      <p className={cn("mt-3 flex-1 text-text-muted", large ? "type-lead" : "type-body")}>{r.body}</p>
+      <p className="type-label mt-6 border-t border-line pt-4 text-white">
+        {r.authorName}
+        {r.authorCity && <span className="text-text-muted">, {r.authorCity}</span>}
+      </p>
+    </article>
+  );
+}
 
 export default async function OurWorkPage() {
   const [mods, gallery, reviews, settings] = await Promise.all([
@@ -39,8 +59,9 @@ export default async function OurWorkPage() {
     items.push(it);
   };
   for (const m of mods) {
-    push({ url: m.coverImage, alt: `${m.title} on a ${m.bikeMake} ${m.bikeModel}`, type: m.buildType, caption: m.title });
-    for (const img of m.images) push({ url: img.url, alt: img.alt || m.title, type: m.buildType, caption: m.title });
+    const build = { type: m.buildType, caption: m.title, isSample: m.isSample };
+    push({ url: m.coverImage, alt: `${m.title} on a ${m.bikeMake} ${m.bikeModel}`, ...build });
+    for (const img of m.images) push({ url: img.url, alt: img.alt || m.title, ...build });
   }
   for (const g of gallery) push({ url: g.url, alt: g.alt, type: "Workshop" });
 
@@ -53,72 +74,43 @@ export default async function OurWorkPage() {
         breadcrumbs={[{ label: "Our work" }]}
       />
 
-      <section aria-label="Gallery" className="py-16 sm:py-24">
-        <div className="container-x">
-          {items.length === 0 ? (
-            <PortfolioEmpty whatsappNumber={settings.whatsappNumber} />
-          ) : (
+      <Section aria-label="Gallery" space="sm" className="pb-16 sm:pb-24">
+        {items.length === 0 ? (
+          <PortfolioEmpty whatsappNumber={settings.whatsappNumber} />
+        ) : (
+          <>
             <PortfolioGallery items={items} />
-          )}
-        </div>
-      </section>
+            {mods.length > 0 && (
+              <ArrowLink href="/modifications" className="mt-8">
+                Read about each build
+              </ArrowLink>
+            )}
+          </>
+        )}
+      </Section>
 
       {reviews.length > 0 && (
-        <section aria-label="Testimonials" className="border-t border-line bg-surface/40 py-20 sm:py-28">
-          <div className="container-x">
-            <Reveal>
-              <SectionHeading
-                eyebrow="Testimonials"
-                title="Words from the road"
-                              />
-            </Reveal>
-            <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {reviews.map((r, i) => (
-                <li key={r.id}>
-                  <Reveal delay={(i % 3) * 0.06} className="h-full">
-                    <article className="flex h-full flex-col rounded-md border border-line bg-ink p-6 sm:p-7">
-                      <div className="flex items-center justify-between gap-3">
-                        <RatingStars value={r.rating} />
-                        {r.isSample && <DemoBadge label="Sample review" />}
-                      </div>
-                      <Quote className="mt-6 size-5 text-brand" aria-hidden="true" />
-                      {r.title && <h3 className="mt-3 font-heading text-lg font-semibold leading-snug">{r.title}</h3>}
-                      <p className="mt-3 flex-1 text-sm leading-relaxed text-text-muted">{r.body}</p>
-                      <p className="mt-6 border-t border-line pt-4 font-heading text-sm font-semibold">
-                        {r.authorName}
-                        {r.authorCity && <span className="font-normal text-text-muted"> · {r.authorCity}</span>}
-                      </p>
-                    </article>
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <Section aria-labelledby="reviews-title" tone="ink-2">
+          <SectionHeading id="reviews-title" title="Words from the road" />
+          <RevealGroup as="ul" className="mt-10 grid gap-4 sm:mt-14 md:grid-cols-2 lg:grid-cols-6">
+            {reviews.map((r, i) => (
+              <RevealItem key={r.id} as="li" index={i} className={reviewWide(i, reviews.length) ? "lg:col-span-3" : "lg:col-span-2"}>
+                <ReviewCard review={r} large={reviewWide(i, reviews.length)} />
+              </RevealItem>
+            ))}
+          </RevealGroup>
+        </Section>
       )}
 
-      <section aria-label="Plan your build" className="border-t border-line py-20 sm:py-28">
-        <div className="container-x flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="eyebrow mb-5">Your bike next</p>
-            <h2 className="display text-5xl sm:text-7xl">
-              Start a build<span className="text-brand">.</span>
-            </h2>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <WhatsAppButton
-              whatsappNumber={settings.whatsappNumber}
-              message={generalEnquiryMessage("starting a build")}
-              label="Chat on WhatsApp"
-              variant="brand"
-              size="xl"
-            />
-            <Button asChild variant="outline-light" size="xl">
-              <Link href="/modifications">Our services</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+      {/* with no photos yet, the empty state above already has the contact action */}
+      {items.length > 0 && (
+        <BuildCta
+          title="Your bike next"
+          text="Tell us what you ride and what you would like to change. We plan it with you before any work starts."
+          whatsappNumber={settings.whatsappNumber}
+          topic="starting a build"
+        />
+      )}
     </>
   );
 }

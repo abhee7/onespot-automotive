@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Minus } from "lucide-react";
+import { BadgeCheck, Bike, CircleSlash } from "lucide-react";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { selectActiveBike, useGarage } from "@/lib/stores/garage";
 import { cn } from "@/lib/utils";
@@ -13,24 +13,27 @@ export function FitBanner({ fitment }: { fitment: FitmentDTO[] }) {
   const bike = useGarage(selectActiveBike);
   if (!hydrated || !bike || fitment.length === 0) return null;
   const match = findFit(fitment, bike.motorcycleSlug, bike.year);
-  const fits = !!match;
+  const yours = `your ${bike.model} ${bike.year}`;
+  // only a verified fitment is called a fit, and only it is green
+  const state = !match ? "none" : match.verified ? "verified" : "listed";
+  const Icon = { none: CircleSlash, verified: BadgeCheck, listed: Bike }[state];
   return (
-    <p
+    <div
       role="status"
       className={cn(
-        "mt-6 inline-flex items-center gap-2 rounded-sm border px-3 py-2 font-heading text-xs font-semibold uppercase tracking-[0.12em]",
-        fits ? "border-success/50 bg-success/10 text-success" : "border-line text-text-muted",
+        "mt-6 flex w-full max-w-xl items-start gap-3 rounded-lg border p-3.5",
+        state === "verified" ? "border-success/40 bg-success/10" : state === "listed" ? "border-warning/40 bg-warning/10" : "border-line-strong bg-surface",
       )}
     >
-      {fits ? <Check className="size-4" aria-hidden="true" /> : <Minus className="size-4" aria-hidden="true" />}
-      <span>
-        {fits ? (match.verified ? `Fits your ${bike.model} ${bike.year}` : `Listed for your ${bike.model} ${bike.year}`) : `Not listed for your ${bike.model} ${bike.year}`}
-        {fits && !match.verified && (
-          <span className="mt-0.5 block text-[10px] font-medium normal-case tracking-normal text-text-muted">
-            Unverified fitment — confirm with Onespot
-          </span>
-        )}
-      </span>
-    </p>
+      <Icon
+        className={cn("mt-0.5 size-5 shrink-0", state === "verified" ? "text-success" : state === "listed" ? "text-warning" : "text-text-muted")}
+        aria-hidden="true"
+      />
+      <p className="text-[0.9375rem] font-medium leading-snug">
+        {state === "verified" ? `Fits ${yours}` : state === "listed" ? `Listed for ${yours}` : `Not listed for ${yours}`}
+        {state === "listed" && <span className="mt-0.5 block text-sm font-normal text-text-muted">Unverified fitment — confirm with Onespot</span>}
+        {state === "none" && <span className="mt-0.5 block text-sm font-normal text-text-muted">Check with us before you order.</span>}
+      </p>
+    </div>
   );
 }

@@ -309,7 +309,19 @@
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
-  /* <Reveal> starts hidden (inline style). Show it at once without JS or with reduced motion. */
+  /* <Reveal>: hidden until it scrolls into view (data-inview) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(var(--reveal-y, 20px));
+    transition:
+      opacity 600ms var(--ease-out-expo) var(--reveal-delay, 0s),
+      transform 600ms var(--ease-out-expo) var(--reveal-delay, 0s);
+  }
+  .reveal[data-inview] {
+    opacity: 1;
+    transform: none;
+  }
+  /* Anything that starts hidden: show it at once without JS or with reduced motion. */
   @media (prefers-reduced-motion: reduce), (scripting: none) {
     [data-reveal] {
       opacity: 1 !important;

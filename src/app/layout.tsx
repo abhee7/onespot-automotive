@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
-import { Toaster } from "@/components/ui/sonner";
+import { AppToaster } from "@/components/layout/app-toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -41,16 +41,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#111111",
+  themeColor: "#101010",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${inter.variable} ${spaceGrotesk.variable} dark h-full`}>
+    // data-scroll-behavior: opening another page jumps to its top; smooth scrolling is only for links within a page
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${inter.variable} ${spaceGrotesk.variable} dark h-full`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
-        <Toaster position="bottom-right" theme="dark" richColors closeButton />
+        <AppToaster />
       </body>
     </html>
   );

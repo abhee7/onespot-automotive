@@ -2,8 +2,7 @@
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
-import { Search } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -27,8 +26,6 @@ type Props = {
 
 type Sel = { brand?: string; model?: string; year?: string };
 
-const trigger = "h-12 w-full rounded-md border-line bg-ink text-sm";
-
 export function BikeSelector({
   brands,
   initial,
@@ -40,7 +37,6 @@ export function BikeSelector({
 }: Props) {
   const router = useRouter();
   const uid = useId();
-  const reduce = useReducedMotion();
   const hydrated = useHydrated();
   const garageBike = useGarage(selectActiveBike);
   const save = useGarage((s) => s.save);
@@ -57,8 +53,6 @@ export function BikeSelector({
   const model = brand?.models.find((m) => m.modelSlug === sel.model);
   const year = model && sel.year && model.years.includes(Number(sel.year)) ? sel.year : undefined;
   const ready = !!(brand && model && year);
-
-  const dur = reduce ? 0 : 0.35;
   const hero = variant === "hero";
 
   function submit() {
@@ -76,9 +70,6 @@ export function BikeSelector({
     if (navigate) router.push(bikeHref(bike));
   }
 
-  const label = "font-heading text-[11px] font-semibold uppercase tracking-[0.16em]";
-  const num = "mr-2 text-brand tabular-nums";
-
   return (
     <form
       onSubmit={(e) => {
@@ -87,88 +78,107 @@ export function BikeSelector({
       }}
       aria-label="Select your motorcycle"
       className={cn(
-        hero
-          ? "grid gap-4 rounded-md border border-line bg-surface/80 p-5 backdrop-blur-md sm:p-6 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end"
-          : "grid gap-4",
+        // the fields follow the width of this form, not of the screen: it also sits in dialogs and narrow columns
+        "@container",
+        hero && "rounded-panel border border-line-strong/70 bg-ink-2/90 p-4 shadow-lift backdrop-blur-md sm:p-6",
         className,
       )}
     >
-      <div className="space-y-2">
-        <label htmlFor={`${uid}-brand`} className={label}>
-          <span className={num}>01</span>Brand
-        </label>
-        <Select
-          value={sel.brand}
-          onValueChange={(v) => setTouched({ brand: v })}
-        >
-          <SelectTrigger id={`${uid}-brand`} className={trigger}>
-            <SelectValue placeholder="Select brand" />
-          </SelectTrigger>
-          <SelectContent className="max-h-72">
-            {brands.map((b) => (
-              <SelectItem key={b.slug} value={b.slug}>
-                {b.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="h-4 text-[11px] text-text-muted">{brands.length} brands</p>
-      </div>
-
-      <motion.div className="space-y-2" initial={false} animate={{ opacity: brand ? 1 : 0.45, y: 0 }} transition={{ duration: dur }}>
-        <label htmlFor={`${uid}-model`} className={label}>
-          <span className={num}>02</span>Model
-        </label>
-        <Select
-          value={model?.modelSlug}
+      <div
+        className={cn(
+          "grid gap-4",
+          hero
+            ? "@xl:grid-cols-2 @xl:items-end @xl:gap-5 @5xl:grid-cols-[1.1fr_1.3fr_1fr_auto]"
+            : "@4xl:grid-cols-[1fr_1fr_1fr_auto] @4xl:items-end",
+        )}
+      >
+        <Step
+          id={`${uid}-brand`}
+          n={1}
+          label="Manufacturer"
+          note={`${brands.length} to choose from`}
+          placeholder="Select manufacturer"
+          value={brand?.slug}
+          onChange={(v) => setTouched({ brand: v })}
+          options={brands.map((b) => ({ value: b.slug, label: b.name }))}
+        />
+        <Step
+          id={`${uid}-model`}
+          n={2}
+          label="Model"
+          note={brand ? `${brand.models.length} ${brand.models.length === 1 ? "model" : "models"}` : undefined}
+          placeholder={brand ? "Select model" : "Choose a manufacturer first"}
           disabled={!brand}
-          onValueChange={(v) => setTouched({ brand: sel.brand, model: v })}
-        >
-          <SelectTrigger id={`${uid}-model`} className={trigger}>
-            <SelectValue placeholder={brand ? "Select model" : "Choose a brand first"} />
-          </SelectTrigger>
-          <SelectContent className="max-h-72">
-            {brand?.models.map((m) => (
-              <SelectItem key={m.modelSlug} value={m.modelSlug}>
-                {m.model}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="h-4 text-[11px] text-text-muted" aria-live="polite">
-          {brand ? `${brand.models.length} ${brand.models.length === 1 ? "model" : "models"}` : ""}
-        </p>
-      </motion.div>
-
-      <motion.div className="space-y-2" initial={false} animate={{ opacity: model ? 1 : 0.45, y: 0 }} transition={{ duration: dur }}>
-        <label htmlFor={`${uid}-year`} className={label}>
-          <span className={num}>03</span>Year
-        </label>
-        <Select
-          value={year}
+          value={model?.modelSlug}
+          onChange={(v) => setTouched({ brand: sel.brand, model: v })}
+          options={brand?.models.map((m) => ({ value: m.modelSlug, label: m.model })) ?? []}
+        />
+        <Step
+          id={`${uid}-year`}
+          n={3}
+          label="Year"
+          placeholder={model ? "Select year" : "Choose a model first"}
           disabled={!model}
-          onValueChange={(v) => setTouched({ brand: sel.brand, model: sel.model, year: v })}
-        >
-          <SelectTrigger id={`${uid}-year`} className={trigger}>
-            <SelectValue placeholder={model ? "Select year" : "Choose a model first"} />
-          </SelectTrigger>
-          <SelectContent className="max-h-72">
-            {model?.years.map((y) => (
-              <SelectItem key={y} value={String(y)}>
-                {y}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="h-4 text-[11px] text-text-muted">
-          {model ? `${model.years.length} model ${model.years.length === 1 ? "year" : "years"}` : ""}
-        </p>
-      </motion.div>
-
-      <Button type="submit" variant="brand" size="xl" disabled={!ready} className={cn("w-full", hero && "md:mb-6 md:w-auto")}>
-        <Search data-icon="inline-start" />
-        {submitLabel}
-      </Button>
+          value={year}
+          onChange={(v) => setTouched({ brand: sel.brand, model: sel.model, year: v })}
+          options={model?.years.map((y) => ({ value: String(y), label: String(y) })) ?? []}
+        />
+        <Button type="submit" variant="brand" size="xl" disabled={!ready} className={cn("w-full", hero ? "@xl:h-12" : "h-12")}>
+          {submitLabel}
+          <ArrowRight data-icon="inline-end" />
+        </Button>
+      </div>
     </form>
+  );
+}
+
+function Step({
+  id,
+  n,
+  label,
+  note,
+  placeholder,
+  disabled = false,
+  value,
+  onChange,
+  options,
+}: {
+  id: string;
+  n: number;
+  label: string;
+  note?: string;
+  placeholder: string;
+  disabled?: boolean;
+  value: string | undefined;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className={cn("text-sm font-medium transition-colors", disabled ? "text-text-muted" : "text-white")}>
+          <span aria-hidden="true" className={cn("mr-2 font-heading tabular-nums", !disabled && "text-brand")}>
+            {n}
+          </span>
+          {label}
+        </label>
+        <span aria-live={n === 2 ? "polite" : undefined} className="truncate text-[0.8125rem] text-text-muted">
+          {note}
+        </span>
+      </div>
+      {/* "" keeps the select controlled when a choice is cleared by the step before it */}
+      <Select value={value ?? ""} disabled={disabled} onValueChange={(v) => v && onChange(v)}>
+        <SelectTrigger id={id} className="w-full px-3.5 text-base data-[size=default]:h-12">
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent className="max-h-80">
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value} className="min-h-11 pl-3 text-base tabular-nums sm:min-h-9 sm:text-[0.9375rem]">
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }

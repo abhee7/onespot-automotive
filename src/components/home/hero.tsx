@@ -1,90 +1,63 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, MapPin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { imageUrl } from "@/lib/format";
 
 const HERO = "https://images.unsplash.com/photo-1552306062-29a5560e1c31";
 
-type HeroProps = { categoryCount: number; productCount: number; city: string; state: string };
+type HeroProps = { productCount: number; city: string; state: string };
 
-type Stat = { value: string; label: string };
-
-export function Hero({ categoryCount, productCount, city, state }: HeroProps) {
-  // every figure is live data (or a plain statement of service); the product stat hides itself at 0
-  const stats: Stat[] = [
-    ...(categoryCount > 0 ? [{ value: String(categoryCount), label: "Categories" }] : []),
-    ...(productCount > 0 ? [{ value: String(productCount), label: "Products" }] : []),
-    { value: "On request", label: "Installation" },
-  ];
+/**
+ * Homepage hero. The rider stands near the middle of the photo, so on larger screens the photo is moved right, out from
+ * under the headline; on phones it is moved up and cropped to the bike, and fades into the text below. The entrance is CSS
+ * only (animate-rise), so the headline never waits for JavaScript. With the announcement bar showing, the hero is that much
+ * shorter (two lines of text on a phone, one from sm), so its last line stays on the first screen.
+ */
+export function Hero({ productCount, city, state }: HeroProps) {
+  const place = [city, state].filter(Boolean).join(", ");
   return (
-    <section aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-ink">
-      <Image
-        src={imageUrl(HERO, 2400)}
-        alt="A rider on a motorcycle at night in a mountain valley, lit by warm headlights"
-        fill
-        priority
-        sizes="100vw"
-        className="-z-20 object-cover object-[60%_center]"
-      />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/10 to-ink/40" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
+    <section aria-labelledby="hero-title" className="relative isolate flex min-h-svh items-end overflow-hidden bg-ink [body:has([data-announcement])_&]:min-h-[calc(100svh-3.0625rem)] sm:[body:has([data-announcement])_&]:min-h-[calc(100svh-2.3125rem)]">
+      <div className="absolute inset-x-0 -top-[24svh] -z-10 h-[67svh] overflow-hidden md:left-[22%] md:right-auto md:top-0 md:h-full md:w-full">
+        <Image
+          src={imageUrl(HERO, 2400)}
+          alt="A rider on a motorcycle at night in a mountain valley, its headlight shining under a starry sky"
+          fill
+          preload
+          sizes="(max-width: 767px) 220vw, 100vw"
+          className="animate-settle object-cover object-[42%_center] md:object-center"
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink from-5% via-transparent via-40% to-ink/20 md:from-1% md:via-25%" />
+      </div>
+      {/* outside the clipped box and 2px wider, so the photo never shows a hairline edge */}
+      <div aria-hidden="true" className="absolute inset-y-0 left-[calc(22%-2px)] -z-10 hidden w-2/5 bg-gradient-to-r from-ink from-3% to-transparent md:block" />
 
-      {/* Above-the-fold entrance uses CSS (tw-animate-css) so the headline never waits on JS. */}
-      <div className="container-x pb-12 pt-40 sm:pb-16 lg:pb-20">
-        <div className="animate-in fade-in slide-in-from-bottom-2 duration-700" style={{ animationFillMode: "both" }}>
-          <p className="mb-6 inline-flex items-center gap-2 font-heading text-[11px] font-medium uppercase tracking-[0.24em] text-white/80">
-            <MapPin className="size-3.5 text-brand" aria-hidden="true" />
-            {city} · {state}
-          </p>
-        </div>
-        <div
-          className="animate-in fade-in slide-in-from-bottom-6 duration-700"
-          style={{ animationDelay: "80ms", animationFillMode: "both" }}
+      <div className="container-x pb-6 pt-[31svh] sm:pb-12 md:pt-32 lg:pb-14">
+        <h1
+          id="hero-title"
+          className="display max-w-[6.7em] text-[clamp(2.75rem,min(1.3rem+6.4vw,12svh),7.5rem)] leading-[0.95] [text-shadow:0_2px_24px_rgb(0_0_0/0.45)]"
         >
-          <h1 id="hero-title" className="display max-w-5xl text-[clamp(3.25rem,11vw,9.5rem)] [text-shadow:0_2px_30px_rgb(0_0_0/0.35)]">
-            Upgrade
-            <br />
-            your ride<span className="text-brand">.</span>
-          </h1>
+          <span className="block animate-rise">Built for riders.</span>{" "}
+          <span className="block animate-rise [animation-delay:90ms]">Made for the road.</span>
+        </h1>
+        <p className="type-lead mt-6 max-w-[34rem] animate-rise text-white/85 [animation-delay:180ms]">
+          Discover premium motorcycle accessories, performance upgrades and modifications designed for riders who demand more.
+        </p>
+        <div className="mt-7 flex animate-rise flex-col gap-3 [animation-delay:260ms] sm:flex-row">
+          <Button asChild variant="brand" size="xl">
+            <Link href="/shop">
+              Explore collection <ArrowRight data-icon="inline-end" />
+            </Link>
+          </Button>
+          <Button asChild variant="outline-light" size="xl">
+            <Link href="/shop-by-bike">Shop by bike</Link>
+          </Button>
         </div>
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: "180ms", animationFillMode: "both" }}>
-          <p className="mt-8 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
-            Premium accessories. Precision modifications. Built for riders who stand apart.
-          </p>
-        </div>
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: "260ms", animationFillMode: "both" }}>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Button asChild variant="brand" size="xl">
-              <Link href="/shop">
-                Explore collection <ArrowRight data-icon="inline-end" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline-light" size="xl">
-              <Link href="/modifications">Discover modifications</Link>
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-14 flex flex-col gap-8 border-t border-white/15 pt-6 sm:flex-row sm:items-end sm:justify-between">
-          <dl className="flex gap-8 sm:gap-12">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <dd className="font-heading text-xl font-bold tracking-tight sm:text-3xl">{s.value}</dd>
-                <dt className="mt-1 font-heading text-[10px] font-medium uppercase tracking-[0.2em] text-text-muted sm:text-[11px]">
-                  {s.label}
-                </dt>
-              </div>
-            ))}
-          </dl>
-          <a
-            href="#categories"
-            className="hidden items-center gap-3 font-heading text-[11px] font-medium uppercase tracking-[0.24em] text-white/70 transition-colors hover:text-white sm:inline-flex"
-          >
-            Scroll
-            <ChevronDown className="size-4 motion-safe:animate-bounce" aria-hidden="true" />
-          </a>
-        </div>
+        {/* live figures only: the count hides itself when nothing is published */}
+        <p className="type-small mt-6 flex animate-rise flex-wrap gap-x-6 text-white/75 [animation-delay:340ms] md:justify-end">
+          {productCount > 0 && <span className="tabular-nums">{productCount} products in the shop</span>}
+          {place && <span>Workshop in {place}</span>}
+        </p>
       </div>
     </section>
   );

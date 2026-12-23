@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Bike, Heart, ShoppingBag, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Bike, Check, GitCompareArrows, Heart, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
+import { useCompareToggle } from "@/components/compare/use-compare-toggle";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { Price } from "@/components/shared/price";
 import { RatingStars } from "@/components/shared/rating-stars";
@@ -20,6 +21,9 @@ import { cn } from "@/lib/utils";
 import type { ProductCardDTO } from "@/types";
 
 const SIZES = "(min-width: 1440px) 330px, (min-width: 1280px) 24vw, (min-width: 768px) 32vw, 48vw";
+
+// quick crossfade to the second photo, slow zoom
+const PHOTO = "object-contain mix-blend-multiply transition-[opacity,scale] [transition-duration:250ms,700ms] ease-out-expo group-hover:scale-[1.04]";
 
 type ProductCardProps = {
   product: ProductCardDTO;
@@ -37,6 +41,7 @@ export function ProductCard({ product, priority = false, fitNote }: ProductCardP
   const toggleWishlist = useWishlist((s) => s.toggle);
   const addToCart = useCart((s) => s.add);
   const openCart = useCart((s) => s.open);
+  const compare = useCompareToggle(product);
   const [imageFailed, setImageFailed] = useState(false);
 
   const multi = (product.variantCount ?? 0) > 1;
@@ -70,8 +75,7 @@ export function ProductCard({ product, priority = false, fitNote }: ProductCardP
       toast.error("This item is out of stock");
       return;
     }
-    toast.success("Added to cart", { description: product.name });
-    openCart();
+    openCart(); // the drawer shows the new line, so no toast as well
   }
 
   const actionClass = cn(
@@ -88,7 +92,7 @@ export function ProductCard({ product, priority = false, fitNote }: ProductCardP
 
   return (
     <article className="group card-surface card-link relative flex h-full flex-col overflow-hidden">
-      {/* Most product photos are cut-outs on white: the light backdrop and multiply blend take the glare off. */}
+      {/* Most product photos are cut-outs on white, many of them wide: show the whole part on the light backdrop. */}
       <div className="relative isolate aspect-square overflow-hidden bg-(--plinth)">
         {product.image && !imageFailed ? (
           <Image
@@ -100,7 +104,7 @@ export function ProductCard({ product, priority = false, fitNote }: ProductCardP
             sizes={SIZES}
             onError={() => setImageFailed(true)}
             className={cn(
-              "object-cover mix-blend-multiply transition duration-700 ease-out-expo group-hover:scale-[1.04]",
+              PHOTO,
               product.hoverImage && "group-hover:opacity-0",
             )}
           />
@@ -114,7 +118,8 @@ export function ProductCard({ product, priority = false, fitNote }: ProductCardP
             aria-hidden="true"
             fill
             sizes={SIZES}
-            className="object-cover opacity-0 mix-blend-multiply transition duration-700 ease-out-expo group-hover:scale-[1.04] group-hover:opacity-100"
+            // display: none on touch screens, so phones never download a photo they cannot show
+            className={cn(PHOTO, "hidden opacity-0 group-hover:opacity-100 [@media(hover:hover)]:block")}
           />
         )}
 
@@ -125,14 +130,39 @@ export function ProductCard({ product, priority = false, fitNote }: ProductCardP
           </Badge>
         )}
 
+        {/* 44px touch targets around smaller discs, so they cover as little of the photo as possible */}
         <button
           type="button"
           onClick={onWishlist}
           aria-pressed={isWished}
           aria-label={`Save ${product.name} to wishlist`}
-          className="absolute right-1.5 top-1.5 z-10 flex size-11 items-center justify-center rounded-full bg-ink/85 text-white transition-colors hover:bg-ink hover:text-brand sm:right-2 sm:top-2"
+          className="group/wish absolute right-0.5 top-0.5 z-10 flex size-11 items-center justify-center rounded-full sm:right-1.5 sm:top-1.5"
         >
-          <Heart className={cn("size-[18px]", isWished && "fill-brand text-brand")} aria-hidden="true" />
+          <span className="flex size-8 items-center justify-center rounded-full bg-ink/85 text-white transition-colors group-hover/wish:bg-ink group-hover/wish:text-brand sm:size-9">
+            <Heart className={cn("size-4 sm:size-[18px]", isWished && "fill-brand text-brand")} aria-hidden="true" />
+          </span>
+        </button>
+
+        {/* Quiet until the card is hovered or focused; always there on touch screens and once selected. */}
+        <button
+          type="button"
+          onClick={compare.onToggle}
+          aria-pressed={compare.active}
+          aria-label={`Compare ${product.name}`}
+          className={cn(
+            "group/cmp absolute bottom-0.5 right-0.5 z-10 flex h-11 min-w-11 items-center justify-center rounded-full transition-opacity sm:bottom-1.5 sm:right-2",
+            !compare.active && "[@media(hover:hover)]:[article:not(:hover):not(:focus-within)_&]:opacity-0",
+          )}
+        >
+          <span
+            className={cn(
+              "flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-full font-heading text-[0.8125rem] font-medium transition-colors group-hover/cmp:bg-ink group-hover/cmp:text-brand sm:h-9 sm:px-3",
+              compare.active ? "bg-ink text-brand" : "bg-ink/85 text-white",
+            )}
+          >
+            {compare.active ? <Check className="size-4" aria-hidden="true" /> : <GitCompareArrows className="size-4" aria-hidden="true" />}
+            <span className="hidden sm:inline">{compare.active ? "Comparing" : "Compare"}</span>
+          </span>
         </button>
       </div>
 

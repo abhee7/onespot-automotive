@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { SpecList } from "@/components/ecu/spec-list";
 import { CompatibilitySelector } from "@/components/powertronic/compatibility-selector";
 import { InstallationEnquiryForm } from "@/components/powertronic/installation-enquiry-form";
-import { AccessoryMedia, HeroProductImage } from "@/components/powertronic/product-media";
-import { collectionHref } from "@/components/powertronic/collection";
+import { AccessoryMedia } from "@/components/powertronic/product-media";
+import { collectionHref, type GenFilter } from "@/components/powertronic/collection";
 import { ENQUIRY_ID, SELECTOR_ID } from "@/components/powertronic/shared";
-import { MapMesh, TechGrid } from "@/components/powertronic/tech-art";
 import { ProductGallery } from "@/components/product-detail/product-gallery";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
+import { MediaFrame } from "@/components/shared/media-frame";
 import { Reveal } from "@/components/shared/reveal";
+import { Section } from "@/components/shared/section";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { POWERTRONIC_CONTENT as C } from "@/content/powertronic";
-import { POWERTRONIC } from "@/lib/powertronic/constants";
+import { GENERATION_TBC, POWERTRONIC, PRICE_ON_REQUEST, customerFitmentView } from "@/lib/powertronic/constants";
 import { formatDate, formatINR } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -29,38 +32,28 @@ export const metadata: Metadata = {
   openGraph: { title: `${C.seo.title} | Onespot Automotive`, description: C.seo.description, url: POWERTRONIC.pagePath },
 };
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-function SectionHead({ n, eyebrow, title, id, children }: { n: number; eyebrow: string; title: string; id: string; children?: React.ReactNode }) {
-  return (
-    <Reveal>
-      <p className="eyebrow mb-6">
-        <span className="tabular-nums">{pad(n)}</span> · {eyebrow}
-      </p>
-      <h2 id={id} className="display max-w-4xl text-[clamp(2.25rem,5vw,4.5rem)]">
-        {title}
-        <span className="text-brand">.</span>
-      </h2>
-      {children}
-    </Reveal>
-  );
-}
+// The wording of the status customers see on a listing that is not verified yet
+const NEEDS_CONFIRMATION = customerFitmentView({ status: "NEEDS_VERIFICATION", isActive: true }).label;
 
 function OfficialLinks({ className }: { className?: string }) {
   return (
-    <ul className={cn("flex flex-wrap gap-2", className)}>
+    <ul className={cn("grid gap-x-8 sm:grid-cols-2", className)}>
       {C.officialReference.links.map((l) => (
         <li key={l.url}>
           <a
             href={l.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-2 rounded-sm border border-line px-3.5 font-heading text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors hover:border-brand hover:text-brand"
+            className="flex min-h-12 items-center justify-between gap-3 border-b border-line py-2 text-[0.9375rem] transition-colors hover:border-brand hover:text-brand"
           >
-            {l.label}
-            <ExternalLink className="size-3.5" aria-hidden="true" />
-            <span className="sr-only"> (opens in a new tab)</span>
+            <span>
+              {l.label}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </span>
+            <ExternalLink className="size-4 shrink-0 text-text-muted" aria-hidden="true" />
           </a>
         </li>
       ))}
@@ -70,8 +63,8 @@ function OfficialLinks({ className }: { className?: string }) {
 
 function PendingPanel({ text }: { text: string }) {
   return (
-    <div className="relative mt-10 overflow-hidden rounded-md border border-dashed border-line p-6 sm:p-8">
-      <p className="max-w-xl text-base leading-relaxed text-text-muted">{text}</p>
+    <div className="mt-10 rounded-panel border border-line p-6 sm:p-8">
+      <p className="type-body max-w-xl text-text-muted">{text}</p>
       <OfficialLinks className="mt-6" />
     </div>
   );
@@ -86,377 +79,314 @@ export default async function PowertronicPage({ searchParams }: PageProps<"/powe
     getPowertronicImages(),
   ]);
   const productName = POWERTRONIC.productName;
-  // Onespot-hosted (UPLOADED) photos only; with none, every section renders exactly as before.
+  // Onespot-hosted (UPLOADED) photos only; with none, the page has no product photos.
   const ecuImages = images[POWERTRONIC.productSku] ?? [];
   const galleryName = `${POWERTRONIC.brandName} ${productName}`;
   const makers = catalog.manufacturers;
   const modelCount = makers.reduce((n, m) => n + m.models.length, 0);
-  const features = C.features;
-  const specs = C.specifications;
-  const bothPending = features.length === 0 && specs.length === 0;
+  const records = makers.flatMap((m) => m.models.flatMap((x) => x.records));
+  // Real counts of the records: a generation is counted only where it is verified
+  const generations = (
+    [
+      { gen: "v4", title: "PowerTRONIC V4", text: "Listings where the V4 unit is verified for the motorcycle.", n: records.filter((r) => r.generation === "V4").length },
+      { gen: "v3", title: "PowerTRONIC V3", text: "Listings where the V3 unit is verified for the motorcycle.", n: records.filter((r) => r.generation === "V3").length },
+      { gen: "tbc", title: GENERATION_TBC, text: "The generation is not verified yet, so we confirm the right unit with you before you order.", n: records.filter((r) => r.generation === null).length },
+    ] satisfies { gen: GenFilter; title: string; text: string; n: number }[]
+  ).filter((g) => g.n > 0);
 
   return (
     <>
-      {/* 1 — HERO */}
-      <section aria-labelledby="pt-hero-title" className="relative isolate overflow-hidden border-b border-line bg-ink">
-        <TechGrid />
-        <div aria-hidden="true" className="absolute -right-40 -top-40 -z-10 size-[36rem] rounded-full bg-brand/10 blur-3xl" />
-        <div className="container-x grid items-center gap-12 pb-16 pt-14 sm:pb-24 sm:pt-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:pb-28">
+      <section aria-labelledby="pt-hero-title" className="border-b border-line bg-ink-2">
+        <div className="container-x grid items-center gap-x-16 gap-y-10 pb-12 pt-10 sm:pb-16 sm:pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:pb-20">
           <div>
-            <Breadcrumbs className="mb-10" items={[{ label: "Brands", href: "/brands" }, { label: "PowerTRONIC" }]} />
-            <p className="eyebrow mb-6 animate-in fade-in slide-in-from-bottom-2 duration-700" style={{ animationFillMode: "both" }}>
-              {C.hero.eyebrow}
-            </p>
-            <h1
-              id="pt-hero-title"
-              className="display text-[clamp(2.75rem,6.2vw,6rem)] animate-in fade-in slide-in-from-bottom-6 duration-700"
-              style={{ animationDelay: "100ms", animationFillMode: "both" }}
-            >
-              {C.hero.title.split(" ").map((word, i, all) => (
-                <span key={`${word}-${i}`} className={cn("block", i === all.length - 1 && all.length > 1 && "text-brand")}>
-                  {word}
-                </span>
-              ))}
+            <Breadcrumbs className="mb-8 lg:mb-12" items={[{ label: "Brands", href: "/brands" }, { label: "PowerTRONIC" }]} />
+            <p className="eyebrow mb-4">{C.hero.eyebrow}</p>
+            <h1 id="pt-hero-title" className="display type-h1 break-normal">
+              {C.hero.title}
             </h1>
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: "250ms", animationFillMode: "both" }}>
-              <p className="mt-8 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">{C.hero.subtitle}</p>
-              <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <Button asChild variant="brand" size="xl">
-                  <a href={`#${SELECTOR_ID}`}>
-                    Check compatibility <ArrowRight data-icon="inline-end" />
-                  </a>
-                </Button>
-                <Button asChild variant="outline-light" size="xl">
-                  <a href={`#${ENQUIRY_ID}`}>Installation enquiry</a>
-                </Button>
-              </div>
-            </div>
-          </div>
-          <div className="relative">
-            {ecuImages[0] ? <HeroProductImage image={ecuImages[0]} name={galleryName} /> : <MapMesh className="mx-auto max-w-xl" />}
-            {makers.length > 0 && (
-              <dl className="mt-8 grid grid-cols-2 border-t border-line">
-                <div className="border-r border-line pr-4 pt-5">
-                  <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">Manufacturers listed</dt>
-                  <dd className="mt-2 font-heading text-4xl font-bold tabular-nums">{makers.length}</dd>
-                </div>
-                <div className="pl-5 pt-5">
-                  <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">Models listed</dt>
-                  <dd className="mt-2 font-heading text-4xl font-bold tabular-nums">{modelCount}</dd>
-                </div>
-              </dl>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 2 — OVERVIEW */}
-      <section aria-labelledby="pt-overview-title" className="py-20 sm:py-28">
-        <div className="container-x grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
-          <SectionHead n={1} eyebrow="Overview" title="What it is" id="pt-overview-title" />
-          <Reveal delay={0.05} className="space-y-6 text-base leading-relaxed text-text-muted sm:text-lg lg:pt-16">
-            {C.overview.map((p, i) => (
-              <p key={i} className={cn(i === 0 && "font-heading text-xl font-medium leading-snug tracking-tight text-white sm:text-2xl")}>
-                {p}
-              </p>
-            ))}
-          </Reveal>
-        </div>
-        {ecuImages.length > 0 && (
-          <div className="container-x mt-16 grid gap-8 sm:mt-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
-            <Reveal>
-              <p className="eyebrow mb-4">Product gallery</p>
-              <h3 className="font-heading text-2xl font-bold uppercase tracking-tight sm:text-3xl">{galleryName}</h3>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-text-muted">
-                Official Race Dynamics product photos. Select an image to view it full screen.
-              </p>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <ProductGallery
-                images={ecuImages}
-                name={galleryName}
-                fit="contain"
-                preload={false}
-                sizes="(min-width: 1440px) 690px, (min-width: 1024px) 48vw, 100vw"
-              />
-            </Reveal>
-          </div>
-        )}
-      </section>
-
-      {/* 3 + 4 — ECU FEATURES · TECHNICAL SPECIFICATIONS */}
-      {bothPending ? (
-        <section aria-label="Features and specifications" className="border-t border-line bg-surface/40 py-20 sm:py-28">
-          <div className="container-x grid gap-16 lg:grid-cols-2 lg:gap-12">
-            <div>
-              <SectionHead n={2} eyebrow="ECU features" title="Features" id="pt-features-title" />
-              <PendingPanel text="Features will be listed here once confirmed with Race Dynamics. Until then, see the official product information." />
-            </div>
-            <div>
-              <SectionHead n={3} eyebrow="Technical specifications" title="Specifications" id="pt-specs-title" />
-              <PendingPanel text="Specifications will be listed here once confirmed with Race Dynamics. Until then, see the official product information." />
-            </div>
-          </div>
-        </section>
-      ) : (
-        <>
-          <section aria-labelledby="pt-features-title" className="border-t border-line bg-surface/40 py-20 sm:py-28">
-            <div className="container-x">
-              <SectionHead n={2} eyebrow="ECU features" title="Features" id="pt-features-title" />
-              {features.length ? (
-                <ul className="mt-14 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-                  {features.map((f, i) => (
-                    <li key={f.title} className="bg-ink">
-                      <Reveal delay={(i % 3) * 0.06} className="flex h-full flex-col p-6 sm:p-8">
-                        <span className="font-heading text-sm font-semibold tabular-nums text-brand">{pad(i + 1)}</span>
-                        <span aria-hidden="true" className="mt-4 block h-[2px] w-8 bg-brand" />
-                        <h3 className="mt-5 font-heading text-xl font-bold uppercase tracking-tight">{f.title}</h3>
-                        <p className="mt-3 flex-1 text-sm leading-relaxed text-text-muted">{f.body}</p>
-                        <a
-                          href={f.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-5 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-white"
-                        >
-                          Source: Race Dynamics <ExternalLink className="size-3" aria-hidden="true" />
-                          <span className="sr-only"> (opens in a new tab)</span>
-                        </a>
-                      </Reveal>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <PendingPanel text="Features will be listed here once confirmed with Race Dynamics. Until then, see the official product information." />
-              )}
-            </div>
-          </section>
-          <section aria-labelledby="pt-specs-title" className="border-t border-line py-20 sm:py-28">
-            <div className="container-x">
-              <SectionHead n={3} eyebrow="Technical specifications" title="Specifications" id="pt-specs-title" />
-              {specs.length ? (
-                <Reveal delay={0.05}>
-                  <dl className="mt-14 divide-y divide-line border-y border-line">
-                    {specs.map((s) => (
-                      <div key={s.label} className="grid gap-2 py-5 sm:grid-cols-[1fr_2fr] sm:gap-8">
-                        <dt className="font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">{s.label}</dt>
-                        <dd className="text-base">
-                          {s.value}{" "}
-                          <a href={s.sourceUrl} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center text-text-muted hover:text-white">
-                            <ExternalLink className="size-3" aria-hidden="true" />
-                            <span className="sr-only">Source (opens in a new tab)</span>
-                          </a>
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </Reveal>
-              ) : (
-                <PendingPanel text="Specifications will be listed here once confirmed with Race Dynamics. Until then, see the official product information." />
-              )}
-            </div>
-          </section>
-        </>
-      )}
-
-      {/* 5 — COMPATIBILITY SELECTOR */}
-      <section id={SELECTOR_ID} aria-labelledby="pt-selector-title" className="relative isolate scroll-mt-20 overflow-hidden border-t border-line bg-ink py-20 sm:py-28">
-        <TechGrid className="opacity-25" />
-        <div className="container-x">
-          <SectionHead n={4} eyebrow="Compatibility" title="Check your motorcycle" id="pt-selector-title">
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg">
-              Choose your manufacturer, model and model year. Models are listed exactly as they appear on our PowerTRONIC reference list.
-            </p>
-          </SectionHead>
-          <div className="mt-12">
-            <CompatibilitySelector
-              manufacturers={makers}
-              productName={productName}
-              whatsappNumber={settings.whatsappNumber}
-              initial={{ make: first(sp.make), model: first(sp.model), year: first(sp.year) }}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 6 — COMPATIBLE MOTORCYCLES */}
-      <section aria-labelledby="pt-list-title" className="border-t border-line bg-surface/40 py-20 sm:py-28">
-        <div className="container-x">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <SectionHead n={5} eyebrow="Motorcycles" title="On the list" id="pt-list-title">
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-muted">
-                Every motorcycle on our PowerTRONIC reference list, by manufacturer. &ldquo;To be confirmed&rdquo; means our team confirms the
-                exact fitment with you before you order.
-              </p>
-            </SectionHead>
-            {makers.length > 0 && (
-              <Button asChild variant="outline-light" size="lg" className="self-start lg:self-auto">
-                <Link href={POWERTRONIC.listPath}>
-                  All PowerTRONIC listings <ArrowRight data-icon="inline-end" />
-                </Link>
+            <p className="type-lead mt-6 max-w-xl text-text-muted">{C.hero.subtitle}</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild variant="brand" size="xl">
+                <a href={`#${SELECTOR_ID}`}>
+                  Check compatibility <ArrowRight data-icon="inline-end" />
+                </a>
               </Button>
+              <Button asChild variant="outline-light" size="xl">
+                <a href={`#${ENQUIRY_ID}`}>Installation enquiry</a>
+              </Button>
+            </div>
+            {makers.length > 0 && (
+              <p className="type-small mt-6 text-text-muted">
+                <span className="tabular-nums text-white">{count(modelCount, "model")}</span> from{" "}
+                <span className="tabular-nums text-white">{count(makers.length, "manufacturer")}</span> on our list.
+              </p>
             )}
           </div>
-          {makers.length > 0 ? (
-            <ul className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
-              {makers.map((m) => {
-                const records = m.models.reduce((n, x) => n + x.records.length, 0);
-                return (
-                  <li key={m.slug} className="bg-ink">
-                    <Link
-                      href={collectionHref({ make: m.slug })}
-                      className="group flex h-full flex-col justify-between gap-6 p-5 transition-colors hover:bg-surface sm:p-6"
-                    >
-                      <span className="flex items-start justify-between gap-3">
-                        <span className="font-heading text-base font-bold uppercase leading-tight tracking-tight sm:text-lg">{m.name}</span>
-                        <ArrowUpRight
-                          className="size-4 shrink-0 text-text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand"
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <span className="text-xs text-text-muted">
-                        <span className="font-heading text-2xl font-bold tabular-nums text-white">{m.models.length}</span>{" "}
-                        {m.models.length === 1 ? "model" : "models"}
-                        {records !== m.models.length && <> · {records} listings</>}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="mt-12 rounded-md border border-dashed border-line p-6 text-text-muted">
-              The motorcycle list is being prepared. {POWERTRONIC.notFoundMessage}
-            </p>
+          {ecuImages[0] && (
+            <MediaFrame
+              src={ecuImages[0].url}
+              alt={ecuImages[0].alt || galleryName}
+              ratio="4/3"
+              fit="plinth"
+              preload
+              sizes="(min-width: 1440px) 650px, (min-width: 1024px) 46vw, 100vw"
+              maxWidth={1400}
+              className="rounded-panel"
+              imageClassName="p-6 sm:p-10"
+            />
           )}
         </div>
       </section>
 
-      {/* 7 — ACCESSORIES */}
-      <section aria-labelledby="pt-acc-title" className="border-t border-line py-20 sm:py-28">
-        <div className="container-x">
-          <SectionHead n={6} eyebrow="Accessories" title="Add-ons" id="pt-acc-title">
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-muted">
-              Optional PowerTRONIC accessories. Compatibility with your motorcycle and unit is confirmed by our team before you order.
-            </p>
-          </SectionHead>
-          <ul className="mt-14 grid gap-4 md:grid-cols-2">
-            {accessories.map((a, i) => (
-              <li key={a.sku}>
-                <Reveal delay={i * 0.06} className="h-full">
-                  <article className="relative flex h-full flex-col justify-between gap-10 overflow-hidden rounded-md border border-line bg-surface p-6 sm:p-8">
-                    <span aria-hidden="true" className="absolute right-6 top-4 font-heading text-[7rem] font-bold leading-none text-white/[0.04] sm:text-[9rem]">
-                      {pad(i + 1)}
+      {/* Overview */}
+      <Section aria-labelledby="pt-overview-title">
+        <div className={cn("grid grid-cols-1 gap-x-20 gap-y-12", ecuImages.length > 0 && "lg:grid-cols-2")}>
+          <div>
+            <SectionHeading eyebrow="Overview" title="What it is" id="pt-overview-title" />
+            <div className="mt-8 max-w-xl space-y-5">
+              {C.overview.map((p, i) => (
+                <p key={i} className={i === 0 ? "type-lead" : "type-body text-text-muted"}>
+                  {p}
+                </p>
+              ))}
+            </div>
+          </div>
+          {ecuImages.length > 0 && (
+            <Reveal>
+              <h3 className="sr-only">Product gallery</h3>
+              {/* the hero already shows the first photo */}
+              <ProductGallery images={[...ecuImages.slice(1), ecuImages[0]]} name={galleryName} fit="contain" preload={false} sizes="(min-width: 1440px) 630px, (min-width: 1024px) 46vw, 100vw" />
+              <p className="type-small mt-4 text-text-muted">Official Race Dynamics product photos. Select an image to view it full screen.</p>
+            </Reveal>
+          )}
+        </div>
+      </Section>
+
+      {/* Compatibility selector */}
+      <Section id={SELECTOR_ID} aria-labelledby="pt-selector-title" tone="ink-2" className="scroll-mt-16">
+        <SectionHeading
+          eyebrow="Compatibility"
+          title="Check your motorcycle"
+          id="pt-selector-title"
+          description="Choose your manufacturer, model and model year. Models are listed exactly as they appear on our PowerTRONIC reference list."
+        />
+        <div className="mt-10">
+          <CompatibilitySelector
+            manufacturers={makers}
+            productName={productName}
+            whatsappNumber={settings.whatsappNumber}
+            initial={{ make: first(sp.make), model: first(sp.model), year: first(sp.year) }}
+          />
+        </div>
+      </Section>
+
+      {/* Motorcycles on the list, and the ECU generations */}
+      <Section aria-labelledby="pt-list-title">
+        <SectionHeading
+          eyebrow="Motorcycles"
+          title="On the list"
+          id="pt-list-title"
+          description={`Every motorcycle on our PowerTRONIC reference list, by manufacturer. "${NEEDS_CONFIRMATION}" on a listing means our team confirms the exact fitment with you before you order.`}
+          action={makers.length > 0 ? { href: POWERTRONIC.listPath, label: "All PowerTRONIC listings" } : undefined}
+        />
+        {makers.length > 0 ? (
+          <ul className="mt-10 grid gap-x-10 border-t border-line sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
+            {makers.map((m) => {
+              const listings = m.models.reduce((n, x) => n + x.records.length, 0);
+              return (
+                <li key={m.slug}>
+                  <Link
+                    href={collectionHref({ make: m.slug })}
+                    className="group flex min-h-16 items-center justify-between gap-4 border-b border-line py-3 transition-colors hover:border-brand"
+                  >
+                    <span className="type-h4 transition-colors group-hover:text-brand">{m.name}</span>
+                    <span className="flex shrink-0 items-center gap-3 text-sm tabular-nums text-text-muted">
+                      {count(m.models.length, "model")}
+                      {listings !== m.models.length && `, ${listings} listings`}
+                      <ArrowRight className="size-4 transition duration-300 ease-out-expo group-hover:translate-x-1 group-hover:text-brand" aria-hidden="true" />
                     </span>
-                    {(images[a.sku]?.length ?? 0) > 0 && (
-                      <div className="relative -mb-4">
-                        <AccessoryMedia images={images[a.sku]} name={`${POWERTRONIC.brandName} ${a.name}`} />
-                      </div>
-                    )}
-                    <div className="relative">
-                      <p className="font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">Race Dynamics</p>
-                      <h3 className="mt-3 font-heading text-2xl font-bold uppercase tracking-tight sm:text-3xl">{a.name}</h3>
-                      <p className="mt-3 text-sm text-text-muted">Compatibility confirmed by our team.</p>
-                    </div>
-                    <div className="relative flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-end sm:justify-between">
-                      <div>
-                        <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">Onespot price</p>
-                        <p className="mt-1 font-heading text-xl font-bold tabular-nums">{a.price ? formatINR(a.price) : "Price on request"}</p>
-                      </div>
-                      <div className="flex flex-col gap-2 sm:flex-row">
-                        {a.href && (
-                          <Button asChild variant="outline-light" size="lg">
-                            <Link href={a.href}>View</Link>
-                          </Button>
-                        )}
-                        <WhatsAppButton
-                          whatsappNumber={settings.whatsappNumber}
-                          variant="brand"
-                          label="Enquire"
-                          message={`Hi Onespot Automotive, I'd like to enquire about the Race Dynamics ${a.name}. My motorcycle is: `}
-                        />
-                      </div>
-                    </div>
-                  </article>
-                </Reveal>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="type-body mt-10 rounded-panel border border-line p-6 text-text-muted">The motorcycle list is being prepared. {POWERTRONIC.notFoundMessage}</p>
+        )}
+
+        {generations.length > 0 && (
+          <div className="mt-14 grid grid-cols-1 gap-x-16 gap-y-8 sm:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div>
+              <h3 className="type-h3">V3 or V4?</h3>
+              <p className="type-body mt-3 max-w-md text-text-muted">
+                PowerTRONIC has more than one ECU generation. A listing names one only once it is verified for that motorcycle; we never assume it.
+              </p>
+            </div>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {generations.map((g) => (
+                <li key={g.gen} className="card-surface card-link group relative flex flex-col p-5 sm:p-6">
+                  <p className="font-heading text-4xl font-semibold tabular-nums tracking-tight">{g.n}</p>
+                  <h4 className="type-h4 mt-3">
+                    <Link
+                      href={collectionHref({ gen: g.gen })}
+                      className="outline-none after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand"
+                    >
+                      {g.title}
+                    </Link>
+                  </h4>
+                  <p className="type-small mt-2 text-text-muted">{g.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Section>
+
+      {/* Features */}
+      <Section aria-labelledby="pt-features-title" tone="ink-2">
+        <SectionHeading eyebrow="ECU features" title="What it does" id="pt-features-title" />
+        {C.features.length ? (
+          <ul className="mt-10 grid gap-x-12 gap-y-10 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
+            {C.features.map((f) => (
+              <li key={f.title} className="flex flex-col border-t border-line-strong pt-5">
+                <h3 className="type-h4">{f.title}</h3>
+                <p className="mt-2.5 flex-1 text-[0.9375rem] leading-relaxed text-text-muted">{f.body}</p>
+                <a
+                  href={f.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex min-h-11 w-fit items-center gap-1.5 text-[0.8125rem] text-text-muted underline-offset-4 transition-colors hover:text-white hover:underline"
+                >
+                  Source: Race Dynamics <ExternalLink className="size-3.5" aria-hidden="true" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
               </li>
             ))}
           </ul>
-        </div>
-      </section>
+        ) : (
+          <PendingPanel text="Features will be listed here once confirmed with Race Dynamics. Until then, see the official product information." />
+        )}
+      </Section>
 
-      {/* 8 — INSTALLATION ENQUIRY */}
-      <section id={ENQUIRY_ID} aria-labelledby="pt-install-title" className="scroll-mt-20 border-t border-line bg-surface/40 py-20 sm:py-28">
-        <div className="container-x grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+      {/* Specifications */}
+      <Section aria-labelledby="pt-specs-title">
+        <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <SectionHeading eyebrow="Technical specifications" title="Specifications" id="pt-specs-title" className="lg:sticky lg:top-28 lg:self-start" />
+          {C.specifications.length ? (
+            <SpecList rows={C.specifications} />
+          ) : (
+            <PendingPanel text="Specifications will be listed here once confirmed with Race Dynamics. Until then, see the official product information." />
+          )}
+        </div>
+      </Section>
+
+      {/* Accessories */}
+      <Section aria-labelledby="pt-acc-title" tone="ink-2">
+        <SectionHeading
+          eyebrow="Accessories"
+          title="Add-ons"
+          id="pt-acc-title"
+          description="Optional PowerTRONIC accessories. Compatibility with your motorcycle and unit is confirmed by our team before you order."
+        />
+        <ul className="mt-10 grid gap-5 sm:mt-14 md:grid-cols-2">
+          {accessories.map((a) => (
+            <li key={a.sku} className="card-surface flex flex-col overflow-hidden">
+              <AccessoryMedia images={images[a.sku] ?? []} name={`${POWERTRONIC.brandName} ${a.name}`} />
+              <div className="flex flex-1 flex-col p-5 sm:p-7">
+                <p className="type-small text-text-muted">Race Dynamics</p>
+                <h3 className="type-h3 mt-1">{a.name}</h3>
+                <p className="type-small mt-2 text-text-muted">Compatibility confirmed by our team.</p>
+                <div className="mt-auto flex flex-col gap-5 pt-7 lg:flex-row lg:items-end lg:justify-between">
+                  <div>
+                    <p className="type-label text-text-muted">Onespot price</p>
+                    <p className="mt-1 font-heading text-xl font-semibold tabular-nums">{a.price ? formatINR(a.price) : PRICE_ON_REQUEST}</p>
+                  </div>
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    {a.href && (
+                      <Button asChild variant="surface" size="lg">
+                        <Link href={a.href}>
+                          View<span className="sr-only"> {a.name}</span>
+                        </Link>
+                      </Button>
+                    )}
+                    <WhatsAppButton
+                      whatsappNumber={settings.whatsappNumber}
+                      variant={a.href ? "ghost" : "surface"}
+                      label="Enquire"
+                      message={`Hi Onespot Automotive, I'd like to enquire about the Race Dynamics ${a.name}. My motorcycle is: `}
+                    />
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* Installation enquiry */}
+      <Section id={ENQUIRY_ID} aria-labelledby="pt-install-title" className="scroll-mt-16">
+        <div className="grid grid-cols-1 gap-x-20 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <div>
-            <SectionHead n={7} eyebrow="Installation" title={C.installation.heading} id="pt-install-title" />
-            <Reveal delay={0.05} className="mt-8 max-w-lg space-y-4 text-base leading-relaxed text-text-muted">
+            <SectionHeading eyebrow="Installation" title={C.installation.heading} id="pt-install-title" />
+            <div className="type-body mt-6 max-w-xl space-y-4 text-text-muted">
               {C.installation.paragraphs.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
-              <ol className="!mt-10 space-y-4 border-l border-line pl-6">
-                {["Tell us your motorcycle and year", "We confirm the exact PowerTRONIC fitment", "You get a quote before any work starts"].map((s, i) => (
-                  <li key={s} className="flex gap-4 text-sm text-white">
-                    <span className="font-heading font-semibold tabular-nums text-brand">{pad(i + 1)}</span>
-                    {s}
-                  </li>
-                ))}
-              </ol>
-              <div className="!mt-10">
-                <WhatsAppButton
-                  whatsappNumber={settings.whatsappNumber}
-                  variant="outline-light"
-                  label="Message us on WhatsApp"
-                  message="Hi Onespot Automotive, I'd like to enquire about a Race Dynamics PowerTRONIC installation for my motorcycle."
-                />
-              </div>
-            </Reveal>
-          </div>
-          <Reveal delay={0.08}>
-            <InstallationEnquiryForm initialBike={first(sp.bike)} />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 9 — FAQs */}
-      <section aria-labelledby="pt-faq-title" className="border-t border-line py-20 sm:py-28">
-        <div className="container-x grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-          <SectionHead n={8} eyebrow="FAQs" title="Questions" id="pt-faq-title" />
-          <Reveal delay={0.05}>
-            <Accordion type="single" collapsible className="border-t border-line">
-              {C.faqs.map((f, i) => (
-                <AccordionItem key={f.q} value={`faq-${i}`} className="border-b border-line">
-                  <AccordionTrigger className="rounded-none py-6 font-heading text-lg font-semibold tracking-tight hover:no-underline hover:text-brand sm:text-xl">
-                    {f.q}
-                  </AccordionTrigger>
-                  <AccordionContent className="pb-6 text-base leading-relaxed text-text-muted">
-                    <p>{f.a}</p>
-                  </AccordionContent>
-                </AccordionItem>
+            </div>
+            <ol className="mt-8 max-w-xl border-t border-line">
+              {["Tell us your motorcycle and year", "We confirm the exact PowerTRONIC fitment", "You get a quote before any work starts"].map((s, i) => (
+                <li key={s} className="flex gap-4 border-b border-line py-3.5 text-[0.9375rem]">
+                  <span aria-hidden="true" className="font-heading font-semibold tabular-nums text-brand">
+                    {i + 1}
+                  </span>
+                  {s}
+                </li>
               ))}
-            </Accordion>
-          </Reveal>
+            </ol>
+            <WhatsAppButton
+              className="mt-8"
+              whatsappNumber={settings.whatsappNumber}
+              variant="outline-light"
+              label="Message us on WhatsApp"
+              message="Hi Onespot Automotive, I'd like to enquire about a Race Dynamics PowerTRONIC installation for my motorcycle."
+            />
+          </div>
+          <InstallationEnquiryForm initialBike={first(sp.bike)} />
         </div>
-      </section>
+      </Section>
 
-      {/* 10 — OFFICIAL MANUFACTURER REFERENCE */}
-      <section aria-labelledby="pt-ref-title" className="relative isolate overflow-hidden border-t border-line bg-ink py-20 sm:py-24">
-        <TechGrid className="opacity-20" />
-        <div className="container-x grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-end">
+      {/* FAQs */}
+      <Section aria-labelledby="pt-faq-title" tone="ink-2">
+        <div className="grid grid-cols-1 gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <SectionHeading eyebrow="FAQs" title="Questions" id="pt-faq-title" className="lg:sticky lg:top-28 lg:self-start" />
+          <Accordion type="single" collapsible className="border-t border-line">
+            {C.faqs.map((f, i) => (
+              <AccordionItem key={f.q} value={`faq-${i}`} className="border-b border-line">
+                <AccordionTrigger className="type-h4 gap-6 py-5 hover:text-brand hover:no-underline">{f.q}</AccordionTrigger>
+                <AccordionContent className="type-body max-w-2xl pb-6 text-text-muted">
+                  <p>{f.a}</p>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </Section>
+
+      {/* Official manufacturer reference */}
+      <Section aria-labelledby="pt-ref-title" space="sm">
+        <div className="grid grid-cols-1 gap-x-16 gap-y-8 lg:grid-cols-2">
           <div>
-            <p className="eyebrow mb-6">
-              <span className="tabular-nums">{pad(9)}</span> · Official reference
-            </p>
-            <h2 id="pt-ref-title" className="font-heading text-2xl font-bold uppercase tracking-tight sm:text-3xl">
+            <h2 id="pt-ref-title" className="type-h3">
               From Race Dynamics
             </h2>
-            <p className="mt-5 max-w-xl text-sm leading-relaxed text-text-muted sm:text-base">{C.officialReference.note}</p>
+            <p className="mt-4 max-w-xl text-[0.9375rem] leading-relaxed text-text-muted">{C.officialReference.note}</p>
             {C.officialReference.checkedAt && (
-              <p className="mt-3 text-xs text-text-muted">Last checked {formatDate(C.officialReference.checkedAt)}</p>
+              <p className="mt-3 text-[0.8125rem] text-text-muted">Last checked {formatDate(C.officialReference.checkedAt)}</p>
             )}
           </div>
-          <OfficialLinks className="lg:justify-end" />
+          <OfficialLinks className="content-start border-t border-line" />
         </div>
-      </section>
+      </Section>
     </>
   );
 }

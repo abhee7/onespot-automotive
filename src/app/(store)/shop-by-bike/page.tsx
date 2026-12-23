@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BikeSelector } from "@/components/bike/bike-selector";
-import { ModelCard } from "@/components/bike/model-card";
+import { GarageStrip } from "@/components/bike/garage-strip";
+import { ModelRow } from "@/components/bike/model-card";
+import { ArrowLink } from "@/components/shared/arrow-link";
+import { Chip } from "@/components/shared/chip";
 import { PageHeader } from "@/components/shared/page-header";
-import { Reveal } from "@/components/shared/reveal";
 import { getBikeBrands } from "@/services/catalog";
 
 export const dynamic = "force-dynamic";
@@ -19,58 +20,57 @@ export default async function ShopByBikePage() {
     <>
       <PageHeader
         eyebrow="Shop by bike"
-        title="Your bike. Your style."
-        description="Find accessories made specifically for your machine. Always confirm fitment with Onespot before purchase."
+        title="Start with your motorcycle"
+        description="Choose the manufacturer, model and year to see the products listed for it. Always confirm fitment with Onespot before purchase."
         breadcrumbs={[{ label: "Shop by bike" }]}
       >
-        <BikeSelector brands={brands} variant="hero" className="max-w-5xl" />
+        <BikeSelector brands={brands} variant="hero" className="max-w-6xl" />
+        <GarageStrip />
       </PageHeader>
 
-      <section aria-label="Brands" className="border-b border-line">
-        <div className="container-x py-5">
-          <ul className="flex flex-wrap gap-2">
+      <div className="container-x section-y-sm">
+        <nav aria-label="Manufacturers">
+          <ul className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
             {brands.map((b) => (
               <li key={b.slug}>
-                <a
-                  href={`#${b.slug}`}
-                  className="inline-flex h-9 items-center rounded-sm border border-line px-3 font-heading text-xs font-semibold uppercase tracking-[0.14em] transition-colors hover:border-brand hover:text-brand"
-                >
-                  {b.name}
-                </a>
+                <Chip href={`#${b.slug}`}>{b.name}</Chip>
               </li>
             ))}
           </ul>
-        </div>
-      </section>
+        </nav>
 
-      <div className="container-x divide-y divide-line py-6">
-        {brands.map((b) => (
-          <section key={b.slug} id={b.slug} aria-labelledby={`brand-${b.slug}`} className="scroll-mt-28 py-14 sm:py-16">
-            <Reveal>
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mt-8 sm:mt-10">
+          {brands.map((b) => (
+            <section
+              key={b.slug}
+              id={b.slug}
+              aria-labelledby={`brand-${b.slug}`}
+              className="grid scroll-mt-28 gap-x-16 gap-y-6 border-t border-line py-10 sm:py-14 lg:grid-cols-[17rem_minmax(0,1fr)]"
+            >
+              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 lg:flex-col lg:items-start lg:justify-start">
                 <div>
-                  <p className="eyebrow mb-3">{b.country ?? "Brand"}</p>
-                  <h2 id={`brand-${b.slug}`} className="display text-3xl sm:text-4xl">
+                  <h2 id={`brand-${b.slug}`} className="display type-h2">
                     {b.name}
                   </h2>
+                  <p className="type-small mt-2 text-text-muted">
+                    {b.country ? `${b.country} · ` : ""}
+                    <span className="tabular-nums">{b.models.length}</span> {b.models.length === 1 ? "model" : "models"}
+                  </p>
                 </div>
-                <Link
-                  href={`/shop-by-bike/${b.slug}`}
-                  className="font-heading text-xs font-semibold uppercase tracking-[0.18em] underline-offset-4 hover:text-brand hover:underline"
-                >
-                  All {b.name} models
-                </Link>
+                <ArrowLink href={`/shop-by-bike/${b.slug}`}>
+                  View {b.name}
+                </ArrowLink>
               </div>
-            </Reveal>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {b.models.map((m) => (
-                <li key={m.slug}>
-                  <ModelCard brand={b} model={m} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+              <ul className="grid content-start gap-x-10 sm:grid-cols-2">
+                {b.models.map((m) => (
+                  <li key={m.slug}>
+                    <ModelRow brand={b} model={m} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
     </>
   );

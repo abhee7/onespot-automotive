@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { Check, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import type { z } from "zod";
 import { submitEnquiry } from "@/actions/storefront";
@@ -11,8 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { enquirySchema } from "@/validations/storefront";
 import { Field, describedBy, inputClass, selectTriggerClass, textareaClass } from "./field";
+import { formErrorBox, formStyle } from "./form-style";
 
 type In = z.input<typeof enquirySchema>;
 type Out = z.output<typeof enquirySchema>;
@@ -107,11 +109,13 @@ export function EnquiryForm({
 
   if (sent) {
     return (
-      <div role="status" className="rounded-md border border-line bg-surface p-8 text-center">
-        <CheckCircle2 className="mx-auto size-9 text-brand" strokeWidth={1.5} aria-hidden="true" />
-        <h3 className="mt-5 font-heading text-2xl font-bold uppercase tracking-tight">{successTitle}</h3>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-text-muted">{successBody}</p>
-        <Button type="button" variant="outline-light" size="lg" className="mt-6" onClick={() => setSent(false)}>
+      <div role="status" className="rounded-panel border border-line bg-surface px-6 py-10 sm:p-10">
+        <span className="flex size-11 items-center justify-center rounded-full bg-brand text-ink">
+          <Check className="size-5" strokeWidth={2.5} aria-hidden="true" />
+        </span>
+        <h3 className="type-h3 mt-6">{successTitle}</h3>
+        <p className="mt-2.5 max-w-md text-base leading-relaxed text-text-muted">{successBody}</p>
+        <Button type="button" variant="outline-light" size="lg" className="mt-7" onClick={() => setSent(false)}>
           Send another
         </Button>
       </div>
@@ -123,10 +127,10 @@ export function EnquiryForm({
 
   return (
     // method="post": a submit before hydration must never put the visitor's details in the URL
-    <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5" aria-busy={pending}>
+    <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className={cn("space-y-6", formStyle)} aria-busy={pending}>
       <input type="hidden" {...register("type")} />
       <input type="hidden" {...register("productId")} />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
         <Field id={id("name")} label="Your name" required error={err("name")}>
           <Input
             id={id("name")}
@@ -214,7 +218,7 @@ export function EnquiryForm({
 
       <div aria-live="polite">
         {formError && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className={formErrorBox}>
             {formError}
           </p>
         )}

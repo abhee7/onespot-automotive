@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { EnquireLink } from "@/components/ecu/enquire-link";
+import { SelectField } from "@/components/ecu/select-field";
 import { Button } from "@/components/ui/button";
 import { configKey, fuelxHref, resolveLine, STANDARD_CONFIG, visibleLines, type FuelxEntry } from "@/lib/ecu/compat";
 import { LINES } from "@/lib/ecu/families";
 import { formatINR } from "@/lib/format";
 import { PRICE_ON_REQUEST } from "@/lib/powertronic/constants";
-import { cn } from "@/lib/utils";
-import { whatsAppLinkProps, resolveWhatsAppNumber } from "@/lib/whatsapp";
 import { fuelxMessage } from "./message";
 import { StateBadge } from "./state-badge";
 
@@ -38,8 +38,8 @@ export function FuelxSelector({ entries, whatsappNumber, initial }: { entries: F
   const configName = configs.find(([k]) => k === config)?.[1] ?? null;
 
   return (
-    <div className="rounded-md border border-line bg-surface p-5 sm:p-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8">
+      <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
         <Field id="fxs-make" step={1} label="Manufacturer" value={make} onChange={(v) => [setMake(v), setModel(""), setConfig(""), setYear("")]} empty="Choose" options={makers} />
         <Field id="fxs-model" step={2} label="Model" value={model} disabled={!make} onChange={(v) => [setModel(v), setConfig(""), setYear("")]} empty="Choose" options={models} />
         <Field
@@ -55,27 +55,27 @@ export function FuelxSelector({ entries, whatsappNumber, initial }: { entries: F
         <Field id="fxs-year" step={4} label="Model year" value={year} disabled={!model} onChange={setYear} empty="Choose" options={model ? [...years.map((y) => [String(y), String(y)] as const), [UNKNOWN, "Not listed / not sure"]] : []} />
       </div>
 
-      <div aria-live="polite" className="mt-6">
+      <div aria-live="polite" className="mt-7 border-t border-line pt-6">
         {!ready ? (
-          <p className="text-sm text-text-muted">Choose your motorcycle to see which FuelX products are listed for it.</p>
+          <p className="type-body text-text-muted">Choose your motorcycle to see which FuelX products are listed for it.</p>
         ) : (
           <ul className="grid gap-4 lg:grid-cols-2">
             {answers.map((a) => {
               const name = LINES[a.line].name;
               const bike = `${makerName} ${modelName}`;
               const hit = a.state === "verified" && a.matches.length === 1 ? a.matches[0] : null;
-              const wa = whatsAppLinkProps(fuelxMessage({ product: hit?.listing.name ?? name, bike, configuration: hit?.configuration ?? configName, year: query.year }), resolveWhatsAppNumber(whatsappNumber));
+              const message = fuelxMessage({ product: hit?.listing.name ?? name, bike, configuration: hit?.configuration ?? configName, year: query.year });
               return (
-                <li key={a.line} className="flex flex-col rounded-md border border-line bg-ink p-5">
+                <li key={a.line} className="flex flex-col rounded-card border border-line bg-ink-2 p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="font-heading text-lg font-bold uppercase tracking-tight">{name}</h3>
+                    <h3 className="type-h3">{name}</h3>
                     <StateBadge state={a.state} />
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-text-muted">{a.reason}</p>
+                  <p className="mt-3 text-[0.9375rem] leading-relaxed text-text-muted">{a.reason}</p>
                   {a.matches.length > 0 && (
-                    <ul className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+                    <ul className="mt-5 divide-y divide-line border-y border-line text-[0.9375rem]">
                       {a.matches.slice(0, 6).map((m) => (
-                        <li key={m.id} className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+                        <li key={m.id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2.5">
                           <span>
                             {[m.configuration, m.yearLabel].filter(Boolean).join(" · ")}
                           </span>
@@ -84,7 +84,7 @@ export function FuelxSelector({ entries, whatsappNumber, initial }: { entries: F
                       ))}
                     </ul>
                   )}
-                  <div className="mt-auto flex flex-col gap-2 pt-5 sm:flex-row">
+                  <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row">
                     {hit?.listing.href ? (
                       <Button asChild variant="brand" size="lg" className="sm:flex-1">
                         <Link href={hit.listing.href}>
@@ -92,13 +92,14 @@ export function FuelxSelector({ entries, whatsappNumber, initial }: { entries: F
                         </Link>
                       </Button>
                     ) : (
-                      <Button asChild variant={a.state === "unsupported" ? "outline-light" : "brand"} size="lg" className="sm:flex-1">
-                        <a {...wa}>
-                          <MessageCircle data-icon="inline-start" />
-                          {a.state === "unsupported" ? "Ask us" : "Enquire"}
-                          <span className="sr-only"> about {name} on WhatsApp (opens in a new tab)</span>
-                        </a>
-                      </Button>
+                      <EnquireLink
+                        message={message}
+                        label={a.state === "unsupported" ? "Ask us" : "Enquire"}
+                        about={name}
+                        whatsappNumber={whatsappNumber}
+                        variant={a.state === "unsupported" ? "surface" : "brand"}
+                        className="sm:flex-1"
+                      />
                     )}
                     {a.matches.length > 0 && (
                       <Button asChild variant="outline-light" size="lg" className="sm:flex-1">
@@ -136,27 +137,13 @@ function Field({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="mb-2 flex items-center gap-2 font-heading text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">
-        <span className={cn("tabular-nums", disabled ? "" : "text-brand")}>{step}</span> {label}
-      </label>
-      <div className="relative">
-        <select
-          id={id}
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value)}
-          className="h-12 w-full appearance-none rounded-md border border-line bg-ink px-3.5 pr-10 text-sm text-white transition-colors hover:border-white/40 focus-visible:border-brand disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <option value="">{empty}</option>
-          {options.map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
-      </div>
-    </div>
+    <SelectField id={id} step={step} label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{empty}</option>
+      {options.map(([v, l]) => (
+        <option key={v} value={v}>
+          {l}
+        </option>
+      ))}
+    </SelectField>
   );
 }

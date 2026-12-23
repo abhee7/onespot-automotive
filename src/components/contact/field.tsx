@@ -1,9 +1,10 @@
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-export const inputClass = "h-11 rounded-md border-line bg-surface px-3 text-sm";
-export const textareaClass = "min-h-32 rounded-md border-line bg-surface px-3 py-2.5 text-sm";
-export const selectTriggerClass = "h-11 w-full rounded-md border-line bg-surface px-3 text-sm";
+// 16px text in the controls, so iOS does not zoom in on focus
+export const inputClass = "h-11 px-3 text-base";
+export const textareaClass = "min-h-32 px-3 py-2.5 text-base";
+export const selectTriggerClass = "h-11 w-full px-3 text-base";
 
 type FieldProps = {
   id: string;
@@ -19,18 +20,18 @@ type FieldProps = {
 export function Field({ id, label, error, hint, required, className, children }: FieldProps) {
   return (
     <div className={cn("space-y-2", className)}>
-      <Label htmlFor={id} className="font-heading text-[11px] font-semibold uppercase tracking-[0.16em]">
+      <Label htmlFor={id} className="text-sm font-medium">
         {label}
         {required && <span className="text-brand" aria-hidden="true"> *</span>}
       </Label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-text-muted">
+        <p id={`${id}-hint`} className="text-sm leading-relaxed text-text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-danger">
+        <p id={`${id}-error`} role="alert" className="text-sm leading-relaxed text-danger">
           {error}
         </p>
       )}

@@ -18,8 +18,8 @@ const ICON = { ok: BadgeCheck, warn: AlertTriangle, bad: XCircle, info: CircleHe
 function Line({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   const Icon = ICON[tone];
   return (
-    <p className={cn("mt-1.5 flex items-start gap-1.5 text-xs leading-snug", TONE[tone])}>
-      <Icon className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+    <p className={cn("mt-2 flex items-start gap-2 text-[0.8125rem] leading-5", TONE[tone])}>
+      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>
   );
@@ -64,7 +64,7 @@ export function LineFitStatus({ info }: { info: LineFitInfo | undefined }) {
       const names = [...new Set(fitment.rows.map((r) => `${r.brandName} ${r.model}`))];
       parts.push(
         <Line key="fit" tone="info">
-          Fits selected motorcycles only ({names.slice(0, 2).join(", ")}
+          Listed for selected motorcycles only ({names.slice(0, 2).join(", ")}
           {names.length > 2 ? ` and ${names.length - 2} more` : ""}). Check your make, model, variant and year.
         </Line>,
       );
@@ -72,8 +72,8 @@ export function LineFitStatus({ info }: { info: LineFitInfo | undefined }) {
   }
   if (electrical) {
     parts.push(
-      <p key="el" className="mt-1.5 flex items-start gap-1.5 text-xs leading-snug text-text-muted">
-        <Zap className="mt-px size-3.5 shrink-0 text-brand" aria-hidden="true" />
+      <p key="el" className="mt-2 flex items-start gap-2 text-[0.8125rem] leading-5 text-text-muted">
+        <Zap className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
         <span>Electrical part: professional installation recommended.</span>
       </p>,
     );

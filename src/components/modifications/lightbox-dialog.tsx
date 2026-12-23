@@ -2,9 +2,11 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { imageUrl } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export type LightboxImage = { url: string; alt: string; caption?: string };
 
@@ -86,7 +88,8 @@ export function LightboxDialog({ images, index, onIndexChange, title = "Image vi
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onIndexChange(null)}>
       <DialogContent
-        className="top-0 left-0 h-dvh max-w-none translate-x-0 translate-y-0 content-center gap-0 rounded-none border-0 bg-ink/95 p-0 sm:max-w-none"
+        showCloseButton={false}
+        className="left-0 top-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-ink/97 p-0 ring-0 sm:max-w-none"
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") step(1);
           if (e.key === "ArrowLeft") step(-1);
@@ -96,50 +99,83 @@ export function LightboxDialog({ images, index, onIndexChange, title = "Image vi
         <DialogDescription className="sr-only">
           {current ? `Image ${index! + 1} of ${count}: ${current.alt}` : "Image"}
         </DialogDescription>
-        {current && (
-          <figure
-            className="relative mx-auto h-[calc(100dvh-7rem)] w-full max-w-6xl touch-pan-y select-none"
-            {...swipe.handlers}
-          >
-            <Image
-              key={current.url}
-              src={imageUrl(current.url, 1800)}
-              alt={current.alt}
-              fill
-              sizes="100vw"
-              draggable={false}
-              className="object-contain"
-              style={swipe.dragX ? { transform: `translateX(${swipe.dragX}px)` } : undefined}
-              loading="eager"
-            />
-          </figure>
-        )}
-        <div className="flex h-20 items-center justify-between gap-4 px-5 sm:px-10">
-          <p className="min-w-0 truncate text-xs text-text-muted">
+
+        <div className="flex h-16 shrink-0 items-center justify-between gap-4 px-4 sm:px-8">
+          <p className="min-w-0 text-sm text-text-muted">
             <span className="tabular-nums text-white">
               {index !== null ? index + 1 : 0} / {count}
             </span>
-            {current?.caption && <span className="ml-3">{current.caption}</span>}
           </p>
+          <DialogClose asChild>
+            <Button type="button" variant="glass" size="icon-touch" className="rounded-full" aria-label="Close image viewer">
+              <X />
+            </Button>
+          </DialogClose>
+        </div>
+
+        <div className="relative min-h-0 flex-1">
+          {current && (
+            <figure className="absolute inset-0 touch-pan-y select-none sm:inset-x-24" {...swipe.handlers}>
+              <Image
+                key={current.url}
+                src={imageUrl(current.url, 1800)}
+                alt={current.alt}
+                fill
+                sizes="100vw"
+                draggable={false}
+                className="object-contain"
+                style={swipe.dragX ? { transform: `translateX(${swipe.dragX}px)` } : undefined}
+                loading="eager"
+              />
+            </figure>
+          )}
           {count > 1 && (
-            <div className="flex gap-2">
-              <button
+            <>
+              <Button
                 type="button"
+                variant="glass"
+                size="icon-touch"
                 onClick={() => step(-1)}
                 aria-label="Previous image"
-                className="flex size-11 items-center justify-center rounded-md border border-line transition-colors hover:border-brand hover:text-brand"
+                className="absolute left-4 top-1/2 -mt-[22px] rounded-full sm:left-8"
               >
-                <ChevronLeft className="size-5" />
-              </button>
-              <button
+                <ChevronLeft />
+              </Button>
+              <Button
                 type="button"
+                variant="glass"
+                size="icon-touch"
                 onClick={() => step(1)}
                 aria-label="Next image"
-                className="flex size-11 items-center justify-center rounded-md border border-line transition-colors hover:border-brand hover:text-brand"
+                className="absolute right-4 top-1/2 -mt-[22px] rounded-full sm:right-8"
               >
-                <ChevronRight className="size-5" />
-              </button>
-            </div>
+                <ChevronRight />
+              </Button>
+            </>
+          )}
+        </div>
+
+        <div className="shrink-0 px-4 py-4 sm:px-8">
+          {current?.caption && <p className="mx-auto max-w-3xl text-center text-sm text-white/85">{current.caption}</p>}
+          {count > 1 && count <= 12 && (
+            <ul className={cn("mx-auto hidden w-fit gap-2 sm:flex", current?.caption && "mt-4")}>
+              {images.map((img, i) => (
+                <li key={`${img.url}-${i}`}>
+                  <button
+                    type="button"
+                    onClick={() => onIndexChange(i)}
+                    aria-label={`Show image ${i + 1}`}
+                    aria-current={i === index}
+                    className={cn(
+                      "relative block size-14 overflow-hidden rounded-lg border-2 bg-surface transition-[border-color,opacity]",
+                      i === index ? "border-brand" : "border-transparent opacity-60 hover:opacity-100",
+                    )}
+                  >
+                    <Image src={imageUrl(img.url, 160)} alt="" fill sizes="56px" className="object-cover" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </DialogContent>

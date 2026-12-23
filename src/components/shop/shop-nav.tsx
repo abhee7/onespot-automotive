@@ -15,6 +15,15 @@ type ShopNav = {
   clearAll: () => void;
 };
 
+/** Number of filters in use, for the badge on the mobile filter button. */
+export function activeFilterCount(state: UrlState, ignoreBike = false): number {
+  return (
+    state.category.length +
+    state.brand.length +
+    [state.q, state.min, state.max, state.availability, ignoreBike ? undefined : state.bike].filter((v) => v != null).length
+  );
+}
+
 const Ctx = createContext<ShopNav | null>(null);
 
 export function useShopNav(): ShopNav {
@@ -92,8 +101,8 @@ export function PendingFade({ children, className }: { children: React.ReactNode
 export function PendingBar() {
   const { pending } = useShopNav();
   return (
-    <div aria-hidden="true" className="h-px w-full overflow-hidden bg-transparent">
-      {pending && <div className="h-px w-full animate-pulse bg-brand" />}
+    <div aria-hidden="true" className="h-0.5 w-full overflow-hidden">
+      {pending && <div className="h-full w-full animate-pulse bg-brand" />}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bike, Check, Plus, X } from "lucide-react";
+import { ArrowRight, Check, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { bikeHref, useGarage } from "@/lib/stores/garage";
@@ -22,51 +22,56 @@ export function GaragePanel({ brands, onNavigate }: { brands: BikeBrandDTO[]; on
 
   return (
     <div>
-      <h2 className="font-heading text-sm font-bold uppercase tracking-[0.18em]">My garage</h2>
+      <h2 className="type-h4">My Garage</h2>
+      <p className="type-small mt-1 text-text-muted">
+        {bikes.length === 0 ? "Add your bike to see the parts listed for it." : "The bike in use sets the fitment notes across the site."}
+      </p>
 
-      {bikes.length === 0 ? (
-        <p className="mt-3 text-sm text-text-muted">Add your bike to see parts that fit.</p>
-      ) : (
-        <ul className="mt-4 divide-y divide-line border-y border-line">
+      {bikes.length > 0 && (
+        <ul className="mt-5 space-y-3">
           {bikes.map((b) => {
             const active = b.id === activeId;
+            const name = `${b.brandName} ${b.model} ${b.year}`;
             return (
-              <li key={b.id} className="py-3">
-                <div className="flex items-start justify-between gap-3">
+              <li key={b.id} className={cn("rounded-lg border p-4 transition-colors", active ? "border-brand bg-brand-soft" : "border-line bg-surface")}>
+                <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-text-muted">{b.brandName}</p>
-                    <p className="truncate font-heading text-base font-semibold">
-                      {b.model} <span className="tabular-nums text-text-muted">{b.year}</span>
+                    <p className="text-[0.8125rem] text-text-muted">{b.brandName}</p>
+                    <p className="type-h4 truncate">
+                      {b.model} <span className="font-normal tabular-nums text-text-muted">{b.year}</span>
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => remove(b.id)}
-                    aria-label={`Remove ${b.brandName} ${b.model} ${b.year} from garage`}
-                    className="flex size-7 shrink-0 items-center justify-center rounded-sm text-text-muted transition-colors hover:text-danger"
+                    aria-label={`Remove ${name} from garage`}
+                    className="-mr-2.5 -mt-2.5 flex size-11 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:text-danger"
                   >
-                    <X className="size-4" />
+                    <Trash2 className="size-4" aria-hidden="true" />
                   </button>
                 </div>
-                <div className="mt-2 flex items-center gap-3 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setActive(b.id)}
-                    aria-pressed={active}
-                    className={cn(
-                      "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2 font-heading font-semibold uppercase tracking-[0.12em] transition-colors",
-                      active ? "border-brand text-brand" : "border-line text-text-muted hover:border-white hover:text-white",
-                    )}
-                  >
-                    {active && <Check className="size-3" aria-hidden="true" />}
-                    {active ? "Active" : "Set active"}
-                  </button>
+                <div className="mt-1 flex flex-wrap items-center gap-x-5 text-sm">
+                  {active ? (
+                    <span className="inline-flex min-h-11 items-center gap-1.5 font-heading font-medium text-white">
+                      <Check className="size-4 text-brand" aria-hidden="true" />
+                      In use
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setActive(b.id)}
+                      className="inline-flex min-h-11 items-center font-heading font-medium text-text-muted underline-offset-4 transition-colors hover:text-white hover:underline"
+                    >
+                      Use this bike<span className="sr-only">: {name}</span>
+                    </button>
+                  )}
                   <Link
                     href={bikeHref(b)}
                     onClick={onNavigate}
-                    className="font-heading font-semibold uppercase tracking-[0.12em] underline-offset-4 hover:text-brand hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1.5 font-heading font-medium underline-offset-4 transition-colors hover:text-brand hover:underline"
                   >
-                    Browse accessories
+                    See parts<span className="sr-only"> for {name}</span>
+                    <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                 </div>
               </li>
@@ -75,28 +80,25 @@ export function GaragePanel({ brands, onNavigate }: { brands: BikeBrandDTO[]; on
         </ul>
       )}
 
-      <div className="mt-4">
+      <div className="mt-5">
         {bikes.length === 0 || adding ? (
           <BikeSelector
             brands={brands}
             variant="compact"
-            submitLabel="Add & browse"
+            submitLabel="Save and see parts"
             onSelect={() => {
               setAdding(false);
               onNavigate?.();
             }}
           />
         ) : (
-          <Button type="button" variant="outline-light" size="lg" className="w-full" onClick={() => setAdding(true)}>
+          <Button type="button" variant="surface" size="lg" className="w-full" onClick={() => setAdding(true)}>
             <Plus data-icon="inline-start" />
-            Add a bike
+            Add another bike
           </Button>
         )}
       </div>
-      <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-text-muted">
-        <Bike className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-        Always confirm fitment with Onespot before purchase.
-      </p>
+      <p className="mt-4 text-[0.8125rem] leading-5 text-text-muted">Saved on this device only. Always confirm fitment with Onespot before purchase.</p>
     </div>
   );
 }

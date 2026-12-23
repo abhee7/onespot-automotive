@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MessageCircle, ShieldCheck, Wrench } from "lucide-react";
+import { CompareBar } from "@/components/compare/compare-bar";
 import { FitBanner } from "@/components/bike/fit-banner";
 import { EnquiryForm } from "@/components/contact/enquiry-form";
 import { ElectricalWarning } from "@/components/product-detail/electrical-warning";
@@ -10,9 +12,11 @@ import { isElectricalProduct } from "@/lib/policy/fitment";
 import { ProductPurchase } from "@/components/product-detail/product-purchase";
 import { ProductSections } from "@/components/product-detail/product-sections";
 import { RelatedProducts, RelatedSkeleton } from "@/components/product-detail/related-products";
+import { StickyColumn } from "@/components/product-detail/sticky-column";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { RatingStars } from "@/components/shared/rating-stars";
 import { Reveal } from "@/components/shared/reveal";
+import { Section } from "@/components/shared/section";
 import { discountPercent, imageUrl, stockState } from "@/lib/format";
 import { getStoreSettings } from "@/lib/settings";
 import { absoluteUrl } from "@/lib/site";
@@ -124,6 +128,9 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
   );
 
+  // on phones the product's own bar with price and "Add to cart" uses the bottom of the screen
+  const compareBar = <CompareBar className="max-lg:hidden" />;
+
   if (powertronic) {
     return (
       <>
@@ -139,6 +146,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         <Suspense fallback={<RelatedSkeleton />}>
           <RelatedProducts product={product} />
         </Suspense>
+        {compareBar}
       </>
     );
   }
@@ -151,14 +159,21 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         <Suspense fallback={<RelatedSkeleton />}>
           <RelatedProducts product={product} />
         </Suspense>
+        {compareBar}
       </>
     );
   }
 
+  const highlights = [
+    { Icon: Wrench, text: "Installation available on request" },
+    { Icon: MessageCircle, text: "Fitment check via WhatsApp" },
+    { Icon: ShieldCheck, text: settings.demoMode ? "Demo checkout — no payment taken" : "No online payment: we confirm your order first" },
+  ];
+
   return (
-    <div className="pt-16 sm:pt-24">
+    <>
       {ldScript}
-      <div className="container-x pb-20 pt-8 sm:pb-28">
+      <div className="container-x pb-6 pt-6 sm:pb-10 sm:pt-8">
         <Breadcrumbs
           items={[
             { label: "Shop", href: "/shop" },
@@ -166,28 +181,32 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             { label: product.category.name, href: `/categories/${product.category.slug}` },
             { label: product.name },
           ]}
-          className="mb-8"
+          className="mb-6 sm:mb-8"
         />
 
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+        {/* Phones: gallery, purchase, details. From lg the purchase column stays beside the gallery and the details. */}
+        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-y-12 xl:gap-x-16">
+          <div className="min-w-0">
             <ProductGallery images={product.images} name={product.name} discount={pct} />
           </div>
 
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="font-heading text-[11px] font-medium uppercase tracking-[0.18em] text-brand">
-                {product.brand ? `${product.brand.name}` : product.category.name}
-              </p>
-            </div>
-            <h1 className="display mt-4 text-4xl sm:text-5xl">{product.name}</h1>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-              {product.rating && product.rating.count > 0 ? (
+          <StickyColumn className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            {product.brand ? (
+              <Link href={`/brands/${product.brand.slug}`} className="inline-block text-[0.9375rem] font-medium text-brand underline-offset-4 hover:underline">
+                {product.brand.name}
+              </Link>
+            ) : (
+              <p className="text-[0.9375rem] font-medium text-brand">{product.category.name}</p>
+            )}
+            {/* Sentence case: product names carry model codes and finishes that are hard to read in capitals */}
+            <h1 className="mt-2 text-balance break-words font-heading text-[1.75rem] font-semibold leading-[1.12] tracking-tight sm:text-4xl xl:text-[2.625rem]">
+              {product.name}
+            </h1>
+            {product.rating && product.rating.count > 0 && (
+              <a href="#reviews" className="mt-3 inline-block">
                 <RatingStars value={product.rating.average} count={product.rating.count} size={15} />
-              ) : (
-                <span className="text-xs text-text-muted">No reviews yet</span>
-              )}
-            </div>
+              </a>
+            )}
 
             <ProductPurchase
               product={card}
@@ -197,58 +216,53 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
               url={url}
               whatsappNumber={settings.whatsappNumber}
             >
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-text-muted">{product.shortDescription}</p>
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-white/80">{product.shortDescription}</p>
               <FitBanner fitment={product.fitment} />
               {isElectricalProduct({ sku: product.sku, categorySlug: product.category.slug, parentCategorySlug: product.category.parent?.slug }) && <ElectricalWarning />}
             </ProductPurchase>
 
-            <ul className="mt-8 grid gap-4 border-t border-line pt-6 text-xs text-text-muted sm:grid-cols-3">
-              <li className="flex items-start gap-2.5">
-                <Wrench className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-                Installation available on request
-              </li>
-              <li className="flex items-start gap-2.5">
-                <MessageCircle className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-                Fitment check via WhatsApp
-              </li>
-              <li className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-                {settings.demoMode ? "Demo checkout — no payment taken" : "No online payment: we confirm your order first"}
-              </li>
+            <ul className="mt-7 space-y-2.5 border-t border-line pt-6 text-sm text-text-muted">
+              {highlights.map(({ Icon, text }) => (
+                <li key={text} className="flex items-start gap-3">
+                  <Icon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                  {text}
+                </li>
+              ))}
             </ul>
-          </div>
-        </div>
+          </StickyColumn>
 
-        <div className="mt-20 sm:mt-28">
-          <ProductSections product={product} brands={bikeBrands} whatsappNumber={settings.whatsappNumber} />
+          <div className="min-w-0 lg:col-start-1">
+            <ProductSections product={product} brands={bikeBrands} settings={settings} />
+          </div>
         </div>
       </div>
 
-      <section aria-label="Product enquiry" className="border-t border-line bg-surface/40 py-20 sm:py-24">
-        <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.2fr]">
-          <Reveal>
-            <p className="eyebrow mb-4">Product enquiry</p>
-            <h2 className="display text-4xl sm:text-5xl">Ask about this part</h2>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-text-muted">
-              Unsure about fitment, installation or availability? Send us your bike details and we will get back to you.
-            </p>
-          </Reveal>
-          <EnquiryForm
-            type="PRODUCT"
-            idPrefix="pe"
-            productId={product.id}
-            defaultSubject={`Enquiry: ${product.name}`}
-            defaultMessage={`Hi, I'd like to know more about ${product.name} (${product.sku}).`}
-            submitLabel="Send enquiry"
-            successTitle="Enquiry sent"
-            messageLabel="Your question"
-          />
-        </div>
-      </section>
+      <Section tone="ink-2" divided aria-labelledby="enquiry-title" containerClassName="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+        <Reveal>
+          <p className="eyebrow mb-4">Product enquiry</p>
+          <h2 id="enquiry-title" className="display type-h2">
+            Ask about this part
+          </h2>
+          <p className="type-body mt-5 max-w-md text-text-muted">
+            Unsure about fitment, installation or availability? Send us your bike details and we will get back to you.
+          </p>
+        </Reveal>
+        <EnquiryForm
+          type="PRODUCT"
+          idPrefix="pe"
+          productId={product.id}
+          defaultSubject={`Enquiry: ${product.name}`}
+          defaultMessage={`Hi, I'd like to know more about ${product.name} (${product.sku}).`}
+          submitLabel="Send enquiry"
+          successTitle="Enquiry sent"
+          messageLabel="Your question"
+        />
+      </Section>
 
       <Suspense fallback={<RelatedSkeleton />}>
         <RelatedProducts product={product} />
       </Suspense>
-    </div>
+      {compareBar}
+    </>
   );
 }
