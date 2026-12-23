@@ -265,6 +265,6 @@ Smaller limits:
 - Compare rows line up only when products use the same specification label.
 - Filter counts are store-wide, so on a bike page a brand can show more products than are listed for that bike.
 - Star averages include approved sample reviews.
-- Wishlist "Move all to cart" drops the chosen option and skips made-to-order products with no stock.
+- Wishlist "Move all to cart" skips products with options and made-to-order products, and says so: they need a choice on their own page.
 - Motorcycle photos are illustrative stock pictures, and say so.
 - Modifications, gallery and reviews were checked only with empty or temporary data, because no real records are published yet.
