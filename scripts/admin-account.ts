@@ -1,6 +1,7 @@
 // Administrator accounts from the command line, for when nobody can do it in the admin (the first Super Admin, a lost phone).
 //
 //   npx tsx --conditions=react-server scripts/admin-account.ts list
+//   npx tsx --conditions=react-server scripts/admin-account.ts create     --email owner@example.com [--name "Full name"] [--apply]
 //   npx tsx --conditions=react-server scripts/admin-account.ts make-super --email owner@example.com [--apply]
 //   npx tsx --conditions=react-server scripts/admin-account.ts reset-link --email owner@example.com [--apply]
 //   npx tsx --conditions=react-server scripts/admin-account.ts reset-mfa  --email owner@example.com [--apply]
@@ -11,14 +12,17 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { createClient } from "@supabase/supabase-js";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { supabaseConfig, supabaseFetch } from "../src/lib/account/config";
 import { randomToken, sha256 } from "../src/lib/auth/crypto";
+import { hashPassword } from "../src/lib/auth/passwords";
 import { ADMIN_ROLES, ROLE_LABELS, isAdminRole } from "../src/lib/auth/permissions";
 import { cliDatabase, type DbTarget } from "./security/db-target";
 
-const COMMANDS = ["list", "make-super", "reset-link", "reset-mfa"] as const;
+const COMMANDS = ["list", "create", "make-super", "reset-link", "reset-mfa"] as const;
 type Command = (typeof COMMANDS)[number];
-export type Args = { command: Command; email: string | null; apply: boolean; allowRemote: boolean };
+export type Args = { command: Command; email: string | null; name?: string; apply: boolean; allowRemote: boolean };
 const LINK_MINUTES = 30;
 
 export function parseArgs(argv: string[]): Args | string {
@@ -27,13 +31,57 @@ export function parseArgs(argv: string[]): Args | string {
   const i = argv.indexOf("--email");
   const email = i >= 0 ? (argv[i + 1] ?? "").trim().toLowerCase() : null;
   if (command !== "list" && !email?.includes("@")) return `${command} needs --email <address>`;
-  return { command, email, apply: argv.includes("--apply"), allowRemote: argv.includes("--allow-remote") };
+  const n = argv.indexOf("--name");
+  const name = n >= 0 ? (argv[n + 1] ?? "").trim().slice(0, 80) : "";
+  return { command, email, ...(name ? { name } : {}), apply: argv.includes("--apply"), allowRemote: argv.includes("--allow-remote") };
 }
 
 type Log = (line: string) => void;
+type SendInvite = (email: string) => Promise<string | null>;
+
+/** Asks Supabase to email the link where the new administrator chooses a password. Returns what went wrong, if anything. */
+async function sendInvite(email: string): Promise<string | null> {
+  const config = supabaseConfig();
+  if (!config) return "SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are not set";
+  const client = createClient(config.url, config.key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: supabaseFetch } });
+  const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  return error ? (error.code ?? `HTTP ${error.status ?? "no answer"}`) : null;
+}
+
+/** A Super Admin who signs in with a Supabase password, or an existing administrator moving to one. */
+async function createCommand(db: PrismaClient, args: Args, log: Log, invite: SendInvite): Promise<number> {
+  const email = args.email!;
+  const user = await db.user.findUnique({ where: { email }, select: { id: true, role: true, isActive: true, authUserId: true } });
+  if (user && (!isAdminRole(user.role) || !user.isActive)) {
+    log("This email belongs to a customer or a disabled account. Nothing was changed.");
+    return 1;
+  }
+  if (user?.authUserId) {
+    log("This administrator already signs in through Supabase. Use \"Forgot password\" on the admin sign-in page for a new password.");
+    return 0;
+  }
+  log(user ? `Plan: Invite this ${ROLE_LABELS[user.role]} to sign in through Supabase. The present password works until the emailed link is used.` : "Plan: Create a Super Admin who signs in through Supabase, and email a link to choose the password (valid 24 hours).");
+  if (!args.apply) {
+    log("Dry run: run again with --apply to do it.");
+    return 0;
+  }
+  const authInvitedAt = new Date();
+  const passwordHash = await hashPassword(randomToken()); // nobody knows it: only the emailed link opens this account
+  await db.$transaction(async (tx) => {
+    const { id } = user
+      ? await tx.user.update({ where: { id: user.id }, data: { authInvitedAt }, select: { id: true } })
+      : await tx.user.create({ data: { email, name: args.name ?? email.split("@")[0], role: "SUPER_ADMIN", passwordHash, authInvitedAt }, select: { id: true } });
+    await tx.auditLog.create({
+      data: { action: user ? "ADMIN_SUPABASE_INVITE" : "ADMIN_CREATE", severity: "ALERT", summary: `${user ? "Administrator invited to sign in through Supabase" : "New Super Admin account"} from the command line`, actorRole: "CLI", entity: "User", entityId: id, requestId: randomUUID(), ip: "cli" },
+    });
+  });
+  const problem = await invite(email);
+  log(problem ? `The account is ready, but the email was not sent (${problem}). Use "Forgot password" on the admin sign-in page to send it again.` : "Done. Open the link in the email, choose a password, then sign in at /admin/login and set up the authenticator app.");
+  return 0;
+}
 
 /** Runs one command and returns the exit code. `db` is a Prisma client (a fake one in tests). */
-export async function runAccountCommand(db: PrismaClient, args: Args, target: DbTarget, log: Log = console.log): Promise<number> {
+export async function runAccountCommand(db: PrismaClient, args: Args, target: DbTarget, log: Log = console.log, invite: SendInvite = sendInvite): Promise<number> {
   log(`Database host: ${target.host}${target.isLocal ? " (this computer)" : " (REMOTE)"} · ${args.apply ? "APPLY" : "dry run, nothing is written"}`);
   if (args.apply && !target.isLocal && !args.allowRemote) {
     log("Refusing to write to a database that is not on this computer. Add --allow-remote if that is intended.");
@@ -44,14 +92,16 @@ export async function runAccountCommand(db: PrismaClient, args: Args, target: Db
     const users = await db.user.findMany({
       where: { role: { in: [...ADMIN_ROLES] } },
       orderBy: [{ role: "asc" }, { email: "asc" }],
-      select: { email: true, role: true, isActive: true, mfaEnabledAt: true, lastLoginAt: true },
+      select: { email: true, role: true, isActive: true, mfaEnabledAt: true, lastLoginAt: true, authUserId: true },
     });
     for (const u of users) {
-      log(`${u.email}  ${ROLE_LABELS[u.role]}  ${u.isActive ? "active" : "DISABLED"}  two-factor ${u.mfaEnabledAt ? "on" : "off"}  last sign-in ${u.lastLoginAt?.toISOString().slice(0, 16) ?? "never"}`);
+      log(`${u.email}  ${ROLE_LABELS[u.role]}  ${u.isActive ? "active" : "DISABLED"}  two-factor ${u.mfaEnabledAt ? "on" : "off"}  password ${u.authUserId ? "Supabase" : "shop"}  last sign-in ${u.lastLoginAt?.toISOString().slice(0, 16) ?? "never"}`);
     }
     if (!users.length) log("No administrator accounts.");
     return 0;
   }
+
+  if (args.command === "create") return createCommand(db, args, log, invite);
 
   const user = await db.user.findUnique({ where: { email: args.email! }, select: { id: true, role: true, isActive: true, mfaEnabledAt: true } });
   if (!user || !isAdminRole(user.role)) {
@@ -63,12 +113,12 @@ export async function runAccountCommand(db: PrismaClient, args: Args, target: Db
     return 1;
   }
 
-  const plans: Record<Exclude<Command, "list">, string> = {
+  const plans: Record<Exclude<Command, "list" | "create">, string> = {
     "make-super": `Change the role from ${ROLE_LABELS[user.role]} to Super Admin and sign the account out everywhere.`,
-    "reset-link": `Create a one-time link to set a new password, valid ${LINK_MINUTES} minutes. Older unused links stop working.`,
+    "reset-link": `Create a one-time link to set a new password, valid ${LINK_MINUTES} minutes. Older unused links stop working. An account that uses Supabase goes back to the shop's own password.`,
     "reset-mfa": "Switch two-factor sign-in off, delete the recovery codes and sign the account out everywhere. A new authenticator is set up at the next sign-in.",
   };
-  const command = args.command as Exclude<Command, "list">;
+  const command = args.command;
   if (command === "make-super" && user.role === "SUPER_ADMIN") {
     log("This account is already a Super Admin. Nothing to do.");
     return 0;

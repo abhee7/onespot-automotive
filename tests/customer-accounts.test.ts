@@ -33,6 +33,8 @@ vi.mock("@/lib/rate-limit", () => ({
   clearLimit: vi.fn(),
   overLimit: async (scope: string) => world.limited.has(scope),
 }));
+// administrators are covered in admin-supabase.test.ts
+vi.mock("@/services/admin/supabase-admin", () => ({ adminPasswordSet: async () => false }));
 vi.mock("@/lib/db", () => {
   const find = (where: Partial<Row>) => world.customers.find((c) => (where.authUserId ? c.authUserId === where.authUserId : c.email === where.email)) ?? null;
   const customer = {
@@ -62,7 +64,7 @@ const lastMail = () => fake.state.mails.at(-1)!;
 const choose = (password = PASS, m = lastMail()) => setAccountPasswordAction({ type: m.type, token: m.token, password, confirm: password });
 async function join(email: string, password = PASS) {
   expect(await createAccountAction({ name: "Asha Rider", email })).toEqual({ ok: true });
-  expect(await choose(password)).toEqual({ ok: true });
+  expect(await choose(password)).toMatchObject({ ok: true });
 }
 
 beforeAll(async () => {
@@ -72,6 +74,7 @@ afterAll(() => fake.close());
 beforeEach(() => {
   process.env.SUPABASE_URL = fake.url;
   process.env.SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
+  process.env.CUSTOMER_ACCOUNTS = "on";
   world.jar.clear();
   world.customers.length = 0;
   world.limited.clear();
@@ -87,6 +90,10 @@ describe("switched off", () => {
     expect(accountsEnabled()).toBe(false);
     expect((await createAccountAction({ name: "Asha", email: "a@example.com" })).ok).toBe(false);
     await expect(requireAccount()).rejects.toThrow("NOT FOUND");
+    process.env.SUPABASE_URL = fake.url;
+    process.env.CUSTOMER_ACCOUNTS = "";
+    expect(accountsEnabled()).toBe(false);
+    process.env.CUSTOMER_ACCOUNTS = "on";
     process.env.SUPABASE_URL = "http://shop.example.com";
     expect(accountsEnabled()).toBe(false);
     process.env.SUPABASE_URL = "https://x.supabase.co";
@@ -106,7 +113,7 @@ describe("opening an account", () => {
     await createAccountAction({ name: "Someone", email: " Asha@Example.com " });
     expect(world.customers[0].authUserId).toBeNull();
     expect(await getAccount()).toBeNull();
-    expect(await choose()).toEqual({ ok: true });
+    expect(await choose()).toEqual({ ok: true, data: { next: "/account" } });
     // the earlier guest orders belong to the same customer record, whose name is kept
     expect(await getAccount()).toEqual({ customerId: "guest", name: "Asha K", email: "asha@example.com" });
   });

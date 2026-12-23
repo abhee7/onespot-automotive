@@ -6,7 +6,9 @@ import { forgetSession, mailClient, sessionClient } from "@/lib/account/client";
 import { audit, reportError } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { clearLimit, clientIp, limitKey, overLimit } from "@/lib/rate-limit";
+import { accountsEnabled } from "@/lib/account/config";
 import { linkAccount } from "@/services/account";
+import { adminPasswordSet } from "@/services/admin/supabase-admin";
 import { accountNext, createAccountSchema, forgotSchema, setPasswordSchema, signInSchema } from "@/validations/account";
 import type { ActionResult } from "@/types";
 
@@ -35,7 +37,7 @@ async function tooManyEmails(email: string): Promise<boolean> {
 export async function createAccountAction(raw: unknown): Promise<ActionResult> {
   const parsed = createAccountSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: CHECK_FIELDS, fieldErrors: parsed.error.flatten().fieldErrors };
-  const client = mailClient();
+  const client = accountsEnabled() ? mailClient() : null;
   if (!client) return { ok: false, error: OFF };
   if (parsed.data.website) return { ok: true };
   const { email, name } = parsed.data;
@@ -52,7 +54,7 @@ export async function createAccountAction(raw: unknown): Promise<ActionResult> {
 export async function forgotAccountPasswordAction(raw: unknown): Promise<ActionResult> {
   const parsed = forgotSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: CHECK_FIELDS, fieldErrors: parsed.error.flatten().fieldErrors };
-  const client = mailClient();
+  const client = accountsEnabled() ? mailClient() : null;
   if (!client) return { ok: false, error: OFF };
   if (parsed.data.website) return { ok: true };
   const { email } = parsed.data;
@@ -64,8 +66,11 @@ export async function forgotAccountPasswordAction(raw: unknown): Promise<ActionR
   return { ok: true };
 }
 
-/** Step 2, for new accounts and for forgotten passwords: the emailed link plus the chosen password. Signs the customer in. */
-export async function setAccountPasswordAction(raw: unknown): Promise<ActionResult> {
+/**
+ * Step 2, for new accounts and for forgotten passwords: the emailed link plus the chosen password. Signs a customer in.
+ * An administrator is sent to the admin sign-in instead, where the second factor is asked.
+ */
+export async function setAccountPasswordAction(raw: unknown): Promise<ActionResult<{ next: "/account" | "/admin/login" }>> {
   const parsed = setPasswordSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: CHECK_FIELDS, fieldErrors: parsed.error.flatten().fieldErrors };
   if (await overLimit("account-link", await clientIp(), 10, 15 * MIN)) return { ok: false, error: TOO_MANY };
@@ -95,6 +100,16 @@ export async function setAccountPasswordAction(raw: unknown): Promise<ActionResu
     if (others.error) throw failure(others.error);
 
     stage = "connect";
+    if (await adminPasswordSet({ authUserId: user.id, email: user.email! })) {
+      await client.auth.signOut({ scope: "local" });
+      await forgetSession();
+      return { ok: true, data: { next: "/admin/login" } };
+    }
+    if (!accountsEnabled()) {
+      await client.auth.signOut({ scope: "local" });
+      await forgetSession();
+      return { ok: false, error: OFF };
+    }
     const { customerId, isNew } = await linkAccount(db, { authUserId: user.id, email: user.email!, name: user.user_metadata?.name });
     await clearLimit(limitKey("account-signin", user.email!.toLowerCase()));
     await audit({
@@ -103,7 +118,7 @@ export async function setAccountPasswordAction(raw: unknown): Promise<ActionResu
       entityId: customerId,
       summary: isNew ? "A customer confirmed their email address and opened an account" : "A customer set a new account password from an emailed link",
     });
-    return { ok: true };
+    return { ok: true, data: { next: "/account" } };
   } catch (e) {
     await forgetSession();
     await reportError("setAccountPasswordAction", e);
@@ -117,7 +132,7 @@ export async function signInAction(raw: unknown, next: unknown): Promise<ActionR
   const { email, password } = parsed.data;
   const [byDevice, byEmail] = await Promise.all([overLimit("account-signin-ip", await clientIp(), 20, 15 * MIN), overLimit("account-signin", email, 10, 15 * MIN)]);
   if (byDevice || byEmail) return { ok: false, error: `${TOO_MANY} You can also use “Forgot password”.` };
-  const client = await sessionClient();
+  const client = accountsEnabled() ? await sessionClient() : null;
   if (!client) return { ok: false, error: OFF };
   try {
     const { data, error } = await client.auth.signInWithPassword({ email, password });

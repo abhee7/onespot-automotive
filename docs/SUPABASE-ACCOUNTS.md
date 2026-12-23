@@ -1,9 +1,10 @@
-# Customer accounts with Supabase
+# Sign-in with Supabase
 
 Customers can open an account, see their orders and check out faster. Ordering without an account still works.
 Supabase holds only email addresses, scrambled passwords and sessions. Orders and customer records stay in our own database.
 
-**Accounts are off until both settings below exist.** Without them the account pages answer "not found" and nothing links to them.
+**Accounts for customers are off until all three settings below exist.** Without them the account pages answer "not found" and nothing links to them.
+Administrators need only the first two.
 
 ## Setting it up (owner)
 
@@ -14,6 +15,7 @@ Never send a key in a chat or an email, and never commit one.
 3. In Vercel (Production; the second project's values in Preview) add, then redeploy:
    - `SUPABASE_URL`
    - `SUPABASE_PUBLISHABLE_KEY`
+   - `CUSTOMER_ACCOUNTS` = `on` (only after step 6)
 4. **Authentication → Providers → Email**: keep "Confirm email" **on**, minimum password length 12, no required character types.
    Turn off every sign-in method that is not used.
 5. **Authentication → URL Configuration**: Site URL = the shop's address, without a slash at the end.
@@ -42,17 +44,24 @@ Never send a key in a chat or an email, and never commit one.
 
 Our side is tested against a small stand-in for Supabase (`tests/support/fake-supabase.ts`). That does not replace step 9.
 
-To switch accounts off again, remove the two settings and redeploy. Orders and guest checkout are not affected.
+To switch accounts off again, remove `CUSTOMER_ACCOUNTS` and redeploy. Orders and guest checkout are not affected.
 
-## Next step: the admin sign-in (not built)
+## Administrators
 
-The admin keeps its present sign-in for now. The plan, as its own reviewed change:
+An administrator can sign in with a Supabase password. Everything after the password stays in the shop: roles, the
+authenticator app (two-factor), the 30-minute rules, signing out other devices and the activity log.
 
-1. **Supabase replaces the password check and the reset email only.** `User`, roles, permissions, `AdminSession` (30-minute rules, sign-out of others, re-confirmation) and the audit log stay as they are. This keeps one permission system.
-2. **Use a separate Supabase project for staff**, with sign-ups turned off. A customer account can then never become an admin account.
-3. Add `User.authUserId`. It is filled in once per person by a Super Admin or by `scripts/admin-account.ts`, never by matching an email address at sign-in.
-4. **Two-factor:** keep our own authenticator check at first. It already covers recovery codes and one-time use of each code.
-5. **No lock-out:** both sign-ins work side by side behind a setting until each admin has signed in through Supabase. `scripts/admin-account.ts` stays as the way back in.
-6. Remove the old password columns only in a later release.
+Create one, or move an existing administrator over (without `--apply` it only says what it would do; a live database also needs `--allow-remote`):
 
-Needed first: a real email address for each admin. The present ones end in `.demo` and cannot receive email.
+```
+npx tsx --conditions=react-server scripts/admin-account.ts create --email you@example.com --apply
+```
+
+1. Supabase emails a link. It connects the account only within 24 hours.
+2. Choose a password. The page then goes to the admin sign-in.
+3. Sign in and set up the authenticator app. Nothing else in the admin opens before that. Keep the recovery codes.
+
+- A customer account never becomes an administrator, even with the same email address. Only the command above invites one.
+- An account uses either Supabase or the shop's own password, never both. Other administrators keep their present password.
+- **If Supabase is down**, connected administrators cannot sign in. Way back in: `scripts/admin-account.ts reset-link`. It sets a shop password again and disconnects Supabase for that account. The authenticator is still asked.
+- Administrators need steps 1 to 5 and 7 above. Supabase's built-in email sender is enough for addresses in the Supabase team.

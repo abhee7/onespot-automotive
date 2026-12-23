@@ -150,6 +150,12 @@ model User {
   sessions          AdminSession[]
   recoveryCodes     MfaRecoveryCode[]
   resetTokens       PasswordResetToken[]
+
+  /// The Supabase account that holds this administrator's password. Empty: the password is checked against passwordHash.
+  /// Never matched by email address at sign-in; set only when an invited person opens the emailed link (services/admin/supabase-admin).
+  authUserId    String?   @unique
+  /// When this administrator was invited to sign in through Supabase. The invitation ends after 24 hours.
+  authInvitedAt DateTime?
 }
 
 /// One signed-in admin browser. The signed cookie only names the row; the row decides whether it is still valid.

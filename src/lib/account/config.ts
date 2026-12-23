@@ -27,7 +27,7 @@ function isSecretKey(key: string): boolean {
   }
 }
 
-/** Null until both values are set: the account pages then answer "not found" and nothing links to them. */
+/** Null until both values are set. */
 export function supabaseConfig(): SupabaseConfig | null {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
   const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
@@ -44,7 +44,11 @@ export function supabaseConfig(): SupabaseConfig | null {
   return { url, key };
 }
 
-export const accountsEnabled = () => supabaseConfig() !== null;
+/**
+ * Accounts for customers need a second, separate switch: administrators can use Supabase before an email service for
+ * customers is set up. While off, the customer pages answer "not found" and nothing links to them.
+ */
+export const accountsEnabled = () => supabaseConfig() !== null && process.env.CUSTOMER_ACCOUNTS?.trim().toLowerCase() === "on";
 
 export function isAccountCookie(name: string): boolean {
   return name === ACCOUNT_COOKIE || name.startsWith(`${ACCOUNT_COOKIE}.`) || name.startsWith(`${ACCOUNT_COOKIE}-`);

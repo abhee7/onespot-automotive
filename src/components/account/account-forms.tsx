@@ -240,8 +240,8 @@ function SetPassword() {
       onSubmit={handleSubmit((v) =>
         run(
           () => setAccountPasswordAction(v),
-          () => {
-            router.replace("/account");
+          (r) => {
+            router.replace(r.data.next);
             router.refresh();
           },
         ),
@@ -262,7 +262,7 @@ function SetPassword() {
         />
       </Field>
       <FormError>{error}</FormError>
-      <Submit pending={pending}>Save password and sign in</Submit>
+      <Submit pending={pending}>Save password</Submit>
       {error && (
         <p className="text-[0.9375rem]">
           <Link href="/account/forgot" className={link}>
