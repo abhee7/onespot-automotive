@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
 type RevealProps = {
@@ -10,12 +10,15 @@ type RevealProps = {
   className?: string;
 };
 
-/** Fade + slide-in on scroll. Renders static content for reduced-motion users. */
-export function Reveal({ children, delay = 0, y = 24, className }: RevealProps) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+/**
+ * Fade + slide-in on scroll. The server always sends the hidden start state, so `data-reveal` lets
+ * globals.css show it straight away for reduced-motion users and without JavaScript.
+ * Not for content above the fold: use the `animate-rise` class there.
+ */
+export function Reveal({ children, delay = 0, y = 20, className }: RevealProps) {
   return (
     <motion.div
+      data-reveal=""
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}

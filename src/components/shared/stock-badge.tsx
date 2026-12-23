@@ -20,12 +20,12 @@ export function StockBadge({ stock, lowStockThreshold, hideInStock = false, clas
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 font-heading text-[11px] font-medium uppercase tracking-[0.12em]",
+        "inline-flex items-center gap-2 font-heading text-[0.8125rem] font-medium",
         config.text,
         className,
       )}
     >
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", config.dot)} />
+      <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", config.dot)} />
       {config.label}
     </span>
   );

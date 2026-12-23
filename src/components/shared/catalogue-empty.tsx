@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { PackageSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
@@ -15,19 +15,14 @@ export function CatalogueEmpty({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "mx-auto max-w-2xl rounded-md border border-dashed border-line px-6 py-16 text-center sm:px-12",
-        className,
-      )}
-    >
+    <div className={cn("mx-auto max-w-3xl rounded-panel border border-line bg-ink-2 px-6 py-14 text-center sm:px-14 sm:py-20", className)}>
       <PackageSearch className="mx-auto size-9 text-brand" strokeWidth={1.25} aria-hidden="true" />
-      <h2 className="display mt-6 text-3xl sm:text-4xl">Products are being updated. Check back soon.</h2>
-      <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-text-muted">
+      <h2 className="display type-h2 mt-6">Products are being updated. Check back soon.</h2>
+      <p className="type-body mx-auto mt-5 max-w-md text-text-muted">
         We are adding verified parts and accessories to the online catalogue. Message us on WhatsApp for availability,
         prices and fitment for your bike.
       </p>
-      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
         <WhatsAppButton
           whatsappNumber={whatsappNumber}
           message={message}
@@ -35,7 +30,7 @@ export function CatalogueEmpty({
           variant="brand"
           size="lg"
         />
-        <Button asChild variant="outline-light" size="lg">
+        <Button asChild variant="surface" size="lg">
           <Link href="/shop-by-bike">Shop by bike</Link>
         </Button>
       </div>

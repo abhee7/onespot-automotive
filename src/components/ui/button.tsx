@@ -22,6 +22,13 @@ const buttonVariants = cva(
           "rounded-md bg-brand font-heading font-semibold uppercase tracking-[0.12em] text-ink hover:bg-brand-hover",
         "outline-light":
           "rounded-md border-white/40 bg-transparent font-heading font-semibold uppercase tracking-[0.12em] text-white hover:border-white hover:bg-white hover:text-ink",
+        // storefront only (see docs/STOREFRONT-REDESIGN.md)
+        surface:
+          "border-line-strong bg-surface-2 font-heading font-semibold text-white hover:border-brand hover:bg-brand hover:text-ink",
+        glass:
+          "border-white/20 bg-ink/60 font-heading font-semibold text-white backdrop-blur-md hover:border-white/50 hover:bg-ink/80",
+        "brand-link":
+          "font-heading font-semibold text-brand underline-offset-4 hover:text-white hover:underline",
       },
       size: {
         default:
@@ -36,6 +43,8 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-10",
+        // 44px touch target for storefront icon buttons
+        "icon-touch": "size-11 [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {
