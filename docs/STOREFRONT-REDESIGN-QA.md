@@ -2,7 +2,7 @@
 
 23 December 2026, branch `feature/storefront-redesign`, tested in a Chromium browser against the local development server and the local database. The design itself is described in `STOREFRONT-REDESIGN.md`.
 
-**Result:** every tested flow works after the fixes below. No open code problem blocks release. The open points are supplier text in the product data, which needs the owner's decision.
+**Result:** every tested flow works after the fixes below. No open code problem blocks release. The main open point is supplier photos with promises printed on them.
 
 ## What was tested
 
@@ -34,7 +34,7 @@
 
 ## Open
 
-**Owner's decision:** product descriptions copied from the supplier make promises in the shop's name. On the live site on 23 December 2026, of 737 published products, 74 mention a lifetime warranty, 9 "Free Shipping Pan India" (shipping is ₹149 up to ₹4,999) and 15 "Trusted by…". Some supplier photos carry the same claims.
+**Supplier promises:** product descriptions copied from the supplier promised a lifetime warranty, free shipping or "Trusted by…" on 124 published products. With the owner's approval these phrases were removed from the live and local databases on 23 December 2026. Still open: some supplier photos have the same promises printed on them.
 
 **Low**
 
