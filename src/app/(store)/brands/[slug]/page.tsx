@@ -106,7 +106,7 @@ export default async function BrandPage({ params, searchParams }: PageProps<"/br
         {result.total > 0 ? (
           <>
             {result.items.length > 0 ? (
-              <ProductGrid products={result.items} className="mt-6" />
+              <ProductGrid products={result.items} priorityCount={4} className="mt-6" />
             ) : (
               <EmptyState
                 className="mt-6"

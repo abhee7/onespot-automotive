@@ -192,7 +192,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
 
           <StickyColumn className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             {product.brand ? (
-              <Link href={`/brands/${product.brand.slug}`} className="inline-block text-[0.9375rem] font-medium text-brand underline-offset-4 hover:underline">
+              <Link href={`/brands/${product.brand.slug}`} className="inline-block text-[0.9375rem] font-medium text-brand underline-offset-4 hover:underline max-lg:-my-2.5 max-lg:py-2.5">
                 {product.brand.name}
               </Link>
             ) : (

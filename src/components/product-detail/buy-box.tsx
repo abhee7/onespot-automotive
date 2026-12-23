@@ -44,7 +44,8 @@ function useScrolledPast(ref: React.RefObject<HTMLElement | null>): boolean {
   const [past, setPast] = useState(false);
   useEffect(() => {
     if (!ref.current) return;
-    const io = new IntersectionObserver(([e]) => setPast(!e.isIntersecting && e.boundingClientRect.bottom <= 0));
+    // the margin counts "still below the screen" as visible, so a jump past it (an anchor, a restored scroll) is noticed too
+    const io = new IntersectionObserver(([e]) => setPast(!e.isIntersecting && e.boundingClientRect.bottom <= 0), { rootMargin: "0px 0px 100000px 0px" });
     io.observe(ref.current);
     return () => io.disconnect();
   }, [ref]);

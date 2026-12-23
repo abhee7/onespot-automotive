@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bookmark, Check, Repeat, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { buildHref } from "@/components/build/build-href";
+import { useReturnFocus } from "@/components/shared/use-return-focus";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -29,6 +30,7 @@ export function BikeActions({ selection, brands, target = "listing" }: Props) {
   const save = useGarage((s) => s.save);
   const remove = useGarage((s) => s.remove);
   const [open, setOpen] = useState(false);
+  const returnFocus = useReturnFocus();
   const isSaved = hydrated && saved;
   const label = `${brand.name} ${model.model} ${year}`;
 
@@ -85,7 +87,7 @@ export function BikeActions({ selection, brands, target = "listing" }: Props) {
       <p className="mt-3 text-[0.8125rem] leading-5 text-text-muted">My Garage is saved on this device only.</p>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-[calc(100%-2rem)] rounded-lg bg-ink-2 p-6 sm:max-w-md sm:p-8">
+        <DialogContent {...returnFocus} className="max-w-[calc(100%-2rem)] rounded-lg bg-ink-2 p-6 sm:max-w-md sm:p-8">
           <DialogHeader>
             <DialogTitle className="type-h3">Change bike</DialogTitle>
             <DialogDescription className="text-[0.9375rem] leading-relaxed">Choose another motorcycle to see the accessories listed for it.</DialogDescription>

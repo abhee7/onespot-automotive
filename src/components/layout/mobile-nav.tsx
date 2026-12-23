@@ -118,10 +118,9 @@ export function MobileNav({ bikeBrands, categories = [], onSearch }: MobileNavPr
         side="right"
         showCloseButton={false}
         className="gap-0 border-line bg-ink-2 p-0 text-base data-[side=right]:w-full data-[side=right]:sm:max-w-md"
-        onCloseAutoFocus={(e) => {
+        onCloseAutoFocus={() => {
           if (!searchNext.current) return;
-          // the search dialog takes the focus instead of the menu button
-          e.preventDefault();
+          // the menu button gets the focus first, so closing the search returns there
           searchNext.current = false;
           onSearch?.();
         }}

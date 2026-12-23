@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { focusOnMount } from "@/components/shared/focus-on-mount";
 import {
   installationEnquirySchema,
   type InstallationEnquiryIn,
@@ -76,7 +77,7 @@ export function InstallationEnquiryForm({ initialBike }: { initialBike?: string 
     return (
       <div role="status" className="rounded-panel border border-line bg-surface p-8 text-center shadow-card sm:p-12">
         <CheckCircle2 className="mx-auto size-10 text-brand" strokeWidth={1.5} aria-hidden="true" />
-        <h3 className="type-h3 mt-5">Enquiry received</h3>
+        <h3 ref={focusOnMount} tabIndex={-1} className="type-h3 mt-5 outline-none">Enquiry received</h3>
         <p className="type-body mx-auto mt-3 max-w-md text-text-muted">
           Thanks. Our team will confirm PowerTRONIC compatibility for your motorcycle and call you back with a quote for the unit and
           installation.

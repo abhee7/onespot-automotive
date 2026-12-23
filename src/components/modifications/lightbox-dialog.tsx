@@ -3,6 +3,7 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useReturnFocus } from "@/components/shared/use-return-focus";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { imageUrl } from "@/lib/format";
@@ -84,10 +85,12 @@ export function LightboxDialog({ images, index, onIndexChange, title = "Image vi
   }
 
   const swipe = useSwipe(step, { enabled: count > 1 });
+  const returnFocus = useReturnFocus();
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onIndexChange(null)}>
       <DialogContent
+        {...returnFocus}
         showCloseButton={false}
         className="left-0 top-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-ink/97 p-0 ring-0 sm:max-w-none"
         onKeyDown={(e) => {

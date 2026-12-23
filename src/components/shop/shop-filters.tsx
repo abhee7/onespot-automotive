@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
+import { useReturnFocus } from "@/components/shared/use-return-focus";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -349,6 +350,7 @@ export function MobileFilters({
 }: Omit<FilterPanelProps, "idPrefix"> & { total: number; className?: string }) {
   const [open, setOpen] = useState(false);
   const { state, pending, clearAll } = useShopNav();
+  const returnFocus = useReturnFocus();
   const active = activeFilterCount(state, panel.hideBike);
 
   return (
@@ -365,6 +367,7 @@ export function MobileFilters({
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
+          {...returnFocus}
           side="bottom"
           showCloseButton={false}
           className="gap-0 overflow-hidden rounded-t-panel border-line-strong bg-ink-2 p-0 data-[side=bottom]:h-[88dvh] sm:mx-auto sm:max-w-xl sm:border-x"

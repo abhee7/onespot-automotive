@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/shared/section-heading";
 
 // statements of how the shop works: no warranty, delivery-time or rating claims
 const REASONS = [
-  { icon: BadgeCheck, title: "Genuine products", text: "Parts and gear from the brands named on every listing, with the price shown up front." },
+  { icon: BadgeCheck, title: "Brands you can check", text: "Every listing names the brand that made the part and shows its price up front." },
   { icon: Wrench, title: "Fitment assistance", text: "Tell us your bike, model and year. We check fitment with you before you pay." },
   { icon: Bike, title: "Rider-focused expertise", text: "Advice shaped by how and where you ride, from daily commutes to long tours." },
   { icon: Headphones, title: "Customer support", text: "Reach us before or after you buy, and report a problem with an order online." },

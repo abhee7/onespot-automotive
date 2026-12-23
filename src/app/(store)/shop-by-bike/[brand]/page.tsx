@@ -40,6 +40,7 @@ export default async function BikeBrandPage({ params }: PageProps<"/shop-by-bike
         breadcrumbs={[{ label: "Shop by bike", href: "/shop-by-bike" }, { label: b.name }]}
       />
       <section aria-label={`${b.name} models`} className="container-x section-y-sm">
+        <h2 className="sr-only">Models</h2>
         <ul className={cn("grid gap-4 sm:gap-5", n > 1 && "sm:grid-cols-2 lg:grid-cols-3")}>
           {models.map((m, i) => (
             <li key={m.slug} className={cn("min-w-0", n > 1 && isWide(i, n) && "lg:col-span-2", n === 1 && "max-w-4xl")}>

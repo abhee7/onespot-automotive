@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, Bike, LayoutGrid, Loader2, Search, ShoppingBag, Tag, X } from "lucide-react";
+import { useReturnFocus } from "@/components/shared/use-return-focus";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatINR, imageUrl } from "@/lib/format";
@@ -40,6 +41,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
+  const returnFocus = useReturnFocus();
 
   const q = query.trim();
   const searchable = q.length >= 2;
@@ -125,7 +127,9 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       <DialogContent
         showCloseButton={false}
         className="left-0 top-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-ink-2 p-0 shadow-lift ring-0 sm:left-1/2 sm:top-[9vh] sm:h-auto sm:max-h-[82vh] sm:max-w-2xl sm:-translate-x-1/2 sm:rounded-panel sm:border sm:border-line-strong"
+        onCloseAutoFocus={returnFocus.onCloseAutoFocus}
         onOpenAutoFocus={(e) => {
+          returnFocus.onOpenAutoFocus();
           e.preventDefault();
           inputRef.current?.focus();
         }}

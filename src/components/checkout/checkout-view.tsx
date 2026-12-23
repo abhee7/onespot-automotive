@@ -16,6 +16,7 @@ import { useCartValidation } from "@/components/cart/use-cart-validation";
 import { CONSUMER_RIGHTS_STATEMENT, DAMAGE_REPORT_HOURS, NO_RETURNS_PATH, ORDER_SUPPORT_PATH } from "@/content/policies";
 import { needsFitmentConfirmation } from "@/lib/policy/fitment";
 import { cn } from "@/lib/utils";
+import { focusOnMount } from "@/components/shared/focus-on-mount";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -119,7 +120,7 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo }: P
             <Check className="size-6" strokeWidth={2.5} aria-hidden="true" />
           </span>
           <p className="eyebrow mt-7">{placed.isDemo ? "Demo order placed" : "Order received"}</p>
-          <h2 className="display type-h2 mt-4">Thank you</h2>
+          <h2 ref={focusOnMount} tabIndex={-1} className="display type-h2 mt-4 outline-none">Thank you</h2>
           <p className="type-lead mt-5 text-text-muted">
             Your {placed.isDemo && "demo "}order number is{" "}
             <span className="whitespace-nowrap font-heading font-semibold tabular-nums text-white">{placed.orderNumber}</span>.

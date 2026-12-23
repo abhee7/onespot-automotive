@@ -48,7 +48,8 @@ export function WishlistView() {
     );
   }
 
-  const purchasable = items.filter((p) => p.stock > 0);
+  // products with options, and ECU listings supplied to order, need a choice on their own page first
+  const purchasable = items.filter((p) => p.stock > 0 && !p.toOrder && (p.variantCount ?? 0) <= 1);
 
   function moveAll() {
     let added = 0;
@@ -62,6 +63,9 @@ export function WishlistView() {
         compareAtPrice: p.compareAtPrice,
         stock: p.stock,
         image: p.image?.url ?? null,
+        // the shop sells the variant: without it the cart check drops the line again
+        variantId: p.variantId ?? null,
+        variantTitle: p.variantTitle ?? null,
       });
       if (qty > 0) added++;
     }

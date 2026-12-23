@@ -112,7 +112,7 @@ export function SiteFooter({ settings, categories }: SiteFooterProps) {
                 <p>
                   Phone:{" "}
                   {settings.phone ? (
-                    <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} className="text-white underline-offset-4 hover:text-brand hover:underline">
+                    <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} className="-my-3 inline-block py-3 text-white underline-offset-4 hover:text-brand hover:underline">
                       {settings.phone}
                     </a>
                   ) : (

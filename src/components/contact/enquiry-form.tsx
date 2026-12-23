@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { focusOnMount } from "@/components/shared/focus-on-mount";
 import { enquirySchema } from "@/validations/storefront";
 import { Field, describedBy, inputClass, selectTriggerClass, textareaClass } from "./field";
 import { formErrorBox, formStyle } from "./form-style";
@@ -113,7 +114,7 @@ export function EnquiryForm({
         <span className="flex size-11 items-center justify-center rounded-full bg-brand text-ink">
           <Check className="size-5" strokeWidth={2.5} aria-hidden="true" />
         </span>
-        <h3 className="type-h3 mt-6">{successTitle}</h3>
+        <h3 ref={focusOnMount} tabIndex={-1} className="type-h3 mt-6 outline-none">{successTitle}</h3>
         <p className="mt-2.5 max-w-md text-base leading-relaxed text-text-muted">{successBody}</p>
         <Button type="button" variant="outline-light" size="lg" className="mt-7" onClick={() => setSent(false)}>
           Send another

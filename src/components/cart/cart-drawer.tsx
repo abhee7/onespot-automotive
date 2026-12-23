@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, ShoppingBag, Trash2, X } from "lucide-react";
+import { useReturnFocus } from "@/components/shared/use-return-focus";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -17,10 +18,12 @@ type CartDrawerProps = { freeShippingThreshold: number; shippingFlatFee: number 
 export function CartDrawer(props: CartDrawerProps) {
   const isOpen = useCart((s) => s.isOpen);
   const setOpen = useCart((s) => s.setOpen);
+  const returnFocus = useReturnFocus();
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
       <SheetContent
+        {...returnFocus}
         side="right"
         showCloseButton={false}
         className="gap-0 border-line bg-ink p-0 shadow-lift ease-out-expo data-open:duration-300 data-[side=right]:w-full data-[side=right]:sm:max-w-md"

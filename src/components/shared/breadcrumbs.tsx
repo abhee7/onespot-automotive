@@ -7,7 +7,7 @@ export type Crumb = { label: string; href?: string };
 /** "Home" is always the first crumb, so a "Home" passed in as well is dropped rather than shown twice. */
 export function Breadcrumbs({ items: given, className }: { items: Crumb[]; className?: string }) {
   const items = given[0]?.label === "Home" ? given.slice(1) : given;
-  const link = "-my-1.5 inline-block rounded-sm py-1.5 transition-colors hover:text-white";
+  const link = "-my-1.5 inline-block rounded-sm py-1.5 max-sm:-my-3 max-sm:py-3 transition-colors hover:text-white";
   return (
     <nav aria-label="Breadcrumb" className={className}>
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-text-muted">

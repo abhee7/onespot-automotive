@@ -17,7 +17,7 @@ export function SpecList({ rows, className }: { rows: SpecRow[]; className?: str
                 href={r.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="-my-2 ml-1 inline-flex size-8 items-center justify-center rounded-lg align-middle text-text-muted transition-colors hover:text-white"
+                className="-my-3 ml-1 inline-flex size-11 items-center justify-center rounded-lg align-middle text-text-muted transition-colors hover:text-white"
               >
                 <ExternalLink className="size-3.5" aria-hidden="true" />
                 <span className="sr-only">Source: Race Dynamics (opens in a new tab)</span>

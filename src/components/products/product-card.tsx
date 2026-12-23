@@ -92,43 +92,46 @@ export function ProductCard({ product, priority = false, fitNote }: ProductCardP
 
   return (
     <article className="group card-surface card-link relative flex h-full flex-col overflow-hidden">
-      {/* Most product photos are cut-outs on white, many of them wide: show the whole part on the light backdrop. */}
-      <div className="relative isolate aspect-square overflow-hidden bg-(--plinth)">
-        {product.image && !imageFailed ? (
-          <Image
-            src={imageUrl(product.image.url, 800)}
-            alt={product.image.alt || product.name}
-            fill
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : undefined}
-            sizes={SIZES}
-            onError={() => setImageFailed(true)}
-            className={cn(
-              PHOTO,
-              product.hoverImage && "group-hover:opacity-0",
-            )}
-          />
-        ) : (
-          <ImagePlaceholder compact />
-        )}
-        {product.hoverImage && !imageFailed && (
-          <Image
-            src={imageUrl(product.hoverImage.url, 800)}
-            alt=""
-            aria-hidden="true"
-            fill
-            sizes={SIZES}
-            // display: none on touch screens, so phones never download a photo they cannot show
-            className={cn(PHOTO, "hidden opacity-0 group-hover:opacity-100 [@media(hover:hover)]:block")}
-          />
-        )}
+      {/* The buttons sit beside the photo box, not in it: its own stacking context would leave them under the card's link. */}
+      <div className="relative">
+        {/* Most product photos are cut-outs on white, many of them wide: show the whole part on the light backdrop. */}
+        <div className="relative isolate aspect-square overflow-hidden bg-(--plinth)">
+          {product.image && !imageFailed ? (
+            <Image
+              src={imageUrl(product.image.url, 800)}
+              alt={product.image.alt || product.name}
+              fill
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : undefined}
+              sizes={SIZES}
+              onError={() => setImageFailed(true)}
+              className={cn(
+                PHOTO,
+                product.hoverImage && "group-hover:opacity-0",
+              )}
+            />
+          ) : (
+            <ImagePlaceholder compact />
+          )}
+          {product.hoverImage && !imageFailed && (
+            <Image
+              src={imageUrl(product.hoverImage.url, 800)}
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes={SIZES}
+              // display: none on touch screens, so phones never download a photo they cannot show
+              className={cn(PHOTO, "hidden opacity-0 group-hover:opacity-100 [@media(hover:hover)]:block")}
+            />
+          )}
 
-        {pct !== null && pct > 0 && (
-          <Badge variant="brand" className="pointer-events-none absolute left-2.5 top-2.5 tabular-nums sm:left-3 sm:top-3">
-            <span className="sr-only">Discount: </span>
-            {pct}% off
-          </Badge>
-        )}
+          {pct !== null && pct > 0 && (
+            <Badge variant="brand" className="pointer-events-none absolute left-2.5 top-2.5 tabular-nums sm:left-3 sm:top-3">
+              <span className="sr-only">Discount: </span>
+              {pct}% off
+            </Badge>
+          )}
+        </div>
 
         {/* 44px touch targets around smaller discs, so they cover as little of the photo as possible */}
         <button
