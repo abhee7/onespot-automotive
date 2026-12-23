@@ -201,13 +201,70 @@ All are server components except `ProductCard`, `Reveal` and `WhatsAppButton`.
 | `CatalogueEmpty` | `shared/catalogue-empty.tsx` | No published products |
 | `WhatsAppButton` | `shared/whatsapp-button.tsx` | WhatsApp enquiry; becomes "Contact us" when no number is set |
 | `Reveal` | `shared/reveal.tsx` | Scroll entrance below the first screen |
+| `ImageReveal`, `RevealGroup`, `RevealItem` | `motion/` | Photo wipe and staggered lists below the first screen. Never nest them; in tall grids use one group per row |
+| `ContactAction` | `modifications/contact-action.tsx` | One contact action: WhatsApp plus an enquiry link, or just the enquiry when no number is set |
 
 CSS helpers: `card-surface`, `card-link`, `field`, `field-label`, `field-hint`, `field-error`, `skeleton`, `scrim-bottom`, `scrim-left`, `scrim-page`, `scrollbar-none`.
 
 ## Routes redesigned
 
+| Route | What changed |
+| --- | --- |
+| `/` | Hero, category tiles, bike selector, products, performance zone, brands, modifications, reasons, reviews |
+| `/shop`, `/categories`, `/categories/[slug]` | Filter rail and mobile drawer, active filters, search, sort, empty states |
+| `/brands`, `/brands/[slug]` | Brands with products first, logo wall, brand headers |
+| `/products/[slug]` | Gallery with sticky purchase column, stacked sections, mobile buy bar. FuelX and PowerTRONIC listings keep their own layouts |
+| `/compare` | **New.** Up to three products from `?p=slug-a,slug-b`; noindex |
+| `/shop-by-bike`, `/[brand]`, `/[brand]/[model]`, `/[brand]/[model]/[year]` | Bike-first journey. The model page is **new** |
+| `/build-your-bike` | **New.** `?make=&model=&year=`; an estimate from listed parts, then the real cart |
+| `/powertronic`, `/brands/race-dynamics/powertronic`, `/brands/race-dynamics/fuelx` | Landing and collection pages, selectors, listing rows |
+| `/cart` and drawer, `/checkout`, `/wishlist` | Line items, summaries, numbered checkout panels, mobile bars |
+| `/order-support`, `/contact` | Order status and problem reports; contact details, form and map |
+| `/privacy`, `/shipping`, `/policies/no-returns-or-exchanges` | Contents list, readable text, consumer-rights statement at the top. Wording unchanged |
+| `/about`, `/modifications`, `/modifications/[slug]`, `/our-work` | Brand story, build portfolio, photo wall |
+| 404 and error pages | Shared status screen |
+
+`/powertronic/motorcycles` is still a redirect, and `/returns` still redirects to the No Returns policy.
+
 ## Components
+
+- **Header:** `layout/site-header`, `desktop-nav`, `nav-panels`, `nav-config`, `mobile-nav`. Menu categories come from the database.
+- **Pop-up messages:** `layout/app-toaster` shows them at the top on the storefront (clear of the cart drawer and checkout bar) and bottom-right in the admin.
+- **Hero height:** it subtracts the announcement bar through `[data-announcement]` (49px on phones, 37px from `sm`). Change those values if the bar's height changes.
+- **Comparison:** `compare/*` and `lib/stores/compare.ts`. **Build:** `build/*` and `lib/stores/build.ts`. **Cart parts:** `cart/cart-parts.tsx`.
+- **Forms:** `contact/field.tsx` holds the label, hint, error and control sizes. `contact/form-style.ts` holds panels and the error box.
+- **Fitment wording:** `bike/fit.ts`, `product-detail/fitment-wording.ts` and `cart/line-fit-status.tsx`. Only a verified fitment is called a fit; everything else is "Listed for".
+- **Motion:** `motion/in-view.tsx` is the only observer. Entrances are CSS, and anything that starts hidden carries `data-reveal`, so it shows without JavaScript and with reduced motion.
+- **Removed:** `about/image-reveal`, `home/gallery`, `modifications/image-grid`, `powertronic/tech-art`. No component uses `framer-motion` any more; the package is still in `package.json`.
+
+Saved in the customer's browser (localStorage): `onespot-cart`, `onespot-wishlist`, `onespot-garage` and, new, `onespot-compare` and `onespot-build` (product references only).
+
+Product pages take their shipping and installation text from the shipping policy, by section heading. Renaming a heading in `src/content/policies.ts` removes that block from product pages.
 
 ## Backend preserved
 
+No change to services, server actions, API routes, Prisma schema, migrations, validation, authentication, rate limits, the security headers in `src/proxy.ts`, or the admin. Prices, stock, compatibility and order creation still come from the same server code. The whole site stays `noindex`.
+
 ## Limitations
+
+These need backend work, so there is no interface pretending to offer them:
+
+| Feature | What it needs |
+| --- | --- |
+| Customer login, registration, profile, addresses, order history | Customer authentication, email verification, password reset, and orders linked to a customer |
+| Order tracking beyond status | A courier integration. `/order-support` shows the real order status |
+| Online payment (Razorpay) | Payment integration, webhooks and a security-header change. Orders are placed unpaid, as before |
+| Accessory bundles | Bundle and bundle price models, stock rules |
+| Newsletter | Storage, consent and an email service |
+| Google reviews | Google Places integration |
+| Terms and Conditions page | Text from the owner |
+| Enquiry history | Customer accounts |
+
+Smaller limits:
+
+- Compare rows line up only when products use the same specification label.
+- Filter counts are store-wide, so on a bike page a brand can show more products than are listed for that bike.
+- Star averages include approved sample reviews.
+- Wishlist "Move all to cart" drops the chosen option and skips made-to-order products with no stock.
+- Motorcycle photos are illustrative stock pictures, and say so.
+- Modifications, gallery and reviews were checked only with empty or temporary data, because no real records are published yet.
