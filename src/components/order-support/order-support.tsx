@@ -169,6 +169,7 @@ function LookupForm({ initialOrderNumber, onFound }: { initialOrderNumber: strin
 
   return (
     <form
+      method="post"
       noValidate
       aria-busy={pending}
       className={cn(box, "space-y-5")}
@@ -332,6 +333,7 @@ function ReportForm({
 
   return (
     <form
+      method="post"
       noValidate
       aria-busy={pending}
       className={cn(box, "space-y-8")}
