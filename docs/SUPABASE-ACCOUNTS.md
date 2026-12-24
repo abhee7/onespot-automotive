@@ -10,7 +10,7 @@ Administrators need only the first two.
 
 Never send a key in a chat or an email, and never commit one.
 
-1. Create a project at supabase.com. Choose the region nearest to the customers (Mumbai). Use a second project for previews and local work, so tests never touch real accounts.
+1. Create a project at supabase.com. Choose London (`eu-west-2`), next to the servers: only they talk to Supabase, never the customer's browser. See `SUPABASE_SETUP.md` for the whole project. Use a second project for previews and local work, so tests never touch real accounts.
 2. **Project Settings → API Keys**: copy the project URL and the **publishable** key. Do not use the secret key: the shop refuses it.
 3. In Vercel (Production; the second project's values in Preview) add, then redeploy:
    - `SUPABASE_URL`

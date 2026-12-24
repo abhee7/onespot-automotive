@@ -3,6 +3,8 @@
 ## Current production
 - **Host:** Vercel project `abhee7s-projects/onespot-automotive`, functions in `lhr1` (London) next to the database.
 - **Database:** Neon Postgres (`eu-west-2`), connected through Vercel Storage (no variable prefix).
+- **Planned:** moving the database to Supabase. The code is prepared and **nothing has been moved**. Setup:
+  `SUPABASE_SETUP.md`. The day itself: `SUPABASE_PRODUCTION_CUTOVER.md`. The way back: `SUPABASE_ROLLBACK.md`.
 - **URL:** https://onespot-automotive.vercel.app (no custom domain yet).
 - **Build:** `vercel.json` → `npm run vercel-build` = `prisma generate`, then `prisma migrate deploy` **only when
   `VERCEL_ENV=production`** (`scripts/security/migrate-production.mjs`), then `next build`. Preview deployments never
@@ -35,6 +37,11 @@
 6. **Catalogue import on production** (after step 4, so the storefront already enforces publish rules):
    `npx tsx scripts/catalogue-sync.ts --import-ready` with production `DATABASE_URL_UNPOOLED` → products arrive as
    **DRAFT**, invisible until published in Admin.
+
+## Pausing the shop
+Set `MAINTENANCE_MODE` to `on` in Vercel (Production) and redeploy: pages stay readable, but orders, forms, customer
+accounts and the admin are paused. `shop` keeps the admin open. Remove it and redeploy to reopen. Older deployments keep
+their own settings, so their own addresses are not paused.
 
 ## Render alternative (not active)
 | Setting | Value |

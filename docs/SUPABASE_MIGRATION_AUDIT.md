@@ -3,6 +3,10 @@
 Written 2026-12-24 on branch `feature/supabase-full-migration`, which starts from the open pull request for Supabase
 sign-in (`feature/supabase-customer-accounts`, commit `2114a8a`). `main` was at `f042cc2`.
 
+> **Since then (2026-12-24):** steps 1 and 2 of section 12, the maintenance switch and the way back are built and tested
+> on a computer, see `SUPABASE_STAGING_REPORT.md`. The restricted login (`db-roles.sql`) is up to date again. No Supabase
+> database, live setting or live data was touched. The text below is the audit as it was written.
+
 **Nothing has been migrated.** This phase only read code, the local database, one local backup file and official
 documentation. No code, database, environment variable or Supabase setting was changed.
 
