@@ -185,7 +185,8 @@ function LookupForm({ initialOrderNumber, onFound }: { initialOrderNumber: strin
       onSubmit={handleSubmit((v) =>
         start(async () => {
           setError(null);
-          const r = await lookupOrderAction(v);
+          const r = await lookupOrderAction(v).catch(() => null);
+          if (!r) return setError("We could not look up your order. Please try again in a few minutes.");
           if (r.ok) return onFound(r.data, v);
           setError(r.error);
           for (const [k, msg] of Object.entries(r.fieldErrors ?? {})) if (msg?.[0]) setFieldError(k as keyof LookupIn, { message: msg[0] });

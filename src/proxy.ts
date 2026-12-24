@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { refreshAccountSession, usesAccount } from "@/lib/account/refresh";
 import { SESSION_COOKIE, verifyToken } from "@/lib/auth/token";
+import { MAINTENANCE_REFUSAL, maintenanceMode, pausedForMaintenance } from "@/lib/maintenance";
 
 const DEV = process.env.NODE_ENV === "development";
 /** Admin screens reachable without a session. The second-factor screens (/admin/verify, /admin/mfa-setup) need the cookie. */
@@ -86,6 +87,10 @@ export async function proxy(request: NextRequest) {
     return finish(NextResponse.next({ request: { headers } }));
   };
 
+  // before everything else, so nothing below can write either (a renewed session, a sign-in)
+  if (pausedForMaintenance(maintenanceMode(), request.method, path)) {
+    return finish(new NextResponse(MAINTENANCE_REFUSAL, { status: 503, headers: { "Content-Type": "text/plain", "Retry-After": "600", "Cache-Control": "no-store" } }));
+  }
   // Next skips its own origin check when the Origin header is missing; browsers always send it on a POST
   if (request.method === "POST" && request.headers.has("next-action") && !sameOrigin(request)) {
     return finish(NextResponse.json({ error: "Forbidden" }, { status: 403 }));

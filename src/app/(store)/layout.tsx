@@ -4,6 +4,7 @@ import { toNavCategories } from "@/components/layout/nav-config";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { accountsEnabled } from "@/lib/account/config";
+import { MAINTENANCE_BAR, maintenanceMode } from "@/lib/maintenance";
 import { getStoreSettings } from "@/lib/settings";
 import { getBikeBrands, getCategories } from "@/services/catalog";
 
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
   const [settings, categories, bikeBrands] = await Promise.all([getStoreSettings(), getCategories(), getBikeBrands()]);
+  const paused = !!maintenanceMode();
   return (
     <>
       <a
@@ -19,7 +21,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      {settings.announcementEnabled && <AnnouncementBar text={settings.announcement} />}
+      {(paused || settings.announcementEnabled) && <AnnouncementBar text={paused ? MAINTENANCE_BAR : settings.announcement} />}
       <SiteHeader accounts={accountsEnabled()} bikeBrands={bikeBrands} categories={toNavCategories(categories)} />
       <main id="main" className="flex-1">
         {children}
