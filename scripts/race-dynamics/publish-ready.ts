@@ -7,6 +7,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { databaseOptions } from "../../src/lib/db-connection";
 import { setFuelxPublished } from "../../src/services/admin/fuelx";
 import { setListingPublished } from "../../src/services/admin/powertronic";
 import { getPublishCheck } from "../../src/services/admin/powertronic-gate";
@@ -17,7 +18,7 @@ const local = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(url).h
 if (!local && !process.argv.includes("--allow-remote")) throw new Error("Refusing to run against a remote database without --allow-remote");
 const expected = Number(process.argv[process.argv.indexOf("--expected") + 1]);
 if (!process.argv.includes("--expected") || !Number.isInteger(expected)) throw new Error("--expected needs the agreed number of listings");
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+const db = new PrismaClient({ adapter: new PrismaPg(databaseOptions(url)) });
 
 const WORDING = [
   "confirms the exact fitment for your bike before you order.",

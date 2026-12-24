@@ -11,6 +11,7 @@ import { join } from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { databaseOptions } from "../src/lib/db-connection";
 import { ADMIN_ROLES } from "../src/lib/auth/permissions";
 import { passwordProblem } from "../src/lib/auth/password-policy";
 import { ensureEcuCategory } from "../src/services/admin/ecu-category";
@@ -18,7 +19,7 @@ import { cliDatabase } from "../scripts/security/db-target";
 import { categories, dealtBrands, motorcycleBrands, motorcycles } from "./seed-data";
 
 const target = cliDatabase();
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
+const db = new PrismaClient({ adapter: new PrismaPg(databaseOptions(target.url)) });
 /** Printed once at the end, and only for a database on this computer. */
 const generated: { email: string; password: string }[] = [];
 

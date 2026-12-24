@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { databaseOptions } from "../src/lib/db-connection";
 import { applyFuelxResearch, type ResearchFile } from "../src/services/admin/catalogue/ecu-research";
 import { FUELX } from "../src/lib/ecu/families";
 import { evaluateRecord } from "../src/services/admin/catalogue/evaluate";
@@ -34,7 +35,7 @@ if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname) && !args.incl
   console.error(`Refusing to run against remote database host "${hostname}". Pass --allow-remote if this is intended.`);
   process.exit(2);
 }
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+const db = new PrismaClient({ adapter: new PrismaPg(databaseOptions(url)) });
 
 async function main() {
   const research = option("--fuelx-research");

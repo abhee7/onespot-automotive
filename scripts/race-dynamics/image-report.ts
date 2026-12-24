@@ -4,6 +4,7 @@ import "dotenv/config";
 import { writeFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { databaseOptions } from "../../src/lib/db-connection";
 import { ECU_CATEGORY, LINES, type ProductLine } from "../../src/lib/ecu/families";
 
 const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
@@ -11,7 +12,7 @@ if (!url) throw new Error("DATABASE_URL is not set");
 const host = new URL(url).hostname;
 const local = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(host);
 if (!local && !process.argv.includes("--allow-remote")) throw new Error("Refusing to read a remote database without --allow-remote");
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+const db = new PrismaClient({ adapter: new PrismaPg(databaseOptions(url)) });
 
 async function main() {
   const images = await db.productImage.findMany({

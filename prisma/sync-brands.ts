@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { databaseOptions } from "../src/lib/db-connection";
 import { describeDb } from "../scripts/security/db-target";
 import { dealtBrands } from "./seed-data/dealt-brands";
 
@@ -16,7 +17,7 @@ if (!target.isLocal && !process.argv.includes("--allow-remote")) {
   console.error(`Refusing to write to the database on "${target.host}", which is not on this computer. Add --allow-remote if that is intended.`);
   process.exit(1);
 }
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
+const db = new PrismaClient({ adapter: new PrismaPg(databaseOptions(target.url)) });
 
 async function main() {
   const withLogo: string[] = [];

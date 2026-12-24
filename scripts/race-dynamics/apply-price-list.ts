@@ -7,6 +7,7 @@ import "dotenv/config";
 import { readFileSync, writeFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { databaseOptions } from "../../src/lib/db-connection";
 import { matchPrice, type PriceListRow } from "../../src/lib/ecu/price-list";
 import { setFuelxPrice } from "../../src/services/admin/fuelx";
 import { setListingPrice } from "../../src/services/admin/powertronic";
@@ -18,7 +19,7 @@ const local = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(new URL(url).h
 if (!local && !process.argv.includes("--allow-remote")) throw new Error("Refusing to run against a remote database without --allow-remote");
 const dryRun = process.argv.includes("--dry-run");
 const approve = process.argv.includes("--approve");
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+const db = new PrismaClient({ adapter: new PrismaPg(databaseOptions(url)) });
 const ACCESSORIES: [sku: string, price: number][] = [["RD-PT-MAP-SWITCH", 1999], ["RD-PT-QUICKSHIFTER", 13000]];
 const inr = (n: number | null) => (n === null ? "none" : `₹${n.toLocaleString("en-IN")}`);
 

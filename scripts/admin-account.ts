@@ -14,6 +14,7 @@ import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { createClient } from "@supabase/supabase-js";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { databaseOptions } from "../src/lib/db-connection";
 import { supabaseConfig, supabaseFetch } from "../src/lib/account/config";
 import { randomToken, sha256 } from "../src/lib/auth/crypto";
 import { hashPassword } from "../src/lib/auth/passwords";
@@ -169,7 +170,7 @@ async function main() {
     process.exit(1);
   }
   const target = cliDatabase();
-  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
+  const db = new PrismaClient({ adapter: new PrismaPg(databaseOptions(target.url)) });
   try {
     process.exitCode = await runAccountCommand(db, args, target);
   } finally {
