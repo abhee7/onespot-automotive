@@ -26,6 +26,7 @@ export function toNavCategories(categories: CategoryDTO[]): NavCategory[] {
 
 export const BUILD_YOUR_BIKE_PATH = "/build-your-bike";
 export const ORDER_PATH = "/order-support";
+export const ACCOUNT_PATH = "/account";
 
 export type NavSection = "home" | "shop" | "bike" | "brands" | "performance" | "modifications" | "about" | "contact";
 

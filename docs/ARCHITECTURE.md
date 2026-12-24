@@ -35,6 +35,13 @@ Respect `prefers-reduced-motion` (framer-motion: use `useReducedMotion`).
 
 ## Data access
 - **Server-only DB client**: `import { db } from "@/lib/db"`.
+- **Every connection** (website, scripts, Prisma command line) takes its options from `src/lib/db-connection.ts`:
+  certificate check, connection limit, timeout. A test fails when a script connects in another way.
+- **Every table has row level security without policies.** Only the owner of the tables, which Prisma connects as, sees
+  rows; Supabase's public roles see nothing. A migration that creates a table must enable it for that table too (tested).
+- **The browser never talks to the database or to Supabase.** Sign-in, orders and forms run on the server.
+- **Maintenance switch**: `src/lib/maintenance.ts`, enforced in `src/proxy.ts`. A new route that writes on GET must be added there.
+- **Database host**: Neon today. The move to Supabase is prepared, not done: `docs/SUPABASE_MIGRATION_AUDIT.md`.
 - **Storefront reads**: `src/services/catalog.ts` (returns serialisable DTOs in `src/types/index.ts`). Use these; don't query Prisma directly in storefront pages.
 - **Store settings**: `getStoreSettings()` from `src/lib/settings.ts` (business name, WhatsApp number, announcement, shipping fees).
 - **Storefront mutations** (server actions): `src/actions/storefront.ts` → `placeDemoOrder(customer, items)`, `validateCart(items)`, `submitEnquiry(data)`, `logWhatsAppEnquiry(productId)`. Validation schemas: `src/validations/storefront.ts`.

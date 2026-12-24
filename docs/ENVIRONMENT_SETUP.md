@@ -9,6 +9,10 @@ never print secrets in reports.
 |---|---|---|---|
 | `DATABASE_URL` | yes | Neon (via Vercel Storage integration) / local Postgres | pooled URL used by the app. For a remote database it must be encrypted: the app **refuses** `sslmode=disable`, `sslmode=no-verify` or `ssl=false`, and warns when `sslmode` is missing. Use `sslmode=verify-full` (Neon's `sslmode=require` also works: the current driver checks the certificate for it too) |
 | `DATABASE_URL_UNPOOLED` | prod | Neon integration | direct URL; preferred by Prisma CLI, seed, cleanup, import and account scripts |
+| `DATABASE_CA_CERT` | with Supabase | Supabase → Database Settings → SSL Configuration | the certificate authority of a database that uses its own, as text or in base64 (one line). Public, not a secret. Leave empty for Neon and locally. See `SUPABASE_SETUP.md` |
+| `DATABASE_POOL_MAX` | no | you choose | connections each running copy of the website may open, 1 to 20 (default 5) |
+| `MAINTENANCE_MODE` | no | you choose | `on` pauses orders, forms, customer accounts and the admin; `shop` leaves the admin working. Pages stay readable and a bar explains it. Empty: normal. Needs a redeploy |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `CUSTOMER_ACCOUNTS` | no | Supabase → API Keys | sign-in with Supabase, see `SUPABASE-ACCOUNTS.md`. Never the secret key |
 | `AUTH_SECRET` | yes | generate (48 random bytes hex) | signs the session cookie. Set as a **Sensitive** variable; separate values per environment. Changing it signs everyone out |
 | `MFA_ENCRYPTION_KEY` | **yes in production** | generate like `AUTH_SECRET` (at least 32 characters) | encrypts stored authenticator secrets. Without it they are encrypted with a key derived from `AUTH_SECRET`, so changing `AUTH_SECRET` would then also break everyone's authenticator. Never change it casually: a new value means every admin sets up their authenticator again |
 | `NEXT_PUBLIC_SITE_URL` | recommended | your domain | defaults to Vercel production domain; used in password-reset emails |
@@ -30,6 +34,7 @@ Removed: `SHOW_DEMO_CREDENTIALS` (the sign-in page no longer shows sample logins
 |---|---|
 | `BACKUP_DATABASE_URL` | `scripts/security/backup-encrypt.ps1` — set in the PowerShell window, removed afterwards |
 | `RESTORE_DATABASE_URL` | `scripts/security/restore-test.ps1` — must point to PostgreSQL on this computer |
+| `SOURCE_DATABASE_URL`, `TARGET_DATABASE_URL`, `TARGET_POOLED_URL` | `scripts/supabase/*`, from `.env.migration` (git-ignored). See `SUPABASE_DATA_MIGRATION.md` |
 
 ## Reserved for planned integrations (not implemented yet)
 `RAZORPAY_*`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `SHIPROCKET_*`, `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `BUSINESS_*`.

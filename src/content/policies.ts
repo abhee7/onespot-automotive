@@ -179,7 +179,7 @@ export function shippingPolicy(s: StoreSettings): Policy {
   };
 }
 
-export function privacyPolicy(s: StoreSettings): Policy {
+export function privacyPolicy(s: StoreSettings, accounts = false): Policy {
   return {
     href: "/privacy",
     slug: "privacy",
@@ -191,6 +191,7 @@ export function privacyPolicy(s: StoreSettings): Policy {
         heading: "What we collect",
         bullets: [
           "When you place an order: your name, phone number, email address, delivery address, any order notes, and the items you ordered.",
+          ...(accounts ? ["If you open an account: your name and email address, and a password that is stored scrambled so nobody, including us, can read it. You can always order without an account."] : []),
           "When you send a message from the site: your name, your phone number or email, your message, and your motorcycle if you tell us.",
           "When you report a problem with an order: your contact details, your description of the problem, and any photos or videos you send. They are stored privately, are never shown on the website, and only our staff can see them.",
           "When you tap a WhatsApp button on a product: a note that someone opened a WhatsApp enquiry for that product. We do not record who you are. The conversation itself takes place on WhatsApp and is covered by WhatsApp's own privacy policy.",
@@ -200,6 +201,7 @@ export function privacyPolicy(s: StoreSettings): Policy {
         heading: "Stored on your own device",
         paragraphs: [
           "Your cart, wishlist, saved motorcycles, compared products and bike build are kept in your browser's storage on your device. The site uses them to look up current prices and stock, but we do not save them unless you place an order or send us an enquiry.",
+          ...(accounts ? ["If you sign in to an account, one cookie keeps you signed in. It is removed when you sign out."] : []),
           "We do not use advertising or tracking cookies, and we do not use analytics tools that follow you across the site.",
           "The contact page shows our workshop on a Google map. When the map loads, Google may set its own cookies, and Google's privacy policy applies to them.",
         ],
@@ -223,7 +225,7 @@ export function privacyPolicy(s: StoreSettings): Policy {
         heading: "Who we share it with",
         bullets: [
           "The courier who delivers your order receives your name, phone number and address.",
-          "The companies that run this website for us store the information on our behalf: website hosting (Vercel), our database (Neon) and product photos (Cloudinary). They may store it outside India.",
+          `The companies that run this website for us store the information on our behalf: website hosting (Vercel), our database (Neon)${accounts ? ", customer sign-in (Supabase)" : ""} and product photos (Cloudinary). They may store it outside India.`,
           "Authorities, only when the law requires it.",
         ],
       },

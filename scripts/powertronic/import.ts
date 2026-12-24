@@ -23,6 +23,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { databaseOptions } from "../../src/lib/db-connection";
 import {
   applyOfficialVerification,
   ensurePowertronicCatalog,
@@ -53,7 +54,7 @@ if (!isLocal && !flag("--allow-remote")) {
   console.error(`Refusing to run against remote database host "${host}". Pass --allow-remote if this is intended.`);
   process.exit(2);
 }
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+const db = new PrismaClient({ adapter: new PrismaPg(databaseOptions(url)) });
 
 async function loadListingsEngine() {
   try {

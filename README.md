@@ -81,6 +81,9 @@ On an existing database, make yourself Super Admin with
 | Variable | Required | Description |
 |---|---|---|
 | `DATABASE_URL` | yes | PostgreSQL connection string |
+| `DATABASE_CA_CERT` / `DATABASE_POOL_MAX` | no | For Supabase: its certificate, and the connection limit (`docs/SUPABASE_SETUP.md`) |
+| `MAINTENANCE_MODE` | no | `on` pauses orders, forms and the admin; `shop` leaves the admin open |
+| `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` / `CUSTOMER_ACCOUNTS` | no | Sign-in with Supabase (`docs/SUPABASE-ACCOUNTS.md`) |
 | `AUTH_SECRET` | yes | Long random string used to sign admin sessions |
 | `NEXT_PUBLIC_SITE_URL` | prod | Public URL, used in WhatsApp product links & metadata |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | no | Fallback WhatsApp number (digits, country code first). The number saved in **Admin → Settings** takes precedence |
@@ -107,6 +110,7 @@ See `.env.example`.
 | `npm run db:reset` | Erase and rebuild the **local** database (refuses any database not on this computer) |
 | `npm run admin:account -- <list\|make-super\|reset-link\|reset-mfa> --email …` | Administrator accounts from the command line (dry run unless `--apply`) |
 | `scripts/security/backup-encrypt.ps1` / `restore-test.ps1` | Encrypted backup, and a restore test on this computer |
+| `npx tsx scripts/supabase/<name>` | Copy the database to another server and check it (`docs/SUPABASE_DATA_MIGRATION.md`) |
 | `npm test` | Unit tests (vitest) — import pipeline, fitment normaliser, pricing/publish rules |
 | `npx tsx scripts/red-rooster/extract.ts` | Re-extract the supplier's public catalogue → `data/red-rooster-products.{json,csv}` |
 | `npx tsx scripts/catalogue-sync.ts [--import-ready]` | Sync the extract into staging; optionally import READY rows as drafts |
@@ -143,6 +147,9 @@ Notes from the first deploy:
   gets `DATABASE_URL` / `DATABASE_URL_UNPOOLED` (Prisma CLI uses the unpooled URL automatically).
 - Image uploads in admin need the `CLOUDINARY_*` variables on Vercel (read-only filesystem); without them the upload
   button explains this and pasting an image URL still works.
+
+**Moving to Supabase** is prepared but not done: the live shop still uses Neon. Start with
+`docs/SUPABASE_MIGRATION_AUDIT.md` and `docs/SUPABASE_SETUP.md`.
 
 ## Deployment (Vercel)
 

@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DAMAGE_REPORT_HOURS } from "@/content/policies";
 import { COMPLAINT_STATUS_LABELS, COMPLAINT_TYPES, SUPPORT_PASS_EXPIRED, COMPLAINT_TYPE_LABELS, MAX_PHOTOS, MAX_VIDEOS } from "@/lib/complaints/rules";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { ORDER_STATUS_TEXT } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 import { complaintSchema, orderLookupSchema } from "@/validations/complaints";
 import { FinalUploadError, uploadPhoto, uploadVideo } from "./upload";
@@ -27,16 +28,6 @@ type LookupIn = z.input<typeof orderLookupSchema>;
 type LookupOut = z.output<typeof orderLookupSchema>;
 type ReportIn = z.input<typeof complaintSchema>;
 type ReportOut = z.output<typeof complaintSchema>;
-
-const ORDER_STATUS: Record<string, string> = {
-  PENDING: "Received, waiting for confirmation",
-  CONFIRMED: "Confirmed",
-  PROCESSING: "Being prepared",
-  SHIPPED: "Dispatched",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
-  RETURNED: "Returned",
-};
 
 type UploadRow = { name: string; state: "waiting" | "uploading" | "done" | "failed"; error?: string; pct?: number };
 
@@ -194,7 +185,8 @@ function LookupForm({ initialOrderNumber, onFound }: { initialOrderNumber: strin
       onSubmit={handleSubmit((v) =>
         start(async () => {
           setError(null);
-          const r = await lookupOrderAction(v);
+          const r = await lookupOrderAction(v).catch(() => null);
+          if (!r) return setError("We could not look up your order. Please try again in a few minutes.");
           if (r.ok) return onFound(r.data, v);
           setError(r.error);
           for (const [k, msg] of Object.entries(r.fieldErrors ?? {})) if (msg?.[0]) setFieldError(k as keyof LookupIn, { message: msg[0] });
@@ -252,7 +244,7 @@ function OrderPanel({ order, headingRef }: { order: SupportLookup; headingRef?: 
         </h2>
         <Badge variant={order.status === "DELIVERED" ? "success" : order.status === "CANCELLED" ? "danger" : "neutral"} className="h-auto min-h-7 whitespace-normal text-[0.8125rem]">
           <span className="sr-only">Status: </span>
-          {ORDER_STATUS[order.status] ?? order.status}
+          {ORDER_STATUS_TEXT[order.status] ?? order.status}
         </Badge>
       </div>
       {order.isDemo && <p className="mt-2 text-sm text-warning">Demo order: reports are saved for demonstration only.</p>}

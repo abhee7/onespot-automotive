@@ -3,7 +3,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { Role } from "@/generated/prisma/enums";
 import { audit, type AuditActor } from "@/lib/audit";
 import { decryptSecret, encryptSecret, hashRecoveryCode, newRecoveryCodes, normaliseRecoveryCode, randomToken, sha256 } from "@/lib/auth/crypto";
-import { checkPassword, hashPassword } from "@/lib/auth/passwords";
+import { changeSupabasePassword, checkAdminPassword } from "@/lib/auth/admin-password";
+import { hashPassword } from "@/lib/auth/passwords";
 import { passwordProblem } from "@/lib/auth/password-policy";
 import { ADMIN_ROLES, ROLE_LABELS, isAdminRole, type AdminRole } from "@/lib/auth/permissions";
 import { IDLE_MINUTES, revokeUserSessions } from "@/lib/auth/session";
@@ -105,21 +106,28 @@ export async function disableMfa(actor: AuditActor, sessionId: string): Promise<
 }
 
 // ───────── passwords
+/** Our own password. An account that used Supabase stops using it: this is also the way back in when Supabase is not. */
 async function setPassword(userId: string, password: string, tx: Tx) {
-  await tx.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(password), passwordChangedAt: new Date() } });
+  await tx.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(password), passwordChangedAt: new Date(), authUserId: null, authInvitedAt: null } });
   await tx.passwordResetToken.deleteMany({ where: { userId, usedAt: null } });
 }
 
+const SUPABASE_DOWN = "The sign-in service did not answer. Please try again in a few minutes.";
+
 export async function changePassword(actor: AuditActor, sessionId: string, current: string, next: string): Promise<Outcome> {
-  const user = await db.user.findUnique({ where: { id: actor.id }, select: { passwordHash: true, email: true, name: true } });
-  if (!user || !(await checkPassword(current, user.passwordHash))) {
+  const user = await db.user.findUnique({ where: { id: actor.id }, select: { passwordHash: true, email: true, name: true, authUserId: true } });
+  const checked = user ? await checkAdminPassword(current, user) : "wrong";
+  if (checked === "unavailable") return fail(SUPABASE_DOWN);
+  if (!user || checked !== "ok") {
     await audit({ action: "PASSWORD_CHANGE", actor, result: "FAILURE", severity: "WARNING", entity: "User", entityId: actor.id, summary: "Wrong current password" });
     return fail("Current password is incorrect.");
   }
   const problem = passwordProblem(next, [user.email.split("@")[0], user.name]);
   if (problem) return fail(problem);
+  if (user.authUserId && (await changeSupabasePassword({ email: user.email, authUserId: user.authUserId }, current, next)) !== "ok") return fail(SUPABASE_DOWN);
   await db.$transaction(async (tx) => {
-    await setPassword(actor.id, next, tx);
+    if (user.authUserId) await tx.user.update({ where: { id: actor.id }, data: { passwordChangedAt: new Date() } });
+    else await setPassword(actor.id, next, tx);
     await revokeUserSessions(actor.id, "PASSWORD_CHANGED", { except: sessionId, tx });
     await audit({ action: "PASSWORD_CHANGE", actor, entity: "User", entityId: actor.id, severity: "WARNING", summary: "Password changed; other devices signed out" }, tx);
   });

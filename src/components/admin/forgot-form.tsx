@@ -35,7 +35,7 @@ export function ForgotForm() {
   if (sent)
     return (
       <p role="status" className="text-sm">
-        If this email belongs to an administrator, a link is on its way. It works for 30 minutes. No email? Check spam, or ask a Super Admin for a password link.
+        If this email belongs to an administrator, a link is on its way. Use it soon, because it stops working. No email? Check spam, or ask a Super Admin for a password link.
       </p>
     );
 

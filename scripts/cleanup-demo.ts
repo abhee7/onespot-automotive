@@ -17,6 +17,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { databaseOptions } from "../src/lib/db-connection";
 import { cliDatabase } from "./security/db-target";
 
 const APPLY = process.argv.includes("--apply");
@@ -25,7 +26,7 @@ if (APPLY && !target.isLocal && !process.argv.includes("--allow-remote")) {
   console.error(`Refusing to delete on ${target.host}, which is not this computer. Take a backup, then add --allow-remote.`);
   process.exit(2);
 }
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
+const db = new PrismaClient({ adapter: new PrismaPg(databaseOptions(target.url)) });
 
 const DEMO_MEDIA_FOLDERS = ["products", "modifications", "gallery"];
 

@@ -33,6 +33,7 @@ $countsFile = ($File -replace "\.gpg$", "") -replace "\.dump$", ".counts.json"
 $name = "onespot_restore_test_" + (Get-Date -Format "yyyyMMddHHmmss")
 $dump = $File
 $tempDump = $null
+$tempSql = $null
 $created = $false
 try {
   foreach ($k in $pg.Keys) { Set-Item "Env:$k" $pg[$k] }
@@ -48,14 +49,22 @@ try {
   $created = $true
 
   # warnings about roles or extensions that only exist on the hosting service are expected; the counts decide
-  & pg_restore --no-owner --no-privileges --dbname=$name $dump
-  if ($LASTEXITCODE -ne 0) { Write-Warning "pg_restore reported warnings or errors (exit $LASTEXITCODE). Checking the data anyway." }
+  $tempSql = Join-Path $env:TEMP "$name.sql"
+  & pg_restore --no-owner --no-privileges --file=$tempSql $dump
+  if ($LASTEXITCODE -ne 0) { throw "pg_restore could not read the backup." }
+  # Neon adds a column setting of its own (pg_attver) that every other PostgreSQL server refuses, together with the table
+  $utf8 = New-Object System.Text.UTF8Encoding $false
+  $sqlText = [IO.File]::ReadAllText($tempSql, $utf8)
+  $sqlText = [regex]::Replace($sqlText, '(?m)^ALTER TABLE ONLY \S+ ALTER COLUMN \S+ SET \(pg_attver=\d+\);\r?\n', "")
+  [IO.File]::WriteAllText($tempSql, $sqlText, $utf8)
+  & psql -X -q -o NUL -d $name -f $tempSql
+  if ($LASTEXITCODE -ne 0) { Write-Warning "The restore reported errors (exit $LASTEXITCODE). Checking the data anyway." }
 
   $expected = if (Test-Path $countsFile) { Get-Content $countsFile -Raw | ConvertFrom-Json } else { $null }
   if (-not $expected) { Write-Warning "No $countsFile found: only checking that the main tables exist and have rows." }
   $tables = if ($expected) { $expected.PSObject.Properties.Name } else { @("User", "Product", "Category") }
   $sql = ($tables | ForEach-Object { "SELECT '$_', count(*) FROM `"$_`"" }) -join " UNION ALL "
-  $rows = & psql -X -A -t -F "," -d $name -c $sql
+  $rows = $sql | & psql -X -A -t -F "," -d $name -f -   # not -c: Windows PowerShell drops the quotes around the table names
   if ($LASTEXITCODE -ne 0) { throw "A main table is missing from the restored copy." }
 
   $failed = $false
@@ -73,6 +82,6 @@ try {
   if ($created -and $name -like "onespot_restore_test_*") {
     & psql -X -q -c "DROP DATABASE IF EXISTS $name WITH (FORCE)"
   }
-  if ($tempDump -and (Test-Path $tempDump)) { Remove-Item $tempDump }
+  foreach ($f in $tempDump, $tempSql) { if ($f -and (Test-Path $f)) { Remove-Item $f } }
   foreach ($k in $pg.Keys) { Remove-Item "Env:$k" -ErrorAction SilentlyContinue }
 }

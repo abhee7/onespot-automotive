@@ -6,7 +6,11 @@ decrypts to exactly the same bytes.
   $env:BACKUP_DATABASE_URL = "<the direct (unpooled) connection string>"
   .\scripts\security\backup-encrypt.ps1                       # passphrase (AES-256), gpg asks for it
   .\scripts\security\backup-encrypt.ps1 -Recipient you@example.com   # to your gpg public key instead
+  .\scripts\security\backup-encrypt.ps1 -Schema public               # Supabase: only the shop, not its own schemas
   Remove-Item Env:BACKUP_DATABASE_URL
+
+Supabase signs its certificates itself: point PGSSLROOTCERT at the CA certificate downloaded from its dashboard and use
+sslmode=verify-full in the connection string. Sign-in accounts live in Supabase's own "auth" schema and are not included.
 
 Writes backups\onespot-<host>-<time>.dump.gpg and .counts.json (row counts only, no customer data).
 Never overwrites or deletes an existing backup. The unencrypted dump made by this run is removed after the check
@@ -16,6 +20,7 @@ server) and gpg (Gpg4win) in PATH.
 param(
   [string]$OutDir = "backups",
   [string]$Recipient = "",
+  [string]$Schema = "",
   [switch]$KeepPlain
 )
 $ErrorActionPreference = "Stop"
@@ -58,12 +63,13 @@ foreach ($f in $plain, $encrypted, "$base.counts.json") { if (Test-Path $f) { th
 try {
   foreach ($k in $pg.Keys) { Set-Item "Env:$k" $pg[$k] }
   Write-Host "Backing up database on host $($uri.Host) ..."
-  & pg_dump --format=custom --no-owner --no-privileges --file=$plain
+  $only = @(); if ($Schema) { $only = @("--schema=$Schema") }
+  & pg_dump --format=custom --no-owner --no-privileges @only --file=$plain
   if ($LASTEXITCODE -ne 0) { throw "pg_dump failed (exit $LASTEXITCODE)." }
 
   # row counts right after the dump, for restore-test.ps1 to compare against
   $sql = ($tables | ForEach-Object { "SELECT '$_', count(*) FROM `"$_`"" }) -join " UNION ALL "
-  $rows = & psql -X -A -t -F "," -c $sql
+  $rows = $sql | & psql -X -A -t -F "," -f -   # not -c: Windows PowerShell drops the quotes around the table names
   if ($LASTEXITCODE -ne 0) { throw "Counting rows failed (exit $LASTEXITCODE)." }
   $counts = [ordered]@{}
   foreach ($line in $rows) { if ($line) { $p = $line.Split(","); $counts[$p[0]] = [int64]$p[1] } }

@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { audit } from "@/lib/audit";
-import { checkPassword } from "@/lib/auth/passwords";
+import { checkAdminPassword } from "@/lib/auth/admin-password";
 import { getAuthState, requireUser } from "@/lib/auth/guards";
 import { isAdminRole, mfaRequired } from "@/lib/auth/permissions";
 import { safeNext } from "@/lib/auth/safe-next";
@@ -13,6 +13,7 @@ import { emailConfigured, sendEmail } from "@/lib/email";
 import { clearLimit, clientIp, hitLimit, limitKey } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request-meta";
 import { absoluteUrl } from "@/lib/site";
+import { INVITE_MS, sendAdminLink } from "@/services/admin/supabase-admin";
 import { changePassword, confirmMfaSetup, consumeSecondFactor, createResetToken, resetPasswordWithToken } from "@/services/admin/security";
 import {
   confirmIdentitySchema,
@@ -29,6 +30,7 @@ import { fail, zodFail, type AdminResult } from "./result";
 
 const MIN = 60_000;
 const GENERIC_ERROR = "Invalid email or password.";
+const SIGN_IN_DOWN = "The sign-in service did not answer. Please try again in a few minutes.";
 const ACCOUNT_HARD_CAP = 60;
 const tooMany = (sec: number) => fail(`Too many attempts. Try again in about ${Math.max(1, Math.ceil(sec / 60))} minute(s).`);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -66,8 +68,13 @@ export async function loginAction(input: LoginInput): Promise<AdminResult> {
     await wait(Math.min(4000, 250 * (account.count - 20)));
   }
 
-  const user = await db.user.findUnique({ where: { email }, select: { id: true, role: true, isActive: true, passwordHash: true, mfaEnabledAt: true } });
-  const valid = await checkPassword(parsed.data.password, user?.passwordHash);
+  const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, role: true, isActive: true, passwordHash: true, authUserId: true, mfaEnabledAt: true } });
+  const checked = await checkAdminPassword(parsed.data.password, user);
+  if (checked === "unavailable") {
+    await audit({ action: "LOGIN", result: "FAILURE", severity: "WARNING", entity: "User", entityId: user?.id, summary: "Sign-in not possible: Supabase did not answer" });
+    return fail(SIGN_IN_DOWN);
+  }
+  const valid = checked === "ok";
   if (!user || !valid || !user.isActive || !isAdminRole(user.role)) {
     const why = !user ? "unknown account" : !valid ? "wrong password" : "account not allowed";
     await audit({ action: "LOGIN", result: "FAILURE", severity: "WARNING", entity: "User", entityId: user?.id, summary: `Sign-in refused: ${why}` });
@@ -158,14 +165,16 @@ export async function confirmIdentityAction(value: string): Promise<AdminResult>
   const me = await requireUser();
   const parsed = confirmIdentitySchema.safeParse(value);
   if (!parsed.success) return zodFail(parsed.error);
-  const user = await db.user.findUnique({ where: { id: me.id }, select: { passwordHash: true, mfaEnabledAt: true } });
+  const user = await db.user.findUnique({ where: { id: me.id }, select: { email: true, passwordHash: true, authUserId: true, mfaEnabledAt: true } });
   if (user?.mfaEnabledAt) {
     const r = await checkSecondFactor(me, parsed.data);
     if (!r.ok) return r;
   } else {
     const limit = await hitLimit(limitKey("reauth", me.id), 6, 15 * MIN);
     if (limit.limited) return tooMany(limit.retryAfterSec);
-    if (!(await checkPassword(parsed.data, user?.passwordHash))) {
+    const checked = await checkAdminPassword(parsed.data, user);
+    if (checked === "unavailable") return fail(SIGN_IN_DOWN);
+    if (checked !== "ok") {
       await audit({ action: "REAUTH", actor: me, result: "FAILURE", severity: "WARNING", summary: "Wrong password when confirming a sensitive action" });
       return fail("Wrong password.");
     }
@@ -204,10 +213,17 @@ export async function requestPasswordResetAction(input: { email: string }): Prom
   const byIp = await hitLimit(limitKey("reset-ip", ip), 10, 60 * MIN);
   if (byIp.limited) return tooMany(byIp.retryAfterSec);
   const byEmail = await hitLimit(limitKey("reset-email", email), 3, 60 * MIN);
-  if (byEmail.limited || !emailConfigured()) return { ok: true };
+  if (byEmail.limited) return { ok: true };
   after(async () => {
-    const user = await db.user.findUnique({ where: { email }, select: { id: true, role: true, isActive: true } });
+    const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, role: true, isActive: true, authUserId: true, authInvitedAt: true } });
     if (!user?.isActive || !isAdminRole(user.role)) return;
+    // an invitation that ran out can no longer connect the account, so its link would lead nowhere
+    if (user.authUserId || (user.authInvitedAt && Date.now() - user.authInvitedAt.getTime() < INVITE_MS)) {
+      const sent = await sendAdminLink(user);
+      await audit({ action: "PASSWORD_LINK", actor: user, result: sent ? "SUCCESS" : "FAILURE", entity: "User", entityId: user.id, summary: "Supabase password link requested from the sign-in page" });
+      return;
+    }
+    if (!emailConfigured()) return;
     const token = await createResetToken(user.id);
     const sent = await sendEmail(
       email,

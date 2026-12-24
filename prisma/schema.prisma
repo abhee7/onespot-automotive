@@ -150,6 +150,12 @@ model User {
   sessions          AdminSession[]
   recoveryCodes     MfaRecoveryCode[]
   resetTokens       PasswordResetToken[]
+
+  /// The Supabase account that holds this administrator's password. Empty: the password is checked against passwordHash.
+  /// Never matched by email address at sign-in; set only when an invited person opens the emailed link (services/admin/supabase-admin).
+  authUserId    String?   @unique
+  /// When this administrator was invited to sign in through Supabase. The invitation ends after 24 hours.
+  authInvitedAt DateTime?
 }
 
 /// One signed-in admin browser. The signed cookie only names the row; the row decides whether it is still valid.
@@ -513,6 +519,9 @@ model Customer {
   userId String? @unique
   user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  /// The Supabase account of this customer. Set only after they opened a link sent to `email` (services/account.linkAccount).
+  authUserId String? @unique
+
   addresses Address[]
   orders    Order[]
   enquiries Enquiry[]
@@ -574,6 +583,8 @@ model Order {
   policyVersion      String?
   /// The customer confirmed motorcycle compatibility for fitment-specific items at checkout.
   fitmentConfirmedAt DateTime?
+  /// Placed while signed in to the customer's account. Only such an address is suggested again at checkout.
+  placedByAccount    Boolean   @default(false)
 
   customerId String
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)

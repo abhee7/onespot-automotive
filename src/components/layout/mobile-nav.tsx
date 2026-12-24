@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { Bike, ChevronDown, ChevronRight, Heart, Menu, PackageSearch, Search, X } from "lucide-react";
+import { Bike, ChevronDown, ChevronRight, Heart, Menu, PackageSearch, Search, UserRound, X } from "lucide-react";
 import { GaragePanel } from "@/components/bike/garage-panel";
 import { Logo } from "@/components/brand/logo";
 import {
+  ACCOUNT_PATH,
   ariaCurrent,
   BUILD_YOUR_BIKE_PATH,
   navSection,
@@ -77,10 +78,11 @@ type MobileNavProps = {
   categories?: NavCategory[];
   /** Opens the search dialog once the menu has closed. */
   onSearch?: () => void;
+  accounts?: boolean;
 };
 
 /** Full-height menu for phones and tablets (below xl). */
-export function MobileNav({ bikeBrands, categories = [], onSearch }: MobileNavProps) {
+export function MobileNav({ bikeBrands, categories = [], onSearch, accounts = false }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const searchNext = useRef(false);
   const hydrated = useHydrated();
@@ -230,6 +232,17 @@ export function MobileNav({ bikeBrands, categories = [], onSearch }: MobileNavPr
                 {hydrated && wishQty > 0 && <span className="tabular-nums text-text-muted"> ({wishQty})</span>}
               </span>
             </Link>
+            {accounts && (
+              <Link
+                href={ACCOUNT_PATH}
+                prefetch={false}
+                onClick={close}
+                className="col-span-2 flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface px-4 font-heading text-[0.9375rem] font-medium transition-colors hover:border-brand"
+              >
+                <UserRound className="size-5 shrink-0 text-brand" aria-hidden="true" />
+                Your account
+              </Link>
+            )}
           </div>
 
           <div className="mt-3 rounded-card border border-line bg-surface px-4">
