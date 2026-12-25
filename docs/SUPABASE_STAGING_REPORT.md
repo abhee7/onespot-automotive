@@ -1,8 +1,28 @@
 # Staging report
 
-**The real staging test has not happened yet.** It needs the staging connection strings, which only the owner can enter.
-Below: what was tested on this computer, and what must still be tested on Supabase itself.
+**The data copy works on a real Supabase project. Sign-in, emails and a preview deployment are still untested.**
 
+## On Supabase itself, 2026-12-25
+
+The staging project (free plan, PostgreSQL 17.12, Seoul). The source was the live Neon database, read in one read-only
+transaction. The live shop was not changed and still runs on Neon.
+
+| Check | Result |
+|---|---|
+| Session pooler (5432) and transaction pooler (6543), encrypted, with Supabase's own certificate | Connected |
+| `pgbouncer=true` in the address | Not needed: 40 queries at once and 5 transactions worked without it |
+| Statement timeout, connections | 2 minutes, at most 60 |
+| All migrations as Supabase's `postgres` user | Applied; `verify-schema.ts` found nothing wrong |
+| Rehearsal, then the copy: 19,377 rows | Every value identical, 19 seconds each |
+| The same copy a second time | 0 rows added |
+| `validate.ts` | Ready: structure, links, totals, rows and values |
+| `check-data-api.ts` with data in all 39 tables | Every table refused the public key |
+| The built shop on this computer, using the Supabase copy | Home, shop, search, product, cart, sign-in pages and sitemap answered; 737 products, pictures shown |
+| 30 pages at once | All answered, no errors, but it took 25 seconds |
+
+The slow result was measured from India to a database in Seoul, with a round trip of about a third of a second, so it says
+little about the live shop. It does show that distance matters: **the production project must be in London**, next to the
+website's servers, and the load test must be repeated there.
 ## Rehearsal on this computer, 2026-12-24
 
 A throwaway PostgreSQL 18.4 server was set up like Supabase: its own certificate authority, encrypted connections only,
@@ -34,19 +54,20 @@ export file, a missing migration, an open table, a wrong password.
 
 ## Still to test on the staging project
 
-- [ ] Connection through the real poolers, and whether `pgbouncer=true` is needed (`check-connection.ts`)
-- [ ] PostgreSQL version and statement timeout of the project
-- [ ] Migrations as Supabase's `postgres` user
-- [ ] `check-data-api.ts` with tables present, with the Data API off
-- [ ] The copy with real data (needs the owner's yes) and `validate.ts`
+- [x] Connection through the real poolers, and whether `pgbouncer=true` is needed
+- [x] PostgreSQL version and statement timeout of the project
+- [x] Migrations as Supabase's `postgres` user
+- [x] `check-data-api.ts` with tables present
+- [ ] The Data API switched off in the dashboard (second lock; the tables already refuse it)
+- [x] The copy with real data and `validate.ts`
 - [ ] A preview deployment on staging: shop, search, cart, guest checkout, enquiry, order lookup, photo upload
 - [ ] Admin: password, authenticator, recovery code, "Forgot password", each role, ending sessions, activity log
-- [ ] Customer: create, confirm by real email, sign in and out, reset, own orders only
-- [ ] An invited administrator who chooses the password from the real email
-- [ ] Load: pages in parallel without connection timeouts
+- [ ] Customer: create, confirm by real email, sign in and out, reset, own orders only (needs an email service first)
+- [ ] An invited administrator who chooses the password from the real email (needs an email service first)
+- [ ] Load, from the website's servers to a database in London
 - [ ] The full cutover and the way back, once each
 
-## Not proven by the rehearsal
+## Not proven yet
 
-A local server is not a pooler. Behaviour through the transaction pooler, speed between London servers, and real emails
-can only be seen on staging.
+Speed between London servers, and real emails. Supabase does not let the email texts be changed before an email service
+(SMTP) is set up, and its standard links do not work with this shop.

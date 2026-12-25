@@ -21,7 +21,7 @@ Never send a key in a chat or an email, and never commit one.
 5. **Authentication → URL Configuration**: Site URL = the shop's address, without a slash at the end.
 6. **Authentication → SMTP Settings**: add an email service (for example Resend, with our own domain).
    Supabase's built-in sender only reaches members of the Supabase team and sends about 2 emails an hour, so customers get nothing without this.
-7. **Authentication → Email Templates**: in each template, replace the link with the one shown. Everything after the `#` stays out of server logs.
+7. **Authentication → Email Templates**: in each template, replace the link with the one shown. Supabase only allows this after step 6, and without it its links do not work here. Everything after the `#` stays out of server logs.
 
    | Template | Link |
    | --- | --- |
