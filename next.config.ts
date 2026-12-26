@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
+import { parseDsn } from "./src/lib/monitoring/dsn";
 
 // Only our own Cloudinary account when its name is known at build time; without it any account is allowed, as before.
 const cloud = (process.env.CLOUDINARY_CLOUD_NAME ?? "").trim().replace(/^["']|["']$/g, "");
@@ -15,6 +17,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // tells the browser too where it runs; a build on a computer never counts as production
+  env: { NEXT_PUBLIC_MONITORING_ENV: process.env.VERCEL_ENV ?? "development" },
   // Cache Components is intentionally OFF: the storefront and admin read live
   // data from PostgreSQL on each request (pages export `dynamic = "force-dynamic"`).
   turbopack: {
@@ -57,4 +61,22 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 };
 
-export default nextConfig;
+// Error monitoring (docs/SENTRY-SETUP.md). Without a DSN the configuration is exactly the one above.
+// SENTRY_AUTH_TOKEN is read here, while building, and by nothing else.
+const { SENTRY_ORG: org, SENTRY_PROJECT: project, SENTRY_AUTH_TOKEN: authToken } = process.env;
+const uploadSourceMaps = !!(org && project && authToken);
+
+export default parseDsn(process.env.NEXT_PUBLIC_SENTRY_DSN)
+  ? withSentryConfig(nextConfig, {
+      org,
+      project,
+      authToken,
+      // source maps are made only when they can be uploaded, and deleted before anything is served
+      sourcemaps: uploadSourceMaps ? { upload: true, delete: true } : { upload: false },
+      // a problem at Sentry must never stop a release of the shop
+      errorHandler: (error) => console.warn("[sentry] source maps were not uploaded:", error.message),
+      silent: !process.env.CI,
+      telemetry: false,
+      bundleSizeOptimizations: { excludeDebugStatements: true },
+    })
+  : nextConfig;
