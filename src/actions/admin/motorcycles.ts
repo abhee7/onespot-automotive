@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, reportUnexpected } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guards";
 import { motorcycleBrandSchema, motorcycleSchema, type MotorcycleBrandInput, type MotorcycleInput } from "@/validations/admin";
 import { isForeignKeyError } from "./checks";
@@ -31,6 +31,7 @@ export async function saveMotorcycleBrandAction(id: string | null, input: Motorc
     await audit({ action: id ? "MOTORCYCLE_BRAND_UPDATE" : "MOTORCYCLE_BRAND_CREATE", actor: me, entity: "MotorcycleBrand", entityId: id, summary: `${id ? "Edited" : "Created"} motorcycle brand ${d.slug}` });
   } catch (e) {
     if (isUniqueError(e)) return fail("A brand with this name or slug already exists.", { name: ["Name or slug already in use"], slug: ["Name or slug already in use"] });
+    await reportUnexpected("saveMotorcycleBrandAction", e);
     return fail("Could not save the brand.");
   }
   revalidateAdmin(...PATHS);
@@ -50,6 +51,7 @@ export async function deleteMotorcycleBrandAction(id: string): Promise<AdminResu
     });
   } catch (e) {
     // PowerTRONIC / FuelX records name it as their manufacturer
+    await reportUnexpected("deleteMotorcycleBrandAction", e);
     return fail(isForeignKeyError(e) ? "ECU records still name this brand as their manufacturer, so it cannot be deleted. Switch it off instead." : "Could not delete this brand.");
   }
   revalidateAdmin(...PATHS);
@@ -82,6 +84,7 @@ export async function saveMotorcycleModelAction(id: string | null, input: Motorc
     await audit({ action: id ? "MOTORCYCLE_UPDATE" : "MOTORCYCLE_CREATE", actor: me, entity: "Motorcycle", entityId: saved.id, summary: `${id ? "Edited" : "Created"} motorcycle ${data.slug}` });
   } catch (e) {
     if (isUniqueError(e)) return fail("This brand already has a model with that name or URL slug.", { model: ["Already exists for this brand"], modelSlug: ["Already exists for this brand"] });
+    await reportUnexpected("saveMotorcycleModelAction", e);
     return fail("Could not save the model.");
   }
   revalidateAdmin(...PATHS);
@@ -105,7 +108,8 @@ export async function deleteMotorcycleModelAction(id: string): Promise<AdminResu
       const parts = [used.fitments ? `${used.fitments} product fitment${used.fitments === 1 ? "" : "s"}` : "", used.ecu ? `${used.ecu} ECU record${used.ecu === 1 ? "" : "s"}` : ""].filter(Boolean);
       return fail(`This model is used by ${parts.join(" and ")}. Remove those first, or switch the model off.`);
     }
-  } catch {
+  } catch (e) {
+    await reportUnexpected("deleteMotorcycleModelAction", e);
     return fail("Could not delete this model.");
   }
   revalidateAdmin(...PATHS);

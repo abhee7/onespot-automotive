@@ -2,12 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { refreshAccountSession, usesAccount } from "@/lib/account/refresh";
 import { SESSION_COOKIE, verifyToken } from "@/lib/auth/token";
 import { MAINTENANCE_REFUSAL, maintenanceMode, pausedForMaintenance } from "@/lib/maintenance";
+import { parseDsn } from "@/lib/monitoring/dsn";
 
 const DEV = process.env.NODE_ENV === "development";
 /** Admin screens reachable without a session. The second-factor screens (/admin/verify, /admin/mfa-setup) need the cookie. */
 const PUBLIC_ADMIN = ["/admin/login", "/admin/forgot", "/admin/reset"];
 /** Supplier photos waiting for permission are previewed from their source, in the admin only. */
 const SUPPLIER_IMAGES = "https://cdn.shopify.com https://powertronicecu.com https://racedynamics.com";
+/** Where the browser reports errors: this one Sentry organisation, and only when monitoring is set up. */
+const MONITORING_ORIGIN = parseDsn(process.env.NEXT_PUBLIC_SENTRY_DSN)?.origin;
 
 function contentSecurityPolicy(nonce: string, admin: boolean, local: boolean, support = false): string {
   return [
@@ -17,7 +20,7 @@ function contentSecurityPolicy(nonce: string, admin: boolean, local: boolean, su
     `img-src 'self' data: https://res.cloudinary.com https://images.unsplash.com${admin ? ` ${SUPPLIER_IMAGES}` : ""}`,
     "font-src 'self'",
     // the order support page sends an optional unboxing video straight to Cloudinary (signed for one file); no other page may
-    `connect-src 'self'${support ? " https://api.cloudinary.com" : ""}${DEV ? " ws:" : ""}`,
+    `connect-src 'self'${support ? " https://api.cloudinary.com" : ""}${MONITORING_ORIGIN ? ` ${MONITORING_ORIGIN}` : ""}${DEV ? " ws:" : ""}`,
     "media-src 'self'",
     "worker-src 'self'",
     "manifest-src 'self'",

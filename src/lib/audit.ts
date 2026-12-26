@@ -3,6 +3,7 @@ import { after } from "next/server";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { sendSecurityAlert } from "@/lib/email";
+import { captureServerFailure } from "@/lib/monitoring/server";
 import { requestMeta } from "@/lib/request-meta";
 
 export type AuditActor = { id: string; role: string };
@@ -66,6 +67,7 @@ export async function audit(entry: AuditEntry, tx?: Prisma.TransactionClient): P
       await db.auditLog.create({ data: row });
     } catch (e) {
       console.error("[audit] could not write", row.action, requestId, errorLabel(e));
+      captureServerFailure("audit", e, requestId.slice(-12));
     }
   }
   if (row.severity !== "INFO") {
@@ -89,9 +91,20 @@ export function errorLabel(e: unknown): string {
   return typeof code === "string" ? `${e.name} ${code}` : e.name;
 }
 
-/** Logs an unexpected error safely and returns a message with a reference the owner can quote. */
+/** Logs an unexpected error safely, sends it to Sentry and returns a message with a reference the owner can quote. */
 export async function reportError(where: string, e: unknown): Promise<string> {
   const { requestId } = await requestMeta();
+  const reference = requestId.slice(-12);
   console.error(`[${where}] failed`, errorLabel(e), requestId);
-  return `Something went wrong. Please try again. (Reference ${requestId.slice(-12)})`;
+  captureServerFailure(where, e, reference);
+  return `Something went wrong. Please try again. (Reference ${reference})`;
+}
+
+/** Already taken, still in use, no longer there: the person gets a clear answer and nothing is broken. */
+const EXPECTED_CODES = ["P2002", "P2003", "P2025"];
+
+/** For handlers with their own answer to the person: reports the error unless it is one of the ordinary cases. */
+export async function reportUnexpected(where: string, e: unknown): Promise<void> {
+  if (EXPECTED_CODES.includes(String((e as { code?: unknown } | null)?.code))) return;
+  await reportError(where, e);
 }

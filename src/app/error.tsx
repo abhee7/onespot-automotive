@@ -5,10 +5,12 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { StatusScreen } from "@/components/layout/status-screen";
 import { Button } from "@/components/ui/button";
+import { captureClientFailure } from "@/lib/monitoring/capture";
 
 export default function RouteError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    captureClientFailure("error-screen", error);
   }, [error]);
 
   return (

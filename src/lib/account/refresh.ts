@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest, NextResponse } from "next/server";
 import { ACCOUNT_COOKIE, accountCookieOptions, isAccountCookie, supabaseConfig, supabaseFetch } from "./config";
+import { captureServerFailure } from "@/lib/monitoring/server";
 
 /** The only pages that read the customer's session, so the only ones that keep it fresh. */
 export function usesAccount(path: string): boolean {
@@ -34,6 +35,7 @@ export async function refreshAccountSession(request: NextRequest): Promise<((res
     await Promise.race([client.auth.getSession(), new Promise((resolve) => setTimeout(resolve, 5000))]);
   } catch (e) {
     console.error("[account] could not renew a session", e instanceof Error ? e.name : "unknown error");
+    captureServerFailure("account.refresh", e);
   }
   return changes.length ? (response) => changes.forEach((change) => change(response)) : null;
 }

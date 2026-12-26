@@ -20,6 +20,9 @@ never print secrets in reports.
 | `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` | **yes for product images** | Cloudinary dashboard → Settings → API keys | without them imported products cannot be published (no Onespot-hosted images). The cloud name is also read **at build time**: the site then only shows Cloudinary images from this account |
 | `RESEND_API_KEY`, `EMAIL_FROM` | no | Resend dashboard (verified sending domain) | sends "Forgot password" links and security alerts. Without them nothing is emailed; a Super Admin creates reset links instead |
 | `SECURITY_ALERT_EMAIL` | no | you choose | receives alerts: a new Super Admin, two-factor switched off or reset, recovery code used, repeated failed sign-ins. Needs the two Resend values |
+| `NEXT_PUBLIC_SENTRY_DSN` | no | Sentry → Project Settings → Client Keys (DSN) | error monitoring, see `SENTRY-SETUP.md`. Not a secret. Read **at build time**: redeploy after changing it. Empty: monitoring is off and nothing else changes |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | no | Sentry → Settings (organisation slug, project slug, organisation token) | readable stack traces: source maps are uploaded during the Vercel build and deleted. The token is a secret, used only while building |
+| `SENTRY_TEST_PAGE` | no | you choose | `true` opens `/monitoring-test` on a preview; never works on the live site |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | no | Upstash console → Redis → REST API | shared rate-limit counters. Without them the database keeps the counters (works, slightly slower); a Redis outage falls back to the database |
 | `TRUST_PROXY` | no | — | `true` only when the app runs behind your own proxy that overwrites `X-Forwarded-For` / `X-Real-IP`. Not needed on Vercel |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD` | first run only | you choose | used only on a database with no admin yet; the first account becomes Super Admin. Locally they may be empty (random passwords are printed once). On a remote database nothing is created without them |
@@ -37,7 +40,7 @@ Removed: `SHOW_DEMO_CREDENTIALS` (the sign-in page no longer shows sample logins
 | `SOURCE_DATABASE_URL`, `TARGET_DATABASE_URL`, `TARGET_POOLED_URL` | `scripts/supabase/*`, from `.env.migration` (git-ignored). See `SUPABASE_DATA_MIGRATION.md` |
 
 ## Reserved for planned integrations (not implemented yet)
-`RAZORPAY_*`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `SHIPROCKET_*`, `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `BUSINESS_*`.
+`RAZORPAY_*`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `SHIPROCKET_*`, `BUSINESS_*`.
 Setting them currently has no effect — see `docs/PRODUCTION_DEPLOYMENT.md` → *Integration roadmap*.
 
 ## Setting a variable on Vercel (CLI)

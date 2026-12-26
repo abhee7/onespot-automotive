@@ -1,6 +1,7 @@
 import "server-only";
 import { mailClient } from "@/lib/account/client";
 import { checkPassword } from "./passwords";
+import { captureServerFailure } from "@/lib/monitoring/server";
 
 /** What is needed to check an administrator's password. */
 export type PasswordOwner = { email: string; passwordHash: string; authUserId: string | null };
@@ -40,6 +41,7 @@ async function atSupabase(email: string, authUserId: string, password: string, n
     return changed ? "ok" : "unavailable";
   } catch (e) {
     console.error("[admin] Supabase did not answer", e instanceof Error ? e.name : "unknown error");
+    captureServerFailure("admin.supabase-sign-in", e);
     return "unavailable";
   }
 }

@@ -1,9 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { captureClientFailure } from "@/lib/monitoring/capture";
 
 export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => captureClientFailure("admin-error-screen", error), [error]);
+
   return (
     <div className="mx-auto mt-16 flex max-w-md flex-col items-center rounded-md border border-dashed border-line px-6 py-12 text-center">
       <AlertTriangle className="mb-4 size-8 text-warning" strokeWidth={1.25} />

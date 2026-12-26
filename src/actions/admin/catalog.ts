@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, reportUnexpected } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guards";
 import {
   brandSchema,
@@ -48,6 +48,7 @@ export async function saveCategoryAction(id: string | null, input: CategoryInput
     await audit({ action: id ? "CATEGORY_UPDATE" : "CATEGORY_CREATE", actor: me, entity: "Category", entityId: saved.id, summary: `${id ? "Edited" : "Created"} category ${d.slug}` });
   } catch (e) {
     if (isUniqueError(e)) return fail("A category with this name or slug already exists.", { name: ["Name or slug already in use"], slug: ["Name or slug already in use"] });
+    await reportUnexpected("saveCategoryAction", e);
     return fail("Could not save the category.");
   }
   revalidateAdmin("/admin", "/admin/categories", "/admin/products");
@@ -73,7 +74,8 @@ export async function deleteCategoryAction(id: string): Promise<AdminResult> {
       const c = await tx.category.delete({ where: { id }, select: { slug: true } });
       await audit({ action: "CATEGORY_DELETE", actor: me, severity: "WARNING", entity: "Category", entityId: id, summary: `Deleted category ${c.slug}` }, tx);
     });
-  } catch {
+  } catch (e) {
+    await reportUnexpected("deleteCategoryAction", e);
     return fail("Could not delete this category.");
   }
   revalidateAdmin("/admin/categories");
@@ -104,6 +106,7 @@ export async function saveBrandAction(id: string | null, input: BrandInput): Pro
     await audit({ action: id ? "BRAND_UPDATE" : "BRAND_CREATE", actor: me, entity: "Brand", entityId: saved.id, summary: `${id ? "Edited" : "Created"} brand ${d.slug}` });
   } catch (e) {
     if (isUniqueError(e)) return fail("A brand with this name or slug already exists.", { name: ["Name or slug already in use"], slug: ["Name or slug already in use"] });
+    await reportUnexpected("saveBrandAction", e);
     return fail("Could not save the brand.");
   }
   revalidateAdmin("/admin/brands", "/admin/products");
@@ -123,7 +126,8 @@ export async function deleteBrandAction(id: string): Promise<AdminResult> {
       return 0;
     });
     if (used) return fail(`${used} product${used === 1 ? " uses" : "s use"} this brand. Move ${used === 1 ? "it" : "them"} to another brand first, or switch the brand off.`);
-  } catch {
+  } catch (e) {
+    await reportUnexpected("deleteBrandAction", e);
     return fail("Could not delete this brand.");
   }
   revalidateAdmin("/admin/brands", "/admin/products");

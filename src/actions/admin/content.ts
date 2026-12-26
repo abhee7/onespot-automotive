@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, reportUnexpected } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guards";
 import {
   modificationSchema,
@@ -51,6 +51,7 @@ export async function saveModificationAction(id: string | null, input: Modificat
     return { ok: true, data: { id: saved.id } };
   } catch (e) {
     if (isUniqueError(e)) return fail("This slug is already in use.", { slug: ["This slug is already used by another build"] });
+    await reportUnexpected("saveModificationAction", e);
     return fail("Could not save the modification.");
   }
 }
@@ -63,7 +64,8 @@ export async function deleteModificationAction(id: string): Promise<AdminResult>
       const m = await tx.modification.delete({ where: { id }, select: { slug: true } });
       await audit({ action: "MODIFICATION_DELETE", actor: me, severity: "WARNING", entity: "Modification", entityId: id, summary: `Deleted build ${m.slug}` }, tx);
     });
-  } catch {
+  } catch (e) {
+    await reportUnexpected("deleteModificationAction", e);
     return fail("Could not delete this modification.");
   }
   revalidateAdmin("/admin/modifications");
@@ -91,7 +93,8 @@ export async function saveReviewAction(id: string | null, input: ReviewInput): P
   try {
     const saved = id ? await db.review.update({ where: { id }, data, select: { id: true } }) : await db.review.create({ data, select: { id: true } });
     await audit({ action: id ? "REVIEW_UPDATE" : "REVIEW_CREATE", actor: me, entity: "Review", entityId: saved.id, summary: `${id ? "Edited" : "Added"} a review`, data: { approved: d.isApproved } });
-  } catch {
+  } catch (e) {
+    await reportUnexpected("saveReviewAction", e);
     return fail("Could not save the review.");
   }
   revalidateAdmin("/admin/reviews");
@@ -105,7 +108,8 @@ export async function toggleReviewApprovedAction(id: string, isApproved: boolean
   try {
     await db.review.update({ where: { id }, data: { isApproved: !!isApproved } });
     await audit({ action: "REVIEW_APPROVAL", actor: me, entity: "Review", entityId: id, summary: `Review ${isApproved ? "approved" : "hidden"}` });
-  } catch {
+  } catch (e) {
+    await reportUnexpected("toggleReviewApprovedAction", e);
     return fail("Review not found.");
   }
   revalidateAdmin("/admin/reviews");
@@ -121,7 +125,8 @@ export async function deleteReviewAction(id: string): Promise<AdminResult> {
       await tx.review.delete({ where: { id } });
       await audit({ action: "REVIEW_DELETE", actor: me, severity: "WARNING", entity: "Review", entityId: id, summary: "Deleted a review" }, tx);
     });
-  } catch {
+  } catch (e) {
+    await reportUnexpected("deleteReviewAction", e);
     return fail("Could not delete this review.");
   }
   revalidateAdmin("/admin/reviews");

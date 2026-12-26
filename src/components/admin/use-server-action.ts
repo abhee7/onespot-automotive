@@ -4,6 +4,7 @@ import { unstable_rethrow, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import type { AdminResult } from "@/actions/admin/result";
+import { captureClientFailure } from "@/lib/monitoring/capture";
 import { runConfirmed } from "./reauth";
 
 /** Runs a server action (asking the person to confirm who they are when it needs that), toasts the outcome, and refreshes server data. */
@@ -33,6 +34,7 @@ export function useServerAction() {
         }
       } catch (e) {
         unstable_rethrow(e); // a signed-out session redirects to the sign-in page
+        captureClientFailure("admin-action", e);
         toast.error("Something went wrong. Please try again.");
         opts.onError?.();
       }
