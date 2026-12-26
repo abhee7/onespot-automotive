@@ -9,9 +9,14 @@ import { ADMIN_ROLES, can, mfaRequired, type Permission } from "@/lib/auth/permi
 
 type SessionUser = { id: string; email: string; name: string; role: string; isActive: boolean; mfaEnabledAt: Date | null };
 type FakeSession = { id: string; mfaAt: Date | null; reauthAt: Date | null; expiresAt: Date; user: SessionUser };
-const h = vi.hoisted(() => ({ session: null as FakeSession | null, dbTouched: [] as string[], fuelxListing: false, audits: [] as { action: string; data?: { permission?: string } }[] }));
+const h = vi.hoisted(() => ({ session: null as FakeSession | null, dbTouched: [] as string[], fuelxListing: false, requireMfa: true, audits: [] as { action: string; data?: { permission?: string } }[] }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth/mfa-policy", () => ({
+  get REQUIRE_MFA() {
+    return h.requireMfa;
+  },
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Map(), cookies: async () => ({ get: () => undefined, set: () => undefined, delete: () => undefined }) }));
 vi.mock("next/navigation", () => ({
@@ -55,6 +60,7 @@ beforeEach(() => {
   h.session = null;
   h.dbTouched = [];
   h.fuelxListing = false;
+  h.requireMfa = true;
   h.audits = [];
 });
 
@@ -69,6 +75,20 @@ describe("guards", () => {
     await expect(requireUser()).rejects.toThrow("REDIRECT /admin/mfa-setup");
     signIn("ADMIN");
     await expect(requireUser()).resolves.toMatchObject({ role: "ADMIN", sessionId: "s1" });
+  });
+
+  it("optional two-factor lets a password alone in, but never skips the code of someone who has it on", async () => {
+    h.requireMfa = false;
+    for (const role of ADMIN_ROLES) {
+      signIn(role, { mfaEnabledAt: null }, { mfaAt: null });
+      await expect(requireUser(), role).resolves.toMatchObject({ role });
+      halfSignIn(role);
+      await expect(requireUser(), role).rejects.toThrow("REDIRECT /admin/verify");
+    }
+    signIn("CUSTOMER", { mfaEnabledAt: null }, { mfaAt: null });
+    await expect(requireUser()).rejects.toThrow("REDIRECT /admin/login");
+    signIn("STAFF", { mfaEnabledAt: null }, { mfaAt: null });
+    await expect(requirePermission("security.users")).rejects.toThrow("REDIRECT /admin?denied=1");
   });
 
   it("checks the permission of the stored role and logs a refusal", async () => {
@@ -258,7 +278,9 @@ describe("admin server actions", () => {
   });
 
   it("roles that must use two-factor sign-in cannot skip enrolment", async () => {
-    for (const role of ADMIN_ROLES.filter((r) => mfaRequired(r))) {
+    const roles = ADMIN_ROLES.filter((r) => mfaRequired(r));
+    expect(roles).toContain("SUPER_ADMIN");
+    for (const role of roles) {
       signIn(role, { mfaEnabledAt: null }, { mfaAt: null });
       await expect(actions.find((a) => a.key === "orders:updateOrderStatusAction")!.run()).rejects.toThrow("REDIRECT /admin/mfa-setup");
     }

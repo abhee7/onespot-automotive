@@ -4,10 +4,15 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { startFakeSupabase } from "./support/fake-supabase";
 
 type User = { id: string; email: string; name: string; role: string; isActive: boolean; passwordHash: string; authUserId: string | null; authInvitedAt: Date | null; mfaEnabledAt: Date | null; passwordChangedAt?: Date };
-const w = vi.hoisted(() => ({ users: [] as never[], sessions: [] as unknown[], revoked: [] as string[], audits: [] as { action: string; result?: string }[], jar: new Map<string, string>(), customers: 0, later: [] as Promise<unknown>[] }));
+const w = vi.hoisted(() => ({ users: [] as never[], sessions: [] as unknown[], revoked: [] as string[], audits: [] as { action: string; result?: string }[], jar: new Map<string, string>(), customers: 0, requireMfa: true, later: [] as Promise<unknown>[] }));
 const users = w.users as unknown as User[];
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth/mfa-policy", () => ({
+  get REQUIRE_MFA() {
+    return w.requireMfa;
+  },
+}));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
   cookies: async () => ({
@@ -127,6 +132,21 @@ describe("a new administrator from the command line", () => {
     expect(w.customers).toBe(0);
     expect(await login(PASS)).toBe("REDIRECT /admin/mfa-setup");
     expect(w.sessions).toEqual([{ id: "u1".replace("u1", users[0].id), full: false, mfa: false }]);
+  });
+
+  it("optional two-factor: the password alone opens the admin, unless the person has it on", async () => {
+    w.requireMfa = false;
+    try {
+      await invite();
+      await openLink();
+      expect(await login(PASS)).toBe("REDIRECT /admin");
+      expect(w.sessions).toEqual([{ id: users[0].id, full: true, mfa: false }]);
+      users[0].mfaEnabledAt = new Date();
+      expect(await login(PASS)).toMatch(/^REDIRECT \/admin\/verify/);
+      expect(w.sessions[1]).toEqual({ id: users[0].id, full: false, mfa: false });
+    } finally {
+      w.requireMfa = true;
+    }
   });
 
   it("asks for the second factor at every later sign-in", async () => {

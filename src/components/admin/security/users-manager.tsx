@@ -12,7 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ADMIN_ROLES, ROLE_LABELS, type AdminRole } from "@/lib/auth/permissions";
+import { ADMIN_ROLES, ROLE_LABELS, mfaRequired, type AdminRole } from "@/lib/auth/permissions";
 import { EmptyRow, Pill, TableCard } from "../common";
 import { ConfirmDialog } from "../confirm-dialog";
 import { Field } from "../form-bits";
@@ -184,7 +184,7 @@ function describe(p: Pending): { title: string; body: string; label: string; dan
         ? { title: "Disable this account?", body: `${who} is signed out everywhere and cannot sign in until the account is enabled again. Unused password links stop working.`, label: "Disable", danger: true, typeEmail: p.user.role === SUPER }
         : { title: "Enable this account?", body: `${who} can sign in again with their password.`, label: "Enable" };
     case "mfa":
-      return { title: "Reset two-factor sign-in?", body: `For someone who lost their phone and recovery codes. ${who} is signed out everywhere and must set up a new authenticator at the next sign-in.`, label: "Reset two-factor", danger: true };
+      return { title: "Reset two-factor sign-in?", body: `For someone who lost their phone and recovery codes. ${who} is signed out everywhere. ${mfaRequired(p.user.role) ? "They must set up a new authenticator at the next sign-in." : "Until they set up a new authenticator, their password alone opens the account."}`, label: "Reset two-factor", danger: true };
     case "signout":
       return { title: "Sign out everywhere?", body: `${who} is signed out on every device and has to sign in again.`, label: "Sign out everywhere" };
     case "link":

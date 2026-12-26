@@ -21,6 +21,13 @@ import { safeData } from "@/lib/audit";
 import { decryptSecret, encryptSecret, hashRecoveryCode, newRecoveryCodes, normaliseRecoveryCode, sha256 } from "@/lib/auth/crypto";
 import { passwordProblem } from "@/lib/auth/password-policy";
 import { ADMIN_ROLES, ALL_PERMISSIONS, ROLE_PERMISSIONS, can, isAdminRole, mfaRequired } from "@/lib/auth/permissions";
+
+const policy = vi.hoisted(() => ({ required: true }));
+vi.mock("@/lib/auth/mfa-policy", () => ({
+  get REQUIRE_MFA() {
+    return policy.required;
+  },
+}));
 import { safeNext } from "@/lib/auth/safe-next";
 import { SESSION_MAX_AGE, authSecret, signToken, verifyToken } from "@/lib/auth/token";
 import { base32Decode, base32Encode, totpCode, totpStep, verifyTotp } from "@/lib/auth/totp";
@@ -221,7 +228,13 @@ describe("permission matrix", () => {
     for (const list of Object.values(ROLE_PERMISSIONS)) for (const p of list) expect(ALL_PERMISSIONS).toContain(p);
   });
 
-  it("requires two-factor sign-in for every role that sees customers or money or manages accounts", () => {
+  it("requires two-factor sign-in of nobody when the shop makes it optional", () => {
+    policy.required = false;
+    for (const role of ADMIN_ROLES) expect(mfaRequired(role), role).toBe(false);
+    policy.required = true;
+  });
+
+  it("requires two-factor sign-in, when the shop does, for every role that sees customers or money or manages accounts", () => {
     const sensitive = ["customers.view", "orders.view", "dashboard.finance", "settings.payments", "security.users"] as const;
     for (const role of ADMIN_ROLES) {
       expect(mfaRequired(role), role).toBe(sensitive.some((p) => can(role, p)));

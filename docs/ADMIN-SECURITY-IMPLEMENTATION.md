@@ -25,7 +25,7 @@ The existing sign-in was extended rather than replaced: the same jose-signed coo
 - **Codes:** authenticator-app codes (RFC 6238: SHA-1, 6 digits, 30 seconds, one step of drift). A code is accepted only once, because the last used step is stored.
 - **Secret storage:** the secret is encrypted with AES-256-GCM and bound to the user id. Its key is derived with HKDF from `MFA_ENCRYPTION_KEY`, or from `AUTH_SECRET` when that is not set.
 - **Recovery codes:** 10 codes of 10 characters, stored as HMAC hashes. Each works once, and using one raises an ALERT.
-- **Who must use it:** two-factor is **required** for any role that can see customers, orders, money or payments, or manage users. That means Super Admin, Admin, Staff, Order Manager and Support. Those people are sent to `/admin/mfa-setup` at their next sign-in and cannot reach anything else until it is done. The other roles may turn it on themselves.
+- **Who must use it:** nobody since 2026-12-26, by the owner's decision: it is optional for every role, and a password alone opens an account without it. Whoever switches it on is always asked for the code. One setting, `REQUIRE_MFA` in `src/lib/auth/mfa-policy.ts`, makes it required again for any role that can see customers, orders, money or payments, or manage users (Super Admin, Admin, Staff, Order Manager and Support). Those people are then sent to `/admin/mfa-setup` at their next sign-in and cannot reach anything else until it is done.
 - **Code attempts:** 6 per 15 minutes per account.
 - **Sign-in stages:** password, then `/admin/verify` (or `/admin/mfa-setup`), then the admin. A session that has only passed the password can reach nothing but those two pages and sign-out.
 

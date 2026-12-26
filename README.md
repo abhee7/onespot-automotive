@@ -39,8 +39,7 @@ customers with order history · enquiries · modifications (CRUD + gallery) · r
 (Cloudinary or local uploads) · store settings (business info, WhatsApp, social, shipping, announcement).
 
 **Security**: admin roles with a permission per action (Super Admin, Admin, Staff, Inventory / Order / Content Manager,
-Support) · two-factor sign-in (authenticator app + one-time recovery codes), required for every role that sees customers
-or money · server-side sessions that can be ended per device · bcrypt password hashes and a password policy · rate limits
+Support) · two-factor sign-in (authenticator app + one-time recovery codes), optional for each person, or required by one setting for every role that sees customers or money · server-side sessions that can be ended per device · bcrypt password hashes and a password policy · rate limits
 shared by all servers · append-only audit log with email alerts · per-request content security policy with a nonce and
 browser security headers · checked image uploads (real type, size, pixels, hidden code, camera/GPS data removed) ·
 image downloads only from allowed supplier sites · Zod validation on all inputs · prices and stock always recomputed on

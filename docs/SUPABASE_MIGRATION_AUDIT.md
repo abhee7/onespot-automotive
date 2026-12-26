@@ -159,7 +159,7 @@ Identity rules already in the code:
 
 | Control | Where |
 |---|---|
-| Second factor mandatory for roles that see customers, money or accounts | `src/lib/auth/permissions.ts` (`mfaRequired`), `guards.ts` |
+| Second factor for roles that see customers, money or accounts (mandatory until 2026-12-26, now optional by the owner's decision) | `src/lib/auth/permissions.ts` (`mfaRequired`), `guards.ts` |
 | Authenticator secrets encrypted and bound to the user id; a code works once | `src/lib/auth/crypto.ts`, `totp.ts` |
 | Recovery codes stored as keyed hashes, used once | `src/services/admin/security.ts` |
 | Sessions: 8 hours, 45 minutes idle, 15 minutes to enter the second factor, revocable | `src/lib/auth/session.ts` |

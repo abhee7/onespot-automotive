@@ -1,6 +1,7 @@
 // One permission map for the whole admin. Pure data: shared by server guards and by the UI (which only uses it to hide
 // what the server would refuse anyway). Anything not listed for a role is denied.
 import type { Role } from "@/generated/prisma/enums";
+import { REQUIRE_MFA } from "./mfa-policy";
 
 export const PERMISSIONS = {
   "dashboard.view": "See the admin overview",
@@ -112,9 +113,9 @@ export function can(role: Role | string | null | undefined, permission: Permissi
   return ROLE_PERMISSIONS[role as Role].includes(permission);
 }
 
-// Anyone who can read customer or money data, or change accounts, must use a second factor.
+// Who must use a second factor when the shop requires it (./mfa-policy.ts): anyone who can read customer or money data, or change accounts.
 const NEEDS_MFA: readonly Permission[] = ["customers.view", "orders.view", "complaints.view", "dashboard.finance", "settings.payments", "security.users"];
 
 export function mfaRequired(role: Role | string): boolean {
-  return NEEDS_MFA.some((p) => can(role, p));
+  return REQUIRE_MFA && NEEDS_MFA.some((p) => can(role, p));
 }
