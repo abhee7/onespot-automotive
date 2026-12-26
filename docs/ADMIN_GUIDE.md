@@ -1,6 +1,6 @@
 # Admin Guide — Onespot Automotive
 
-Sign in at `/admin/login` with your own account, then enter the 6-digit code from your authenticator app. Each person
+Sign in at `/admin/login` with your own account, then enter the 6-digit code from your authenticator app if you switched two-factor sign-in on (recommended). Each person
 has one role; what each role may do is listed in **Settings → Security → Roles**. **Super Admin** = everything,
 including administrator accounts and the audit log; **Admin** = everything except those; **Staff** = the day-to-day
 work (catalogue, stock, orders, enquiries) without settings, price approval or imports; the narrower roles (Inventory,
@@ -93,10 +93,9 @@ lets you change your password or make new recovery codes (the old ones stop work
 ### Lost or new phone
 - **You still have a recovery code:** sign in with a recovery code instead of the app code (this sends a security
   alert), then make new recovery codes in Settings → Security → My account. To move the authenticator itself to the new
-  phone, ask a Super Admin to reset your two-factor sign-in (below); roles that must use two-factor cannot switch it off
-  themselves.
+  phone, switch two-factor sign-in off there and set it up again, or ask a Super Admin to reset it (below).
 - **No phone and no recovery codes:** another Super Admin opens **Settings → Security → Administrators**, chooses your
-  account and **Reset two-factor sign-in**. You set up a new authenticator at the next sign-in.
+  account and **Reset two-factor sign-in**. Your password alone then opens the account until you set up a new authenticator.
 - **You are the only Super Admin:** run
   `npx tsx --conditions=react-server scripts/admin-account.ts reset-mfa --email you@example.com --apply --allow-remote`.
 

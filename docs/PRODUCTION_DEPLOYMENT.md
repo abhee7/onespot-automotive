@@ -63,7 +63,7 @@ Remove `vercel.json`-specific assumptions only if switching; DNS changes need ap
   Super Admin only): with the production `DATABASE_URL_UNPOOLED` in `.env` or the window,
   `npx tsx --conditions=react-server scripts/admin-account.ts make-super --email <owner email>` (dry run), then the same
   with `--apply --allow-remote`. The owner then signs in and sets up two-factor sign-in.
-- Existing ADMIN and STAFF accounts must set up two-factor sign-in at their next sign-in.
+- Two-factor sign-in is optional since 2026-12-26 (`src/lib/auth/mfa-policy.ts`); switch it on under Settings > Security.
 - Every page now has a content security policy with a per-request nonce. Pages are rendered per request anyway; the
   built-in 404 page was made per-request too. Strict-Transport-Security is sent by production builds; it includes
   subdomains, so once a custom domain is added every subdomain of it must serve https.

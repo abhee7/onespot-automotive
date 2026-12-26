@@ -117,7 +117,7 @@ export async function runAccountCommand(db: PrismaClient, args: Args, target: Db
   const plans: Record<Exclude<Command, "list" | "create">, string> = {
     "make-super": `Change the role from ${ROLE_LABELS[user.role]} to Super Admin and sign the account out everywhere.`,
     "reset-link": `Create a one-time link to set a new password, valid ${LINK_MINUTES} minutes. Older unused links stop working. An account that uses Supabase goes back to the shop's own password.`,
-    "reset-mfa": "Switch two-factor sign-in off, delete the recovery codes and sign the account out everywhere. A new authenticator is set up at the next sign-in.",
+    "reset-mfa": "Switch two-factor sign-in off, delete the recovery codes and sign the account out everywhere. If the shop requires two-factor sign-in, a new authenticator is set up at the next sign-in; otherwise the password alone opens the account.",
   };
   const command = args.command;
   if (command === "make-super" && user.role === "SUPER_ADMIN") {
