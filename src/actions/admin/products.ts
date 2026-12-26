@@ -2,7 +2,7 @@
 
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, reportUnexpected } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { canPublishProduct } from "@/services/admin/catalogue/publish";
@@ -141,6 +141,7 @@ export async function createProductAction(input: ProductInput): Promise<AdminRes
     return { ok: true, data: { id: created.id } };
   } catch (e) {
     if (isUniqueError(e)) return fail("Slug or SKU already exists.");
+    await reportUnexpected("createProductAction", e);
     return fail("Could not create the product. Check the category, brand and motorcycle selections.");
   }
 }
@@ -299,6 +300,7 @@ export async function updateProductAction(id: string, input: ProductInput, opene
     if (e instanceof StockMovedError) return e.result();
     if (isUniqueError(e)) return fail("Slug or SKU already exists.");
     if (e instanceof Error && e.message === "IMAGE_URL") return fail("An image URL is not allowed. Use an uploaded image or an images.unsplash.com / res.cloudinary.com URL.", { images: ["Image URL is not allowed"] });
+    await reportUnexpected("updateProductAction", e);
     return fail("Could not save the product. Check the category, brand and motorcycle selections.");
   }
 }
@@ -314,7 +316,8 @@ export async function toggleProductActiveAction(id: string, isActive: boolean): 
       if (p.powertronicListing) await enforcePublishRules(tx, [p.powertronicListing.id], { userId: me.id, note: "Switched on or off on the Products screen" });
       await audit({ action: "PRODUCT_ACTIVE", actor: me, entity: "Product", entityId: id, summary: `${isActive ? "Showed" : "Hid"} product ${p.sku}`, data: { activeTo: !!isActive } }, tx);
     });
-  } catch {
+  } catch (e) {
+    await reportUnexpected("toggleProductActiveAction", e);
     return fail("Product not found.");
   }
   revalidateAdmin("/admin", "/admin/products", "/admin/inventory");
@@ -354,6 +357,7 @@ export async function deleteProductAction(id: string): Promise<AdminResult> {
     if (kept) return fail(KEEP_HISTORY);
   } catch (e) {
     // history written between the count and the delete
+    await reportUnexpected("deleteProductAction", e);
     return fail(isForeignKeyError(e) ? KEEP_HISTORY : "Could not delete this product.");
   }
   revalidateAdmin("/admin", "/admin/products", "/admin/inventory", "/admin/reviews", "/admin/enquiries");
@@ -454,6 +458,7 @@ export async function saveVariantsAction(input: VariantsInput): Promise<AdminRes
     if (e instanceof StockMovedError) return e.result();
     if (e instanceof Error && e.message === "VARIANT_ORDERED") return fail("A removed variant is part of past orders, so it cannot be removed. Switch it off instead. Nothing was saved.");
     if (isUniqueError(e)) return fail("A variant SKU is already used by another variant.");
+    await reportUnexpected("saveVariantsAction", e);
     return fail("Could not save the variants.");
   }
 }

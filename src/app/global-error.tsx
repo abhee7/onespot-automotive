@@ -3,6 +3,7 @@
 // Shown only when the root layout itself fails, so it renders its own document. Inline styles on purpose: it must not
 // depend on the stylesheet or fonts the failed layout would have loaded.
 import { useEffect } from "react";
+import { captureClientFailure } from "@/lib/monitoring/capture";
 
 const button = {
   display: "inline-block",
@@ -17,6 +18,7 @@ const button = {
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    captureClientFailure("global-error-screen", error);
   }, [error]);
   const digest = error instanceof Error ? (error as Error & { digest?: string }).digest : undefined;
 

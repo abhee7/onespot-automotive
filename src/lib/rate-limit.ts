@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
+import { captureServerFailure } from "@/lib/monitoring/server";
 import { requestMeta } from "@/lib/request-meta";
 
 // Counters shared by every server instance: Upstash Redis when it is configured, otherwise the database.
@@ -34,6 +35,7 @@ async function redis(commands: (string | number)[][]): Promise<unknown[] | null>
   } catch (e) {
     // the database still counts, so a Redis outage never switches limits off
     console.error("[rate-limit] Redis unavailable, using the database", e instanceof Error ? e.message : "unknown error");
+    captureServerFailure("rate-limit.redis", e);
     return null;
   }
 }

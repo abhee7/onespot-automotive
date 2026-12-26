@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, reportUnexpected } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guards";
 import { syncVariantProductStock, variantLogNote } from "@/services/stock";
 import { stockAdjustSchema, type StockAdjustInput } from "@/validations/admin";
@@ -68,6 +68,7 @@ export async function adjustStockAction(input: StockAdjustInput): Promise<AdminR
     if (msg === "NEGATIVE") return fail("Stock cannot go below 0.", { quantity: ["This would take stock below 0"] });
     if (msg === "NOT_FOUND") return fail("Product not found.");
     if (msg === "VARIANT") return fail("Choose which variant to adjust.", { variantId: ["Choose a variant"] });
+    await reportUnexpected("adjustStockAction", e);
     return fail("Could not adjust stock.");
   }
 }

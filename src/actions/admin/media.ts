@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, reportUnexpected } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guards";
 import { mediaAltSchema } from "@/validations/admin";
 import { listMedia } from "@/services/admin/content";
@@ -21,7 +21,8 @@ export async function updateMediaAltAction(id: string, input: { alt: string }): 
   if (!parsed.success) return zodFail(parsed.error);
   try {
     await db.mediaAsset.update({ where: { id }, data: { alt: nn(parsed.data.alt) } });
-  } catch {
+  } catch (e) {
+    await reportUnexpected("updateMediaAltAction", e);
     return fail("Asset not found.");
   }
   await audit({ action: "MEDIA_UPDATE", actor: me, entity: "MediaAsset", entityId: id, summary: "Alt text changed" });
@@ -68,7 +69,8 @@ export async function deleteMediaAction(id: string): Promise<AdminResult> {
       await tx.mediaAsset.delete({ where: { id } });
       await audit({ action: "MEDIA_DELETE", actor: me, severity: "WARNING", entity: "MediaAsset", entityId: id, summary: `Deleted image from ${asset.folder}` }, tx);
     });
-  } catch {
+  } catch (e) {
+    await reportUnexpected("deleteMediaAction", e);
     return fail("Asset not found.");
   }
   await destroyStoredFile(asset);

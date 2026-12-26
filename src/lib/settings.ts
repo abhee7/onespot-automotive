@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import type { StoreSettings } from "@/types";
+import { captureServerFailure } from "@/lib/monitoring/server";
 
 const DEFAULTS: StoreSettings = {
   businessName: "Onespot Automotive",
@@ -33,7 +34,8 @@ export const getStoreSettings = cache(async (): Promise<StoreSettings> => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { id, updatedAt, ...rest } = row;
     return rest;
-  } catch {
+  } catch (e) {
+    captureServerFailure("settings", e);
     return DEFAULTS;
   }
 });

@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { sessionClient } from "./client";
 import { accountsEnabled, isAccountCookie } from "./config";
+import { captureServerFailure } from "@/lib/monitoring/server";
 
 export type Account = { customerId: string; name: string; email: string };
 
@@ -24,6 +25,7 @@ export const getAccount = cache(async (): Promise<Account | null> => {
     return customer ? { customerId: customer.id, name: customer.name, email: customer.email } : null;
   } catch (e) {
     console.error("[account] could not check a session", e instanceof Error ? e.name : "unknown error");
+    captureServerFailure("account.session", e);
     return null;
   }
 });

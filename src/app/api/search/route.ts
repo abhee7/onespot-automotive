@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { reportError } from "@/lib/audit";
 import { clientIp, overLimit } from "@/lib/rate-limit";
 import { searchProducts } from "@/services/catalog";
 
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
     items = await searchProducts(q, 6);
   } catch (e) {
     // the header search shows "no suggestions" instead of breaking; the full search page still works on Enter
-    console.error("search suggestions failed", e);
+    await reportError("search", e);
     return NextResponse.json({ items: [], error: "Search is unavailable right now" }, { status: 503 });
   }
   return NextResponse.json({

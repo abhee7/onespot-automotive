@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, reportUnexpected } from "@/lib/audit";
 import { recentlyAuthenticated, requirePermission } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { deliveredAtChange } from "@/lib/complaints/rules";
@@ -71,7 +71,8 @@ export async function updateOrderStatusAction(input: { orderId: string; status: 
     if (result === "NOT_ALLOWED") return fail("An order cannot move to that status. Once shipped, an order can only be marked delivered or returned.");
     if (result === "CHANGED") return fail(CHANGED);
     if (result === "SAME") return { ok: true };
-  } catch {
+  } catch (e) {
+    await reportUnexpected("updateOrderStatusAction", e);
     return fail("Could not update the order status.");
   }
   revalidateAdmin("/admin", "/admin/orders", `/admin/orders/${orderId}`, "/admin/inventory", "/admin/customers");
@@ -126,7 +127,8 @@ export async function updatePaymentStatusAction(input: { orderId: string; paymen
     if (result === "DENIED") return fail("Your account cannot change a refunded payment.");
     if (result === "REAUTH") return needsReauth();
     if (result === "CHANGED") return fail(CHANGED);
-  } catch {
+  } catch (e) {
+    await reportUnexpected("updatePaymentStatusAction", e);
     return fail("Could not update the payment.");
   }
   revalidateAdmin("/admin", "/admin/orders", `/admin/orders/${orderId}`);

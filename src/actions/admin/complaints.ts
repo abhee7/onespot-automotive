@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { audit } from "@/lib/audit";
+import { audit, reportUnexpected } from "@/lib/audit";
 import { recentlyAuthenticated, requirePermission } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { COMPLAINT_STATUS_LABELS, DECIDABLE_STATUSES, RESOLUTION_LABELS, STATUS_TRANSITIONS, type ComplaintStatusKey } from "@/lib/complaints/rules";
@@ -123,7 +123,8 @@ export async function setManualReviewAction(input: unknown): Promise<AdminResult
   try {
     const c = await db.complaint.update({ where: { id: complaintId }, data: { needsManualReview: needed }, select: { reference: true } });
     await audit({ action: "COMPLAINT_REVIEW_FLAG", actor: me, entity: "Complaint", entityId: complaintId, summary: `${c.reference}: ${needed ? "flagged for manual or statutory review" : "manual review flag cleared"}` });
-  } catch {
+  } catch (e) {
+    await reportUnexpected("setManualReviewAction", e);
     return fail("Report not found.");
   }
   revalidateAdmin(...paths(complaintId));

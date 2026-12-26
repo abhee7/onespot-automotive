@@ -30,6 +30,7 @@ import type { CheckoutPrefill } from "@/services/account";
 import type { CartLine } from "@/types";
 import { checkoutSchema, INDIAN_STATES } from "@/validations/storefront";
 import { shippingFor } from "@/lib/shipping";
+import { captureClientFailure } from "@/lib/monitoring/capture";
 
 type In = z.input<typeof checkoutSchema>;
 type Out = z.output<typeof checkoutSchema>;
@@ -268,7 +269,8 @@ export function CheckoutView({ freeShippingThreshold, shippingFlatFee, demo, acc
           }
         }
         toast.error(res.error);
-      } catch {
+      } catch (e) {
+        captureClientFailure("checkout", e);
         setFormError("We couldn't place your order. Please try again.");
         toast.error("We couldn't place your order. Please try again.");
       }

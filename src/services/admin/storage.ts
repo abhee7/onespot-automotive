@@ -6,6 +6,7 @@ import type { IncomingMessage } from "node:http";
 import path from "node:path";
 import { v2 as cloudinary } from "cloudinary";
 import { assertSafeRemoteUrl, safeLookup } from "./catalogue/url-safety";
+import { captureServerFailure } from "@/lib/monitoring/server";
 
 export const MEDIA_FOLDERS = ["products", "modifications", "gallery", "brand", "general"] as const;
 export const ALLOWED_MIME: Record<string, string> = {
@@ -333,7 +334,8 @@ export async function destroyStoredFile(asset: { provider: string; url: string; 
       const full = path.resolve(UPLOAD_DIR, file);
       if (full.startsWith(UPLOAD_DIR + path.sep) && /^[a-f0-9]+\.(jpg|png|webp|avif)$/.test(file)) await unlink(full);
     }
-  } catch {
+  } catch (e) {
     // file already gone or provider error — the DB row removal still proceeds
+    if ((e as { code?: unknown } | null)?.code !== "ENOENT") captureServerFailure("storage.delete", e);
   }
 }

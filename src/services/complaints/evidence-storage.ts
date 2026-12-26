@@ -5,6 +5,7 @@ import path from "node:path";
 import { v2 as cloudinary } from "cloudinary";
 import { MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, VIDEO_FORMATS } from "@/lib/complaints/rules";
 import { cloudinaryConfigured } from "@/services/admin/storage";
+import { captureServerFailure } from "@/lib/monitoring/server";
 
 // Customer evidence is private. On Cloudinary it is stored with "authenticated" delivery, so the public image URL pattern
 // the shop uses for product photos does not work for it; admins get it through /api/admin/complaints/evidence only.
@@ -84,7 +85,9 @@ export async function verifyUploadedVideo(publicId: string): Promise<{ ok: true;
   let r: { bytes: number; format: string; duration?: number; width?: number; height?: number };
   try {
     r = await cloudinary.api.resource(publicId, { resource_type: "video", type: "authenticated" });
-  } catch {
+  } catch (e) {
+    const status = (e as { error?: { http_code?: unknown } } | null)?.error?.http_code;
+    if (status !== 404) captureServerFailure("evidence.verify-video", (e as { error?: unknown } | null)?.error ?? e); // 404: it never arrived
     return { ok: false, reason: "The video did not finish uploading. Please try again." };
   }
   const format = String(r.format ?? "").toLowerCase();

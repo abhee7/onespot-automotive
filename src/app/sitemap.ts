@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { FUELX } from "@/lib/ecu/families";
+import { captureServerFailure } from "@/lib/monitoring/server";
 import { absoluteUrl } from "@/lib/site";
 import { getSitemapProducts } from "@/services/catalog";
 import { publicCategoryWhere } from "@/services/catalog-filters";
@@ -21,7 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...products.map((p) => ({ url: absoluteUrl(`/products/${p.slug}`), lastModified: p.updatedAt })),
       ...mods.map((m) => ({ url: absoluteUrl(`/modifications/${m.slug}`), lastModified: m.updatedAt })),
     ];
-  } catch {
+  } catch (e) {
+    captureServerFailure("sitemap", e);
     return staticRoutes.map((p) => ({ url: absoluteUrl(p) }));
   }
 }
