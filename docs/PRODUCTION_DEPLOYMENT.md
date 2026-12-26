@@ -81,7 +81,7 @@ Add the domain in Vercel → Domains, create the records Vercel shows (A `76.76.
 | **Shiprocket** | token auth + refresh, pincode serviceability & rates at checkout, shipment + AWB + label creation from Admin → Orders, tracking, cancellation | Shiprocket account, pickup address, test workflow; no real dispatch without approval |
 | **Upstash Redis** | implemented (optional): shared rate-limit counters; without it the database keeps them | Upstash database URL + token |
 | **Resend** | admin password reset and security alerts implemented; order confirmation and enquiry acknowledgement still planned | verified sending domain, API key |
-| **Sentry** | server/client error monitoring, release tracking | Sentry project DSN |
+| **Sentry** | implemented (optional): server/client error monitoring, see `SENTRY-SETUP.md` | Sentry project DSN and, for readable stack traces, an organisation token |
 | Build Your Bike / comparison / bundles | new storefront features | product data must be published first |
 
 ## Never without approval

@@ -77,7 +77,7 @@ Each section is a gate. Don't take the step in its heading until every line in t
 
   [Phase 1]
 - [ ] **CI running** on `main` and PRs. [2.1]
-- [ ] **Error monitoring (Sentry) and an uptime check** live. [2.3]
+- [ ] **Error monitoring (Sentry) and an uptime check** live. The code is ready; the settings in Vercel are missing: `SENTRY-SETUP.md`. [2.3]
 - [ ] **Policy pages live,** linked in the footer and at checkout, with a consent checkbox. [3.1]
 - [ ] **Unpaid orders expire automatically and release their stock;** per-order quantity cap. [3.2]
 - [ ] **Idempotency key and "price changed" check** at checkout. [3.3]
